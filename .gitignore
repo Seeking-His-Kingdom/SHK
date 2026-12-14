@@ -1,0 +1,13 @@
+/website/node_modules/
+/website/build/
+/website/.react-router/
+/website/.wrangler/
+/website/.cloudflare/
+/website/.vite/
+/website/coverage/
+/website/*.tsbuildinfo
+/website/.env
+/website/.env.*
+/website/.dev.vars
+/website/.dev.vars.*
+/website/npm-debug.log*

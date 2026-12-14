@@ -1,0 +1,101 @@
+:root {
+  font-family: "Inter", system-ui, sans-serif;
+  color: #192820;
+  background: #fafbf8;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: #20543d;
+  text-underline-offset: 0.22em;
+}
+
+:focus-visible {
+  outline: 3px solid #895307;
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 1;
+  padding: 0.5rem 0.75rem;
+  background: white;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
+.site-header {
+  border-block-end: 1px solid #dbe3db;
+  background: #fff;
+}
+
+.site-header__inner,
+main {
+  max-inline-size: 68rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-block: 0.75rem;
+}
+
+.brand {
+  font-weight: 700;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav a {
+  display: inline-block;
+  padding-block: 0.55rem;
+}
+
+nav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration-thickness: 0.15em;
+}
+
+main {
+  padding-block: 2.5rem;
+}
+
+h1 {
+  margin-block: 0 0.75rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+}
+
+button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #20543d;
+  border-radius: 0.35rem;
+  background: white;
+  color: #20543d;
+  font: inherit;
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  background: #20543d;
+  color: white;
+}
