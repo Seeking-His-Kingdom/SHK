@@ -1,5 +1,6 @@
 @import "./palette.css";
 @import "./typography.css";
+@import "./foundation.css";
 
 :root {
   font-family: var(--font-family-body);
@@ -20,16 +21,16 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 4px;
+  outline: var(--focus-outline-width) solid var(--color-focus);
+  outline-offset: var(--focus-outline-offset);
 }
 
 .skip-link {
   position: absolute;
-  inset-block-start: 0.5rem;
-  inset-inline-start: 0.5rem;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
   z-index: 1;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   background: var(--color-surface-standard);
 }
 
@@ -38,23 +39,23 @@ a {
 }
 
 .site-header {
-  border-block-end: 1px solid var(--color-separator);
+  border-block-end: var(--border-width) solid var(--color-separator);
   background: var(--color-header);
 }
 
 .site-header__inner,
 main {
-  max-inline-size: 68rem;
+  max-inline-size: var(--content-max-inline-size);
   margin-inline: auto;
-  padding-inline: clamp(1rem, 4vw, 2rem);
+  padding-inline: var(--content-inline-gutter);
 }
 
 .site-header__inner {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  padding-block: 0.75rem;
+  gap: var(--space-2) var(--space-6);
+  padding-block: var(--space-3);
 }
 
 .brand {
@@ -65,7 +66,7 @@ main {
 nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.75rem;
+  gap: 0 var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -82,11 +83,11 @@ nav a[aria-current="page"] {
 }
 
 main {
-  padding-block: 2.5rem;
+  padding-block: var(--space-10);
 }
 
 h1 {
-  margin-block: 0 0.75rem;
+  margin-block: 0 var(--space-3);
   font-family: var(--font-family-heading);
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-strong);
@@ -94,9 +95,9 @@ h1 {
 }
 
 button {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-control-outline);
-  border-radius: 0.35rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-control-outline);
+  border-radius: var(--radius-control);
   background: var(--color-surface-standard);
   color: var(--color-text);
   font: inherit;
