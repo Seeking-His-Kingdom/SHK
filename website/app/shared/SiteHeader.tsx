@@ -1,29 +1,29 @@
+import { useRef } from "react";
 import { Link, matchPath, useLocation } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
-
-const priorityNavigation = [
-  { path: "/daily", label: "Daily", icon: "calendar" },
-  { path: "/bible", label: "Bible", icon: "bible" },
-  { path: "/tools", label: "Tools", icon: "blocks" },
-  { path: "/games", label: "Games", icon: "gamepad" },
-  { path: "/literature", label: "Literature", icon: "books" },
-  { path: "/testimony-wall", label: "Testimony", icon: "crook" },
-  { path: "/about", label: "About", icon: "info" },
-] as const;
+import { desktopDestinations, menuDestinations } from "./navigation";
+import { useMobileHeaderVisibility } from "./useMobileHeaderVisibility";
 
 export function SiteHeader() {
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
+  const header = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLDetailsElement>(null);
+  useMobileHeaderVisibility(header, menu, key);
 
   return (
-    <header className="site-header">
+    <header ref={header} className="site-header">
       <div className="site-header__inner">
         <Link className="brand" to="/" aria-current={matchPath("/", pathname) ? "page" : undefined}>
           <img src="/branding/shk-cross.webp" width={48} height={48} alt="" />
-          <span>Seeking His Kingdom</span>
+          <span className="brand__full">Seeking His Kingdom</span>
+          <span className="brand__short">
+            <span aria-hidden="true">SHK</span>
+            <span className="brand__accessible-name">Seeking His Kingdom (SHK)</span>
+          </span>
         </Link>
         <nav className="site-header__nav" aria-label="Primary">
           <ul>
-            {priorityNavigation.map(({ path, label, icon }) => (
+            {desktopDestinations.map(({ path, label, icon }) => (
               <li key={path}>
                 <Link className="site-header__link" to={path} aria-current={matchPath(path, pathname) ? "page" : undefined}>
                   <span className="site-header__glyph"><NavigationIcon name={icon} /></span>
@@ -46,6 +46,20 @@ export function SiteHeader() {
           </div>
           <span id="header-utility-status">Unavailable</span>
         </div>
+        <details ref={menu} className="mobile-menu" suppressHydrationWarning>
+          <summary>
+            <span className="mobile-menu__open"><NavigationIcon name="menu" />Menu</span>
+            <span className="mobile-menu__close"><NavigationIcon name="close" />Close</span>
+          </summary>
+          <nav className="mobile-menu__links" aria-label="More destinations">
+            {menuDestinations.map(({ path, label, icon }) => (
+              <Link key={path} to={path} aria-current={matchPath(path, pathname) ? "page" : undefined}>
+                <NavigationIcon name={icon} />
+                <span>{label}</span>
+              </Link>
+            ))}
+          </nav>
+        </details>
       </div>
     </header>
   );
