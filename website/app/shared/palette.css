@@ -1,49 +1,84 @@
 :root {
-  --color-page: #BDBAB2;
-  --color-header: #E3E0D8;
-  --color-text: #242422;
-  --color-text-muted: #484942;
+  color-scheme: light;
 
-  --color-surface-group: #C9C7BE;
-  --color-surface-standard: #F4F2ED;
-  --color-surface-featured: #30312E;
-  --color-text-on-featured: #F3F1EB;
+  --light-page: #BDBAB2;
+  --light-header: #E3E0D8;
+  --light-text: #242422;
+  --light-text-muted: #484942;
 
-  --color-separator: #A09D94;
-  --color-control-outline: #565147;
-  --color-focus: #584413;
-  --color-accent: #584413;
+  --light-surface-group: #C9C7BE;
+  --light-surface-standard: #F4F2ED;
+  --light-surface-featured: #30312E;
+  --light-text-on-featured: #F3F1EB;
 
-  --color-action: #DEB000;
-  --color-text-on-action: #242422;
+  --light-separator: #A09D94;
+  --light-control-outline: #565147;
+  --light-focus: #584413;
+  --light-accent: #584413;
 
-  --color-error-surface: #F4E2DC;
-  --color-error-text: #792C2A;
-  --color-success-surface: #E3ECDE;
-  --color-success-text: #315A3B;
+  --light-action: #DEB000;
+  --light-text-on-action: #242422;
+
+  --light-error-surface: #F4E2DC;
+  --light-error-text: #792C2A;
+  --light-success-surface: #E3ECDE;
+  --light-success-text: #315A3B;
+
+  /* Light fallback for browsers without light-dark(). */
+  --color-page: var(--light-page);
+  --color-header: var(--light-header);
+  --color-text: var(--light-text);
+  --color-text-muted: var(--light-text-muted);
+
+  --color-surface-group: var(--light-surface-group);
+  --color-surface-standard: var(--light-surface-standard);
+  --color-surface-featured: var(--light-surface-featured);
+  --color-text-on-featured: var(--light-text-on-featured);
+
+  --color-separator: var(--light-separator);
+  --color-control-outline: var(--light-control-outline);
+  --color-focus: var(--light-focus);
+  --color-accent: var(--light-accent);
+
+  --color-action: var(--light-action);
+  --color-text-on-action: var(--light-text-on-action);
+
+  --color-error-surface: var(--light-error-surface);
+  --color-error-text: var(--light-error-text);
+  --color-success-surface: var(--light-success-surface);
+  --color-success-text: var(--light-success-text);
 }
 
-:root[data-theme="dark"] {
-  --color-page: #1D1E1C;
-  --color-header: #242522;
-  --color-text: #F3F1EB;
-  --color-text-muted: #C4C4BA;
+@supports (color: light-dark(white, black)) {
+  :root {
+    color-scheme: light dark;
 
-  --color-surface-group: #272825;
-  --color-surface-standard: #3D3E39;
-  --color-surface-featured: #E3E0D8;
-  --color-text-on-featured: #242422;
+    --color-page: light-dark(var(--light-page), #1D1E1C);
+    --color-header: light-dark(var(--light-header), #242522);
+    --color-text: light-dark(var(--light-text), #F3F1EB);
+    --color-text-muted: light-dark(var(--light-text-muted), #C4C4BA);
 
-  --color-separator: #52534F;
-  --color-control-outline: #AAA69B;
-  --color-focus: #E3C573;
-  --color-accent: #E3C573;
+    --color-surface-group: light-dark(var(--light-surface-group), #272825);
+    --color-surface-standard: light-dark(var(--light-surface-standard), #3D3E39);
+    --color-surface-featured: light-dark(var(--light-surface-featured), #E3E0D8);
+    --color-text-on-featured: light-dark(var(--light-text-on-featured), #242422);
 
-  --color-action: #DEB000;
-  --color-text-on-action: #242422;
+    --color-separator: light-dark(var(--light-separator), #52534F);
+    --color-control-outline: light-dark(var(--light-control-outline), #AAA69B);
+    --color-focus: light-dark(var(--light-focus), #E3C573);
+    --color-accent: light-dark(var(--light-accent), #E3C573);
 
-  --color-error-surface: #4C2925;
-  --color-error-text: #FFC2B7;
-  --color-success-surface: #263C29;
-  --color-success-text: #C2E4B9;
+    --color-error-surface: light-dark(var(--light-error-surface), #4C2925);
+    --color-error-text: light-dark(var(--light-error-text), #FFC2B7);
+    --color-success-surface: light-dark(var(--light-success-surface), #263C29);
+    --color-success-text: light-dark(var(--light-success-text), #C2E4B9);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
 }
