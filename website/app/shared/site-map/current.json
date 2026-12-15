@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.1.0",
+  "generator_version": 1,
+  "source_sha256": "c163391ac6ae665480f30286594d24e0a1895ff5daff3cac45c2d8f057402e60",
+  "route_sha256": "864a9934b11b8a39b549d53bd57281652f24057da5e415162c3fc8977f040469",
+  "entries": [
+    {
+      "id": "home",
+      "name": "Home",
+      "type": "page",
+      "url": "/",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "daily",
+      "name": "Daily",
+      "type": "page",
+      "url": "/daily",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "bible",
+      "name": "Bible",
+      "type": "group",
+      "url": "/bible",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "tools",
+      "name": "Tools",
+      "type": "group",
+      "url": "/tools",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "games",
+      "name": "Games",
+      "type": "group",
+      "url": "/games",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "testimony-wall",
+      "name": "Testimony Wall",
+      "type": "page",
+      "url": "/testimony-wall",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "literature",
+      "name": "Literature",
+      "type": "group",
+      "url": "/literature",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "about",
+      "name": "About",
+      "type": "group",
+      "url": "/about",
+      "navigation_visibility": "visible"
+    }
+  ]
+}

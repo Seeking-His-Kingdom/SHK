@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
+import { test } from "node:test";
+import { stringify } from "yaml";
+import { generate, renderReading } from "./master.mjs";
+import { encode, validateSnapshot } from "./model.mjs";
+import { projectNavigation } from "../../app/shared/site-map/projection.ts";
+
+const syntheticSchema = {
+  type: "object",
+  required: ["map_type", "entries"],
+  properties: {
+    map_type: { const: "master" },
+    entries: { type: "array", items: { type: "object", required: ["id", "name", "type"],
+      properties: {
+        availability: { enum: ["enabled", "disabled"] },
+        navigation_visibility: { enum: ["visible", "hidden"] },
+        implementation_status: { enum: ["not_started", "partial", "implemented", "unknown"] },
+      } },
+    },
+  },
+};
+const page = (id, parent_id, overrides = {}) => ({
+  id, name: id, type: "page", ...(parent_id ? { parent_id } : {}),
+  url: "/" + id, implementation_status: "partial", access: "public",
+  availability: "enabled", navigation_visibility: "visible", ...overrides,
+});
+const group = (id) => ({ id, name: id, type: "group", access: "public" });
+const entries = [
+  page("solo"),
+  group("group"),
+  page("second", "group"),
+  page("first", "group"),
+  page("hub"),
+  page("child", "hub"),
+  page("disabled", undefined, { availability: "disabled" }),
+  page("child-of-disabled", "disabled"),
+  page("hidden", undefined, { navigation_visibility: "hidden" }),
+  page("child-of-hidden", "hidden"),
+  page("default", undefined, { availability: undefined, navigation_visibility: undefined }),
+  page("default-hidden", undefined, { navigation_visibility: undefined }),
+  group("empty"),
+  { id: "unknown", name: "Unbuilt Canary", type: "page" },
+  page("private", undefined, { access: "authenticated", name: "Private Canary" }),
+];
+const routes = new Set(entries.flatMap((entry) => entry.url ? [entry.url] : []));
+const run = (data = entries, paths = routes, fields = {}) => generate(
+  Buffer.from(stringify({ map_type: "master", entries: data, ...fields })),
+  syntheticSchema,
+  paths,
+);
+
+test("projects link-only, link with children, expansion-only and omitted groups in source order", () => {
+  const { snapshot } = run();
+  const tree = projectNavigation(snapshot.entries);
+  assert.deepEqual(tree.map((x) => [x.id, x.url, x.children.map((child) => child.id)]), [
+    ["solo", "/solo", []], ["group", undefined, ["second", "first"]],
+    ["hub", "/hub", ["child"]], ["disabled", undefined, ["child-of-disabled"]],
+    ["hidden", undefined, ["child-of-hidden"]],
+  ]);
+  assert.equal(snapshot.entries.find(({ id }) => id === "hidden").url, "/hidden");
+  assert.equal(snapshot.entries.find(({ id }) => id === "default-hidden").navigation_visibility, "hidden");
+  for (const omitted of ["default", "empty", "unknown", "private"]) {
+    assert.equal(snapshot.entries.some(({ id }) => id === omitted), false);
+  }
+});
+
+test("keeps private and disabled routes in the private view and discloses only allowed public fields", () => {
+  const generated = run(entries, routes, { notes: "private source canary /synthetic/private.yaml" });
+  const bytes = encode(generated.snapshot);
+  assert.doesNotMatch(bytes, /private|canary|access|availability|implementation_status/iu);
+  assert.match(renderReading(generated), /Private Canary/);
+  assert.match(renderReading(generated), /\/disabled · partial · disabled/);
+  assert.equal(bytes, encode(run(entries, routes, { notes: "private source canary /synthetic/private.yaml" }).snapshot));
+  const changed = run(entries.map((entry) => entry.id === "solo" ? { ...entry, navigation_visibility: "hidden" } : entry));
+  assert.notEqual(encode(changed.snapshot), bytes);
+  assert.equal(projectNavigation(changed.snapshot.entries).some(({ id }) => id === "solo"), false);
+});
+
+test("fails closed for visible children of private or unclassified ancestors", () => {
+  for (const access of [undefined, "restricted", "authenticated"]) {
+    const source = [{ ...group("gate"), access }, page("child", "gate")];
+    assert.throws(() => run(source, new Set(["/child"])), /nonpublic/);
+    const hidden = [{ ...source[0] }, { ...source[1], navigation_visibility: "hidden" }];
+    assert.deepEqual(run(hidden, new Set(["/child"])).snapshot.entries, []);
+  }
+});
+
+test("rejects invalid YAML and contradictory master data", () => {
+  assert.throws(() => generate(Buffer.from("map_type: master\nmap_type: master\nentries: []\n"), syntheticSchema, new Set()), /YAML/);
+  assert.throws(() => run([page("solo", undefined, { availability: null })], new Set(["/solo"])), /schema/);
+  assert.throws(() => run([page("solo", undefined, { navigation_visibility: "maybe" })], new Set(["/solo"])), /schema/);
+  assert.throws(() => run([page("solo"), { ...group("solo") }], new Set(["/solo"])), /duplicate/);
+  assert.throws(() => run([page("solo"), page("alias", undefined, { url: "/solo/" })], new Set(["/solo"])), /duplicate/);
+  assert.throws(() => run([{ ...group("g"), parent_id: "g" }], new Set()), /cycle/);
+  assert.throws(() => run([{ ...group("g"), parent_id: "missing" }], new Set()), /parent/);
+  assert.throws(() => run([page("solo", undefined, { url: "https://example.invalid/solo" })], new Set()), /path/);
+  assert.throws(() => run([page("solo", undefined, { implementation_status: undefined })], new Set(["/solo"])), /evidence/);
+  assert.throws(() => run([], new Set(["/missing"])), /missing/);
+});
+
+test("normalizes actual trailing slash and rejects portable shape, hierarchy and route drift", () => {
+  const { snapshot } = run([page("solo", undefined, { url: "/solo/" })], new Set(["/solo"]));
+  const actual = new Set(["/solo"]);
+  assert.equal(snapshot.entries[0].url, "/solo");
+  assert.throws(() => validateSnapshot(snapshot, new Set(["/moved"])), /fingerprint/);
+  const mutate = (diff) => ({ ...snapshot, entries: [{ ...snapshot.entries[0], ...diff }] });
+  assert.throws(() => validateSnapshot(mutate({ notes: "leak" }), actual), /entry/);
+  assert.throws(() => validateSnapshot(mutate({ url: undefined }), actual), /structural/);
+  assert.throws(() => validateSnapshot(mutate({ parent_id: "solo" }), actual), /cycle/);
+  assert.throws(() => validateSnapshot(mutate({ url: "//example.invalid" }), actual), /path/);
+});
