@@ -1,0 +1,20 @@
+const iconPaths = {
+  calendar: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 3v4m8-4v4M4 10h16m-12 4h2m4 0h2m-8 3h2",
+  bible: "M12 6C9.2 4 6.1 4 3 5v13c3.1-1 6.2-1 9 1 2.8-2 5.9-2 9-1V5c-3.1-1-6.2-1-9 1Zm0 0v13m-5-9 2 .5m-2 3 2 .5m6-3.5 2-.5m-2 4 2-.5",
+  blocks: "M8 4h8v7H8zM3 13h8v7H3zM13 13h8v7h-8zM10 4V2m4 2V2M5 13v-2m4 2v-2m6 2v-2m4 2v-2",
+  gamepad: "M8 7h8c1.9 0 3.5 1.3 4 3.1l1.4 5.4c.7 2.5-1.8 3.8-3.4 2.1L15.5 15h-7L6 17.6c-1.6 1.7-4.1.4-3.4-2.1L4 10.1A4.2 4.2 0 0 1 8 7Zm0 2.7v4m-2-2h4m5.6.5h.1m2.1-2h.1",
+  books: "M4 4h4v16H4zM8 5h4v15H8zM13.5 5.1l3.8-1 4.1 14.5-3.9 1.1zM5.4 8h1.2m2.8 1h1.2m5.6.2 1.4-.4M4 20h17",
+  crook: "M7.5 21.5c1-5 .5-9.5.5-14 0-6.5 10-6 10-.5 0 1.5-.75 2.75-2 3.5",
+  info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8h.01",
+  search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.1 15.1 20 20",
+  account: "M12 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM5 20v-1.5c0-2.6 3.1-4.5 7-4.5s7 1.9 7 4.5V20",
+} as const;
+
+export function NavigationIcon({ name }: { name: keyof typeof iconPaths }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.65}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d={iconPaths[name]} />
+    </svg>
+  );
+}
