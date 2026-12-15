@@ -1,10 +1,13 @@
 @import "./palette.css";
+@import "./typography.css";
 
 :root {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
   color: var(--color-text);
   background: var(--color-page);
-  line-height: 1.5;
+  line-height: var(--line-height-body);
 }
 
 body {
@@ -55,7 +58,8 @@ main {
 }
 
 .brand {
-  font-weight: 700;
+  font-family: var(--font-family-brand);
+  font-weight: var(--font-weight-brand);
 }
 
 nav ul {
@@ -73,7 +77,7 @@ nav a {
 }
 
 nav a[aria-current="page"] {
-  font-weight: 700;
+  font-weight: var(--font-weight-strong);
   text-decoration-thickness: 0.15em;
 }
 
@@ -83,8 +87,10 @@ main {
 
 h1 {
   margin-block: 0 0.75rem;
-  font-size: clamp(2rem, 5vw, 3rem);
-  line-height: 1.15;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--line-height-heading);
 }
 
 button {

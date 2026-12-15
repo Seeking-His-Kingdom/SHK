@@ -1,0 +1,29 @@
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/cinzel-600-latin.woff2") format("woff2");
+}
+
+:root {
+  --font-family-body: "Inter", system-ui, sans-serif;
+  --font-family-heading: var(--font-family-body);
+  --font-family-brand: "Cinzel", Georgia, serif;
+
+  --font-size-body: 1rem;
+  --font-size-heading: clamp(2rem, 5vw, 3rem);
+  --font-weight-regular: 400;
+  --font-weight-strong: 700;
+  --font-weight-brand: 600;
+  --line-height-body: 1.5;
+  --line-height-heading: 1.15;
+}
