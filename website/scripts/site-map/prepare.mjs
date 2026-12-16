@@ -1,14 +1,14 @@
 import console from "node:console";
 
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, readFile, realpath, rename, unlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, realpath, rename, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import process from "node:process";
 import { generate, masterSchemaDigest, readingMarker, renderReading } from "./master.mjs";
 import { encode, sha256, validateSnapshot } from "./model.mjs";
 import { actualRoutes } from "./routes.mjs";
+import { privateOutput, readPrivate, replacePrivate } from "./private-output.mjs";
 
 const repository = await realpath(fileURLToPath(new URL("../../../", import.meta.url)));
 const snapshotPath = fileURLToPath(new URL("../../app/shared/site-map/current.json", import.meta.url));
@@ -68,17 +68,12 @@ async function prepare() {
   if (configuredOutput !== undefined && !isAbsolute(configuredOutput)) {
     throw new Error("SHK_CURRENT_SITE_MAP must be an absolute private file path");
   }
-  const defaultDirectory = join(await realpath(tmpdir()), "shk-site-map-" + sha256(masterPath).slice(0, 16));
-  if (configuredOutput === undefined) await mkdir(defaultDirectory, { recursive: true });
-  const requestedOutput = configuredOutput ?? join(defaultDirectory, "SHK_CURRENT_SITE_MAP.md");
-  const output = join(await realpath(dirname(requestedOutput)), basename(requestedOutput));
-  if (!outside(output) || output === masterPath || output === schemaPath ||
-      (await lstat(output).catch((error) => {
-        if (error.code !== "ENOENT") throw error;
-      }))?.isSymbolicLink()) {
+  const output = await privateOutput(configuredOutput, sha256(masterPath).slice(0, 16));
+  const destination = join(await realpath(dirname(output)), basename(output));
+  if (!outside(destination) || destination === masterPath || destination === schemaPath) {
     throw new Error("The reading view must be a separate private file outside the checkout");
   }
-  const priorView = await readOptional(output);
+  const priorView = await readPrivate(output);
   if (priorView !== null && !priorView.startsWith(readingMarker + "\n")) {
     throw new Error("The reading view destination contains unrelated data");
   }
@@ -89,7 +84,7 @@ async function prepare() {
       sha256(await readFile(schemaPath)) !== masterSchemaDigest) {
     throw new Error("Private source changed during generation");
   }
-  await replaceIfChanged(output, view, priorView);
+  await replacePrivate(output, view, priorView);
   await replaceIfChanged(snapshotPath, snapshot, priorSnapshot);
   console.log("Site map: fresh Master and React routes validated. Private reading view and portable snapshot are ready.");
 }
