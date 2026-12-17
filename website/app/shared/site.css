@@ -35,7 +35,7 @@ a {
   position: absolute;
   inset-block-start: var(--space-2);
   inset-inline-start: var(--space-2);
-  z-index: 1;
+  z-index: 3;
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface-standard);
 }
@@ -230,11 +230,225 @@ button[aria-pressed="true"] {
   display: none;
 }
 
-/* Keep this in sync with the mobile layout query in useMobileHeaderVisibility.ts. */
+:root {
+  scroll-padding-block-start: calc(var(--site-header-clearance, 5.5rem) + var(--space-2));
+}
+
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  transition: transform 160ms ease-out;
+}
+
+.site-header[data-scroll-hidden]:not(:focus-within, :has(.mobile-menu[open])) {
+  transform: translateY(-100%);
+}
+
+.site-header:focus-within,
+.site-header:has(.mobile-menu[open]) {
+  transition: none;
+}
+
+/* The fixed rail uses only its compact width in the page layout. */
+.site-frame {
+  --site-map-width: 3.5rem;
+  --site-map-inset: env(safe-area-inset-left, 0px);
+  --site-map-clearance: calc(var(--site-map-width) + var(--site-map-inset));
+  --frame-content-width: calc(var(--content-max-inline-size) + 2 * var(--content-inline-gutter));
+}
+
+.site-frame__main {
+  inline-size: min(var(--frame-content-width), calc(100% - var(--site-map-clearance)));
+  margin-inline-start: max(var(--site-map-clearance), calc((100% - var(--frame-content-width)) / 2));
+}
+
+.site-map {
+  --site-map-top: var(--site-header-clearance, 5.5rem);
+  position: fixed;
+  z-index: 1;
+  inset-block-start: max(var(--site-map-top), env(safe-area-inset-top, 0px));
+  inset-inline-start: var(--site-map-inset);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: var(--site-map-width);
+  max-block-size: calc(100dvh - max(var(--site-map-top), env(safe-area-inset-top, 0px)) - env(safe-area-inset-bottom, 0px));
+  padding: var(--space-1);
+  border: var(--border-width) solid var(--color-control-outline);
+  border-inline-start: 0;
+  border-start-end-radius: var(--radius-panel);
+  border-end-end-radius: var(--radius-panel);
+  background: var(--color-header);
+  color: var(--color-text);
+  transition: inset-block-start 160ms ease-out;
+}
+
+.site-header[data-scroll-hidden]:not(:focus-within) ~ .site-map {
+  --site-map-top: 0px;
+}
+
+.site-map[data-expanded="true"] {
+  inline-size: max-content;
+  min-inline-size: var(--site-map-width);
+  max-inline-size: min(28rem, calc(100% - var(--site-map-inset) - env(safe-area-inset-right, 0px) - var(--space-2)));
+  box-shadow: 0 var(--space-2) var(--space-6) rgb(0 0 0 / 20%);
+}
+
+.site-map__scroll {
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.site-map__nodes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-map__row {
+  display: flex;
+  margin-block: var(--space-1);
+}
+
+.site-map__row[data-depth="1"] { padding-inline-start: var(--space-3); }
+.site-map__row[data-depth="2"] { padding-inline-start: var(--space-6); }
+.site-map__row[data-depth="3"] { padding-inline-start: calc(3 * var(--space-3)); }
+.site-map__row[data-depth="4"] { padding-inline-start: calc(4 * var(--space-3)); }
+
+.site-map button {
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-map__item,
+.site-map__toggle,
+.site-map__expander {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.site-map__toggle {
+  flex: none;
+  border-block-end: var(--border-width) solid var(--color-control-outline);
+}
+
+.site-map .site-map__toggle {
+  font-weight: var(--font-weight-strong);
+}
+
+.site-map__item {
+  flex: 1 1 auto;
+}
+
+.site-map__group .site-map__chevron {
+  margin-inline-start: auto;
+}
+
+.site-map__expander {
+  flex: 1 0 2.75rem;
+  justify-content: flex-end;
+  border-inline-start: var(--border-width) solid var(--color-control-outline);
+}
+
+.site-map__expander[hidden] {
+  display: none;
+}
+
+.site-map :is(a, button):hover {
+  background: var(--color-surface-group);
+}
+
+.site-map :is(a, button):focus-visible {
+  outline-offset: calc(-1 * var(--focus-outline-width));
+}
+
+.site-map__glyph,
+.site-map__chevron {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+.site-map svg {
+  inline-size: 1.3125rem;
+  block-size: 1.3125rem;
+}
+
+.site-map__label {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.site-map [aria-expanded="true"] .site-map__chevron {
+  transform: rotate(90deg);
+}
+
+.site-map__item[aria-current="page"],
+.site-map__row[data-ancestor] > .site-map__item {
+  box-shadow: inset 3px 0 currentColor;
+}
+
+.site-map__item[aria-current="page"] .site-map__glyph {
+  border: var(--border-width) solid var(--color-text-on-action);
+  border-radius: var(--radius-control);
+  background: var(--color-action);
+  color: var(--color-text-on-action);
+}
+
+.site-map__item[aria-current="page"] .site-map__label,
+.site-map__row[data-ancestor] > .site-map__item .site-map__label {
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+}
+
+.site-map[data-expanded="false"] :is(.site-map__item, .site-map__toggle) {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.site-map[data-expanded="false"] .site-map__chevron {
+  display: none;
+}
+
+.site-map[data-expanded="false"] .site-map__label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .site-map__item[aria-current="page"] .site-map__glyph,
+  .site-map__row[data-ancestor] > .site-map__item .site-map__glyph {
+    border: 2px solid LinkText;
+    border-radius: var(--radius-control);
+  }
+}
+
+/* Keep this in sync with the mobile layout query in useHeaderVisibility.ts. */
 @media (max-width: 62rem), (orientation: portrait) and (max-width: 80rem) {
   :root {
     --mobile-bottom-clearance: calc(var(--space-12) + 2 * var(--space-1) + var(--border-width) + env(safe-area-inset-bottom, 0px));
-    scroll-padding-block-start: calc(var(--mobile-header-clearance, 5rem) + var(--space-2));
+    scroll-padding-block-start: calc(var(--site-header-clearance, 5rem) + var(--space-2));
     scroll-padding-block-end: calc(var(--mobile-bottom-clearance) + var(--space-2));
   }
 
@@ -244,21 +458,7 @@ button[aria-pressed="true"] {
     z-index: 3;
   }
 
-  .site-header {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 2;
-    transition: transform 160ms ease-out;
-  }
-
-  .site-header[data-scroll-hidden]:not(:focus-within, :has(.mobile-menu[open])) {
-    transform: translateY(-100%);
-  }
-
-  .site-header:focus-within,
-  .site-header:has(.mobile-menu[open]) {
-    transition: none;
-  }
+  .site-map { display: none; }
 
   .site-header__inner {
     display: flex;
@@ -352,7 +552,7 @@ button[aria-pressed="true"] {
     inset-block-start: 100%;
     inset-inline-end: max(var(--content-inline-gutter), env(safe-area-inset-right, 0px));
     inline-size: min(12rem, 80%);
-    max-block-size: max(0px, calc(100svh - var(--mobile-header-clearance, 5rem) - var(--mobile-bottom-clearance)));
+    max-block-size: max(0px, calc(100svh - var(--site-header-clearance, 5rem) - var(--mobile-bottom-clearance)));
     overflow: auto;
     box-sizing: border-box;
     padding: var(--space-2);
@@ -382,6 +582,8 @@ button[aria-pressed="true"] {
   .site-frame__main {
     padding-inline: max(var(--content-inline-gutter), env(safe-area-inset-left, 0px))
       max(var(--content-inline-gutter), env(safe-area-inset-right, 0px));
+    inline-size: 100%;
+    margin-inline: auto;
     padding-block-end: calc(var(--space-10) + var(--mobile-bottom-clearance));
   }
 
@@ -435,7 +637,8 @@ button[aria-pressed="true"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-header {
+  .site-header,
+  .site-map {
     transition: none;
   }
 }

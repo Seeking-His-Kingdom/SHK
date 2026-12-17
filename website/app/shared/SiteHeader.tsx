@@ -2,13 +2,13 @@ import { useRef } from "react";
 import { Link, matchPath, useLocation } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
 import { desktopDestinations, menuDestinations } from "./navigation";
-import { useMobileHeaderVisibility } from "./useMobileHeaderVisibility";
+import { useHeaderVisibility } from "./useHeaderVisibility";
 
 export function SiteHeader() {
   const { pathname, key } = useLocation();
   const header = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDetailsElement>(null);
-  useMobileHeaderVisibility(header, menu, key);
+  useHeaderVisibility(header, menu, key);
 
   return (
     <header ref={header} className="site-header">

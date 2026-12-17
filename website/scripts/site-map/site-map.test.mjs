@@ -2,6 +2,7 @@ import "./private-output.test.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { test } from "node:test";
+import { findSiteMapTrail } from "../../app/shared/site-map/trail.ts";
 import { stringify } from "yaml";
 import { generate, renderReading } from "./master.mjs";
 import { encode, validateSnapshot } from "./model.mjs";
@@ -110,4 +111,30 @@ test("normalizes actual trailing slash and rejects portable shape, hierarchy and
   assert.throws(() => validateSnapshot(mutate({ url: undefined }), actual), /structural/);
   assert.throws(() => validateSnapshot(mutate({ parent_id: "solo" }), actual), /cycle/);
   assert.throws(() => validateSnapshot(mutate({ url: "//example.invalid" }), actual), /path/);
+});
+
+test("finds true current links and nested ancestors through the projected navigation", () => {
+  const entries = [
+    page("home", undefined, { url: "/" }),
+    group("group"),
+    page("hub", "group"),
+    page("nested", "hub", { url: "/hub/nested" }),
+    page("hidden", "hub", { navigation_visibility: "hidden" }),
+    group("empty"),
+  ];
+  const paths = new Set(["/", "/hub", "/hub/nested", "/hidden"]);
+  const { snapshot } = run(entries, paths);
+  const tree = projectNavigation(snapshot.entries);
+  assert.deepEqual(findSiteMapTrail(tree, "/"), ["home"]);
+  assert.deepEqual(findSiteMapTrail(tree, "/hub/"), ["group", "hub"]);
+  assert.deepEqual(findSiteMapTrail(tree, "/hub/nested/"), ["group", "hub", "nested"]);
+  assert.deepEqual(findSiteMapTrail(tree, "/hub/missing"), []);
+  assert.deepEqual(findSiteMapTrail(tree, "/hidden"), []);
+
+  const unhidden = entries.map((entry) => entry.id === "hidden" ?
+    { ...entry, navigation_visibility: "visible" } : entry);
+  const restored = projectNavigation(run(unhidden, paths).snapshot.entries);
+  assert.deepEqual(restored[1].children[0].children.map(({ id }) => id), ["nested", "hidden"]);
+  assert.deepEqual(findSiteMapTrail(restored, "/hidden/"), ["group", "hub", "hidden"]);
+  assert.deepEqual(projectNavigation(run([group("empty")], new Set()).snapshot.entries), []);
 });

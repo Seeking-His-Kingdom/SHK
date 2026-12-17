@@ -1,9 +1,9 @@
 import { useEffect, useRef, type RefObject } from "react";
 
 // Keep this in sync with the mobile layout query in site.css.
-const mobileLayout = "(max-width: 62rem), (orientation: portrait) and (max-width: 80rem)";
+export const mobileLayout = "(max-width: 62rem), (orientation: portrait) and (max-width: 80rem)";
 
-export function useMobileHeaderVisibility(
+export function useHeaderVisibility(
   headerRef: RefObject<HTMLElement | null>,
   menuRef: RefObject<HTMLDetailsElement | null>,
   locationKey: string,
@@ -68,7 +68,7 @@ export function useMobileHeaderVisibility(
 
     function onLayout() {
       const displaced = lastFocused instanceof HTMLElement && lastFocused !== document.body &&
-        lastFocused.closest(".site-header, .mobile-bottom-nav") &&
+        lastFocused.closest(".site-header, .mobile-bottom-nav, .site-map") &&
         lastFocused.getClientRects().length === 0 &&
         (document.activeElement === document.body || document.activeElement === lastFocused);
 
@@ -77,30 +77,28 @@ export function useMobileHeaderVisibility(
       reveal();
     }
 
-    function updateLayout() {
-      window.removeEventListener("scroll", onScroll);
-      if (mobile.matches) window.addEventListener("scroll", onScroll, { passive: true });
-      onLayout();
+    function measureHeader() {
+      document.documentElement.style.setProperty("--site-header-clearance", `${header!.offsetHeight}px`);
     }
 
-    const observer = new ResizeObserver(() => {
-      document.documentElement.style.setProperty("--mobile-header-clearance", `${header.offsetHeight}px`);
-    });
+    const observer = new ResizeObserver(measureHeader);
     observer.observe(header);
     if (previousLocation.current !== locationKey) {
       closeMenu(mobile.matches && menu.contains(document.activeElement));
       previousLocation.current = locationKey;
     }
-    updateLayout();
-    mobile.addEventListener("change", updateLayout);
+    measureHeader();
+    onLayout();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    mobile.addEventListener("change", onLayout);
     window.addEventListener("resize", onLayout);
     document.addEventListener("focusin", onFocus, true);
     document.addEventListener("keydown", onKey);
 
     return () => {
       observer.disconnect();
-      document.documentElement.style.removeProperty("--mobile-header-clearance");
-      mobile.removeEventListener("change", updateLayout);
+      document.documentElement.style.removeProperty("--site-header-clearance");
+      mobile.removeEventListener("change", onLayout);
       window.removeEventListener("resize", onLayout);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("focusin", onFocus, true);

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "generator_version": 1,
-  "source_sha256": "c163391ac6ae665480f30286594d24e0a1895ff5daff3cac45c2d8f057402e60",
+  "source_sha256": "f5924486c6fadafc195b1eeb3ca0340f86d07cb9317ad694d5273e098714716e",
   "route_sha256": "864a9934b11b8a39b549d53bd57281652f24057da5e415162c3fc8977f040469",
   "entries": [
     {
@@ -16,7 +16,7 @@
       "name": "Daily",
       "type": "page",
       "url": "/daily",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "hidden"
     },
     {
       "id": "bible",
