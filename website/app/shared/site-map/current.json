@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1.0",
   "generator_version": 1,
-  "source_sha256": "a40986f527cc3a24f9523e4b207e682cfe5d1919015e4a671094c2d7dd13b2cc",
-  "route_sha256": "c5c0383eaa6a1b9eb2636e0d8073563877d03ee60807f0145af28a83b7a82722",
+  "source_sha256": "e6d961846810bcd911324d917a8222ed292281468bee36f125c1b723a1f276c4",
+  "route_sha256": "54e863c04d1c055d47e57db63972ad5e7762bc10d84e67a919f2d78cac491536",
   "entries": [
     {
       "id": "home",
@@ -10,6 +10,27 @@
       "type": "page",
       "url": "/",
       "navigation_visibility": "visible"
+    },
+    {
+      "id": "find",
+      "name": "Find",
+      "type": "page",
+      "url": "/find",
+      "navigation_visibility": "hidden"
+    },
+    {
+      "id": "grow",
+      "name": "Grow",
+      "type": "page",
+      "url": "/grow",
+      "navigation_visibility": "hidden"
+    },
+    {
+      "id": "build",
+      "name": "Build",
+      "type": "page",
+      "url": "/build",
+      "navigation_visibility": "hidden"
     },
     {
       "id": "daily",
