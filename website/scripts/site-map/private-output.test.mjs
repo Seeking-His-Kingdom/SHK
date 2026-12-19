@@ -2,12 +2,33 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
-import { chmod, link, lstat, mkdtemp, open, rm, symlink, unlink } from "node:fs/promises";
+import { chmod, link, lstat, mkdtemp, open, realpath, rm, symlink, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import process from "node:process";
-import { test } from "node:test";
+import { after, before, test } from "node:test";
 import { privateOutput, readPrivate, replacePrivate, verifyPrivate } from "./private-output.mjs";
+
+if (process.platform === "linux" && process.env.WORKERS_CI === "1") {
+  let fixtureRoot;
+  const originalHome = process.env.HOME;
+  const originalTemp = process.env.TMPDIR;
+
+  before(async () => {
+    // Workers Builds can give HOME and TMPDIR shared ancestors. Keep synthetic fixtures under the system temp directory.
+    fixtureRoot = await mkdtemp(join(await realpath("/tmp"), "shk-site-map-ci-"));
+    process.env.HOME = fixtureRoot;
+    process.env.TMPDIR = fixtureRoot;
+  });
+
+  after(async () => {
+    if (originalHome === undefined) delete process.env.HOME;
+    else process.env.HOME = originalHome;
+    if (originalTemp === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = originalTemp;
+    if (fixtureRoot) await rm(fixtureRoot, { recursive: true, force: true });
+  });
+}
 
 test("restricts initial, temporary and replacement files in a reusable private directory", async () => {
   const suffix = "test-" + randomUUID();
