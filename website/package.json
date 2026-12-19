@@ -17,7 +17,11 @@
     "prebuild": "npm run sitemap:check",
     "sitemap:refresh": "node scripts/site-map/prepare.mjs --fresh",
     "sitemap:check": "node scripts/site-map/prepare.mjs",
-    "sitemap:test": "node --test scripts/site-map/site-map.test.mjs"
+    "sitemap:test": "node --test scripts/site-map/site-map.test.mjs",
+    "staging:preflight": "node scripts/staging-guard.mjs preflight",
+    "staging:guard": "node scripts/staging-guard.mjs check",
+    "staging:verify": "node scripts/staging-guard.mjs verify",
+    "staging:local": "node scripts/staging-guard.mjs --local"
   },
   "dependencies": {
     "react": "19.3.1",

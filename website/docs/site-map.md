@@ -13,9 +13,29 @@ The generated snapshot is app/shared/site-map/current.json. The pure getSiteNavi
 
 The checked-in snapshot includes public destination labels and the structure needed to organize them. Future route shapes that require family or dynamic URL resolution should extend the evidence contract before publishing such destinations. The snapshot does not control routing, authorization or indexing.
 
-## Deployment preflight
+## Source-side deployment preflight
 
 1. Verify the exact latest approved Drive Master and schema and explicitly run npm run sitemap:refresh.
 2. Compare the snapshot source digest with the Master SHA-256. Run npm run sitemap:check and review the route fingerprint, public labels, links, hierarchy and visibility.
 3. Run the synthetic tests, typecheck, lint and production build. Compare the public and Worker output boundary and check that private source, reading view and test data stay outside both.
 4. Review and commit the refreshed snapshot with its matching source revision. Use that exact approved revision for any separately authorized deployment. A portable build validates the supplied snapshot and cannot verify the latest Drive bytes.
+
+This complete fresh-source preflight is required before the first protected staging deployment, any change to the Master, routes or navigation visibility, and every separately authorized public deployment. Public deployment is not authorized by the staging configuration.
+
+## Protected staging only
+
+Once the owner has verified Cloudflare Access protection for **all traffic** to the dedicated `shk-react-staging` Worker and approved its first real deployment, routine authorized pushes to `react` can use portable CI. Do not provide the Master, private reading view, schema, private file paths or Drive credentials to CI. The committed, reviewed public-safe snapshot is the only Site Map input. A normal portable build verifies route consistency but does not assert Drive freshness.
+
+The Workers Builds configuration is for the staging Worker only: root `website`, branch `react`, preview builds off, `NODE_VERSION=24.22.3`, `SKIP_DEPENDENCY_INSTALL=1`, `SHK_DEPLOY_TARGET=staging`. The build command is:
+
+```sh
+npm ci && npm run staging:preflight && npm run sitemap:test && npm run typecheck && npm run lint && npm run build && npm run staging:guard
+```
+
+The deploy command rechecks the exact validated artifact before invoking the pinned CLI without auto-provisioning or a second build:
+
+```sh
+npm run staging:verify && npm exec -- cf deploy --prebuilt --no-provision
+```
+
+The guard requires the actual CI branch and checkout commit, the pinned Node/npm versions, fresh output, exact dedicated Worker/domain configuration, disabled alternate URLs and previews, and an allowlisted static/browser and Worker bundle boundary. It records the output digest and checks it again immediately before deploy. An unexpected artifact family fails closed; review it before updating the allowlist. Access itself is configured and verified by the owner in Cloudflare; passing local checks is not proof of hosted protection. To inspect a local staging build, set `SHK_DEPLOY_TARGET=staging`, run `npm run build`, then `npm run staging:local` on the local `react` checkout. This local check never creates a CI deployment attestation. Unset the target for normal local development.
