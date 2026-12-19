@@ -1,0 +1,31 @@
+name: SHK Site Map
+on:
+  push:
+    branches: [react]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux Site Map
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: |
+          test "$(node -v)" = v24.22.3
+          test "$(npm -v)" = 11.19.1
+          npm ci
+      - name: Run complete Site Map suite
+        run: npm run sitemap:test

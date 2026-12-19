@@ -2,49 +2,12 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
-import { chmod, link, lstat, mkdtemp, open, realpath, rm, symlink, unlink } from "node:fs/promises";
+import { chmod, link, lstat, mkdtemp, open, rm, symlink, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import process from "node:process";
-import { after, before, test } from "node:test";
-import { privateOutput, readPrivate, rejectRedirects, replacePrivate, verifyPrivate } from "./private-output.mjs";
-
-if (process.platform === "linux" && process.env.WORKERS_CI_BRANCH !== undefined) {
-  let fixtureRoot;
-  const originalHome = process.env.HOME;
-  const originalTemp = process.env.TMPDIR;
-
-  before(async () => {
-    // Use the same ancestor checks as private output before placing synthetic fixtures in a runner temp directory.
-    const rejected = [];
-    for (const candidate of ["/tmp", "/dev/shm", "/var/tmp"]) {
-      try {
-        const directory = await realpath(candidate);
-        await rejectRedirects(directory);
-        fixtureRoot = await mkdtemp(join(directory, "shk-site-map-ci-"));
-        await verifyPrivate(fixtureRoot, true);
-        process.env.HOME = fixtureRoot;
-        process.env.TMPDIR = fixtureRoot;
-        return;
-      } catch (error) {
-        if (fixtureRoot) {
-          await rm(fixtureRoot, { recursive: true, force: true });
-          fixtureRoot = undefined;
-        }
-        rejected.push(`${candidate}: ${error.code ?? error.message}`);
-      }
-    }
-    throw new Error(`No safe Workers Builds fixture directory (${rejected.join(", ")})`);
-  });
-
-  after(async () => {
-    if (originalHome === undefined) delete process.env.HOME;
-    else process.env.HOME = originalHome;
-    if (originalTemp === undefined) delete process.env.TMPDIR;
-    else process.env.TMPDIR = originalTemp;
-    if (fixtureRoot) await rm(fixtureRoot, { recursive: true, force: true });
-  });
-}
+import { test } from "node:test";
+import { privateOutput, readPrivate, replacePrivate, verifyPrivate } from "./private-output.mjs";
 
 test("restricts initial, temporary and replacement files in a reusable private directory", async () => {
   const suffix = "test-" + randomUUID();

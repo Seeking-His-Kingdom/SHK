@@ -32,6 +32,10 @@ The Workers Builds configuration is for the staging Worker only: root `website`,
 npm ci && npm run staging:preflight && npm run sitemap:test && npm run typecheck && npm run lint && npm run build && npm run staging:guard
 ```
 
+On each push to `react`, GitHub Actions runs the complete synthetic suite on Ubuntu, including both applicable private filesystem tests. Local runs also include the filesystem tests for the current platform. Workers Builds runs the portable checks because the hosted temporary directories fail the private-output ancestry checks. Neither provider receives private source files.
+
+Both staging guards query the public GitHub Actions API for the matching repository, workflow, push, branch and exact commit. The build must have a successful Linux job and test step. The deploy guard requires the same successful run and attempt recorded alongside the artifact digest. Missing results, API errors and timeouts block deployment. If GitHub is delayed, verify its result before retrying the Cloudflare build.
+
 The deploy command rechecks the exact validated artifact before invoking the pinned CLI without auto-provisioning or a second build:
 
 ```sh

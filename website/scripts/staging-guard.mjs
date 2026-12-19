@@ -7,6 +7,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { actualRoutes } from "./site-map/routes.mjs";
+import { requireLinux } from "./linux-proof.mjs";
 
 const website = fileURLToPath(new URL("../", import.meta.url));
 const cf = join(website, ".cloudflare");
@@ -135,6 +136,7 @@ async function main() {
   }
   if (!local) assert.deepEqual(await json(preflight), { commit, branch: "react", target: "staging" }, "Missing or mismatched fresh preflight");
   const identity = await artifactIdentity(commit);
+  if (!local) identity.linux = await requireLinux(commit);
   if (mode === "check") await writeFile(attestation, JSON.stringify(identity), { flag: "wx" });
   if (mode === "verify") assert.deepEqual(await json(attestation), identity, "Artifact changed after validation");
   console.log(JSON.stringify({ mode, ...identity, deploymentAuthorized: false }));
