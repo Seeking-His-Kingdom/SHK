@@ -7,18 +7,34 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import process from "node:process";
 import { after, before, test } from "node:test";
-import { privateOutput, readPrivate, replacePrivate, verifyPrivate } from "./private-output.mjs";
+import { privateOutput, readPrivate, rejectRedirects, replacePrivate, verifyPrivate } from "./private-output.mjs";
 
-if (process.platform === "linux" && process.env.WORKERS_CI === "1") {
+if (process.platform === "linux" && process.env.WORKERS_CI_BRANCH !== undefined) {
   let fixtureRoot;
   const originalHome = process.env.HOME;
   const originalTemp = process.env.TMPDIR;
 
   before(async () => {
-    // Workers Builds can give HOME and TMPDIR shared ancestors. Keep synthetic fixtures under the system temp directory.
-    fixtureRoot = await mkdtemp(join(await realpath("/tmp"), "shk-site-map-ci-"));
-    process.env.HOME = fixtureRoot;
-    process.env.TMPDIR = fixtureRoot;
+    // Use the same ancestor checks as private output before placing synthetic fixtures in a runner temp directory.
+    const rejected = [];
+    for (const candidate of ["/tmp", "/dev/shm", "/var/tmp"]) {
+      try {
+        const directory = await realpath(candidate);
+        await rejectRedirects(directory);
+        fixtureRoot = await mkdtemp(join(directory, "shk-site-map-ci-"));
+        await verifyPrivate(fixtureRoot, true);
+        process.env.HOME = fixtureRoot;
+        process.env.TMPDIR = fixtureRoot;
+        return;
+      } catch (error) {
+        if (fixtureRoot) {
+          await rm(fixtureRoot, { recursive: true, force: true });
+          fixtureRoot = undefined;
+        }
+        rejected.push(`${candidate}: ${error.code ?? error.message}`);
+      }
+    }
+    throw new Error(`No safe Workers Builds fixture directory (${rejected.join(", ")})`);
   });
 
   after(async () => {
