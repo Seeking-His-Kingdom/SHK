@@ -17,6 +17,7 @@ export function useHeaderVisibility(
     if (!header || !menu || !summary) return;
 
     const mobile = window.matchMedia(mobileLayout);
+    let layoutWidth = window.innerWidth;
     let lastY = Math.max(0, window.scrollY);
     let travel = 0;
     let lastFocused = document.activeElement;
@@ -79,6 +80,13 @@ export function useHeaderVisibility(
       }
     }
 
+    function onResize() {
+      // Retracting browser controls can resize the viewport mid-scroll.
+      if (window.innerWidth === layoutWidth) return;
+      layoutWidth = window.innerWidth;
+      onLayout();
+    }
+
     function onLayout() {
       const displaced = lastFocused instanceof HTMLElement && lastFocused !== document.body &&
         lastFocused.closest(".site-header, .mobile-bottom-nav, .site-map") &&
@@ -104,7 +112,7 @@ export function useHeaderVisibility(
     onLayout();
     window.addEventListener("scroll", onScroll, { passive: true });
     mobile.addEventListener("change", onLayout);
-    window.addEventListener("resize", onLayout);
+    window.addEventListener("resize", onResize);
     document.addEventListener("focusin", onFocus, true);
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
@@ -113,7 +121,7 @@ export function useHeaderVisibility(
       observer.disconnect();
       document.documentElement.style.removeProperty("--site-header-clearance");
       mobile.removeEventListener("change", onLayout);
-      window.removeEventListener("resize", onLayout);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("focusin", onFocus, true);
       document.removeEventListener("click", onClick);

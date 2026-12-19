@@ -228,8 +228,10 @@ button[aria-pressed="true"] {
 .home::before {
   content: "";
   position: fixed;
-  /* Frame the fade against the full viewport, behind the mobile bar. */
-  inset: -12px -12px -10% calc(-2.46% - 12px);
+  /* Keep the crop stable as browser toolbars slide away. Include the
+     top blur margin and the same 10% overscan below the full viewport. */
+  inset: -12px -12px auto calc(-2.46% - 12px);
+  block-size: calc(110lvh + 12px);
   z-index: -1;
   pointer-events: none;
   /* The extra width on the left centers the crown even on wide screens. */
