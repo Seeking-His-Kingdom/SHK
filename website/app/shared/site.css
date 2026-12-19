@@ -317,7 +317,7 @@ button[aria-pressed="true"] {
 .site-map__row[data-depth="3"] { padding-inline-start: calc(3 * var(--space-3)); }
 .site-map__row[data-depth="4"] { padding-inline-start: calc(4 * var(--space-3)); }
 
-.site-map button {
+:is(.site-map, .mobile-menu__links) button {
   appearance: none;
   font: inherit;
   cursor: pointer;
@@ -368,11 +368,11 @@ button[aria-pressed="true"] {
   display: none;
 }
 
-.site-map :is(a, button):hover {
+:is(.site-map, .mobile-menu__links) :is(a, button):hover {
   background: var(--color-surface-group);
 }
 
-.site-map :is(a, button):focus-visible {
+:is(.site-map, .mobile-menu__links) :is(a, button):focus-visible {
   outline-offset: calc(-1 * var(--focus-outline-width));
 }
 
@@ -386,7 +386,7 @@ button[aria-pressed="true"] {
   block-size: 1.75rem;
 }
 
-.site-map svg {
+:is(.site-map, .mobile-menu__links) svg {
   inline-size: 1.3125rem;
   block-size: 1.3125rem;
 }
@@ -396,7 +396,7 @@ button[aria-pressed="true"] {
   line-height: 1.25;
 }
 
-.site-map [aria-expanded="true"] .site-map__chevron {
+:is(.site-map, .mobile-menu__links) [aria-expanded="true"] .site-map__chevron {
   transform: rotate(90deg);
 }
 
@@ -447,6 +447,7 @@ button[aria-pressed="true"] {
 /* Keep this in sync with the mobile layout query in useHeaderVisibility.ts. */
 @media (max-width: 62rem), (orientation: portrait) and (max-width: 80rem) {
   :root {
+    scrollbar-gutter: stable;
     --mobile-bottom-clearance: calc(var(--space-12) + 2 * var(--space-1) + var(--border-width) + env(safe-area-inset-bottom, 0px));
     scroll-padding-block-start: calc(var(--site-header-clearance, 5rem) + var(--space-2));
     scroll-padding-block-end: calc(var(--mobile-bottom-clearance) + var(--space-2));
@@ -547,36 +548,50 @@ button[aria-pressed="true"] {
     display: grid;
   }
 
+  :root:has(.mobile-menu[open]) {
+    overflow: hidden;
+  }
+
+  .mobile-menu__backdrop,
   .mobile-menu__links {
     position: absolute;
     inset-block-start: 100%;
-    inset-inline-end: max(var(--content-inline-gutter), env(safe-area-inset-right, 0px));
-    inline-size: min(12rem, 80%);
-    max-block-size: max(0px, calc(100svh - var(--site-header-clearance, 5rem) - var(--mobile-bottom-clearance)));
+    inset-inline: 0;
+    --menu-space: max(0px, calc(100dvh - var(--site-header-clearance, 5rem) - var(--mobile-bottom-clearance)));
+  }
+
+  .mobile-menu__backdrop {
+    block-size: var(--menu-space);
+    background: rgb(0 0 0 / 32%);
+    touch-action: pinch-zoom;
+  }
+
+  .mobile-menu__links {
+    inset-inline: max(var(--space-2), env(safe-area-inset-left, 0px))
+      max(var(--space-2), env(safe-area-inset-right, 0px));
+    max-block-size: var(--menu-space);
     overflow: auto;
+    overscroll-behavior: contain;
     box-sizing: border-box;
     padding: var(--space-2);
     border: var(--border-width) solid var(--color-control-outline);
     border-radius: var(--radius-panel);
     background: var(--color-surface-standard);
+    box-shadow: 0 var(--space-2) var(--space-6) rgb(0 0 0 / 20%);
   }
 
-  .mobile-menu__links a {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    box-sizing: border-box;
-    min-block-size: var(--space-12);
-    padding-inline: var(--space-2);
-    color: var(--color-text);
-  }
-
-  .mobile-menu__links svg {
-    flex: none;
-  }
-
-  .mobile-menu__links a[aria-current="page"] {
+  #mobile-map-title {
+    padding: var(--space-2) var(--space-3);
+    border-block-end: var(--border-width) solid var(--color-separator);
     font-weight: var(--font-weight-strong);
+  }
+
+  .mobile-menu__links .site-map__item {
+    gap: var(--space-3);
+  }
+
+  .mobile-menu__links .site-map__expander {
+    flex-grow: 0;
   }
 
   .site-frame__main {
@@ -589,7 +604,7 @@ button[aria-pressed="true"] {
 
   .mobile-bottom-nav {
     position: fixed;
-    z-index: 1;
+    z-index: 2;
     inset: auto 0 0;
     padding-block: var(--space-1) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
     padding-inline: max(var(--space-2), env(safe-area-inset-left, 0px))

@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import { Link, matchPath, useLocation } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
-import { desktopDestinations, menuDestinations } from "./navigation";
+import { desktopDestinations } from "./navigation";
+import { MobileSiteMap } from "./MobileSiteMap";
 import { useHeaderVisibility } from "./useHeaderVisibility";
 
 export function SiteHeader() {
@@ -46,20 +47,7 @@ export function SiteHeader() {
           </div>
           <span id="header-utility-status">Unavailable</span>
         </div>
-        <details ref={menu} className="mobile-menu" suppressHydrationWarning>
-          <summary>
-            <span className="mobile-menu__open"><NavigationIcon name="menu" />Menu</span>
-            <span className="mobile-menu__close"><NavigationIcon name="close" />Close</span>
-          </summary>
-          <nav className="mobile-menu__links" aria-label="More destinations">
-            {menuDestinations.map(({ path, label, icon }) => (
-              <Link key={path} to={path} aria-current={matchPath(path, pathname) ? "page" : undefined}>
-                <NavigationIcon name={icon} />
-                <span>{label}</span>
-              </Link>
-            ))}
-          </nav>
-        </details>
+        <MobileSiteMap ref={menu} />
       </div>
     </header>
   );

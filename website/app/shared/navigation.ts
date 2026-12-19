@@ -16,6 +16,3 @@ export const bottomDestinations: typeof desktopDestinations = [
   destinations.bible,
   destinations.testimony,
 ];
-export const menuDestinations = desktopDestinations.filter(
-  (destination) => !bottomDestinations.includes(destination),
-);

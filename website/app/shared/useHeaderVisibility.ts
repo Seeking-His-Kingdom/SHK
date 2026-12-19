@@ -56,7 +56,20 @@ export function useHeaderVisibility(
     function onFocus(event: FocusEvent) {
       if (!(event.target instanceof Element)) return;
       lastFocused = event.target;
+      if (!menu!.contains(event.target)) closeMenu(false);
       if (header!.contains(event.target)) reveal();
+    }
+
+    function onClick(event: MouseEvent) {
+      const target = event.target;
+      if (!menu!.open || !(target instanceof Element) || summary!.contains(target)) return;
+      if (target.closest(".mobile-menu__links")) {
+        if (!target.closest("a")) return;
+        closeMenu(false);
+        document.getElementById("main-content")?.focus({ preventScroll: true });
+        return;
+      }
+      closeMenu(menu!.contains(target) || document.activeElement === document.body);
     }
 
     function onKey(event: KeyboardEvent) {
@@ -93,6 +106,7 @@ export function useHeaderVisibility(
     mobile.addEventListener("change", onLayout);
     window.addEventListener("resize", onLayout);
     document.addEventListener("focusin", onFocus, true);
+    document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
 
     return () => {
@@ -102,6 +116,7 @@ export function useHeaderVisibility(
       window.removeEventListener("resize", onLayout);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("focusin", onFocus, true);
+      document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
     };
   }, [headerRef, menuRef, locationKey]);

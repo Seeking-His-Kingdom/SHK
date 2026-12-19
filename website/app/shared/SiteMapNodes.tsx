@@ -7,8 +7,8 @@ import type { NavigationNode } from "./site-map/projection";
 type TreeState = {
   expanded: boolean;
   trail: readonly string[];
-  branches: ReadonlyMap<string, boolean>;
-  toggleBranch: (id: string, open: boolean) => void;
+  isOpen: (id: string, ancestor: boolean) => boolean;
+  toggleBranch: (id: string, open: boolean, depth: number) => void;
 };
 
 export function SiteMapNodes({ nodes, state, depth = 0 }: {
@@ -28,7 +28,7 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
   const hasChildren = node.children.length > 0;
   const current = state.trail.at(-1) === node.id;
   const ancestor = !current && state.trail.includes(node.id);
-  const open = state.expanded && (state.branches.get(node.id) ?? ancestor);
+  const open = state.expanded && state.isOpen(node.id, ancestor);
   const icon = desktopDestinations.find(({ path }) => path === node.url)?.icon ??
     (node.url === "/" ? "home" : node.url ? "page" : "group");
   const title = (
@@ -45,7 +45,7 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
       aria-label={(open ? "Collapse " : "Expand ") + node.name}
       aria-expanded={open}
       aria-controls={branchId}
-      onClick={() => state.toggleBranch(node.id, !open)}
+      onClick={() => state.toggleBranch(node.id, !open, depth)}
     >
       {!node.url && title}
       <span className="site-map__chevron"><NavigationIcon name="chevron" /></span>

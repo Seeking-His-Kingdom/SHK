@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { test } from "node:test";
-import { findSiteMapTrail } from "../../app/shared/site-map/trail.ts";
+import { findSiteMapTrail, toggleSiteMapPath } from "../../app/shared/site-map/trail.ts";
 import { stringify } from "yaml";
 import { generate, renderReading } from "./master.mjs";
 import { encode, validateSnapshot } from "./model.mjs";
@@ -136,4 +136,19 @@ test("finds true current links and nested ancestors through the projected naviga
   assert.deepEqual(restored[1].children[0].children.map(({ id }) => id), ["nested", "hidden"]);
   assert.deepEqual(findSiteMapTrail(restored, "/hidden/"), ["group", "hub", "hidden"]);
   assert.deepEqual(projectNavigation(run([group("empty")], new Set()).snapshot.entries), []);
+});
+
+test("mobile expansion keeps common ancestors and drops displaced subtrees", () => {
+  const tree = projectNavigation([
+    group("root"), page("hub", "root"), page("child", "hub"), page("leaf", "child"),
+    page("sibling", "root"), page("other", "sibling"), group("second"), page("last", "second"),
+  ]);
+  const initial = findSiteMapTrail(tree, "/leaf").slice(0, -1);
+  assert.deepEqual(initial, ["root", "hub", "child"]);
+  const switched = toggleSiteMapPath(initial, "sibling", true, 1);
+  assert.deepEqual(switched, ["root", "sibling"]);
+  assert.deepEqual(toggleSiteMapPath(switched, "hub", true, 1), ["root", "hub"]);
+  assert.deepEqual(toggleSiteMapPath(initial, "hub", false, 1), ["root"]);
+  assert.deepEqual(toggleSiteMapPath(initial, "second", true, 0), ["second"]);
+  assert.deepEqual(toggleSiteMapPath(initial, "root", false, 0), []);
 });

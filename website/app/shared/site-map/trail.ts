@@ -9,3 +9,9 @@ export function findSiteMapTrail(nodes: readonly NavigationNode[], pathname: str
   }
   return [];
 }
+
+// Only visible nodes can be toggled, so the prefix is always their ancestry.
+export function toggleSiteMapPath(path: readonly string[], id: string, open: boolean, depth: number) {
+  const ancestors = path.slice(0, depth);
+  return open ? [...ancestors, id] : ancestors;
+}

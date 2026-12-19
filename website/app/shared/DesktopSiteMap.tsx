@@ -104,7 +104,7 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
         <SiteMapNodes nodes={nodes} state={{
           expanded,
           trail: findSiteMapTrail(nodes, pathname),
-          branches: resetBranches ? noOverrides : branchState.overrides,
+          isOpen: (id, ancestor) => resetBranches ? ancestor : branchState.overrides.get(id) ?? ancestor,
           toggleBranch,
         }} />
       </div>
