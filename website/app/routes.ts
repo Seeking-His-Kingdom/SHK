@@ -9,4 +9,6 @@ export default [
   route("literature", "routes/literature.tsx"),
   route("testimony-wall", "routes/testimony-wall.tsx"),
   route("about", "routes/about.tsx"),
+  route("help/start-here", "routes/start-here.tsx"),
+  route("about/involvement", "routes/involvement.tsx"),
 ] satisfies RouteConfig;
