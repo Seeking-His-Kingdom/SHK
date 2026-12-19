@@ -444,6 +444,87 @@ button[aria-pressed="true"] {
   }
 }
 
+.site-footer {
+  padding-block: var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  padding-inline: max(var(--site-map-clearance), var(--content-inline-gutter), env(safe-area-inset-left, 0px))
+    max(var(--site-map-clearance), var(--content-inline-gutter), env(safe-area-inset-right, 0px));
+  border-block-start: var(--border-width) solid var(--color-separator);
+  background: var(--color-header);
+  color: var(--color-text-muted);
+  text-align: center;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+.site-footer blockquote {
+  margin: 0 auto var(--space-4);
+  max-inline-size: 44ch;
+  color: var(--color-text);
+  font: italic 1.25rem/1.45 Georgia, serif;
+  text-wrap: balance;
+}
+
+.site-footer cite {
+  display: block;
+  margin-block-start: var(--space-2);
+  color: var(--color-accent);
+  font: 600 0.875rem/1.5 var(--font-family-body);
+}
+
+.site-footer p {
+  margin: var(--space-1) auto;
+  max-inline-size: 64ch;
+}
+
+.site-footer__links,
+.site-footer__socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-4);
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-1);
+  font-weight: 600;
+}
+
+@media (max-width: 34rem) {
+  .site-footer__socials {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-inline-size: 19rem;
+    margin-inline: auto;
+  }
+
+  .site-footer__socials a {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
+
+.site-footer__socials a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.site-footer small {
+  display: block;
+  margin-block-start: var(--space-1);
+  font-size: 0.8125rem;
+}
+
 /* Keep this in sync with the mobile layout query in useHeaderVisibility.ts. */
 @media (max-width: 62rem), (orientation: portrait) and (max-width: 80rem) {
   :root {
@@ -599,7 +680,11 @@ button[aria-pressed="true"] {
       max(var(--content-inline-gutter), env(safe-area-inset-right, 0px));
     inline-size: 100%;
     margin-inline: auto;
-    padding-block-end: calc(var(--space-10) + var(--mobile-bottom-clearance));
+  }
+
+  .site-footer {
+    --site-map-clearance: 0px;
+    padding-block-end: calc(var(--space-4) + var(--mobile-bottom-clearance));
   }
 
   .mobile-bottom-nav {

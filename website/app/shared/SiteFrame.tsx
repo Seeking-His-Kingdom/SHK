@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { MobileBottomNavigation } from "./MobileBottomNavigation";
 import { DesktopSiteMap } from "./DesktopSiteMap";
+import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
 export function SiteFrame({ children }: { children: ReactNode }) {
@@ -10,6 +11,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <SiteHeader />
       <DesktopSiteMap />
       <main className="site-frame__main" id="main-content" tabIndex={-1}>{children}</main>
+      <SiteFooter />
       <MobileBottomNavigation />
     </div>
   );
