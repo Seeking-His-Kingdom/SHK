@@ -30,7 +30,7 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
   const ancestor = !current && state.trail.includes(node.id);
   const open = state.expanded && state.isOpen(node.id, ancestor);
   const icon = desktopDestinations.find(({ path }) => path === node.url)?.icon ??
-    (node.url === "/" ? "home" : node.url ? "page" : "group");
+    (node.url === "/" ? "home" : node.url === "/about/involvement" ? "people" : node.url ? "page" : "group");
   const title = (
     <>
       <span className="site-map__glyph"><NavigationIcon name={icon} /></span>
