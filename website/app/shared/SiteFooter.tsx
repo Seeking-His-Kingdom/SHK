@@ -29,6 +29,11 @@ const socials = [
     url: "https://www.facebook.com/groups/seekinghiskingdom",
     icon: <path d="M14 23V13h3.4l.6-4h-4V6.6C14 5.4 14.6 5 16 5h2V1.4C17 1.2 16 1 14.6 1 11 1 9.5 3.2 9.5 6.5V9H6v4h3.5v10z" />,
   },
+  {
+    label: "TikTok",
+    url: "https://www.tiktok.com/@Seeking.His.Kingdom",
+    icon: <path d="M13 2h4a6 6 0 0 0 6 6v4a10 10 0 0 1-6-2v6a7 7 0 1 1-7-7h1v4.2a3 3 0 1 0 2 2.8z" />,
+  },
 ];
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -74,10 +79,8 @@ export function SiteFooter() {
         <span>and all these things shall be added unto you.&rdquo;</span>
         <cite>Luke 12:31 (KJV)</cite>
       </blockquote>
-      <p><strong>Work in progress:</strong> SHK is a free and non-commercial collection of study tools and resources.</p>
       <div className="site-footer__links">
         <NavLink to={destinations.about.path}>{destinations.about.label}</NavLink>
-        <NavLink to="/community/social-media">All Social Media</NavLink>
         <ExternalLink href={feedbackFormUrl}>Feedback</ExternalLink>
         <NavLink to="/about/legal">AI Disclaimer</NavLink>
       </div>

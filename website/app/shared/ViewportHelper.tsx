@@ -83,7 +83,7 @@ function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
     const panel = box.current;
     if (!panel) return;
     const footer = document.querySelector(".site-footer");
-    const links = Array.from(document.querySelectorAll(".site-footer a"));
+    const controls = Array.from(document.querySelectorAll(".site-footer :is(a, button)"));
     const header = document.querySelector(".site-header");
     function checkOverlap() {
       if (!panel) return;
@@ -91,12 +91,14 @@ function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
       if (!bounds.height) return;
       // Test the original bottom-right position, not the adjusted position.
       const bottom = bounds.bottom - parseFloat(panel.style.getPropertyValue("--lift") || "0");
-      const relevant = links.map((link) => link.getBoundingClientRect())
+      const relevant = controls.map((control) => control.getBoundingClientRect())
         .filter((rect) => rect.right > bounds.left && rect.left < bounds.right);
       const collision = relevant.some((rect) =>
         rect.bottom > bottom - bounds.height && rect.top < bottom);
-      const top = Math.min(...relevant.map((rect) => rect.top));
       const clearance = header?.getBoundingClientRect().height ?? 0;
+      const footerTop = footer?.getBoundingClientRect().top ?? 0;
+      const top = footerTop > bounds.height + clearance + 12
+        ? footerTop : Math.min(...relevant.map((rect) => rect.top));
       const lift = collision && top > bounds.height + clearance + 12
         ? Math.ceil(bottom - top + 8) : 0;
       panel.style.setProperty("--lift", -lift + "px");
