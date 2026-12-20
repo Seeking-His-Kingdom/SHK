@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
+import { destinations, feedbackFormUrl } from "./navigation";
 import { mobileLayout } from "./useHeaderVisibility";
 import { DevelopmentNotes, type NotesRequest } from "./DevelopmentNotes";
 import { ReviewerRoadmap } from "./ReviewerRoadmap";
@@ -125,7 +127,7 @@ function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
   const { width, height, range, layout } = viewport;
   const ratio = (width / height).toFixed(3);
   const label = range === "In range" ? "In" : range === "Narrower" ? "Narrow" : "Wide";
-  const details = `Dev Tools, ${width} × ${height}, ${ratio}, ${range}, ${layout}`;
+  const details = `Quick Access, ${width} × ${height}, ${ratio}, ${range}, ${layout}`;
   return (
     <div
       className="viewport-helper"
@@ -155,7 +157,7 @@ function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
         <span className="viewport-range">{expanded ? "Close" : label}</span>
       </button>
       <div id="viewport-details" hidden={!expanded}>
-        <strong>Dev Tools</strong>
+        <strong>Quick Access</strong>
         <ThemePicker />
         <dl>
           <dt>SHK layout</dt><dd>{layout}</dd>
@@ -164,6 +166,13 @@ function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
           <dt>Phone range</dt><dd>0.429–0.563</dd>
         </dl>
         <div className="viewport-note-actions">
+          <Link to={destinations.help.path} onClick={() => setExpanded(false)}>
+            {destinations.help.label}
+          </Link>
+          <a href={feedbackFormUrl} target="_blank" rel="noopener noreferrer"
+            aria-label="Feedback (opens in a new tab)">
+            Feedback <span aria-hidden="true">↗</span>
+          </a>
           <button type="button" onClick={(event) => onNotes({
             trigger: event.currentTarget,
             context: { path: window.location.pathname, width, height, layout },

@@ -31,7 +31,7 @@
   pointer-events: none;
 }
 
-.viewport-helper button {
+.viewport-helper :is(button, a) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,7 +50,7 @@
 
 .viewport-helper button span { max-inline-size: 100%; }
 
-.viewport-helper button:is(:hover, :focus-visible) {
+.viewport-helper :is(button, a):is(:hover, :focus-visible) {
   background: #302e28;
   outline-offset: -4px;
   outline-color: #ffda73;
@@ -131,10 +131,16 @@
 }
 #viewport-details dt { color: #cfcdc6; font-weight: 400; }
 #viewport-details dd { text-align: end; margin: 0; }
-#viewport-details button {
+#viewport-details :is(button, a) {
   border: 1px solid #716344;
   border-radius: 0.5rem;
   width: 100%;
+}
+
+#viewport-details a {
+  box-sizing: border-box;
+  text-decoration: none;
+  gap: 0.25rem;
 }
 
 #viewport-details button[aria-haspopup="dialog"] { grid-column: 1 / -1; }

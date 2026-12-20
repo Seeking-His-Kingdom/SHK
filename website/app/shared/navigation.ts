@@ -1,6 +1,8 @@
 import { currentSiteMap } from "./site-map/current";
 import { requireDestinationUrl, type NavigationNode } from "./site-map/projection";
 
+export const feedbackFormUrl = "https://forms.gle/UBscseB8BNC2V3W4A";
+
 function destination<Icon extends string>(id: string, label: string, icon: Icon) {
   return { id, path: requireDestinationUrl(currentSiteMap, id), label, icon };
 }
@@ -12,6 +14,7 @@ export const destinations = {
   games: destination("games", "Games", "gamepad"),
   testimony: destination("testimony-wall", "Testimony", "crook"),
   about: destination("about", "About", "info"),
+  help: destination("help", "Help", "question"),
 } as const;
 
 const allDestinations = Object.values(destinations);
@@ -28,7 +31,6 @@ export function destinationIcon(node: NavigationNode) {
   switch (node.id) {
     case "home": return "home";
     case "literature": return "books";
-    case "help": return "question";
     case "start-here": return "compass";
     case "christian-basics": return "bible";
     case "salvation": return "cross";

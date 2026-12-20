@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { NavLink } from "react-router";
-import { destinations } from "./navigation";
+import { destinations, feedbackFormUrl } from "./navigation";
 
 const socials = [
   {
@@ -78,7 +78,7 @@ export function SiteFooter() {
       <div className="site-footer__links">
         <NavLink to={destinations.about.path}>{destinations.about.label}</NavLink>
         <NavLink to="/community/social-media">All Social Media</NavLink>
-        <ExternalLink href="https://forms.gle/UBscseB8BNC2V3W4A">Feedback</ExternalLink>
+        <ExternalLink href={feedbackFormUrl}>Feedback</ExternalLink>
         <NavLink to="/about/legal">AI Disclaimer</NavLink>
       </div>
       <div className="site-footer__socials" data-icons-only="">
