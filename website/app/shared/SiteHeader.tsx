@@ -16,7 +16,7 @@ export function SiteHeader() {
     <header ref={header} className="site-header">
       <div className="site-header__inner">
         <Link className="brand" to="/" aria-current={matchPath("/", pathname) ? "page" : undefined}>
-          <img src="/branding/shk-cross.webp" width={48} height={48} alt="" />
+          <span className="cross-icon" aria-hidden="true" />
           <span className="brand__full">Seeking His Kingdom</span>
           <span className="brand__short">
             <CompactWordmark />

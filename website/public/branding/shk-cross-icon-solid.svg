@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" role="img" aria-label="Solid merged cross and crown">
+<g fill="none" stroke="#f5ce35" stroke-linecap="butt" stroke-linejoin="miter">
+<path d="M50 3V114M5 43H95" stroke-width="2.8"/>
+<path d="M44 13V35L42 37H16M56 13V35L58 37H84M16 49H42L44 51V102M84 49H58L56 51V102" stroke-width="1.05"/>
+<circle cx="50" cy="43" r="22" stroke-width="2.8"/>
+</g>
+<path fill="#f5ce35" d="M29.52 36.13L26.10 27.48L31.98 31.10ZM37.17 25.62L39.32 16.58L42.07 22.91ZM61.94 25.00L71.18 23.93L66.17 28.67ZM71.60 43.21L77.53 50.38L70.82 48.75ZM65.65 57.89L65.10 67.17L61.30 61.41ZM42.42 63.22L33.65 66.35L37.47 60.60ZM30.66 52.62L22.12 48.93L28.84 47.32Z"/>
+</svg>
