@@ -3,6 +3,9 @@ import { MobileBottomNavigation } from "./MobileBottomNavigation";
 import { DesktopSiteMap } from "./DesktopSiteMap";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
+import { ViewportHelper } from "./ViewportHelper";
+
+declare const __SHK_STAGING__: boolean;
 
 export function SiteFrame({ children }: { children: ReactNode }) {
   return (
@@ -13,6 +16,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <main className="site-frame__main" id="main-content" tabIndex={-1}>{children}</main>
       <SiteFooter />
       <MobileBottomNavigation />
+      {(import.meta.env.DEV || __SHK_STAGING__) && <ViewportHelper />}
     </div>
   );
 }

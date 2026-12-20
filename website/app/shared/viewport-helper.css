@@ -1,0 +1,106 @@
+.viewport-helper {
+  --edge: max(0.625rem, env(safe-area-inset-right, 0px));
+  --bottom: calc(0.625rem + var(--mobile-bottom-clearance, env(safe-area-inset-bottom, 0px)));
+  position: fixed;
+  z-index: 1;
+  right: var(--edge);
+  transform: translateY(var(--lift, 0px));
+  bottom: var(--bottom);
+  max-inline-size: calc(100% - var(--edge) - max(0.625rem, env(safe-area-inset-left, 0px)));
+  max-block-size: max(0px, 100dvh - var(--bottom) - var(--site-header-clearance, 5rem) - 0.5rem);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #716344;
+  border-radius: 0.875rem;
+  background: #191917;
+  color: #faf9f5;
+  box-shadow: 0 3px 14px #0004;
+  font: 600 0.8125rem/1.4 var(--font-family-body);
+  font-variant-numeric: tabular-nums;
+}
+
+:root:has(.mobile-menu[open]) .viewport-helper {
+  display: none;
+}
+
+.viewport-helper[data-yield]:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.viewport-helper button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.625rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+  flex: none;
+  overflow-wrap: anywhere;
+}
+
+.viewport-helper button span { max-inline-size: 100%; }
+
+.viewport-helper button:is(:hover, :focus-visible) {
+  background: #302e28;
+  outline-offset: -4px;
+  outline-color: #ffda73;
+}
+
+.viewport-helper:has([aria-expanded="false"]) {
+  border: none;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.viewport-helper > button {
+  color: #ffca70;
+}
+
+.viewport-helper > button[data-match="true"] { color: #81e6ae; }
+
+.viewport-helper > button[aria-expanded="false"] {
+  box-sizing: border-box;
+  inline-size: max(44px, 3.125rem);
+  aspect-ratio: 1;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  padding: 0;
+  gap: 0.125rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+
+.viewport-range { font-size: 0.6875rem; }
+
+#viewport-details {
+  order: -1;
+  padding: 1rem;
+  border-block-end: 1px solid #48463f;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  flex: none;
+}
+
+#viewport-details strong { color: #ffda73; }
+#viewport-details dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.375rem;
+}
+#viewport-details dt { color: #cfcdc6; font-weight: 400; }
+#viewport-details dd { text-align: end; margin: 0; }
+#viewport-details button {
+  border: 1px solid #716344;
+  border-radius: 0.5rem;
+  width: 100%;
+}

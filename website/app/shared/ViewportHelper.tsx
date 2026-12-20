@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from "react";
+import { mobileLayout } from "./useHeaderVisibility";
+import styles from "./viewport-helper.css?inline";
+
+function measure() {
+  const { innerWidth: width, innerHeight: height } = window;
+  if (width <= 0 || height <= 0) return null;
+  // Compare the reference shapes exactly. Round only the displayed ratio.
+  const range = width * 800 < height * 343 ? "Narrower"
+    : width * 800 > height * 450 ? "Wider" : "In range";
+  const layout = window.matchMedia(mobileLayout).matches ? "Mobile" : "Desktop";
+  return { width, height, range, layout };
+}
+
+export function ViewportHelper() {
+  const [hidden, setHidden] = useState(false);
+  return hidden ? null : <Readout onHide={() => setHidden(true)} />;
+}
+
+function Readout({ onHide }: { onHide: () => void }) {
+  const [viewport, setViewport] = useState<ReturnType<typeof measure>>(null);
+  const [expanded, setExpanded] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const query = window.matchMedia(mobileLayout);
+    const update = () => setViewport(measure());
+    update();
+    window.addEventListener("resize", update);
+    query.addEventListener("change", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      query.removeEventListener("change", update);
+    };
+  }, []);
+
+  // Yield to footer links and keyboard focus without moving the page.
+  useEffect(() => {
+    const panel = box.current;
+    if (!panel) return;
+    const footer = document.querySelector(".site-footer");
+    const links = Array.from(document.querySelectorAll(".site-footer a"));
+    const header = document.querySelector(".site-header");
+    function checkOverlap() {
+      if (!panel) return;
+      const bounds = panel.getBoundingClientRect();
+      if (!bounds.height) return;
+      // Test the original bottom-right position, not the adjusted position.
+      const bottom = bounds.bottom - parseFloat(panel.style.getPropertyValue("--lift") || "0");
+      const relevant = links.map((link) => link.getBoundingClientRect())
+        .filter((rect) => rect.right > bounds.left && rect.left < bounds.right);
+      const collision = relevant.some((rect) =>
+        rect.bottom > bottom - bounds.height && rect.top < bottom);
+      const top = Math.min(...relevant.map((rect) => rect.top));
+      const clearance = header?.getBoundingClientRect().height ?? 0;
+      const lift = collision && top > bounds.height + clearance + 12
+        ? Math.ceil(bottom - top + 8) : 0;
+      panel.style.setProperty("--lift", -lift + "px");
+      const focus = document.activeElement;
+      const rect = focus?.matches("a:focus-visible, button:focus-visible, summary:focus-visible")
+        ? focus.getBoundingClientRect() : null;
+      const overlaps = rect && rect.right > bounds.left && rect.left < bounds.right &&
+        rect.bottom > bottom - lift - bounds.height && rect.top < bottom - lift;
+      panel.toggleAttribute("data-yield", !!overlaps && !panel.contains(focus));
+    }
+    const observer = new ResizeObserver(checkOverlap);
+    observer.observe(panel);
+    if (footer) observer.observe(footer);
+    observer.observe(document.body);
+    checkOverlap();
+    window.addEventListener("scroll", checkOverlap);
+    document.addEventListener("focusin", checkOverlap);
+    document.addEventListener("focusout", checkOverlap);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", checkOverlap);
+      document.removeEventListener("focusin", checkOverlap);
+      document.removeEventListener("focusout", checkOverlap);
+    };
+  }, [viewport, expanded]);
+
+  if (!viewport) return null;
+  const { width, height, range, layout } = viewport;
+  const ratio = (width / height).toFixed(3);
+  const label = range === "In range" ? "In" : range === "Narrower" ? "Narrow" : "Wide";
+  const details = `Viewport details: ${width} × ${height}, ${ratio}, ${range}, ${layout}`;
+  return (
+    <div
+      className="viewport-helper"
+      ref={box}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && expanded) {
+          setExpanded(false);
+          toggle.current?.focus({ preventScroll: true });
+        }
+      }}
+    >
+      <style>{styles}</style>
+      <button
+        type="button"
+        ref={toggle}
+        aria-expanded={expanded}
+        aria-controls="viewport-details"
+        title={details}
+        aria-label={expanded ? "Close " + details : details}
+        data-match={range === "In range"}
+        onClick={() => setExpanded(!expanded)}
+      >
+        <span>{ratio}</span>
+        <span className="viewport-range">{expanded ? "Close" : label}</span>
+      </button>
+      <div id="viewport-details" hidden={!expanded}>
+        <strong>Viewport details</strong>
+        <dl>
+          <dt>SHK layout</dt><dd>{layout}</dd>
+          <dt>CSS pixels</dt><dd>{width} × {height}</dd>
+          <dt>Ratio</dt><dd>{ratio} · {range}</dd>
+          <dt>Phone range</dt><dd>0.429–0.563</dd>
+        </dl>
+        <button type="button" onClick={() => {
+          document.getElementById("main-content")?.focus({ preventScroll: true });
+          onHide();
+        }}>Hide until reload</button>
+      </div>
+    </div>
+  );
+}
