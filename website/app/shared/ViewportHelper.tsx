@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { mobileLayout } from "./useHeaderVisibility";
+import { DevelopmentNotes, type NotesRequest } from "./DevelopmentNotes";
 import styles from "./viewport-helper.css?inline";
 
 function measure() {
@@ -14,10 +15,23 @@ function measure() {
 
 export function ViewportHelper() {
   const [hidden, setHidden] = useState(false);
-  return hidden ? null : <Readout onHide={() => setHidden(true)} />;
+  const [notes, setNotes] = useState<NotesRequest | null>(null);
+  if (hidden) return null;
+  return (
+    <>
+      <Readout onHide={() => setHidden(true)} notesOpen={!!notes} onNotes={setNotes} />
+      {notes && <DevelopmentNotes request={notes} onClose={() => setNotes(null)} />}
+    </>
+  );
 }
 
-function Readout({ onHide }: { onHide: () => void }) {
+interface ReadoutProps {
+  onHide: () => void;
+  notesOpen: boolean;
+  onNotes: (request: NotesRequest) => void;
+}
+
+function Readout({ onHide, notesOpen, onNotes }: ReadoutProps) {
   const [viewport, setViewport] = useState<ReturnType<typeof measure>>(null);
   const [expanded, setExpanded] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -90,7 +104,7 @@ function Readout({ onHide }: { onHide: () => void }) {
       className="viewport-helper"
       ref={box}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
+        if (!notesOpen && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && expanded) {
@@ -121,6 +135,15 @@ function Readout({ onHide }: { onHide: () => void }) {
           <dt>Ratio</dt><dd>{ratio} · {range}</dd>
           <dt>Phone range</dt><dd>0.429–0.563</dd>
         </dl>
+        <div className="viewport-note-actions">
+          <button type="button" onClick={(event) => onNotes({
+            trigger: event.currentTarget,
+            context: { path: window.location.pathname, width, height, layout },
+          })}>Add Note</button>
+          <button type="button" onClick={(event) => onNotes({
+            trigger: event.currentTarget,
+          })}>View Notes</button>
+        </div>
         <button type="button" onClick={() => {
           document.getElementById("main-content")?.focus({ preventScroll: true });
           onHide();
