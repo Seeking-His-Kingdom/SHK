@@ -906,7 +906,8 @@ button[aria-pressed="true"] {
   column-gap: var(--space-4);
 }
 
-.site-footer a {
+.site-footer a,
+.site-footer__socials button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -935,19 +936,29 @@ button[aria-pressed="true"] {
 }
 
 .site-footer__socials[data-icons-only] {
-  column-gap: clamp(0px, (100% - 176px) / 3, 1rem);
+  column-gap: clamp(0px, (100% - 276px) / 4, 1rem);
 }
 
 .site-footer__socials svg {
   color: var(--frame-gold);
 }
 
-.site-footer__socials a {
+.site-footer__socials :is(a, button) {
+  box-sizing: border-box;
   min-inline-size: 44px;
   flex: none;
   white-space: nowrap;
   color: var(--color-text);
   text-decoration: none;
+}
+
+.site-footer__socials button:disabled {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  opacity: 0.65;
+  cursor: default;
 }
 
 .site-footer__socials a:hover {

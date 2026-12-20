@@ -88,6 +88,12 @@ export function SiteFooter() {
             <span>{label}</span>
           </ExternalLink>
         ))}
+        <button type="button" disabled title="Discord (unavailable)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path fillRule="evenodd" d="M5 4.5Q7 3.5 9.4 3l.6 1.3q2-.3 4 0l.6-1.3Q17 3.5 19 4.5q4.1 6 4 13.1-2.6 2-5.8 2.9l-1.3-2.1 2.2-1.1-.6-.5q-5.5 2.6-11 0l-.6.5 2.2 1.1-1.3 2.1Q3.6 19.6 1 17.6.9 10.5 5 4.5ZM10.4 12a2 2.3 0 1 0-4 0 2 2.3 0 1 0 4 0Zm7.2 0a2 2.3 0 1 0-4 0 2 2.3 0 1 0 4 0Z" />
+          </svg>
+          <span>Discord</span>
+        </button>
       </div>
       <small id="footer-new-tab">Feedback and social links open in a new tab.</small>
     </footer>
