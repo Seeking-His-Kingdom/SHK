@@ -48,6 +48,7 @@ function sourceIdentity() {
 // Deliberately narrow: adding a public asset family requires review of this guard.
 const publicFiles = new Set([
   "branding/shk-cross-icon-compact.svg", "branding/shk-cross-icon-full.svg",
+  "branding/shk-cross-icon-solid.svg",
   "branding/shk-cross.webp", "branding/shk-path-icon.svg", "branding/shk-path.webp",
   "font-licenses/cinzel-ofl.txt", "font-licenses/inter-ofl.txt",
 ]);
