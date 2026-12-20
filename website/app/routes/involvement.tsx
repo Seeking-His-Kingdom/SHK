@@ -1,5 +1,7 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { ContentPage } from "../shared/ContentPage";
 
 export default function GetInvolved() {
-  return <DestinationPlaceholder heading="Get Involved" />;
+  return (
+    <ContentPage heading="Get Involved" intro={<p>This destination is a placeholder.</p>} />
+  );
 }

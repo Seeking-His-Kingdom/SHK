@@ -236,6 +236,28 @@ button[aria-pressed="true"] {
   color: var(--color-text-on-action);
 }
 
+.content-page {
+  overflow-wrap: anywhere;
+}
+
+.content-page :is(section, nav) {
+  margin-block-start: var(--space-8);
+}
+
+.content-page h2 {
+  margin-block: 0 var(--space-3);
+  font-size: 1.5rem;
+  line-height: var(--line-height-heading);
+}
+
+.content-page ul {
+  padding-inline-start: var(--space-6);
+}
+
+.content-page nav li + li {
+  margin-block-start: var(--space-2);
+}
+
 .site-frame__main:has(> .home) {
   min-block-size: calc(100svh - var(--site-header-clearance, 5rem));
 }
