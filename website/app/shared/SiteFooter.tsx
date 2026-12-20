@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { NavLink } from "react-router";
 import { destinations } from "./navigation";
 
@@ -40,23 +40,52 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 }
 
 export function SiteFooter() {
+  const footer = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const element = footer.current;
+    const verse = element?.querySelector("blockquote");
+    const links = element?.querySelector(".site-footer__socials");
+    if (!element || !verse || !links) return;
+
+    // Measure the full rows before choosing either compact layout.
+    const fit = () => {
+      verse.removeAttribute("data-wrap");
+      links.removeAttribute("data-icons-only");
+      const wrap = verse.scrollWidth > verse.clientWidth;
+      const compact = links.scrollWidth > links.clientWidth;
+      verse.toggleAttribute("data-wrap", wrap);
+      links.toggleAttribute("data-icons-only", compact);
+    };
+
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    document.fonts.addEventListener("loadingdone", fit);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", fit);
+    };
+  }, []);
+
   return (
-    <footer className="site-footer">
-      <blockquote>
-        &ldquo;But rather seek ye the kingdom of God; and all these things shall be added unto you.&rdquo;
+    <footer ref={footer} className="site-footer">
+      <blockquote data-wrap="">
+        <span>&ldquo;But rather seek ye the kingdom of God;</span>{" "}
+        <span>and all these things shall be added unto you.&rdquo;</span>
         <cite>Luke 12:31 (KJV)</cite>
       </blockquote>
       <p><strong>Work in progress:</strong> SHK is a free and non-commercial collection of study tools and resources.</p>
-      <p>Please note that AI is used for initial development (AI disclaimer).</p>
       <div className="site-footer__links">
         <NavLink to={destinations.about.path}>{destinations.about.label}</NavLink>
+        <NavLink to="/community/social-media">All Social Media</NavLink>
         <ExternalLink href="https://forms.gle/UBscseB8BNC2V3W4A">Feedback</ExternalLink>
+        <NavLink to="/about/legal">AI Disclaimer</NavLink>
       </div>
-      <div className="site-footer__socials">
+      <div className="site-footer__socials" data-icons-only="">
         {socials.map(({ label, url, icon }) => (
           <ExternalLink key={label} href={url}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">{icon}</svg>
-            {label}
+            <span>{label}</span>
           </ExternalLink>
         ))}
       </div>
