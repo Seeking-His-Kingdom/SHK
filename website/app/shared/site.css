@@ -46,6 +46,7 @@ a {
 }
 
 .site-header,
+.site-map,
 .mobile-bottom-nav,
 .site-footer {
   --frame-gold: #835c09;
@@ -59,6 +60,7 @@ a {
 
 @supports (color: light-dark(black, white)) {
   .site-header,
+  .site-map,
   .mobile-bottom-nav,
   .site-footer {
     --frame-gold: light-dark(#835c09, #e5b94e);
@@ -691,12 +693,10 @@ button[aria-pressed="true"] {
   flex-direction: column;
   box-sizing: border-box;
   inline-size: var(--site-map-width);
-  max-block-size: calc(100dvh - max(var(--site-map-top), env(safe-area-inset-top, 0px)) - env(safe-area-inset-bottom, 0px));
+  inset-block-end: 0;
   padding: var(--space-1);
-  border: var(--border-width) solid var(--color-control-outline);
-  border-inline-start: 0;
-  border-start-end-radius: var(--radius-panel);
-  border-end-end-radius: var(--radius-panel);
+  padding-block-end: calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+  border-inline-end: 1px solid var(--frame-divider);
   background: var(--color-header);
   color: var(--color-text);
   transition: inset-block-start 160ms ease-out;
@@ -708,7 +708,7 @@ button[aria-pressed="true"] {
 
 .site-map[data-expanded="true"] {
   inline-size: max-content;
-  min-inline-size: var(--site-map-width);
+  min-inline-size: 15rem;
   max-inline-size: min(28rem, calc(100% - var(--site-map-inset) - env(safe-area-inset-right, 0px) - var(--space-2)));
   box-shadow: 0 var(--space-2) var(--space-6) rgb(0 0 0 / 20%);
 }
@@ -761,7 +761,8 @@ button[aria-pressed="true"] {
 
 .site-map__toggle {
   flex: none;
-  border-block-end: var(--border-width) solid var(--color-control-outline);
+  border-block-end: 1px solid var(--frame-divider);
+  border-radius: 0;
 }
 
 .site-map .site-map__toggle {
@@ -818,22 +819,87 @@ button[aria-pressed="true"] {
   transform: rotate(90deg);
 }
 
-.site-map__item[aria-current="page"],
-.site-map__row[data-ancestor] > .site-map__item {
+.mobile-menu__links .site-map__item[aria-current="page"],
+.mobile-menu__links .site-map__row[data-ancestor] > .site-map__item {
   box-shadow: inset 3px 0 currentColor;
 }
 
-.site-map__item[aria-current="page"] .site-map__glyph {
+.mobile-menu__links .site-map__item[aria-current="page"] .site-map__glyph {
   border: var(--border-width) solid var(--color-text-on-action);
   border-radius: var(--radius-control);
   background: var(--color-action);
   color: var(--color-text-on-action);
 }
 
-.site-map__item[aria-current="page"] .site-map__label,
-.site-map__row[data-ancestor] > .site-map__item .site-map__label {
+.mobile-menu__links .site-map__item[aria-current="page"] .site-map__label,
+.mobile-menu__links .site-map__row[data-ancestor] > .site-map__item .site-map__label {
   text-decoration: underline;
   text-decoration-thickness: 0.12em;
+}
+
+.site-map .site-map__row {
+  position: relative;
+  border-radius: var(--radius-control);
+}
+
+.site-map__scroll > .site-map__nodes > li > .site-map__row {
+  margin-block: clamp(0.25rem, 1.3dvh, 1rem);
+}
+
+.site-map :is(.site-map__glyph, .site-map__chevron, .site-map__toggle) {
+  color: var(--frame-gold);
+}
+
+.site-map .site-map__row[data-ancestor] .site-map__label {
+  font-weight: var(--font-weight-strong);
+}
+
+/* The disclosure covers the row. Only the hub name sits above it. */
+.site-map[data-expanded="true"] .site-map__row:has(.site-map__expander) > a {
+  flex: none;
+  max-inline-size: 100%;
+  padding-inline-end: 2.75rem;
+  pointer-events: none;
+}
+
+.site-map .site-map__expander {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+
+.site-map[data-expanded="true"] a .site-map__label {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.site-map .site-map__row:hover {
+  background: var(--color-surface-group);
+}
+
+.site-map .site-map__row :is(a, button):hover {
+  background: transparent;
+}
+
+.site-map a:is(:hover, :focus-visible) .site-map__label {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.site-map .site-map__row:has([aria-current="page"]) {
+  background: #e5b94e;
+  color: #111;
+}
+
+.site-map .site-map__row:has([aria-current="page"]) :is(.site-map__glyph, .site-map__chevron, .site-map__label) {
+  color: inherit;
+}
+
+.site-map .site-map__row:has([aria-current="page"]) :focus-visible {
+  outline-color: currentColor;
 }
 
 .site-map[data-expanded="false"] :is(.site-map__item, .site-map__toggle) {
@@ -855,6 +921,10 @@ button[aria-pressed="true"] {
 }
 
 @media (forced-colors: active) {
+  .site-map .site-map__row:has([aria-current="page"]) {
+    border: 2px solid Highlight;
+  }
+
   .site-map__item[aria-current="page"] .site-map__glyph,
   .site-map__row[data-ancestor] > .site-map__item .site-map__glyph {
     border: 2px solid LinkText;
