@@ -1,0 +1,41 @@
+.review-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1.5rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--color-control-outline);
+}
+
+.review-tools strong {
+  margin-inline-end: auto;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.review-tools :is(a, select) {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-control-outline);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: 0.875rem;
+  background: var(--color-surface-standard);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.review-tools a[aria-current] {
+  background: var(--color-action);
+  color: var(--color-text-on-action);
+}
+
+@media (max-width: 35rem) {
+  .review-tools strong { width: 100%; }
+  .review-tools select { flex: 1; min-width: 0; }
+}

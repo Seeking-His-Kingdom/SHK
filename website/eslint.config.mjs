@@ -4,7 +4,10 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores(["build/", ".react-router/", ".wrangler/", ".cloudflare/", "coverage/"]),
+  globalIgnores([
+    "build/", ".react-router/", ".wrangler/", ".cloudflare/", "coverage/",
+    ".vite/directory-render/", ".vite/directory-review/",
+  ]),
   js.configs.recommended,
   tseslint.configs.recommended,
   {

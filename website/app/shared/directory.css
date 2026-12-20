@@ -1,0 +1,112 @@
+.directory {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.directory h1 { margin-block-end: var(--space-6); }
+
+.directory__filter {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.directory__filter label { flex: 1 1 8rem; min-inline-size: 0; font-weight: 600; }
+.directory__filter button { min-block-size: 2.75rem; max-inline-size: 100%; }
+.directory__filter input {
+  display: block;
+  margin-block-start: var(--space-2);
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  font: inherit;
+  font-weight: 400;
+  background: var(--color-surface-standard);
+  color: var(--color-text);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-control-outline);
+  border-radius: var(--radius-control);
+}
+
+.directory__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@container (min-width: 52rem) {
+  .directory[data-content-width="wide"] .directory__layout:has(> .directory__controls) {
+    grid-template-columns: minmax(16rem, 26%) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+.directory__group + .directory__group { margin-block-start: var(--space-6); }
+
+.directory h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+  color: var(--color-accent);
+}
+
+.directory ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-standard);
+  border: var(--border-width) solid var(--color-separator);
+}
+
+.directory li + li { border-block-start: var(--border-width) solid var(--color-separator); }
+
+.directory li a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  min-block-size: 3rem;
+  box-sizing: border-box;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.directory li a:is(:hover, :focus-visible, :active) {
+  background: var(--color-surface-group);
+  box-shadow: inset 3px 0 var(--color-accent);
+}
+
+.directory li a:is(:hover, :focus-visible, :active) strong { text-decoration: underline; }
+
+.directory__entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-inline-size: 0;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.directory__copy { display: grid; gap: var(--space-1); }
+.directory__copy strong { color: var(--color-text); font-size: 1rem; }
+.directory__copy small, .directory__metadata { font-size: 0.8125rem; }
+.directory__metadata { flex: none; max-inline-size: 30%; }
+
+@container (max-width: 32rem) {
+  .directory li a { padding-inline: var(--space-3); }
+  .directory__entry { display: grid; gap: var(--space-1); }
+  .directory__metadata { max-inline-size: none; }
+}
+
+.directory__icon, .directory li a > svg {
+  flex: none;
+  inline-size: 1.125rem;
+  color: var(--color-accent);
+}
+
+.directory__icon { inline-size: 1.5rem; }
+.directory__icon svg { display: block; inline-size: 100%; }
