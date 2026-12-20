@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1.0",
   "generator_version": 1,
-  "source_sha256": "e98d749467c272bd4c3c8f757d3cf89dde9f97d9de9812fae0efbae9041b4b4f",
-  "route_sha256": "db812696c355e875b0dec4244153a98afa5542207155e5ee0c3b3c34a998e4b7",
+  "source_sha256": "dfa50315c9f5f46472892f8c72c4a10cd4dfc3268813c0b84e1162c1aa2b365b",
+  "route_sha256": "94217883fc124e36a29cf4d6d9550cb73b15e38ab436dbc678d47c5e5601bc61",
   "entries": [
     {
       "id": "home",
@@ -159,7 +159,8 @@
       "id": "help",
       "name": "Help",
       "type": "group",
-      "navigation_visibility": "hidden"
+      "url": "/help",
+      "navigation_visibility": "visible"
     },
     {
       "id": "start-here",
@@ -167,6 +168,85 @@
       "type": "page",
       "parent_id": "help",
       "url": "/help/start-here",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "christian-basics",
+      "name": "Christian Basics",
+      "type": "group",
+      "parent_id": "help",
+      "url": "/help/christian-basics",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "salvation",
+      "name": "Salvation",
+      "type": "page",
+      "parent_id": "help",
+      "url": "/salvation",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "website-help",
+      "name": "Website Help",
+      "type": "group",
+      "parent_id": "help",
+      "url": "/help/website-help",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "contact-feedback",
+      "name": "Contact & Feedback",
+      "type": "page",
+      "parent_id": "help",
+      "url": "/help/contact-feedback",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "community",
+      "name": "Community",
+      "type": "group",
+      "url": "/community",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "find-church",
+      "name": "Find a Church",
+      "type": "page",
+      "parent_id": "community",
+      "url": "/community/find-a-church",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "study-groups",
+      "name": "Bible Study Groups",
+      "type": "page",
+      "parent_id": "community",
+      "url": "/community/bible-studies",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "groups",
+      "name": "Groups",
+      "type": "page",
+      "parent_id": "community",
+      "url": "/community/groups",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "ministries",
+      "name": "Ministries",
+      "type": "group",
+      "parent_id": "community",
+      "url": "/community/ministries",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "shk-social",
+      "name": "SHK Social Media",
+      "type": "page",
+      "parent_id": "community",
+      "url": "/community/social-media",
       "navigation_visibility": "visible"
     },
     {
@@ -190,6 +270,29 @@
       "type": "group",
       "parent_id": "literature",
       "url": "/literature/articles",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "resources",
+      "name": "Resources",
+      "type": "group",
+      "url": "/resources",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "free-bibles",
+      "name": "Free Bibles",
+      "type": "page",
+      "parent_id": "resources",
+      "url": "/resources/free-bibles",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "online-resources",
+      "name": "Online Resources",
+      "type": "group",
+      "parent_id": "resources",
+      "url": "/resources/online-resources",
       "navigation_visibility": "visible"
     },
     {

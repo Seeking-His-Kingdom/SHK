@@ -15,6 +15,21 @@ export const desktopDestinations = Object.values(destinations);
 export function destinationIcon(node: NavigationNode) {
   switch (node.id) {
     case "home": return "home";
+    case "help": return "question";
+    case "start-here": return "compass";
+    case "christian-basics": return "bible";
+    case "salvation": return "cross";
+    case "website-help": return "support";
+    case "contact-feedback": return "mail";
+    case "community": return "team";
+    case "find-church": return "church";
+    case "study-groups": return "study";
+    case "groups": return "people";
+    case "ministries": return "hands";
+    case "shk-social": return "share";
+    case "resources": return "stack";
+    case "free-bibles": return "reader";
+    case "online-resources": return "globe";
     case "immersive-bible": return "reader";
     case "biblical-languages": return "languages";
     case "translations": return "stack";

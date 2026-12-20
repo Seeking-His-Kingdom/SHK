@@ -236,6 +236,10 @@ button[aria-pressed="true"] {
   color: var(--color-text-on-action);
 }
 
+.hub > h1 {
+  overflow-wrap: anywhere;
+}
+
 .hub__group {
   margin-block-start: var(--space-6);
 }
