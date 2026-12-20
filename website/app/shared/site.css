@@ -190,11 +190,27 @@ a {
 }
 
 .site-frame__main {
+  --page-width: var(--content-max-inline-size);
+  --frame-content-width: calc(var(--page-width) + 2 * var(--content-inline-gutter));
   box-sizing: border-box;
   flex: 1 0 auto;
   inline-size: 100%;
-  max-inline-size: calc(var(--content-max-inline-size) + 2 * var(--content-inline-gutter));
+  max-inline-size: var(--frame-content-width);
   padding-block: var(--space-10);
+}
+
+/* Opt in on the route's outer element. Below the desktop reference size,
+   the main container limits each preferred width to the space available. */
+.site-frame__main:has(> [data-content-width="narrow"]) {
+  --page-width: clamp(40rem, 50vw, 50rem);
+}
+
+.site-frame__main:has(> [data-content-width="standard"]) {
+  --page-width: clamp(50rem, 62.5vw, var(--content-max-inline-size));
+}
+
+.site-frame__main:has(> [data-content-width="wide"]) {
+  --page-width: clamp(68rem, 85vw, 90rem);
 }
 
 h1 {
@@ -477,7 +493,6 @@ button[aria-pressed="true"] {
   --site-map-width: 3.5rem;
   --site-map-inset: env(safe-area-inset-left, 0px);
   --site-map-clearance: calc(var(--site-map-width) + var(--site-map-inset));
-  --frame-content-width: calc(var(--content-max-inline-size) + 2 * var(--content-inline-gutter));
 }
 
 .site-frame__main {
