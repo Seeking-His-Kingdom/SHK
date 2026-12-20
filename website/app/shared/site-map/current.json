@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "generator_version": 1,
-  "source_sha256": "dfa50315c9f5f46472892f8c72c4a10cd4dfc3268813c0b84e1162c1aa2b365b",
+  "source_sha256": "7b86053e230c5716da519016f95eeb1ada8ba486cb34237b67b6617b3e1c2b4c",
   "route_sha256": "94217883fc124e36a29cf4d6d9550cb73b15e38ab436dbc678d47c5e5601bc61",
   "entries": [
     {
@@ -68,6 +68,13 @@
       "type": "group",
       "parent_id": "bible",
       "url": "/bible/translations",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "testimony-wall",
+      "name": "Testimony Wall",
+      "type": "page",
+      "url": "/testimony-wall",
       "navigation_visibility": "visible"
     },
     {
@@ -146,60 +153,6 @@
       "type": "group",
       "parent_id": "games",
       "url": "/games/daily",
-      "navigation_visibility": "visible"
-    },
-    {
-      "id": "testimony-wall",
-      "name": "Testimony Wall",
-      "type": "page",
-      "url": "/testimony-wall",
-      "navigation_visibility": "visible"
-    },
-    {
-      "id": "help",
-      "name": "Help",
-      "type": "group",
-      "url": "/help",
-      "navigation_visibility": "visible"
-    },
-    {
-      "id": "start-here",
-      "name": "Start Here",
-      "type": "page",
-      "parent_id": "help",
-      "url": "/help/start-here",
-      "navigation_visibility": "visible"
-    },
-    {
-      "id": "christian-basics",
-      "name": "Christian Basics",
-      "type": "group",
-      "parent_id": "help",
-      "url": "/help/christian-basics",
-      "navigation_visibility": "visible"
-    },
-    {
-      "id": "salvation",
-      "name": "Salvation",
-      "type": "page",
-      "parent_id": "help",
-      "url": "/salvation",
-      "navigation_visibility": "visible"
-    },
-    {
-      "id": "website-help",
-      "name": "Website Help",
-      "type": "group",
-      "parent_id": "help",
-      "url": "/help/website-help",
-      "navigation_visibility": "visible"
-    },
-    {
-      "id": "contact-feedback",
-      "name": "Contact & Feedback",
-      "type": "page",
-      "parent_id": "help",
-      "url": "/help/contact-feedback",
       "navigation_visibility": "visible"
     },
     {
@@ -340,6 +293,53 @@
       "type": "group",
       "parent_id": "about",
       "url": "/about/legal",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "help",
+      "name": "Help",
+      "type": "group",
+      "url": "/help",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "start-here",
+      "name": "Start Here",
+      "type": "page",
+      "parent_id": "help",
+      "url": "/help/start-here",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "christian-basics",
+      "name": "Christian Basics",
+      "type": "group",
+      "parent_id": "help",
+      "url": "/help/christian-basics",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "salvation",
+      "name": "Salvation",
+      "type": "page",
+      "parent_id": "help",
+      "url": "/salvation",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "website-help",
+      "name": "Website Help",
+      "type": "group",
+      "parent_id": "help",
+      "url": "/help/website-help",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "contact-feedback",
+      "name": "Contact & Feedback",
+      "type": "page",
+      "parent_id": "help",
+      "url": "/help/contact-feedback",
       "navigation_visibility": "visible"
     }
   ]

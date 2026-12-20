@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Link } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
-import { destinationIcon } from "./navigation";
+import { destinationIcon, destinations } from "./navigation";
 import type { NavigationNode } from "./site-map/projection";
 
 type TreeState = {
@@ -30,10 +30,11 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
   const ancestor = !current && state.trail.includes(node.id);
   const open = state.expanded && state.isOpen(node.id, ancestor);
   const icon = destinationIcon(node);
+  const label = node.url === destinations.testimony.path ? destinations.testimony.label : node.name;
   const title = (
     <>
       <span className="site-map__glyph"><NavigationIcon name={icon} /></span>
-      <span className="site-map__label">{node.name}</span>
+      <span className="site-map__label">{label}</span>
     </>
   );
   const expander = hasChildren && (
@@ -41,7 +42,7 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
       type="button"
       className={node.url ? "site-map__expander" : "site-map__item site-map__group"}
       hidden={Boolean(node.url) && !state.expanded}
-      aria-label={(open ? "Collapse " : "Expand ") + node.name}
+      aria-label={(open ? "Collapse " : "Expand ") + label}
       aria-expanded={open}
       aria-controls={branchId}
       onClick={() => state.toggleBranch(node.id, !open, depth)}
