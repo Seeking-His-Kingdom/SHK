@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { SiteMapHub } from "../shared/HubPage";
 
 export default function Bible() {
-  return <DestinationPlaceholder heading="Bible" />;
+  return <SiteMapHub id="bible" />;
 }

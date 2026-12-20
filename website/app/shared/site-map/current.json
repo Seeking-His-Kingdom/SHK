@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1.0",
   "generator_version": 1,
-  "source_sha256": "f69bd846cc610942268db62bd8960c16b8077dd0c9464a36c64f042bb07cecfd",
-  "route_sha256": "e9effa3deaf6692b9fda956a3df2476274d9e1fe20f236a648ea09ede5fac238",
+  "source_sha256": "e98d749467c272bd4c3c8f757d3cf89dde9f97d9de9812fae0efbae9041b4b4f",
+  "route_sha256": "db812696c355e875b0dec4244153a98afa5542207155e5ee0c3b3c34a998e4b7",
   "entries": [
     {
       "id": "home",
@@ -44,6 +44,30 @@
       "name": "Bible",
       "type": "group",
       "url": "/bible",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "immersive-bible",
+      "name": "Immersive Bible",
+      "type": "page",
+      "parent_id": "bible",
+      "url": "/bible/immersive",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "biblical-languages",
+      "name": "Biblical Languages",
+      "type": "group",
+      "parent_id": "bible",
+      "url": "/bible/languages",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "translations",
+      "name": "Bible Translations",
+      "type": "group",
+      "parent_id": "bible",
+      "url": "/bible/translations",
       "navigation_visibility": "visible"
     },
     {
@@ -150,6 +174,22 @@
       "name": "Literature",
       "type": "group",
       "url": "/literature",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "historical-writings",
+      "name": "Historical Christian Writings",
+      "type": "group",
+      "parent_id": "literature",
+      "url": "/literature/historical-writings",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "articles",
+      "name": "Articles & Essays",
+      "type": "group",
+      "parent_id": "literature",
+      "url": "/literature/articles",
       "navigation_visibility": "visible"
     },
     {
