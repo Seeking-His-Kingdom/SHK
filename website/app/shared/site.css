@@ -309,12 +309,13 @@ button[aria-pressed="true"] {
   margin-block-start: var(--space-2);
 }
 
-.site-frame__main:has(> .home) {
+.site-frame__main:has(> .home, > .not-found) {
   min-block-size: calc(100svh - var(--site-header-clearance, 5rem));
 }
 
 /* Paint behind the transparent frame so the opaque chrome covers the scene. */
-.home::before {
+.home::before,
+.not-found::before {
   content: "";
   position: fixed;
   /* Keep the crop stable as browser toolbars slide away. Include the
@@ -325,7 +326,96 @@ button[aria-pressed="true"] {
   pointer-events: none;
   /* The extra width on the left centers the crown even on wide screens. */
   background: var(--color-page) url("/branding/shk-path.webp") 51.2% top / cover no-repeat;
+}
+
+.home::before {
   filter: blur(4px);
+}
+
+.site-frame__main:has(> .not-found) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  padding-block: var(--space-6) calc(12svh + var(--mobile-bottom-clearance, 0px));
+}
+
+.not-found__panel {
+  max-inline-size: 32rem;
+  margin-inline: auto;
+  padding: clamp(16px, 5vw, 2.25rem);
+  background: rgb(22 22 19 / 86%);
+  color: #f4f2ed;
+  border: 1px solid rgb(255 218 115 / 65%);
+  border-radius: 1rem;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 25%);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.not-found__code {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: #ffda73;
+  font: 600 1.25rem var(--font-family-brand);
+  letter-spacing: 0.15em;
+}
+
+.not-found__code::before,
+.not-found__code::after {
+  content: "";
+  inline-size: min(3rem, 10vw);
+  border-block-start: 1px solid currentColor;
+}
+
+.not-found h1 {
+  margin-block-start: var(--space-3);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  text-wrap: balance;
+}
+
+.not-found p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-6);
+}
+
+.not-found :is(a, button) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 3rem;
+  padding: var(--space-2) min(5vw, var(--space-6));
+  border: 1px solid #ffda73;
+  border-radius: 2rem;
+  color: #ffda73;
+  background: transparent;
+  font-weight: 600;
+  text-decoration: none;
+  outline-color: white;
+}
+
+.not-found a {
+  background: #ffda73;
+  color: #242422;
+}
+
+.not-found svg { inline-size: 1.25rem; flex-shrink: 0; }
+.not-found :is(a, button):is(:hover, :focus-visible, :active) { text-decoration: underline; }
+
+@media (max-width: 28rem) {
+  .not-found :is(a, button) { inline-size: 100%; }
 }
 
 .home {
