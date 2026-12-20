@@ -20,8 +20,8 @@
   display: block;
   inline-size: min(100cqi, 100cqb);
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--light-surface-standard);
+  color: var(--color-crown);
+  --crown-highlight: var(--color-crown-highlight);
   animation: crown-turn 3s linear infinite;
 }
 
@@ -34,7 +34,7 @@
 }
 
 @media (forced-colors: active) {
-  .feedback-crown { stroke: CanvasText; background: Canvas; }
+  .feedback-crown { color: CanvasText; --crown-highlight: CanvasText; }
 }
 
 .feedback-action {

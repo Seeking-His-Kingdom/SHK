@@ -26,6 +26,8 @@
 
   /* Light fallback for browsers without light-dark(). */
   --color-page: var(--light-page);
+  --color-crown: #785000;
+  --color-crown-highlight: #835b05;
   --color-header: var(--light-header);
   --color-text: var(--light-text);
   --color-text-muted: var(--light-text-muted);
@@ -54,6 +56,8 @@
     color-scheme: light dark;
 
     --color-page: light-dark(var(--light-page), #1D1E1C);
+    --color-crown: light-dark(#785000, #efbb32);
+    --color-crown-highlight: light-dark(#835b05, #ffda68);
     --color-header: light-dark(var(--light-header), #242522);
     --color-text: light-dark(var(--light-text), #F3F1EB);
     --color-text-muted: light-dark(var(--light-text-muted), #C4C4BA);
