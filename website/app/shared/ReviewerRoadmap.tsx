@@ -1,43 +1,59 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { future, targets, updated, type Candidate, type Work } from "./reviewerSnapshot";
 
-// Review this repository-safe snapshot at Step closure or a material plan change.
-// Only accepted Steps count as complete. Keep tentative ideas outside the total.
-const phases = [
-  {
-    title: "Website design",
-    summary: "The visual and interaction standards for the site.",
-    steps: [
-      "Visual identity and themes",
-      "Interface and interaction",
-      "Layouts, templates and components",
-    ],
-    completed: 3,
-  },
-  {
-    title: "React foundation",
-    summary: "The shared site frame, Home page and review tools.",
-    steps: [
-      "Conversion setup",
-      "React setup",
-      "Shared visual styles",
-      "Site frame and navigation",
-      "Home page",
-      "Development review tools",
-    ],
-    completed: 5,
-  },
-];
+function progress(rows: Work[], unit: string) {
+  return rows.filter(row => row.state === "Complete").length + "/" + rows.length + " " + unit;
+}
 
-const future = [
-  "Search and shared page layouts",
-  "More website pages and reusable content",
-  "Tools, language features, Daily and Games",
-  "Bible Reader",
-  "Integration and launch preparation",
-];
+function Candidates({ items, level }: { items: Candidate[]; level: string }) {
+  return (
+    <details className="roadmap-history">
+      <summary>Original {level} candidates ({items.length})</summary>
+      <ul>
+        {items.map(item => (
+          <li key={item.letter}>
+            <strong>{item.letter} · {item.title}</strong>
+            <span>{item.outcome ?? "Provisional"}</span>
+            {item.steps && <Candidates level="step" items={item.steps} />}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 
-function isComplete(phase: typeof phases[number]) {
-  return phase.completed === phase.steps.length;
+const levels = ["phase", "step", "work package"];
+
+function Scope({ rows, depth, history = [] }: { rows: Work[]; depth: number; history?: Candidate[] }) {
+  const candidates = history.concat(rows.flatMap(row => row.from
+    ? [{ letter: row.from, title: row.title, outcome: "Promoted → " + row.id }]
+    : [])).sort((a, b) => a.letter.localeCompare(b.letter));
+
+  return (
+    <div className="roadmap-scope">
+      {rows.map(row => {
+        const { id, children, state, revisions } = row;
+        const heading = (
+          <>
+            <span className="roadmap-copy">
+              <strong>{id}</strong> {row.title}
+              {children && <small>{progress(children, levels[depth + 1] + (children.length === 1 ? "" : "s"))}</small>}
+              {revisions && <small>{revisions.length} revisions</small>}
+            </span>
+            <span className="roadmap-status" data-state={state}>{state}</span>
+          </>
+        );
+        return children || revisions ? (
+          <details key={id} open={state === "In progress"} className="roadmap-node">
+            <summary>{heading}</summary>
+            {children && <Scope rows={children} history={row.history} depth={depth + 1} />}
+            {revisions && <ol>{revisions.map((title, i) => <li key={title}>R{i + 1} · {title}</li>)}</ol>}
+          </details>
+        ) : <div key={id} className="roadmap-leaf">{heading}</div>;
+      })}
+      {!!candidates.length && <Candidates items={candidates} level={levels[depth] ?? "work"} />}
+    </div>
+  );
 }
 
 interface RoadmapProps {
@@ -47,7 +63,7 @@ interface RoadmapProps {
 
 export function ReviewerRoadmap({ trigger, onClose }: RoadmapProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const current = phases.findIndex((phase) => !isComplete(phase));
+  const [expanded, setExpanded] = useState(targets.slice(0, 1).map(target => target.version));
 
   useEffect(() => {
     const node = dialog.current!;
@@ -64,45 +80,40 @@ export function ReviewerRoadmap({ trigger, onClose }: RoadmapProps) {
       <header>
         <div>
           <h2 id="roadmap-title">Development roadmap</h2>
-          <p>{phases.filter(isComplete).length} of {phases.length} phases complete</p>
+          <p>Updated {updated}</p>
         </div>
         <button type="button" aria-label="Close roadmap" onClick={onClose}>×</button>
       </header>
       <div className="roadmap-body" tabIndex={0} role="region" aria-label="Roadmap details">
-        <h3>v0.2.0 · React conversion</h3>
-        <ol>
-          {phases.map((phase, index) => {
-            const active = index === current;
-            const status = isComplete(phase) ? "Complete" : active ? "In progress" : "Planned";
-            return (
-              <li key={phase.title} className="roadmap-phase">
-                <div className="roadmap-heading">
-                  <span className="roadmap-number">{index + 1}</span>
-                  <h4>{phase.title}</h4>
-                  <span className="roadmap-status" data-state={status}>{status}</span>
-                </div>
-                <p>{phase.summary}</p>
-                <details open={active}>
-                  <summary aria-label={phase.title + " steps"}>Steps · {phase.completed} of {phase.steps.length} complete</summary>
-                  <ol>
-                    {phase.steps.map((step, i) => {
-                      const state = i < phase.completed ? "Complete"
-                        : active && i === phase.completed ? "In progress" : "Planned";
-                      return (
-                        <li key={step}>
-                          <span>{step}</span>
-                          <span className="roadmap-status" data-state={state}>{state}</span>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </details>
-              </li>
-            );
-          })}
-        </ol>
-        <h3>Future ideas · Tentative</h3>
-        <ul>{future.map((item) => <li key={item}>{item}</li>)}</ul>
+        <div className="roadmap-targets">
+          {targets.map(({ version, title, focus, phases }) => (
+            <button key={version} type="button" aria-expanded={expanded.includes(version)}
+              aria-controls={"target-" + version}
+              onClick={() => setExpanded(prev => prev.includes(version)
+                ? prev.filter(id => id !== version) : [...prev, version])}>
+              <span>{version} · Active</span>
+              <strong>{title}</strong>
+              <small>{progress(phases, phases.length === 1 ? "phase" : "phases")} complete</small>
+              <small>{focus}</small>
+            </button>
+          ))}
+        </div>
+        {targets.map(({ version, title, phases, history, note }) => (
+          <section key={version} hidden={!expanded.includes(version)} id={"target-" + version}>
+            <h3>{version} · {title}</h3>
+            <Scope rows={phases} history={history} depth={0} />
+            {note && <p>{note}</p>}
+          </section>
+        ))}
+        <h3>Future candidates</h3>
+        {future.map(item => (
+          <details key={item.letter} className="roadmap-node">
+            <summary><span className="roadmap-copy"><strong>{item.letter}</strong> {item.title}</span>
+              {item.milestone && <span className="roadmap-status" data-state="Current">Milestone</span>}
+            </summary>
+            <p>{item.description}</p>
+          </details>
+        ))}
       </div>
     </dialog>
   );
