@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { mobileLayout } from "./useHeaderVisibility";
 import { DevelopmentNotes, type NotesRequest } from "./DevelopmentNotes";
 import { ReviewerRoadmap } from "./ReviewerRoadmap";
+import { readThemePreference, setThemePreference } from "./theme";
 import styles from "./viewport-helper.css?inline";
 
 function measure() {
@@ -25,6 +26,28 @@ export function ViewportHelper() {
       {roadmap && <ReviewerRoadmap trigger={roadmap} onClose={() => setRoadmap(null)} />}
       {notes && <DevelopmentNotes request={notes} onClose={() => setNotes(null)} />}
     </>
+  );
+}
+
+function ThemePicker() {
+  const [theme, setTheme] = useState(readThemePreference);
+  const [saved, setSaved] = useState(true);
+  return (
+    <fieldset className="viewport-theme">
+      <legend>Theme</legend>
+      <div>
+        {(["system", "light", "dark"] as const).map((choice) => (
+          <button key={choice} type="button" aria-pressed={theme === choice}
+            onClick={() => {
+              setSaved(setThemePreference(choice));
+              setTheme(choice);
+            }}>
+            {choice.charAt(0).toUpperCase() + choice.slice(1)}
+          </button>
+        ))}
+      </div>
+      {!saved && <small role="status">Applied for this page only. Browser storage is unavailable.</small>}
+    </fieldset>
   );
 }
 
@@ -102,7 +125,7 @@ function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
   const { width, height, range, layout } = viewport;
   const ratio = (width / height).toFixed(3);
   const label = range === "In range" ? "In" : range === "Narrower" ? "Narrow" : "Wide";
-  const details = `Viewport details: ${width} × ${height}, ${ratio}, ${range}, ${layout}`;
+  const details = `Dev Tools, ${width} × ${height}, ${ratio}, ${range}, ${layout}`;
   return (
     <div
       className="viewport-helper"
@@ -132,7 +155,8 @@ function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
         <span className="viewport-range">{expanded ? "Close" : label}</span>
       </button>
       <div id="viewport-details" hidden={!expanded}>
-        <strong>Viewport details</strong>
+        <strong>Dev Tools</strong>
+        <ThemePicker />
         <dl>
           <dt>SHK layout</dt><dd>{layout}</dd>
           <dt>CSS pixels</dt><dd>{width} × {height}</dd>
