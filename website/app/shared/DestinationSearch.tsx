@@ -34,10 +34,10 @@ export function DestinationSearch() {
         close();
       }
     }}>
-      <button type="button" ref={trigger} aria-expanded={open} aria-controls={open ? "search-panel" : undefined}
+      <button className="site-header__link" type="button" ref={trigger} aria-expanded={open} aria-controls={open ? "search-panel" : undefined}
         onClick={() => setOpen(!open)}>
-        <NavigationIcon name="search" />
-        <span>Search</span>
+        <span className="site-header__glyph"><NavigationIcon name="search" /></span>
+        <span className="site-header__label">Search</span>
       </button>
       {open && <SearchPanel close={close} />}
     </div>

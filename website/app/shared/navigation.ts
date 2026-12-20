@@ -8,6 +8,7 @@ function destination<Icon extends string>(id: string, label: string, icon: Icon)
 }
 
 export const destinations = {
+  account: destination("account", "Account", "account"),
   daily: destination("daily", "Daily", "calendar"),
   bible: destination("bible", "Bible", "bible"),
   tools: destination("tools", "Tools", "blocks"),

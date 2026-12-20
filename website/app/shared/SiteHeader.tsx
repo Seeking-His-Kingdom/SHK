@@ -1,7 +1,7 @@
 import { useRef } from "react";
-import { Link, matchPath, useLocation } from "react-router";
+import { Link, matchPath, NavLink, useLocation } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
-import { desktopDestinations } from "./navigation";
+import { desktopDestinations, destinations } from "./navigation";
 import { MobileSiteMap } from "./MobileSiteMap";
 import { DestinationSearch } from "./DestinationSearch";
 import { CompactWordmark } from "./CompactWordmark";
@@ -37,14 +37,11 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="site-header__utilities">
-          <div className="site-header__utility-list">
-            <DestinationSearch key={key} />
-            <button type="button" disabled>
-              <NavigationIcon name="account" />
-              <span>Account</span>
-              <span>Unavailable</span>
-            </button>
-          </div>
+          <DestinationSearch key={key} />
+          <NavLink className="site-header__link" to={destinations.account.path} end>
+            <span className="site-header__glyph"><NavigationIcon name={destinations.account.icon} /></span>
+            <span className="site-header__label">{destinations.account.label}</span>
+          </NavLink>
         </div>
         <MobileSiteMap ref={menu} />
       </div>

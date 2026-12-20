@@ -1,14 +1,24 @@
 {
   "schema_version": "1.2.0",
   "generator_version": 2,
-  "source_sha256": "33982f6fae1ab470a4d3691c3c9f062473f14a4dbc4156f45973f865be0ced59",
-  "route_sha256": "94217883fc124e36a29cf4d6d9550cb73b15e38ab436dbc678d47c5e5601bc61",
+  "source_sha256": "178ac16265e01c902a0af5727dd2dcbc47dc18768bba1edff2fbb9597a03e025",
+  "route_sha256": "da98f3c884475083851ac7a5736c1e0976b722f5037a96f558ffff82d83c68e8",
   "entries": [
     {
       "id": "home",
       "name": "Home",
       "type": "page",
       "url": "/",
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "id": "account",
+      "name": "Account",
+      "type": "group",
+      "url": "/account",
       "navigation_visibility": "visible",
       "searchable": true,
       "aliases": [],
