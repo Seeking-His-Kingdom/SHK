@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { mobileLayout } from "./useHeaderVisibility";
 import { DevelopmentNotes, type NotesRequest } from "./DevelopmentNotes";
+import { ReviewerRoadmap } from "./ReviewerRoadmap";
 import styles from "./viewport-helper.css?inline";
 
 function measure() {
@@ -16,10 +17,12 @@ function measure() {
 export function ViewportHelper() {
   const [hidden, setHidden] = useState(false);
   const [notes, setNotes] = useState<NotesRequest | null>(null);
+  const [roadmap, setRoadmap] = useState<HTMLButtonElement | null>(null);
   if (hidden) return null;
   return (
     <>
-      <Readout onHide={() => setHidden(true)} notesOpen={!!notes} onNotes={setNotes} />
+      <Readout onHide={() => setHidden(true)} dialogOpen={!!notes || !!roadmap} onRoadmap={setRoadmap} onNotes={setNotes} />
+      {roadmap && <ReviewerRoadmap trigger={roadmap} onClose={() => setRoadmap(null)} />}
       {notes && <DevelopmentNotes request={notes} onClose={() => setNotes(null)} />}
     </>
   );
@@ -27,11 +30,12 @@ export function ViewportHelper() {
 
 interface ReadoutProps {
   onHide: () => void;
-  notesOpen: boolean;
+  dialogOpen: boolean;
+  onRoadmap: (trigger: HTMLButtonElement) => void;
   onNotes: (request: NotesRequest) => void;
 }
 
-function Readout({ onHide, notesOpen, onNotes }: ReadoutProps) {
+function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
   const [viewport, setViewport] = useState<ReturnType<typeof measure>>(null);
   const [expanded, setExpanded] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -104,7 +108,7 @@ function Readout({ onHide, notesOpen, onNotes }: ReadoutProps) {
       className="viewport-helper"
       ref={box}
       onBlur={(event) => {
-        if (!notesOpen && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
+        if (!dialogOpen && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && expanded) {
@@ -143,6 +147,7 @@ function Readout({ onHide, notesOpen, onNotes }: ReadoutProps) {
           <button type="button" onClick={(event) => onNotes({
             trigger: event.currentTarget,
           })}>View Notes</button>
+          <button type="button" aria-haspopup="dialog" onClick={(event) => onRoadmap(event.currentTarget)}>Roadmap</button>
         </div>
         <button type="button" onClick={() => {
           document.getElementById("main-content")?.focus({ preventScroll: true });
