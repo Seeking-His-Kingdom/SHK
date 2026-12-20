@@ -30,7 +30,7 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
   const ancestor = !current && state.trail.includes(node.id);
   const open = state.expanded && state.isOpen(node.id, ancestor);
   const icon = destinationIcon(node);
-  const label = node.url === destinations.testimony.path ? destinations.testimony.label : node.name;
+  const label = node.id === destinations.testimony.id ? destinations.testimony.label : node.name;
   const title = (
     <>
       <span className="site-map__glyph">

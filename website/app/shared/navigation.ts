@@ -1,13 +1,17 @@
-import type { NavigationNode } from "./site-map/projection";
+import { currentSiteMap } from "./site-map/current";
+import { requireDestinationUrl, type NavigationNode } from "./site-map/projection";
+
+function destination<Icon extends string>(id: string, label: string, icon: Icon) {
+  return { id, path: requireDestinationUrl(currentSiteMap, id), label, icon };
+}
 
 export const destinations = {
-  daily: { path: "/daily", label: "Daily", icon: "calendar" },
-  bible: { path: "/bible", label: "Bible", icon: "bible" },
-  tools: { path: "/tools", label: "Tools", icon: "blocks" },
-  games: { path: "/games", label: "Games", icon: "gamepad" },
-  literature: { path: "/literature", label: "Literature", icon: "books" },
-  testimony: { path: "/testimony-wall", label: "Testimony", icon: "crook" },
-  about: { path: "/about", label: "About", icon: "info" },
+  daily: destination("daily", "Daily", "calendar"),
+  bible: destination("bible", "Bible", "bible"),
+  tools: destination("tools", "Tools", "blocks"),
+  games: destination("games", "Games", "gamepad"),
+  testimony: destination("testimony-wall", "Testimony", "crook"),
+  about: destination("about", "About", "info"),
 } as const;
 
 const allDestinations = Object.values(destinations);
@@ -23,6 +27,7 @@ export const desktopDestinations = [
 export function destinationIcon(node: NavigationNode) {
   switch (node.id) {
     case "home": return "home";
+    case "literature": return "books";
     case "help": return "question";
     case "start-here": return "compass";
     case "christian-basics": return "bible";
@@ -57,7 +62,7 @@ export function destinationIcon(node: NavigationNode) {
     case "involvement": return "people";
     case "legal": return "scales";
     default:
-      return allDestinations.find(({ path }) => path === node.url)?.icon ??
+      return allDestinations.find(({ id }) => id === node.id)?.icon ??
         (node.url ? "page" : "group");
   }
 }

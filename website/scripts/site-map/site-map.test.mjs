@@ -5,7 +5,18 @@ import { findSiteMapTrail, toggleSiteMapPath } from "../../app/shared/site-map/t
 import { stringify } from "yaml";
 import { generate, renderReading } from "./master.mjs";
 import { encode, validateSnapshot } from "./model.mjs";
-import { projectNavigation } from "../../app/shared/site-map/projection.ts";
+import { projectNavigation, requireDestinationUrl } from "../../app/shared/site-map/projection.ts";
+
+test("shortcuts follow Site Map IDs independently of URL, label and menu visibility", () => {
+  const daily = { id: "daily", name: "Daily", type: "page", navigation_visibility: "hidden", url: "/daily" };
+  const moved = { ...daily, name: "Today", url: "/read/today" };
+  const group = { id: "group", name: "Group", type: "group", navigation_visibility: "visible" };
+  assert.deepEqual(projectNavigation([moved]), []);
+  assert.equal(requireDestinationUrl([daily], "daily"), "/daily");
+  assert.equal(requireDestinationUrl([group, moved], "daily"), "/read/today");
+  assert.throws(() => requireDestinationUrl([group], "daily"), /Missing Site Map URL.*daily/);
+  assert.throws(() => requireDestinationUrl([group], "group"), /Missing Site Map URL.*group/);
+});
 
 const syntheticSchema = {
   type: "object",

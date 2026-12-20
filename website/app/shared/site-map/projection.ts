@@ -14,6 +14,13 @@ export type NavigationNode = {
   children: NavigationNode[];
 };
 
+// A shortcut can target a page hidden from the menu, but it must have a usable URL.
+export function requireDestinationUrl(entries: readonly PortableEntry[], id: string): string {
+  const url = entries.find(entry => entry.id === id)?.url;
+  if (!url) throw new Error(`Missing Site Map URL for destination: ${id}`);
+  return url;
+}
+
 export function projectNavigation(entries: readonly PortableEntry[]): NavigationNode[] {
   const byParent = new Map<string | undefined, PortableEntry[]>();
   for (const entry of entries) {
