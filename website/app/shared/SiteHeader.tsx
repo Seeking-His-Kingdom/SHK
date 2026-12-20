@@ -38,11 +38,11 @@ export function SiteHeader() {
           <div className="site-header__utility-list">
             <button type="button" disabled aria-describedby="header-utility-status">
               <NavigationIcon name="search" />
-              Search
+              <span>Search</span>
             </button>
             <button type="button" disabled aria-describedby="header-utility-status">
               <NavigationIcon name="account" />
-              Account
+              <span>Account</span>
             </button>
           </div>
           <span id="header-utility-status">Unavailable</span>
