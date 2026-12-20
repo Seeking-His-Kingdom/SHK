@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1.0",
   "generator_version": 1,
-  "source_sha256": "420c60800227161a24f1825eb3c374e9c0225cee425442c68df915da9e2759fa",
-  "route_sha256": "f8f9d3e5ce792edcc78365399ae3541d3c4c4e508087222c75c18d9cc7ff5437",
+  "source_sha256": "f69bd846cc610942268db62bd8960c16b8077dd0c9464a36c64f042bb07cecfd",
+  "route_sha256": "e9effa3deaf6692b9fda956a3df2476274d9e1fe20f236a648ea09ede5fac238",
   "entries": [
     {
       "id": "home",
@@ -54,10 +54,74 @@
       "navigation_visibility": "visible"
     },
     {
+      "id": "pps",
+      "name": "Proverbs Pair Search",
+      "type": "page",
+      "parent_id": "tools",
+      "url": "/tools/proverbs-pair-search",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "heavenly-father",
+      "name": "Heavenly Father",
+      "type": "page",
+      "parent_id": "tools",
+      "url": "/tools/heavenly-father",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "random-verse",
+      "name": "Random Verse",
+      "type": "page",
+      "parent_id": "tools",
+      "url": "/tools/random-verse",
+      "navigation_visibility": "visible"
+    },
+    {
       "id": "games",
       "name": "Games",
       "type": "group",
       "url": "/games",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "group-games",
+      "name": "Group Games",
+      "type": "group",
+      "parent_id": "games",
+      "url": "/games/group",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "quiz-games",
+      "name": "Quiz Games",
+      "type": "group",
+      "parent_id": "games",
+      "url": "/games/quiz",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "word-games",
+      "name": "Word Games",
+      "type": "group",
+      "parent_id": "games",
+      "url": "/games/word",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "misc-games",
+      "name": "Miscellaneous Games",
+      "type": "group",
+      "parent_id": "games",
+      "url": "/games/miscellaneous",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "daily-games",
+      "name": "Daily Games",
+      "type": "group",
+      "parent_id": "games",
+      "url": "/games/daily",
       "navigation_visibility": "visible"
     },
     {

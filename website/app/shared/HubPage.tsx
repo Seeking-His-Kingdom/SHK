@@ -1,7 +1,16 @@
 import { Link } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
 import { destinationIcon } from "./navigation";
+import { getSiteNavigation } from "./site-map/current";
 import type { NavigationNode } from "./site-map/projection";
+
+const navigation = getSiteNavigation();
+
+export function SiteMapHub({ id }: { id: string }) {
+  const hub = navigation.find((node) => node.id === id);
+  if (!hub) throw new Error(`Missing hub in current Site Map: ${id}`);
+  return <HubPage heading={hub.name} groups={[{ id, items: hub.children }]} />;
+}
 
 type HubGroup = {
   id: string;

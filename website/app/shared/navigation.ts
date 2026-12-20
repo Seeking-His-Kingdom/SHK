@@ -15,6 +15,14 @@ export const desktopDestinations = Object.values(destinations);
 export function destinationIcon(node: NavigationNode) {
   switch (node.id) {
     case "home": return "home";
+    case "pps": return "chain";
+    case "heavenly-father": return "sun";
+    case "random-verse": return "shuffle";
+    case "group-games": return "people";
+    case "quiz-games": return "question";
+    case "word-games": return "letters";
+    case "misc-games": return "puzzle";
+    case "daily-games": return "calendar";
     case "mission": return "compass";
     case "beliefs": return "cross";
     case "team": return "team";

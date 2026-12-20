@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { SiteMapHub } from "../shared/HubPage";
 
 export default function Games() {
-  return <DestinationPlaceholder heading="Games" />;
+  return <SiteMapHub id="games" />;
 }
