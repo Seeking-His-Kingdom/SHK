@@ -11,6 +11,7 @@ import {
 import type { Route } from "./+types/root";
 import "./shared/site.css";
 import { SiteFrame } from "./shared/SiteFrame";
+import { UnavailablePage } from "./shared/Feedback";
 import { themeBootstrap } from "./shared/theme";
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -40,12 +41,14 @@ export default function Root() {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
+  const home = <NavLink to="/" end>Go to Home</NavLink>;
+  if (!notFound) return <UnavailablePage heading="Page unavailable">{home}</UnavailablePage>;
 
   return (
     <section>
-      <title>{notFound ? "Page not found" : "Page unavailable"}</title>
-      <h1>{notFound ? "Page not found" : "Page unavailable"}</h1>
-      <NavLink to="/" end>Go to Home</NavLink>
+      <title>Page not found</title>
+      <h1>Page not found</h1>
+      {home}
     </section>
   );
 }
