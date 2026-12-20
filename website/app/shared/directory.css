@@ -48,7 +48,7 @@
 .directory h2 {
   margin: 0 0 var(--space-2);
   font-size: 1.125rem;
-  color: var(--color-accent);
+  color: var(--color-directory-heading);
 }
 
 .directory ul {
@@ -57,7 +57,7 @@
   list-style: none;
   border-radius: var(--radius-panel);
   background: var(--color-surface-standard);
-  border: var(--border-width) solid var(--color-separator);
+  border: var(--border-width) solid var(--gold-bright);
 }
 
 .directory li + li { border-block-start: var(--border-width) solid var(--color-separator); }
@@ -75,7 +75,7 @@
 
 .directory li a:is(:hover, :focus-visible, :active) {
   background: var(--color-surface-group);
-  box-shadow: inset 3px 0 var(--color-accent);
+  box-shadow: inset 3px 0 var(--color-link-hover);
 }
 
 .directory li a:is(:hover, :focus-visible, :active) strong { text-decoration: underline; }
@@ -105,7 +105,7 @@
 .directory__icon, .directory li a > svg {
   flex: none;
   inline-size: 1.125rem;
-  color: var(--color-accent);
+  color: var(--gold-bright);
 }
 
 .directory__icon { inline-size: 1.5rem; }

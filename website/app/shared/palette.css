@@ -1,4 +1,31 @@
 :root {
+  /* Photographic surfaces keep these dark-surface colors in either theme. */
+  --on-dark-metallic: #e3c573;
+  --on-dark-bright: #ffda73;
+  --on-dark-bright-high: color-mix(in srgb, var(--on-dark-bright), white 32%);
+
+  /* Low variants also cover normal text on the gray page and hover surfaces. */
+  --light-metallic: #785719;
+  --light-metallic-low: #5a4113;
+  --light-bright: #835b00;
+  --light-bright-low: #5e4200;
+
+  --gold-metallic: var(--light-metallic);
+  --gold-metallic-high: color-mix(in srgb, var(--gold-metallic), white 32%);
+  --gold-metallic-low: var(--light-metallic-low);
+  --gold-bright: var(--light-bright);
+  --gold-bright-high: color-mix(in srgb, var(--gold-bright), white 32%);
+  --gold-bright-low: var(--light-bright-low);
+  --gold-standard: #e5b94e;
+  --gold-standard-high: color-mix(in srgb, var(--gold-standard), white 32%);
+  --gold-standard-low: color-mix(in srgb, var(--gold-standard), black 14%);
+  --gold-cta: #ffd600;
+  --gold-cta-high: color-mix(in srgb, var(--gold-cta), white 32%);
+  --gold-cta-low: color-mix(in srgb, var(--gold-cta), black 14%);
+  --gold-cta-muted: #deb000;
+  --gold-cta-muted-high: color-mix(in srgb, var(--gold-cta-muted), white 32%);
+  --gold-cta-muted-low: color-mix(in srgb, var(--gold-cta-muted), black 14%);
+
   color-scheme: light;
 
   --light-page: #BDBAB2;
@@ -16,7 +43,6 @@
   --light-focus: #584413;
   --light-accent: #584413;
 
-  --light-action: #DEB000;
   --light-text-on-action: #242422;
 
   --light-error-surface: #F4E2DC;
@@ -42,7 +68,14 @@
   --color-focus: var(--light-focus);
   --color-accent: var(--light-accent);
 
-  --color-action: var(--light-action);
+  /* Page and group surfaces need darker text than cards and the header. */
+  --color-link: var(--gold-bright-low);
+  --color-link-hover: var(--gold-bright-low);
+  --color-brand-hover: var(--gold-metallic-low);
+  --color-directory-heading: var(--gold-metallic-low);
+  --color-selected: var(--gold-standard);
+  --color-selected-edge: var(--light-focus);
+  --color-action: var(--gold-cta);
   --color-text-on-action: var(--light-text-on-action);
 
   --color-error-surface: var(--light-error-surface);
@@ -54,6 +87,11 @@
 @supports (color: light-dark(white, black)) {
   :root {
     color-scheme: light dark;
+
+    --gold-metallic: light-dark(var(--light-metallic), var(--on-dark-metallic));
+    --gold-metallic-low: light-dark(var(--light-metallic-low), color-mix(in srgb, var(--on-dark-metallic), black 14%));
+    --gold-bright: light-dark(var(--light-bright), var(--on-dark-bright));
+    --gold-bright-low: light-dark(var(--light-bright-low), color-mix(in srgb, var(--on-dark-bright), black 14%));
 
     --color-page: light-dark(var(--light-page), #1D1E1C);
     --color-crown: light-dark(#785000, #efbb32);
@@ -70,7 +108,12 @@
     --color-separator: light-dark(var(--light-separator), #52534F);
     --color-control-outline: light-dark(var(--light-control-outline), #AAA69B);
     --color-focus: light-dark(var(--light-focus), #E3C573);
-    --color-accent: light-dark(var(--light-accent), #E3C573);
+    --color-accent: light-dark(var(--light-accent), var(--on-dark-metallic));
+    --color-link: light-dark(var(--light-bright-low), var(--on-dark-bright));
+    --color-link-hover: light-dark(var(--light-bright-low), var(--on-dark-bright-high));
+    --color-brand-hover: light-dark(var(--light-metallic-low), var(--gold-metallic-high));
+    --color-directory-heading: light-dark(var(--light-metallic-low), var(--on-dark-metallic));
+    --color-selected-edge: light-dark(var(--light-focus), transparent);
 
     --color-error-surface: light-dark(var(--light-error-surface), #4C2925);
     --color-error-text: light-dark(var(--light-error-text), #FFC2B7);
