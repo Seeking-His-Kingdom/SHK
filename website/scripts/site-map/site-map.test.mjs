@@ -28,6 +28,9 @@ const syntheticSchema = {
         availability: { enum: ["enabled", "disabled"] },
         navigation_visibility: { enum: ["visible", "hidden"] },
         implementation_status: { enum: ["not_started", "partial", "implemented", "unknown"] },
+        searchable: { type: "boolean" },
+        aliases: { type: "array", items: { type: "string" }, uniqueItems: true },
+        keywords: { type: "array", items: { type: "string" }, uniqueItems: true },
       } },
     },
   },
@@ -87,6 +90,40 @@ test("keeps private and disabled routes in the private view and discloses only a
   const changed = run(entries.map((entry) => entry.id === "solo" ? { ...entry, navigation_visibility: "hidden" } : entry));
   assert.notEqual(encode(changed.snapshot), bytes);
   assert.equal(projectNavigation(changed.snapshot.entries).some(({ id }) => id === "solo"), false);
+});
+
+test("search is opt-in, independent of menu visibility and limited to eligible URLs", () => {
+  const generated = run(entries.map(entry => {
+    if (entry.id === "hidden") {
+      return { ...entry, searchable: true, aliases: ["ABC"], keywords: ["test phrase"] };
+    }
+    if (entry.id === "solo") return { ...entry, searchable: true };
+    return { ...entry, searchable: ["private", "disabled", "group"].includes(entry.id),
+      aliases: ["Excluded alias"], keywords: ["Excluded keyword"] };
+  }));
+  const { snapshot } = generated;
+  assert.deepEqual(snapshot.entries.filter(x => x.searchable).map(x => x.id), ["solo", "hidden"]);
+  const hidden = snapshot.entries.find(x => x.id === "hidden");
+  assert.equal(hidden.navigation_visibility, "hidden");
+  assert.deepEqual(hidden.aliases, ["ABC"]);
+  assert.deepEqual(hidden.keywords, ["test phrase"]);
+  assert.doesNotMatch(encode(snapshot), /Excluded/);
+  assert.match(renderReading(generated), /searchable · aliases: ABC · keywords: test phrase/);
+  for (const entry of snapshot.entries.filter(x => x.id !== "hidden")) {
+    assert.deepEqual(entry.aliases, []);
+    assert.deepEqual(entry.keywords, []);
+  }
+});
+
+test("rejects invalid or ineligible search data in portable snapshots", () => {
+  const { snapshot } = run();
+  const change = (id, diff) => validateSnapshot({ ...snapshot, entries: snapshot.entries.map(
+    entry => entry.id === id ? { ...entry, ...diff } : entry) }, routes);
+  assert.throws(() => change("group", { searchable: true }), /structural/);
+  assert.throws(() => change("solo", { searchable: null }), /entry/);
+  assert.throws(() => change("solo", { keywords: ["hidden"] }), /terms/);
+  assert.throws(() => change("solo", { searchable: true, aliases: ["A", "A"] }), /terms/);
+  assert.throws(() => change("solo", { searchable: true, keywords: ["<script>"] }), /label/);
 });
 
 test("fails closed for visible children of private or unclassified ancestors", () => {

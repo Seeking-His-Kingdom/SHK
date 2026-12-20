@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.1.0",
-  "generator_version": 1,
-  "source_sha256": "7b86053e230c5716da519016f95eeb1ada8ba486cb34237b67b6617b3e1c2b4c",
+  "schema_version": "1.2.0",
+  "generator_version": 2,
+  "source_sha256": "33982f6fae1ab470a4d3691c3c9f062473f14a4dbc4156f45973f865be0ced59",
   "route_sha256": "94217883fc124e36a29cf4d6d9550cb73b15e38ab436dbc678d47c5e5601bc61",
   "entries": [
     {
@@ -9,42 +9,62 @@
       "name": "Home",
       "type": "page",
       "url": "/",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "find",
       "name": "Find",
       "type": "page",
       "url": "/find",
-      "navigation_visibility": "hidden"
+      "navigation_visibility": "hidden",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "grow",
       "name": "Grow",
       "type": "page",
       "url": "/grow",
-      "navigation_visibility": "hidden"
+      "navigation_visibility": "hidden",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "build",
       "name": "Build",
       "type": "page",
       "url": "/build",
-      "navigation_visibility": "hidden"
+      "navigation_visibility": "hidden",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "daily",
       "name": "Daily",
       "type": "page",
       "url": "/daily",
-      "navigation_visibility": "hidden"
+      "navigation_visibility": "hidden",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "bible",
       "name": "Bible",
       "type": "group",
       "url": "/bible",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": [
+        "Scripture"
+      ]
     },
     {
       "id": "immersive-bible",
@@ -52,7 +72,10 @@
       "type": "page",
       "parent_id": "bible",
       "url": "/bible/immersive",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "biblical-languages",
@@ -60,7 +83,10 @@
       "type": "group",
       "parent_id": "bible",
       "url": "/bible/languages",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "translations",
@@ -68,21 +94,30 @@
       "type": "group",
       "parent_id": "bible",
       "url": "/bible/translations",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "testimony-wall",
       "name": "Testimony Wall",
       "type": "page",
       "url": "/testimony-wall",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "tools",
       "name": "Tools",
       "type": "group",
       "url": "/tools",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "pps",
@@ -90,7 +125,12 @@
       "type": "page",
       "parent_id": "tools",
       "url": "/tools/proverbs-pair-search",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [
+        "PPS"
+      ],
+      "keywords": []
     },
     {
       "id": "heavenly-father",
@@ -98,7 +138,10 @@
       "type": "page",
       "parent_id": "tools",
       "url": "/tools/heavenly-father",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "random-verse",
@@ -106,14 +149,20 @@
       "type": "page",
       "parent_id": "tools",
       "url": "/tools/random-verse",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "games",
       "name": "Games",
       "type": "group",
       "url": "/games",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "group-games",
@@ -121,7 +170,10 @@
       "type": "group",
       "parent_id": "games",
       "url": "/games/group",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "quiz-games",
@@ -129,7 +181,12 @@
       "type": "group",
       "parent_id": "games",
       "url": "/games/quiz",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": [
+        "Trivia"
+      ]
     },
     {
       "id": "word-games",
@@ -137,7 +194,10 @@
       "type": "group",
       "parent_id": "games",
       "url": "/games/word",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "misc-games",
@@ -145,7 +205,10 @@
       "type": "group",
       "parent_id": "games",
       "url": "/games/miscellaneous",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "daily-games",
@@ -153,14 +216,20 @@
       "type": "group",
       "parent_id": "games",
       "url": "/games/daily",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "community",
       "name": "Community",
       "type": "group",
       "url": "/community",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "find-church",
@@ -168,7 +237,10 @@
       "type": "page",
       "parent_id": "community",
       "url": "/community/find-a-church",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "study-groups",
@@ -176,7 +248,10 @@
       "type": "page",
       "parent_id": "community",
       "url": "/community/bible-studies",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "groups",
@@ -184,7 +259,10 @@
       "type": "page",
       "parent_id": "community",
       "url": "/community/groups",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "ministries",
@@ -192,7 +270,10 @@
       "type": "group",
       "parent_id": "community",
       "url": "/community/ministries",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "shk-social",
@@ -200,14 +281,20 @@
       "type": "page",
       "parent_id": "community",
       "url": "/community/social-media",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "literature",
       "name": "Literature",
       "type": "group",
       "url": "/literature",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "historical-writings",
@@ -215,7 +302,10 @@
       "type": "group",
       "parent_id": "literature",
       "url": "/literature/historical-writings",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "articles",
@@ -223,14 +313,20 @@
       "type": "group",
       "parent_id": "literature",
       "url": "/literature/articles",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "resources",
       "name": "Resources",
       "type": "group",
       "url": "/resources",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "free-bibles",
@@ -238,7 +334,10 @@
       "type": "page",
       "parent_id": "resources",
       "url": "/resources/free-bibles",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "online-resources",
@@ -246,14 +345,20 @@
       "type": "group",
       "parent_id": "resources",
       "url": "/resources/online-resources",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "about",
       "name": "About",
       "type": "group",
       "url": "/about",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "mission",
@@ -261,7 +366,10 @@
       "type": "page",
       "parent_id": "about",
       "url": "/about/mission",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "beliefs",
@@ -269,7 +377,10 @@
       "type": "page",
       "parent_id": "about",
       "url": "/about/beliefs",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "team",
@@ -277,7 +388,10 @@
       "type": "page",
       "parent_id": "about",
       "url": "/about/team",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "involvement",
@@ -285,7 +399,10 @@
       "type": "page",
       "parent_id": "about",
       "url": "/about/involvement",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "legal",
@@ -293,14 +410,20 @@
       "type": "group",
       "parent_id": "about",
       "url": "/about/legal",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "help",
       "name": "Help",
       "type": "group",
       "url": "/help",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "start-here",
@@ -308,7 +431,10 @@
       "type": "page",
       "parent_id": "help",
       "url": "/help/start-here",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "christian-basics",
@@ -316,7 +442,10 @@
       "type": "group",
       "parent_id": "help",
       "url": "/help/christian-basics",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "salvation",
@@ -324,7 +453,12 @@
       "type": "page",
       "parent_id": "help",
       "url": "/salvation",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": [
+        "become a Christian"
+      ]
     },
     {
       "id": "website-help",
@@ -332,7 +466,10 @@
       "type": "group",
       "parent_id": "help",
       "url": "/help/website-help",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
     },
     {
       "id": "contact-feedback",
@@ -340,7 +477,12 @@
       "type": "page",
       "parent_id": "help",
       "url": "/help/contact-feedback",
-      "navigation_visibility": "visible"
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [
+        "Contact"
+      ],
+      "keywords": []
     }
   ]
 }

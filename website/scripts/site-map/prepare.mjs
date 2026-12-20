@@ -6,7 +6,7 @@ import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import process from "node:process";
 import { generate, masterSchemaDigest, readingMarker, renderReading } from "./master.mjs";
-import { encode, sha256, validateSnapshot } from "./model.mjs";
+import { encode, sha256, validateSnapshot, versions } from "./model.mjs";
 import { actualRoutes } from "./routes.mjs";
 import { privateOutput, readPrivate, replacePrivate } from "./private-output.mjs";
 
@@ -57,7 +57,7 @@ async function prepare() {
 
   if (!isAbsolute(master)) throw new Error("SHK_MASTER_SITE_MAP must be an absolute private file path");
   const masterPath = await realpath(master);
-  const schemaPath = await realpath(join(dirname(masterPath), "SHK_SITE_MAP_SCHEMA_v1.1.0.json"));
+  const schemaPath = await realpath(join(dirname(masterPath), `SHK_SITE_MAP_SCHEMA_v${versions.schema}.json`));
   if (!outside(masterPath) || !outside(schemaPath)) throw new Error("Master and schema must be outside the checkout");
   const schemaBytes = await readFile(schemaPath);
   if (sha256(schemaBytes) !== masterSchemaDigest) throw new Error("Private Master schema does not match the supported revision");

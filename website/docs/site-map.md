@@ -4,7 +4,7 @@ The generated snapshot is app/shared/site-map/current.json. The pure getSiteNavi
 
 ## Local commands
 
-- Set SHK_MASTER_SITE_MAP to the absolute path of the current private Master outside the repository. Place the issued SHK_SITE_MAP_SCHEMA_v1.1.0.json alongside it. The generator verifies the supported schema revision.
+- Set SHK_MASTER_SITE_MAP to the absolute path of the current private Master outside the repository. Place the issued SHK_SITE_MAP_SCHEMA_v1.2.0.json alongside it. The generator verifies the supported schema revision.
 - Run npm run sitemap:refresh to generate from the configured Master. An inaccessible or invalid configured source fails preparation.
 - Run npm run sitemap:check to prepare in the selected mode. With a configured Master, it verifies and refreshes the outputs. With the variable unset, it validates the committed snapshot against the actual React Router route export. Portable mode cannot establish freshness against Drive.
 - npm run dev and npm run build run the same preparation first. Restart or rebuild after Master edits.
@@ -12,6 +12,10 @@ The generated snapshot is app/shared/site-map/current.json. The pure getSiteNavi
 - Run npm run sitemap:test to exercise projection and validation with synthetic data.
 
 The checked-in snapshot includes public destination labels and the structure needed to organize them. Future route shapes that require family or dynamic URL resolution should extend the evidence contract before publishing such destinations. The snapshot does not control routing, authorization or indexing.
+
+## Destination search
+
+Set `searchable: true` to include an eligible destination in internal search. The default is false. Optional `aliases` and `keywords` are lists of unique, public, short phrases. Omitted lists default to empty. Menu visibility and external indexing are independent. The portable snapshot strips terms from excluded destinations. Review placeholder eligibility before public release.
 
 ## Source-side deployment preflight
 

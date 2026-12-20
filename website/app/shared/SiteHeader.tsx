@@ -3,6 +3,7 @@ import { Link, matchPath, useLocation } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
 import { desktopDestinations } from "./navigation";
 import { MobileSiteMap } from "./MobileSiteMap";
+import { DestinationSearch } from "./DestinationSearch";
 import { CompactWordmark } from "./CompactWordmark";
 import { useHeaderVisibility } from "./useHeaderVisibility";
 
@@ -37,16 +38,13 @@ export function SiteHeader() {
         </nav>
         <div className="site-header__utilities">
           <div className="site-header__utility-list">
-            <button type="button" disabled aria-describedby="header-utility-status">
-              <NavigationIcon name="search" />
-              <span>Search</span>
-            </button>
-            <button type="button" disabled aria-describedby="header-utility-status">
+            <DestinationSearch key={key} />
+            <button type="button" disabled>
               <NavigationIcon name="account" />
               <span>Account</span>
+              <span>Unavailable</span>
             </button>
           </div>
-          <span id="header-utility-status">Unavailable</span>
         </div>
         <MobileSiteMap ref={menu} />
       </div>

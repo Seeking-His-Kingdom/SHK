@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const versions = { schema: "1.1.0", generator: 1 };
+export const versions = { schema: "1.2.0", generator: 2 };
 const idPattern = /^[a-z0-9][a-z0-9_-]*$/u;
 const pathPattern = /^\/(?:[a-z0-9][a-z0-9_-]*(?:\/[a-z0-9][a-z0-9_-]*)*\/?)?$/u;
 const labelPattern = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} &'’(),.−-]{0,99}$/u;
@@ -74,14 +74,25 @@ export function validateSnapshot(snapshot, routes) {
   const paths = new Set();
   const destinations = new Set();
   for (const entry of snapshot.entries) {
-    if (!onlyKeys(entry, ["id", "name", "type", "parent_id", "url", "navigation_visibility"]) ||
+    if (!onlyKeys(entry, ["id", "name", "type", "parent_id", "url", "navigation_visibility",
+      "searchable", "aliases", "keywords"]) ||
+        typeof entry.searchable !== "boolean" ||
         !["page", "group"].includes(entry.type) ||
         !["visible", "hidden"].includes(entry.navigation_visibility)) {
       throw new Error("Invalid portable site map entry");
     }
     requireSafeLabel(entry.name);
+    for (const terms of [entry.aliases, entry.keywords]) {
+      if (!Array.isArray(terms) || new Set(terms).size !== terms.length ||
+          (!entry.searchable && terms.length > 0)) {
+        throw new Error("Invalid portable search terms");
+      }
+      terms.forEach(requireSafeLabel);
+    }
     if (entry.url === undefined) {
-      if (entry.navigation_visibility !== "hidden") throw new Error("A structural entry cannot be a link");
+      if (entry.navigation_visibility !== "hidden" || entry.searchable) {
+        throw new Error("A structural entry cannot be a link or search result");
+      }
     } else {
       const path = normalizePath(entry.url);
       if (path !== entry.url || paths.has(path) || !routes.has(path)) {

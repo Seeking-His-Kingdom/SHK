@@ -5,6 +5,9 @@ export type PortableEntry = {
   parent_id?: string;
   url?: string;
   navigation_visibility: "visible" | "hidden";
+  searchable: boolean;
+  aliases: readonly string[];
+  keywords: readonly string[];
 };
 
 export type NavigationNode = {

@@ -27,7 +27,7 @@ export const desktopDestinations = [
   destinations.games,
 ];
 
-export function destinationIcon(node: NavigationNode) {
+export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
   switch (node.id) {
     case "home": return "home";
     case "literature": return "books";

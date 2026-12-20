@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 
-const files = ["scripts/site-map/site-map.test.mjs", "scripts/linux-proof.test.mjs"];
+const files = ["scripts/site-map/site-map.test.mjs", "scripts/site-map/search.test.mjs", "scripts/linux-proof.test.mjs"];
 if (process.env.GITHUB_ACTIONS === "true") {
   assert.equal(process.platform, "linux");
   assert.equal(process.env.WORKERS_CI_BRANCH, undefined);
