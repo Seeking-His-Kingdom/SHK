@@ -3,6 +3,7 @@ import { Link, matchPath, useLocation } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
 import { desktopDestinations } from "./navigation";
 import { MobileSiteMap } from "./MobileSiteMap";
+import { CompactWordmark } from "./CompactWordmark";
 import { useHeaderVisibility } from "./useHeaderVisibility";
 
 export function SiteHeader() {
@@ -18,7 +19,7 @@ export function SiteHeader() {
           <img src="/branding/shk-cross.webp" width={48} height={48} alt="" />
           <span className="brand__full">Seeking His Kingdom</span>
           <span className="brand__short">
-            <span aria-hidden="true">SHK</span>
+            <CompactWordmark />
             <span className="brand__accessible-name">Seeking His Kingdom (SHK)</span>
           </span>
         </Link>

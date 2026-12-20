@@ -1055,20 +1055,21 @@ button[aria-pressed="true"] {
   }
 
   .site-header__nav,
-  .brand__full {
+  .brand__full,
+  .brand img {
     display: none;
   }
 
   .brand {
-    gap: var(--space-2);
     min-block-size: var(--space-12);
     justify-self: center;
-    font-size: 1.55rem;
-    letter-spacing: 0.035em;
   }
 
-  .brand img {
-    inline-size: var(--space-8);
+  .brand .brand__mark {
+    --thorn-highlight: var(--frame-divider);
+    --thorn-highlight: light-dark(#986707, #ffda68);
+    inline-size: min(7rem, 33vw);
+    block-size: auto;
   }
 
   .brand__short,
