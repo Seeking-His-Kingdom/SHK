@@ -10,7 +10,15 @@ export const destinations = {
   about: { path: "/about", label: "About", icon: "info" },
 } as const;
 
-export const desktopDestinations = Object.values(destinations);
+const allDestinations = Object.values(destinations);
+
+export const desktopDestinations = [
+  destinations.daily,
+  destinations.bible,
+  destinations.testimony,
+  destinations.tools,
+  destinations.games,
+];
 
 export function destinationIcon(node: NavigationNode) {
   switch (node.id) {
@@ -49,7 +57,7 @@ export function destinationIcon(node: NavigationNode) {
     case "involvement": return "people";
     case "legal": return "scales";
     default:
-      return desktopDestinations.find(({ path }) => path === node.url)?.icon ??
+      return allDestinations.find(({ path }) => path === node.url)?.icon ??
         (node.url ? "page" : "group");
   }
 }

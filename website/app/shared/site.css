@@ -107,9 +107,8 @@ a {
   border-radius: 50%;
 }
 
-.brand:hover span,
-.brand[aria-current="page"] span {
-  text-decoration: underline;
+.brand:hover {
+  color: var(--color-accent);
 }
 
 .site-header__nav {
@@ -167,11 +166,6 @@ a {
 .site-header__link[aria-current="page"] .site-header__glyph {
   background: var(--frame-gold);
   color: var(--color-header);
-}
-
-.site-header__link[aria-current="page"] .site-header__label {
-  text-decoration: underline;
-  text-decoration-thickness: 0.15em;
 }
 
 .site-header__utilities {
