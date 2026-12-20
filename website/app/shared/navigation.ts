@@ -1,3 +1,5 @@
+import type { NavigationNode } from "./site-map/projection";
+
 export const destinations = {
   daily: { path: "/daily", label: "Daily", icon: "calendar" },
   bible: { path: "/bible", label: "Bible", icon: "bible" },
@@ -9,6 +11,21 @@ export const destinations = {
 } as const;
 
 export const desktopDestinations = Object.values(destinations);
+
+export function destinationIcon(node: NavigationNode) {
+  switch (node.id) {
+    case "home": return "home";
+    case "mission": return "compass";
+    case "beliefs": return "cross";
+    case "team": return "team";
+    case "involvement": return "people";
+    case "legal": return "scales";
+    default:
+      return desktopDestinations.find(({ path }) => path === node.url)?.icon ??
+        (node.url ? "page" : "group");
+  }
+}
+
 export const bottomDestinations: typeof desktopDestinations = [
   destinations.games,
   destinations.tools,

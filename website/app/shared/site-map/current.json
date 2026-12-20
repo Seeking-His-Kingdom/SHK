@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1.0",
   "generator_version": 1,
-  "source_sha256": "e6d961846810bcd911324d917a8222ed292281468bee36f125c1b723a1f276c4",
-  "route_sha256": "54e863c04d1c055d47e57db63972ad5e7762bc10d84e67a919f2d78cac491536",
+  "source_sha256": "420c60800227161a24f1825eb3c374e9c0225cee425442c68df915da9e2759fa",
+  "route_sha256": "f8f9d3e5ce792edcc78365399ae3541d3c4c4e508087222c75c18d9cc7ff5437",
   "entries": [
     {
       "id": "home",
@@ -96,11 +96,43 @@
       "navigation_visibility": "visible"
     },
     {
+      "id": "mission",
+      "name": "Mission & Vision",
+      "type": "page",
+      "parent_id": "about",
+      "url": "/about/mission",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "beliefs",
+      "name": "Beliefs",
+      "type": "page",
+      "parent_id": "about",
+      "url": "/about/beliefs",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "team",
+      "name": "Team",
+      "type": "page",
+      "parent_id": "about",
+      "url": "/about/team",
+      "navigation_visibility": "visible"
+    },
+    {
       "id": "involvement",
       "name": "Get Involved",
       "type": "page",
       "parent_id": "about",
       "url": "/about/involvement",
+      "navigation_visibility": "visible"
+    },
+    {
+      "id": "legal",
+      "name": "Legal & Policies",
+      "type": "group",
+      "parent_id": "about",
+      "url": "/about/legal",
       "navigation_visibility": "visible"
     }
   ]

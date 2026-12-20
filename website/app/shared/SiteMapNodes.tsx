@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Link } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
-import { desktopDestinations } from "./navigation";
+import { destinationIcon } from "./navigation";
 import type { NavigationNode } from "./site-map/projection";
 
 type TreeState = {
@@ -29,8 +29,7 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
   const current = state.trail.at(-1) === node.id;
   const ancestor = !current && state.trail.includes(node.id);
   const open = state.expanded && state.isOpen(node.id, ancestor);
-  const icon = desktopDestinations.find(({ path }) => path === node.url)?.icon ??
-    (node.url === "/" ? "home" : node.url === "/about/involvement" ? "people" : node.url ? "page" : "group");
+  const icon = destinationIcon(node);
   const title = (
     <>
       <span className="site-map__glyph"><NavigationIcon name={icon} /></span>
