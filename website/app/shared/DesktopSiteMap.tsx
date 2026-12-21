@@ -14,6 +14,7 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
   const { pathname } = useLocation();
   const listId = useId();
   const rail = useRef<HTMLElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const [mode, setMode] = useState<"auto" | "open" | "closed">("auto");
   const [hovered, setHovered] = useState(false);
@@ -33,6 +34,24 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
     overrides.set(id, open);
     setBranchState({ pathname, overrides });
   }
+
+  // Only the panel width is dynamic. The footer covers the rail backing
+  // in normal document flow, so scrolling never needs a JS measurement.
+  useEffect(() => {
+    const panel = list.current;
+    const frame = rail.current?.closest<HTMLElement>(".site-frame");
+    if (!panel || !frame) return;
+    const observer = new ResizeObserver(() => {
+      const width = panel.getBoundingClientRect().width;
+      if (width) frame.style.setProperty("--rail-width", width + "px");
+      else frame.style.removeProperty("--rail-width");
+    });
+    observer.observe(panel, { box: "border-box" });
+    return () => {
+      observer.disconnect();
+      frame.style.removeProperty("--rail-width");
+    };
+  }, []);
 
   useEffect(() => {
     if (!expanded) return;
@@ -82,25 +101,26 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
       onBlur={(event) => {
         if (event.currentTarget.contains(event.relatedTarget)) return;
         setFocusHeld(false);
-        setMode((previous) => hovered ? "closed" : previous === "open" ? "auto" : previous);
       }}
     >
-      <button
-        type="button"
-        ref={toggle}
-        className="site-map__toggle"
-        aria-label={expanded ? "Collapse Site Map" : "Expand Site Map"}
-        aria-controls={listId}
-        aria-expanded={expanded}
-        onClick={() => {
-          setFocusHeld(false);
-          setMode(expanded ? (hovered ? "closed" : "auto") : "open");
-        }}
-      >
-        <span className="site-map__glyph"><NavigationIcon name={expanded ? "rail-close" : "rail-open"} /></span>
-        <span className="site-map__label">Site Map</span>
-      </button>
-      <div id={listId} className="site-map__scroll">
+      <div className="site-map__corner">
+        <button
+          type="button"
+          ref={toggle}
+          className="site-map__toggle"
+          aria-label={mode === "open" ? "Close Menu" : expanded ? "Pin Menu" : "Menu"}
+          aria-controls={listId}
+          aria-expanded={expanded}
+          onClick={() => {
+            setFocusHeld(false);
+            setMode(mode === "open" ? (hovered ? "closed" : "auto") : "open");
+          }}
+        >
+          <NavigationIcon name={mode === "open" ? "close" : "menu"} />
+          {mode === "open" ? "Close" : "Menu"}
+        </button>
+      </div>
+      <div id={listId} ref={list} className="site-map__scroll">
         <SiteMapNodes nodes={nodes} state={{
           expanded,
           trail: findSiteMapTrail(nodes, pathname),

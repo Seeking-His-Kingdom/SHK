@@ -33,8 +33,6 @@ const iconPaths = {
   group: "M3 7h7l2 2h9v10H3zM3 7V5h7l2 2h7v2",
   page: "M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6",
   chevron: "m9 5 7 7-7 7",
-  "rail-open": "M3 5h18v14H3zM8 5v14m4-10 4 3-4 3",
-  "rail-close": "M3 5h18v14H3zM8 5v14m7-10-4 3 4 3",
   menu: "M4 6h16M4 12h16M4 18h16",
   close: "m6 6 12 12M18 6 6 18",
   search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.1 15.1 20 20",

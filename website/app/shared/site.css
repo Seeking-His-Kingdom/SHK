@@ -46,6 +46,7 @@ a {
 }
 
 .site-header {
+  margin-inline-start: var(--site-map-clearance);
   border-block-end: 1px solid var(--gold-bright);
   background: var(--color-header);
 }
@@ -666,39 +667,79 @@ button[aria-pressed="true"] {
 }
 
 .site-map {
-  --site-map-top: var(--site-header-clearance, 5.5rem);
+  --corner-height: var(--site-header-clearance, 5.5rem);
+  --list-top: calc(var(--corner-height) - 1px);
+  color: var(--color-text);
+}
+
+/* The footer paints over this full-height backing, but under the actual
+   menu rows. Keep the nav itself out of a separate stacking context. */
+.site-map::before {
+  content: "";
   position: fixed;
   z-index: 1;
-  inset-block-start: max(var(--site-map-top), env(safe-area-inset-top, 0px));
-  inset-inline-start: var(--site-map-inset);
-  display: flex;
-  flex-direction: column;
+  inset-block: var(--list-top) 0;
+  inset-inline-start: 0;
   box-sizing: border-box;
-  inline-size: var(--site-map-width);
-  inset-block-end: 0;
-  padding: var(--space-1);
-  padding-block-end: calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
-  border-inline-end: 1px solid var(--gold-bright);
+  inline-size: var(--rail-width, var(--site-map-clearance));
   background: var(--color-header);
-  color: var(--color-text);
-  transition: inset-block-start 160ms ease-out;
+  border-inline-end: 1px solid var(--gold-bright);
 }
 
-.site-header[data-scroll-hidden]:not(:focus-within) ~ .site-map {
-  --site-map-top: 0px;
+.site-map__corner {
+  position: fixed;
+  z-index: 2;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--site-map-width);
+  block-size: var(--corner-height);
+  padding-inline-start: var(--site-map-inset);
+  background: var(--color-header);
 }
 
-.site-map[data-expanded="true"] {
-  inline-size: max-content;
-  min-inline-size: 15rem;
-  max-inline-size: min(28rem, calc(100% - var(--site-map-inset) - env(safe-area-inset-right, 0px) - var(--space-2)));
-  box-shadow: 0 var(--space-2) var(--space-6) rgb(0 0 0 / 20%);
+/* Only the edge follows the header. The button and rows stay fixed. */
+.site-map__corner::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  inline-size: 1px;
+  background: var(--gold-bright);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 160ms ease-out;
+}
+
+.site-header[data-scroll-hidden]:not(:focus-within) ~ .site-map .site-map__corner::after {
+  transform: scaleY(1);
 }
 
 .site-map__scroll {
-  min-block-size: 0;
+  position: fixed;
+  z-index: 2;
+  inset-block-start: var(--list-top);
+  inset-inline-start: 0;
+  inline-size: var(--site-map-clearance);
+  max-block-size: calc(100dvh - var(--list-top));
+  box-sizing: border-box;
+  padding-inline: calc(var(--site-map-inset) + var(--space-1)) var(--space-1);
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  border-inline-end: 1px solid transparent;
+  background: var(--color-header) padding-box;
   overflow-y: auto;
   scrollbar-width: thin;
+}
+
+.site-map[data-expanded="true"] .site-map__scroll {
+  inline-size: max-content;
+  min-inline-size: 15rem;
+  max-inline-size: min(28rem, calc(100vw - env(safe-area-inset-right, 0px) - var(--space-2)));
+}
+
+.site-header[data-scroll-hidden]:not(:focus-within) ~ .site-map[data-expanded="true"] .site-map__scroll {
+  background: linear-gradient(var(--gold-bright) 0 0) top right / calc(100% - var(--site-map-clearance) + 1px) 1px no-repeat var(--color-header) padding-box;
 }
 
 .site-map__nodes {
@@ -724,7 +765,6 @@ button[aria-pressed="true"] {
 }
 
 .site-map__item,
-.site-map__toggle,
 .site-map__expander {
   display: flex;
   align-items: center;
@@ -741,14 +781,22 @@ button[aria-pressed="true"] {
   text-decoration: none;
 }
 
-.site-map__toggle {
-  flex: none;
-  border-block-end: 1px solid var(--gold-bright);
-  border-radius: 0;
-}
-
-.site-map .site-map__toggle {
-  font-weight: var(--font-weight-strong);
+.site-map .site-map__toggle,
+.mobile-menu summary {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: var(--space-12);
+  min-block-size: var(--space-12);
+  padding: var(--space-1);
+  border: var(--border-width) solid var(--gold-bright);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-standard);
+  color: var(--gold-bright);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
 }
 
 .site-map__item {
@@ -867,7 +915,7 @@ button[aria-pressed="true"] {
   outline-color: currentColor;
 }
 
-.site-map[data-expanded="false"] :is(.site-map__item, .site-map__toggle) {
+.site-map[data-expanded="false"] .site-map__item {
   justify-content: center;
   padding-inline: 0;
 }
@@ -898,11 +946,13 @@ button[aria-pressed="true"] {
 }
 
 .site-footer {
+  position: relative;
+  z-index: 1;
   padding-block: var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   padding-inline: max(var(--site-map-clearance), var(--content-inline-gutter), env(safe-area-inset-left, 0px))
     max(var(--site-map-clearance), var(--content-inline-gutter), env(safe-area-inset-right, 0px));
-  border-block-start: 1px solid var(--gold-bright);
-  background: var(--color-header);
+  border-block-start: 1px solid transparent;
+  background: linear-gradient(var(--gold-bright) 0 0) top right / calc(100% - var(--rail-width, var(--site-map-clearance)) + 1px) 1px no-repeat border-box var(--color-header);
   color: var(--color-text-muted);
   text-align: center;
   text-wrap: pretty;
@@ -1023,6 +1073,8 @@ button[aria-pressed="true"] {
 
   .site-map { display: none; }
 
+  .site-header { margin-inline-start: 0; }
+
   .site-header__inner {
     grid-template-areas: "utilities brand menu";
     grid-template-columns: 1fr auto 1fr;
@@ -1078,23 +1130,6 @@ button[aria-pressed="true"] {
   .site-header__utilities .site-header__link {
     min-inline-size: min(2.75rem, 13vw);
     padding-inline: 0;
-  }
-
-  .mobile-menu summary {
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
-    min-inline-size: var(--space-12);
-    min-block-size: var(--space-12);
-    padding: var(--space-1);
-    border: var(--border-width) solid var(--gold-bright);
-    border-radius: var(--radius-control);
-    background: var(--color-surface-standard);
-    color: var(--gold-bright);
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.25;
-    cursor: pointer;
   }
 
   .mobile-menu summary::-webkit-details-marker {
@@ -1171,6 +1206,7 @@ button[aria-pressed="true"] {
   }
 
   .site-footer {
+    --rail-width: 0px;
     --site-map-clearance: 0px;
     padding-block-end: calc(var(--space-4) + var(--mobile-bottom-clearance));
   }
@@ -1236,7 +1272,7 @@ button[aria-pressed="true"] {
 
 @media (prefers-reduced-motion: reduce) {
   .site-header,
-  .site-map {
+  .site-map__corner::after {
     transition: none;
   }
 }
