@@ -50,4 +50,13 @@ Preflight checks the branch, target, clean checkout, commit, tool versions and a
 
 ## Initial switch
 
-GitHub Pages currently depends on `main/docs`, which the React tree lacks. Before changing main, record the live settings and rollback revision and verify a way to keep serving the old site independently of main during the transition. Check that the production build will not publish prematurely. Coordinate the first release and traffic change separately. Remove the old bare-to-www redirect before enabling the reverse redirect. Verify both HTTPS addresses, path and query preservation, indexing directives, assets and error responses. Keep the legacy snapshot for local reference. Later releases use routine staging and main checks.
+GitHub Pages currently serves `main/docs`. The React tree omits that folder. Keep the `legacy` branch for local reference only. Retire Pages during the separately approved switch, allowing for a temporary interruption. Do not create another legacy deployment.
+
+1. Record the current branch tips, Pages settings, DNS records and redirects. Verify the approved revision, fresh Site Map, production checks and recovery plan. Confirm the timing and traffic changes with the owner before making the switch.
+2. Prepare the production Worker without exposing starter content. Coordinate removal of the Pages DNS dependencies and publishing configuration. Avoid dangling records. Recheck the Git revisions before advancing `main`. Stop on unexpected changes.
+3. Fast-forward `main` to the exact approved commit after its GitHub Actions **Linux Site Map** check passes on the development branch. Never force-push. The first push can publish immediately. Require the separate successful Linux run for that same commit on `main` before deployment.
+4. Verify the bare domain serves React over HTTPS without redirecting to www before enabling the reverse redirect. Check both hosts over HTTP and HTTPS, including cached redirects, paths and query strings. Verify assets, nested routes, search, the HTTP 404 response, indexing directives and the separation of public and reviewer features.
+
+If the switch fails, stop the rollout and restore the last verified React production version when available. On the first launch there may be no earlier version. In that case, stop the faulty publication, keep staging protected and report the interruption. Do not republish the legacy site or rewrite `main`.
+
+For later releases, make sure the workflow runs on the next development branch before requiring its passing check for promotion. Keep the independent `main` verification and deploy only owner-approved releases.
