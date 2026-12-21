@@ -18,10 +18,18 @@
     "sitemap:refresh": "node scripts/site-map/prepare.mjs --fresh",
     "sitemap:check": "node scripts/site-map/prepare.mjs",
     "sitemap:test": "node scripts/run-site-map-tests.mjs",
-    "staging:preflight": "node scripts/staging-guard.mjs preflight",
-    "staging:guard": "node scripts/staging-guard.mjs check",
-    "staging:verify": "node scripts/staging-guard.mjs verify",
-    "staging:local": "node scripts/staging-guard.mjs --local"
+    "staging:preflight": "node scripts/deploy-guard.mjs staging preflight",
+    "staging:guard": "node scripts/deploy-guard.mjs staging check",
+    "staging:verify": "node scripts/deploy-guard.mjs staging verify",
+    "staging:local": "node scripts/deploy-guard.mjs staging --local",
+    "rehearsal:preflight": "node scripts/deploy-guard.mjs rehearsal preflight",
+    "rehearsal:guard": "node scripts/deploy-guard.mjs rehearsal check",
+    "rehearsal:verify": "node scripts/deploy-guard.mjs rehearsal verify",
+    "rehearsal:local": "node scripts/deploy-guard.mjs rehearsal --local",
+    "production:preflight": "node scripts/deploy-guard.mjs production preflight",
+    "production:guard": "node scripts/deploy-guard.mjs production check",
+    "production:verify": "node scripts/deploy-guard.mjs production verify",
+    "production:local": "node scripts/deploy-guard.mjs production --local"
   },
   "dependencies": {
     "react": "19.3.1",

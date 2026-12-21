@@ -26,7 +26,9 @@ Set `searchable: true` to include an eligible destination in internal search. Th
 
 This complete fresh-source preflight is required before the first protected staging deployment, any change to the Master, routes or navigation visibility, and every separately authorized public deployment. Public deployment is not authorized by the staging configuration.
 
-## Protected staging only
+## Protected staging
+
+For production and the temporary rehearsal, see [Release builds](release-builds.md). Each environment has its own build checks.
 
 Once the owner has verified Cloudflare Access protection for **all traffic** to the dedicated `shk-react-staging` Worker and approved its first real deployment, routine authorized pushes to `react` can use portable CI. Do not provide the Master, private reading view, schema, private file paths or Drive credentials to CI. The committed, reviewed public-safe snapshot is the only Site Map input. A normal portable build verifies route consistency but does not assert Drive freshness.
 

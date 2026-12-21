@@ -1,0 +1,53 @@
+# Release builds
+
+The build target selects the Worker and its only allowed hostname. Without a target the build uses the local configuration. Do not connect production to the current legacy branch during preparation.
+
+| SHK_DEPLOY_TARGET | Source branch | Worker | Host | Reviewer tools |
+| --- | --- | --- | --- | --- |
+| staging | react | shk-react-staging | staging.seekinghiskingdom.org | Yes, behind Access |
+| rehearsal | react, pinned to one revision | shk-website-rehearsal | rehearsal.seekinghiskingdom.org | No, behind Access |
+| production | main | shk-website-production | seekinghiskingdom.org | No |
+
+## Local review
+
+Use the approved source in an isolated checkout. Run the [fresh Site Map procedure](site-map.md#source-side-deployment-preflight) outside CI before releasing. Check the committed snapshot against that result. Keep the private inputs out of the build environment. Use the pinned Node and npm versions, then run the following from `website` in PowerShell.
+
+```powershell
+npm ci
+npm run sitemap:test
+npm run typecheck
+npm run lint
+$env:SHK_DEPLOY_TARGET = "production"
+npm run build
+npm run production:local
+npm run preview
+```
+
+Use a fresh output directory for each target. Match the local check to the target, for example `npm run rehearsal:local`. Clear the environment variable when returning to normal local development. Local checks cannot authorize a deployment or prove hosted access control.
+
+## Cloudflare Workers Builds
+
+Use separate Workers. Set the root to `website`, disable preview builds, and use only the branch in the table. Set `NODE_VERSION=24.22.3`, `SKIP_DEPENDENCY_INSTALL=1` and the exact target. Keep alternate URLs and previews disabled. Never give a staging or rehearsal build production credentials. Keep the [staging commands](site-map.md#protected-staging) unchanged.
+
+For production, configure the following build and deploy commands at the approved transition. A passing update to main publishes automatically. Review and approve releases before updating main.
+
+```sh
+npm ci && npm run production:preflight && npm run sitemap:test && npm run typecheck && npm run lint && npm run build && npm run production:guard
+```
+
+```sh
+npm run production:verify && npm exec -- cf deploy --prebuilt --no-provision
+```
+
+Preflight checks the branch, target, clean checkout, commit, tool versions and absence of previous output. The guard checks GitHub's Linux run for the same push, exact Worker settings, static assets, expected HTML, robots directives and private or reviewer markers. Verification repeats those checks, compares the artifact digest and Linux attempt, and checks that main still points to this revision for production. Stop on failure. Do not deploy an older build manually.
+
+## One-time rehearsal
+
+1. After local review and an approved push, verify protected staging. Confirm the rehearsal hostname, Worker name and routing are unused. If setup requires changing existing protection or traffic, pause for review.
+2. With hosting approval, create only the temporary Worker with an empty response and no public routes. Protect **all traffic** to that Worker using [Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) with the same restricted audience as staging. Leave staging itself unchanged. Bind only the rehearsal hostname. Verify anonymous requests to Home, a nested page and an asset reach Access before uploading site content.
+3. Set `SHK_REHEARSAL_COMMIT` to the full approved react revision. Use the commands above with every `production:` script prefix replaced by `rehearsal:` and `SHK_DEPLOY_TARGET=rehearsal`. Keep the pin in place. Verify the commit, artifact, deployed Worker version and access protection. Check the signed-in site, navigation, assets, custom 404 and absence of reviewer tools. Check the public site and staging remain unchanged.
+4. After review, disconnect the temporary build trigger. Remove only the temporary hostname and confirm its routing is gone. Retire the temporary Worker and remove any remaining rehearsal-only Access application and credentials. Keep protection until there is no exposed route. Check the temporary hostname, staging and public site again.
+
+## Initial switch
+
+GitHub Pages currently depends on `main/docs`, which the React tree lacks. Before changing main, record the live settings and rollback revision and verify a way to keep serving the old site independently of main during the transition. Check that the production build will not publish prematurely. Coordinate the first release and traffic change separately. Remove the old bare-to-www redirect before enabling the reverse redirect. Verify both HTTPS addresses, path and query preservation, indexing directives, assets and error responses. Keep the legacy snapshot for local reference. Later releases use routine staging and main checks.

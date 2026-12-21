@@ -2,18 +2,24 @@ import { defineConfig, defineWorker } from "cf/config";
 import process from "node:process";
 
 const deployTarget = process.env.SHK_DEPLOY_TARGET;
-if (deployTarget !== undefined && deployTarget !== "staging") {
-  throw new Error("Unsupported SHK_DEPLOY_TARGET; only the explicit staging target is authorized");
+if (deployTarget !== undefined && deployTarget !== "staging" &&
+    deployTarget !== "rehearsal" && deployTarget !== "production") {
+  throw new Error("Unsupported SHK_DEPLOY_TARGET");
 }
-const staging = deployTarget === "staging";
+const targets = {
+  staging: { name: "shk-react-staging", hostname: "staging.seekinghiskingdom.org" },
+  rehearsal: { name: "shk-website-rehearsal", hostname: "rehearsal.seekinghiskingdom.org" },
+  production: { name: "shk-website-production", hostname: "seekinghiskingdom.org" },
+};
+const target = deployTarget === undefined ? undefined : targets[deployTarget];
 
 export default defineConfig({
   worker: defineWorker({
-    name: staging ? "shk-react-staging" : "shk-website-local",
+    name: target?.name ?? "shk-website-local",
     entrypoint: "./workers/app.ts",
     compatibilityDate: "2026-12-08",
-    ...(staging ? {
-      domains: [{ hostname: "staging.seekinghiskingdom.org", production: true, previews: false }],
+    ...(target ? {
+      domains: [{ hostname: target.hostname, production: true, previews: false }],
       workersDev: false,
       previewUrls: false,
     } : {}),

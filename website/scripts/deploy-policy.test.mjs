@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { checkBuild, checkText, checkWorker, deployment, verifyArtifact } from "./deploy-policy.mjs";
+
+const sha = "a".repeat(40);
+const targets = ["staging", "rehearsal", "production"];
+const production = { SHK_DEPLOY_TARGET: "production", WORKERS_CI_BRANCH: "main", WORKERS_CI_COMMIT_SHA: sha };
+
+test("only a matching target, branch and commit may build, with a single revision for rehearsal", () => {
+  for (const target of targets) {
+    const env = { ...production, SHK_DEPLOY_TARGET: target, SHK_REHEARSAL_COMMIT: sha,
+      WORKERS_CI_BRANCH: target === "production" ? "main" : "react" };
+    checkBuild(target, sha, env);
+    for (const other of targets.filter(t => t !== target)) assert.throws(() => checkBuild(other, sha, env));
+    for (const change of [{ WORKERS_CI_BRANCH: target === "production" ? "react" : "main" },
+      { SHK_MASTER_SITE_MAP: "private" }, { SHK_CURRENT_SITE_MAP: "private" },
+      { WORKERS_CI_COMMIT_SHA: "b".repeat(40) }]) {
+      assert.throws(() => checkBuild(target, sha, { ...env, ...change }));
+    }
+    if (target === "rehearsal") {
+      for (const pin of [undefined, "b".repeat(40)]) {
+        assert.throws(() => checkBuild(target, sha, { ...env, SHK_REHEARSAL_COMMIT: pin }));
+      }
+    }
+  }
+  for (const invalid of [undefined, "", "local", "constructor"]) assert.throws(() => deployment(invalid));
+});
+
+test("production only accepts the dedicated Worker and bare domain with all preview URLs off", () => {
+  const worker = {
+    name: "shk-website-production", compatibilityDate: "2026-12-08",
+    domains: [{ hostname: "seekinghiskingdom.org", production: true, previews: false }],
+    workersDev: false, previewUrls: false,
+    assets: { notFoundHandling: "404-page", runWorkerFirst: false },
+    manifest: { type: "partial", mainModule: "index.js", modules: {} },
+  };
+  checkWorker("production", worker);
+  for (const target of ["staging", "rehearsal"]) assert.throws(() => checkWorker(target, worker));
+  for (const change of [{ name: "shk-react-staging" }, { previewUrls: true }, { workersDev: true },
+    { domains: [{ ...worker.domains[0], hostname: "www.seekinghiskingdom.org" }] }]) {
+    assert.throws(() => checkWorker("production", { ...worker, ...change }));
+  }
+});
+
+test("deploy verification rejects changed output, revision, target or Linux evidence", () => {
+  const saved = { target: "production", branch: "main", commit: sha,
+    artifactSha256: "a".repeat(64), linux: { run: 13, attempt: 1 } };
+  verifyArtifact(saved, { ...saved });
+  for (const change of [{ artifactSha256: "b".repeat(64) }, { commit: "b".repeat(40) },
+    { target: "rehearsal" }, { linux: { run: 13, attempt: 2 } }]) {
+    assert.throws(() => verifyArtifact(saved, { ...saved, ...change }), /changed after validation/u);
+  }
+});
+
+test("private content is blocked everywhere and reviewer content stays on staging", () => {
+  const robots = '<meta name="robots" content="noindex, nofollow"/>';
+  for (const target of targets) {
+    checkText(target, "index.html", robots);
+    for (const invalid of ["", robots.replace("noindex", "index"), robots + robots]) {
+      assert.throws(() => checkText(target, "index.html", invalid));
+    }
+    assert.throws(() => checkText(target, "bundle/index.js", "private_notes"));
+    for (const marker of ["Quick Access", "shk.development.notes.v1", "roadmap-history", ".viewport-helper"]) {
+      const scan = () => checkText(target, "assets/root.js", marker);
+      if (target === "staging") scan();
+      else assert.throws(scan);
+    }
+  }
+});
