@@ -7,7 +7,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { actualRoutes } from "./site-map/routes.mjs";
-import { requireLinux, requireMainTip } from "./linux-proof.mjs";
+import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
 import { checkBuild, checkText, checkWorker, deployment, verifyArtifact } from "./deploy-policy.mjs";
 
 const website = fileURLToPath(new URL("../", import.meta.url));
@@ -36,7 +36,7 @@ function sourceIdentity() {
   const commit = git("rev-parse", "HEAD");
   if (local) {
     const localBranch = git("branch", "--show-current");
-    assert(localBranch === "react" || localBranch === branch, "Use react for pre-release local checks");
+    assert(localBranch === deployment("staging").branch || localBranch === branch, "Unexpected local review branch");
   } else {
     checkBuild(target, commit, process.env);
     assert.equal(git("status", "--porcelain", "--untracked-files=all"), "", "CI source must remain clean");
@@ -134,11 +134,13 @@ async function main() {
   }
   if (!local) assert.deepEqual(await json(preflight), { commit, branch, target }, "Missing or mismatched fresh preflight");
   const linux = local ? undefined : await requireLinux(commit, branch);
-  if (mode === "verify" && target === "production") await requireMainTip(commit);
   const identity = await artifactIdentity(commit);
   if (linux) identity.linux = linux;
   if (mode === "check") await writeFile(attestation, JSON.stringify(identity), { flag: "wx" });
-  if (mode === "verify") verifyArtifact(await json(attestation), identity);
+  if (mode === "verify") {
+    verifyArtifact(await json(attestation), identity);
+    if (target !== "rehearsal") await requireBranchTip(commit, branch);
+  }
   console.log(JSON.stringify({ mode, ...identity, deploymentAuthorized: false }));
 }
 

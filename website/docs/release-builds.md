@@ -1,12 +1,18 @@
 # Release builds
 
-The build target selects the Worker and its only allowed hostname. Without a target the build uses the local configuration. Do not connect production to the current legacy branch during preparation.
+The build target selects the Worker and its only allowed hostname. Without a target the build uses the local configuration. Production runs on `main`. Keep `legacy` for reference only.
 
 | SHK_DEPLOY_TARGET | Source branch | Worker | Host | Reviewer tools |
 | --- | --- | --- | --- | --- |
-| staging | react | shk-react-staging | staging.seekinghiskingdom.org | Yes, behind Access |
+| staging | dev-v0.3.0 | shk-react-staging | staging.seekinghiskingdom.org | Yes, behind Access |
 | rehearsal | react, pinned to one revision | shk-website-rehearsal | rehearsal.seekinghiskingdom.org | No, behind Access |
 | production | main | shk-website-production | seekinghiskingdom.org | No |
+
+## Protected staging transition
+
+The table describes the required configuration for this revision. Leave the existing staging trigger on `react` until local approval and an authorized push to `dev-v0.3.0`. Record both Worker versions, branch tips and Access checks first. Verify the exact Linux run and the inclusion of the reviewer roadmap on the new branch. With hosting approval, change only the existing staging branch filter. Keep Access, commands, domain and preview restrictions in place. The Games branch has no deployment trigger.
+
+Match the first guarded build and active staging version to the approved commit. Check anonymous Access redirects for Home, a nested route and an asset, then check signed-in navigation and the roadmap. Confirm production is unchanged and still blocks indexing. If verification fails, stop, keep Access active and review recovery to the recorded staging version with the owner. Obtain approval for any additional push.
 
 ## Local review
 
@@ -39,7 +45,7 @@ npm ci && npm run production:preflight && npm run sitemap:test && npm run typech
 npm run production:verify && npm exec -- cf deploy --prebuilt --no-provision
 ```
 
-Preflight checks the branch, target, clean checkout, commit, tool versions and absence of previous output. The guard checks GitHub's Linux run for the same push, exact Worker settings, static assets, expected HTML, robots directives and private or reviewer markers. Verification repeats those checks, compares the artifact digest and Linux attempt, and checks that main still points to this revision for production. Stop on failure. Do not deploy an older build manually.
+Preflight checks the branch, target, clean checkout, commit, tool versions and absence of previous output. The guard checks GitHub's Linux run for the same push, exact Worker settings, static assets, expected HTML, robots directives and private or reviewer markers. Verification repeats those checks, compares the artifact digest and Linux attempt, and checks the latest branch tip for staging and production immediately before deployment. Stop on failure. Do not deploy an older build manually.
 
 ## One-time rehearsal
 
@@ -48,9 +54,9 @@ Preflight checks the branch, target, clean checkout, commit, tool versions and a
 3. Set `SHK_REHEARSAL_COMMIT` to the full approved react revision. Use the commands above with every `production:` script prefix replaced by `rehearsal:` and `SHK_DEPLOY_TARGET=rehearsal`. Keep the pin in place. Verify the commit, artifact, deployed Worker version and access protection. Check the signed-in site, navigation, assets, custom 404 and absence of reviewer tools. Check the public site and staging remain unchanged.
 4. After review, disconnect the temporary build trigger. Remove only the temporary hostname and confirm its routing is gone. Retire the temporary Worker and remove any remaining rehearsal-only Access application and credentials. Keep protection until there is no exposed route. Check the temporary hostname, staging and public site again.
 
-## Initial switch
+## Initial switch (historical)
 
-GitHub Pages currently serves `main/docs`. The React tree omits that folder. Keep the `legacy` branch for local reference only. Retire Pages during the separately approved switch, allowing for a temporary interruption. Do not create another legacy deployment.
+GitHub Pages previously served `main/docs`. The React tree omits that folder. Keep the `legacy` branch for local reference only. Retire Pages during the separately approved switch, allowing for a temporary interruption. Do not create another legacy deployment.
 
 1. Record the current branch tips, Pages settings, DNS records and redirects. Verify the approved revision, fresh Site Map, production checks and recovery plan. Confirm the timing and traffic changes with the owner before making the switch.
 2. Prepare the production Worker without exposing starter content. Coordinate removal of the Pages DNS dependencies and publishing configuration. Avoid dangling records. Recheck the Git revisions before advancing `main`. Stop on unexpected changes.

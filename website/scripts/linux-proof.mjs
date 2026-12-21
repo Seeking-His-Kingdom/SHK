@@ -10,16 +10,18 @@ async function get(path) {
   return response.json();
 }
 
-// An older build may finish after a newer release has reached main.
-export async function requireMainTip(sha, read = get) {
-  const tip = await read("git/ref/heads/main");
-  assert.equal(tip.ref, "refs/heads/main");
+// A slower build must never replace a newer staging or production revision.
+export async function requireBranchTip(sha, branch, read = get) {
+  assert(branch === "dev-v0.3.0" || branch === "main");
+  assert.match(sha, /^[0-9a-f]{40}$/u);
+  const tip = await read("git/ref/heads/" + branch);
+  assert.equal(tip.ref, "refs/heads/" + branch);
   assert.equal(tip.object?.type, "commit");
-  assert.equal(tip.object.sha, sha, "A newer main revision superseded this build");
+  assert.equal(tip.object.sha, sha, "A newer branch revision superseded this build");
 }
 
 export async function requireLinux(sha, branch, read = get, attempts = 10, wait = delay) {
-  assert(branch === "react" || branch === "main");
+  assert(branch === "dev-v0.3.0" || branch === "react" || branch === "main");
   assert.match(sha, /^[0-9a-f]{40}$/);
   for (let i = 0; i < attempts; i++) {
     if (i) await wait(15000);

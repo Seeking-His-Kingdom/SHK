@@ -1,26 +1,27 @@
-// Review at step closure, every phase close and every target change.
+// Refresh at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 20, 2026";
+export const updated = "Dec 21, 2026";
 
 export interface Candidate {
   letter: string;
   title: string;
   outcome?: string;
-  steps?: Candidate[];
+  children?: Candidate[];
 }
 
 export interface Work {
   id: string;
   title: string;
-  state: "Complete" | "Awaiting closure" | "In progress" | "Current" | "Planned";
+  state: "Complete" | "Awaiting closure" | "In progress" | "Current" | "Planned" | "Cancelled";
   from?: string;
   children?: Work[];
   history?: Candidate[];
   revisions?: string[];
 }
 
-interface Target {
+export interface Target {
   version: string;
+  state: "Active" | "Complete";
   title: string;
   focus: string;
   phases: Work[];
@@ -28,16 +29,25 @@ interface Target {
   note?: string;
 }
 
+export interface FutureTarget {
+  letter: string;
+  title: string;
+  description: string;
+  milestone?: boolean;
+  phases?: Candidate[];
+}
+
 function idea(letter: string, title: string, outcome?: string): Candidate {
   return { letter, title, outcome };
 }
 
-function proposed(letter: string, title: string, ...steps: string[]): Candidate {
-  return { letter, title, steps: steps.map((name, i) => idea(String.fromCharCode(65 + i), name)) };
+function proposed(letter: string, title: string, ...children: (Candidate | string)[]): Candidate {
+  return { letter, title, children: children.map((item, i) =>
+    typeof item === "string" ? idea(String.fromCharCode(65 + i), item) : item) };
 }
 
-function wp(id: number, from: string | undefined, title: string, revisions?: string[]): Work {
-  return { id: "WP" + id, from, title, state: "Complete", revisions };
+function wp(id: number, from: string | undefined, title: string, revisions?: string[], state: Work["state"] = "Complete"): Work {
+  return { id: "WP" + id, from, title, state, revisions };
 }
 
 function step(id: number, from: string, title: string, children: Work[], history?: Candidate[]): Work {
@@ -97,9 +107,9 @@ const foundation: Work = {
 };
 
 const navigation: Work = {
-  id: "P3", from: "B", title: "Navigation, search and page patterns", state: "In progress",
+  id: "P3", from: "B", title: "Navigation, search and page patterns", state: "Complete",
   children: [{
-    id: "S1", from: "A", title: "Reusable layouts and shared behavior", state: "Awaiting closure",
+    id: "S1", from: "A", title: "Reusable layouts and shared behavior", state: "Complete",
     children: [
       wp(1, "A", "Responsive content area"), wp(2, "C", "Content page template"),
       wp(3, "G", "Hub template and About"), wp(4, "H", "Tools and Games hubs"),
@@ -118,45 +128,117 @@ const navigation: Work = {
       idea("D", "Hub page template", "Split into G–J"),
       idea("E", "Page feedback states", "Split into K and L"),
     ],
+  }, {
+    id: "S2", from: "B", title: "Navigation, links and search", state: "Complete",
+    children: [
+      wp(1, "C", "Destination consistency and availability"),
+      wp(2, "D", "Legacy link compatibility", undefined, "Cancelled"),
+      wp(3, "E", "Quick Access, Help and Feedback"),
+      wp(4, "G", "Search indexing and destination matching"),
+      wp(5, "H", "Search interface and interaction"),
+      wp(6, "I", "Account placeholder and header navigation"),
+      wp(7, "J", "Desktop navigation rail and layout"),
+    ],
+    history: [
+      idea("A", "Destination availability and compatibility", "Split into C and D"),
+      idea("B", "Floating cross and parent navigation", "Split into E and F"),
+      idea("F", "Contextual navigation and history", "Cancelled"),
+    ],
+  }, {
+    id: "S3", from: "D", title: "React transition and release", state: "Complete",
+    children: [
+      wp(1, "A", "Legacy snapshot and rollback notes"),
+      wp(2, "F", "React release readiness"),
+      wp(3, "G", "Missing-page performance"),
+      wp(4, "I", "Static 404 delivery and performance retest"),
+      wp(5, "H", "Responsive review"),
+      wp(6, "C", "Production configuration and access"),
+      wp(7, "D", "Site transition preparation"),
+      wp(8, "J", "Public React transition and verification"),
+      wp(9, "E", "Release acceptance and handover"),
+    ],
+    history: [idea("B", "React release readiness", "Split into F, G and H")],
   }],
-  history: [idea("B", "Destination links and contextual navigation"), idea("C", "Site navigation search")],
+  history: [idea("C", "Site navigation search", "Merged → S2")],
 };
 
 export const targets: Target[] = [
   {
-    version: "v0.2.0", title: "React conversion", focus: "P3 · S1 awaiting closure",
+    version: "v0.2.0", state: "Complete", title: "React conversion", focus: "React is live",
     phases: [design, foundation, navigation],
     history: [
-      proposed("C", "Website pages and reusable content", "Home, About and policies", "Help and guidance",
-        "Community and Resources directories", "Literature and translations", "Protected page structures"),
-      proposed("D", "Tools, languages, Daily and Games", "Scripture and data access", "Tools", "Biblical languages", "Daily", "Games hub and categories"),
-      proposed("E", "Bible Reader", "Design and behavior", "Implementation and testing"),
-      proposed("F", "Integration, acceptance and transition", "Coverage and integration checks", "Map and acceptance review", "Transition and closeout"),
+      idea("C", "Website pages and reusable content", "Moved to v0.3.0 · B"),
+      idea("D", "Tools, languages, Daily and Games", "Moved to v0.3.0"),
+      idea("E", "Bible Reader", "Moved to v0.3.0 · D"),
+      idea("F", "Integration, acceptance and transition", "Deferred · transition covered in P3 · S3"),
       idea("H", "Playable games and launch selection", "Deferred to v0.3.0"),
     ],
   },
   {
-    version: "v0.3.0", title: "Games", focus: "P1 · S2 · WP1 preliminary game shortlist",
+    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Games data and protected website staging",
     phases: [{
       id: "P1", from: "A", title: "Preparation", state: "In progress",
       children: [
         { id: "S1", from: "A", title: "Idea recovery and consolidation", state: "Complete" },
-        { id: "S2", from: "B", title: "Game review and launch planning", state: "In progress", children: [
-          { id: "WP1", from: "A", title: "Preliminary game shortlist", state: "Current" },
-          { id: "WP2", from: "B", title: "Individual concept reviews", state: "Planned" },
-          { id: "WP3", from: "C", title: "Launch selection", state: "Planned" },
-          { id: "WP4", from: "D", title: "Development order", state: "Planned" },
-        ] },
+        step(2, "B", "Game review and launch planning", [
+          wp(1, "A", "Preliminary game shortlist"), wp(2, "B", "Individual concept reviews"),
+          wp(3, "C", "Launch selection"), wp(4, "D", "Development order"),
+        ]),
+        step(3, "E", "Children’s Games collection and page", [
+          wp(1, "A", "Design principles"), wp(2, "B", "Idea generation"),
+          wp(3, "C", "Selection and prioritization"), wp(4, "D", "Children’s Games page"),
+        ]),
+        {
+          id: "S4", from: "C", title: "Shared datasets and translations", state: "In progress",
+          children: [
+            wp(1, "A", "Game data requirements"), wp(2, "B", "Existing data and source review"),
+            wp(3, "C", "Translation and answer rules"), wp(4, "D", "Subjects and attributes"),
+          ],
+          history: [
+            idea("E", "Curated passages"),
+            idea("F", "Vocabulary and readiness review", "Split into G and H"),
+            idea("G", "Supplementary vocabulary"), idea("H", "Shared data readiness"),
+            idea("I", "Story source check"), idea("J", "Trivia source check"),
+          ],
+        },
       ],
-      history: [idea("C", "Additional preparation if needed")],
+      history: [idea("D", "Individual game page template and related games")],
+    }, {
+      id: "P2", from: "B", title: "Website pages and reusable content", state: "In progress",
+      children: [{
+        id: "S1", from: "F", title: "Development setup and protected staging", state: "In progress",
+        children: [
+          wp(1, "A", "Parallel website and Games work"),
+          wp(2, "B", "Development branches and local environments"),
+          wp(3, "C", "Deployment checks, reviewer roadmap and protected staging", undefined, "Current"),
+        ],
+        history: [idea("D", "Final integrated verification")],
+      }],
+      history: [
+        proposed("A", "Home, About and policies", "Home and About destinations", "Legal and policy pages"),
+        proposed("B", "Help and guidance", "Start Here, Christian Basics and Salvation", "Crisis, website help and contact"),
+        proposed("C", "Community and Resources directories", "Community destinations", "Resources destinations"),
+        proposed("D", "Literature and translations", "Literature, historical writings and creeds",
+          "Bible organization and translation information"),
+        proposed("E", "Protected page structures", "Account, sign-in and administration", "Testimony Wall and Staff"),
+        idea("G", "Launch Site Map and v0.3.0 scope"),
+      ],
     }],
-    history: [],
-    note: "Later phases will cover one selected game each.",
+    history: [
+      proposed("C", "Tools, Biblical Languages and Daily",
+        proposed("A", "Scripture and data access", "Sources, catalogs and identifiers", "Adapters, fixtures and data validation"),
+        proposed("B", "Tools", "Proverbs Pair Search", "Heavenly Father and Random Verse"),
+        proposed("C", "Biblical Languages", "Strong’s search and indexes", "Word details and learning structure"),
+        proposed("D", "Daily", "Daily sections and interactions")),
+      proposed("D", "Bible Reader",
+        proposed("A", "Design and behavior", "Reader design and interaction review"),
+        proposed("B", "Implementation and testing", "Reader components and navigation", "Reader integration and user review")),
+    ],
   },
 ];
 
-export const future = [
+export const future: FutureTarget[] = [
   { letter: "A", title: "Accounts, identity, staff and persistence", description: "Shared accounts and saved progress." },
   { letter: "B", title: "Testimony, prayer and moderation", description: "Participation and safety features coordinated with accounts." },
-  { letter: "C", title: "First public launch", description: "Launch when the site is ready. No date has been set.", milestone: true },
+  { letter: "C", title: "First public launch", description: "The React site is live. No date has been set for the v1.0.0 launch.", milestone: true },
 ];

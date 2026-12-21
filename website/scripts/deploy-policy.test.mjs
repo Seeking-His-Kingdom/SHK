@@ -4,16 +4,21 @@ import { checkBuild, checkText, checkWorker, deployment, verifyArtifact } from "
 
 const sha = "a".repeat(40);
 const targets = ["staging", "rehearsal", "production"];
+const branches = { staging: "dev-v0.3.0", rehearsal: "react", production: "main" };
 const production = { SHK_DEPLOY_TARGET: "production", WORKERS_CI_BRANCH: "main", WORKERS_CI_COMMIT_SHA: sha };
 
 test("only a matching target, branch and commit may build, with a single revision for rehearsal", () => {
   for (const target of targets) {
     const env = { ...production, SHK_DEPLOY_TARGET: target, SHK_REHEARSAL_COMMIT: sha,
-      WORKERS_CI_BRANCH: target === "production" ? "main" : "react" };
+      WORKERS_CI_BRANCH: branches[target] };
     checkBuild(target, sha, env);
     for (const other of targets.filter(t => t !== target)) assert.throws(() => checkBuild(other, sha, env));
-    for (const change of [{ WORKERS_CI_BRANCH: target === "production" ? "react" : "main" },
-      { SHK_MASTER_SITE_MAP: "private" }, { SHK_CURRENT_SITE_MAP: "private" },
+    for (const branch of [...Object.values(branches), "games-v0.3.0"]) {
+      if (branch !== branches[target]) {
+        assert.throws(() => checkBuild(target, sha, { ...env, WORKERS_CI_BRANCH: branch }), /Unexpected build branch/u);
+      }
+    }
+    for (const change of [{ SHK_MASTER_SITE_MAP: "private" }, { SHK_CURRENT_SITE_MAP: "private" },
       { WORKERS_CI_COMMIT_SHA: "b".repeat(40) }]) {
       assert.throws(() => checkBuild(target, sha, { ...env, ...change }));
     }
@@ -43,11 +48,11 @@ test("production only accepts the dedicated Worker and bare domain with all prev
 });
 
 test("deploy verification rejects changed output, revision, target or Linux evidence", () => {
-  const saved = { target: "production", branch: "main", commit: sha,
+  const saved = { target: "staging", branch: "dev-v0.3.0", commit: sha,
     artifactSha256: "a".repeat(64), linux: { run: 13, attempt: 1 } };
   verifyArtifact(saved, { ...saved });
   for (const change of [{ artifactSha256: "b".repeat(64) }, { commit: "b".repeat(40) },
-    { target: "rehearsal" }, { linux: { run: 13, attempt: 2 } }]) {
+    { target: "rehearsal" }, { branch: "react" }, { linux: { run: 13, attempt: 2 } }]) {
     assert.throws(() => verifyArtifact(saved, { ...saved, ...change }), /changed after validation/u);
   }
 });

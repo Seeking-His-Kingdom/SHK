@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 // Keep this allowlist independent of the build configuration it checks.
 const targets = {
-  staging: { branch: "react", worker: "shk-react-staging", hostname: "staging.seekinghiskingdom.org" },
+  staging: { branch: "dev-v0.3.0", worker: "shk-react-staging", hostname: "staging.seekinghiskingdom.org" },
   rehearsal: { branch: "react", worker: "shk-website-rehearsal", hostname: "rehearsal.seekinghiskingdom.org" },
   production: { branch: "main", worker: "shk-website-production", hostname: "seekinghiskingdom.org" },
 };

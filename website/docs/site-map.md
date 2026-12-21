@@ -30,17 +30,17 @@ This complete fresh-source preflight is required before the first protected stag
 
 For production and the temporary rehearsal, see [Release builds](release-builds.md). Each environment has its own build checks.
 
-Once the owner has verified Cloudflare Access protection for **all traffic** to the dedicated `shk-react-staging` Worker and approved its first real deployment, routine authorized pushes to `react` can use portable CI. Do not provide the Master, private reading view, schema, private file paths or Drive credentials to CI. The committed, reviewed public-safe snapshot is the only Site Map input. A normal portable build verifies route consistency but does not assert Drive freshness.
+Once the owner has verified Cloudflare Access protection for **all traffic** to the dedicated `shk-react-staging` Worker and approved its first real deployment, routine authorized pushes to `dev-v0.3.0` can use portable CI. Do not provide the Master, private reading view, schema, private file paths or Drive credentials to CI. The committed, reviewed public-safe snapshot is the only Site Map input. A normal portable build verifies route consistency but does not assert Drive freshness.
 
-The Workers Builds configuration is for the staging Worker only: root `website`, branch `react`, preview builds off, `NODE_VERSION=24.22.3`, `SKIP_DEPENDENCY_INSTALL=1`, `SHK_DEPLOY_TARGET=staging`. The build command is:
+The Workers Builds configuration is for the staging Worker only: root `website`, branch `dev-v0.3.0`, preview builds off, `NODE_VERSION=24.22.3`, `SKIP_DEPENDENCY_INSTALL=1`, `SHK_DEPLOY_TARGET=staging`. The build command is:
 
 ```sh
 npm ci && npm run staging:preflight && npm run sitemap:test && npm run typecheck && npm run lint && npm run build && npm run staging:guard
 ```
 
-On each push to `react`, GitHub Actions runs the complete synthetic suite on Ubuntu, including both applicable private filesystem tests. Local runs also include the filesystem tests for the current platform. Workers Builds runs the portable checks because the hosted temporary directories fail the private-output ancestry checks. Neither provider receives private source files.
+On each push to `dev-v0.3.0`, GitHub Actions runs the complete synthetic suite on Ubuntu, including both applicable private filesystem tests. Local runs also include the filesystem tests for the current platform. Workers Builds runs the portable checks because the hosted temporary directories fail the private-output ancestry checks. Neither provider receives private source files.
 
-Both staging guards query the public GitHub Actions API for the matching repository, workflow, push, branch and exact commit. The build must have a successful Linux job and test step. The deploy guard requires the same successful run and attempt recorded alongside the artifact digest. Missing results, API errors and timeouts block deployment. If GitHub is delayed, verify its result before retrying the Cloudflare build.
+Both staging guards query the public GitHub Actions API for the matching repository, workflow, push, branch and exact commit. The build must have a successful Linux job and test step. The deploy guard requires the same successful run and attempt recorded alongside the artifact digest. After comparing the artifact, it checks that the approved commit is still the tip of `dev-v0.3.0`. Missing results, API errors and timeouts block deployment. If GitHub is delayed, verify its result before retrying the Cloudflare build.
 
 The deploy command rechecks the exact validated artifact before invoking the pinned CLI without auto-provisioning or a second build:
 
@@ -48,4 +48,4 @@ The deploy command rechecks the exact validated artifact before invoking the pin
 npm run staging:verify && npm exec -- cf deploy --prebuilt --no-provision
 ```
 
-The guard requires the actual CI branch and checkout commit, the pinned Node/npm versions, fresh output, exact dedicated Worker/domain configuration, disabled alternate URLs and previews, and an allowlisted static/browser and Worker bundle boundary. It records the output digest and checks it again immediately before deploy. An unexpected artifact family fails closed; review it before updating the allowlist. Access itself is configured and verified by the owner in Cloudflare; passing local checks is not proof of hosted protection. To inspect a local staging build, set `SHK_DEPLOY_TARGET=staging`, run `npm run build`, then `npm run staging:local` on the local `react` checkout. This local check never creates a CI deployment attestation. Unset the target for normal local development.
+The guard requires the actual CI branch and checkout commit, the pinned Node/npm versions, fresh output, exact dedicated Worker/domain configuration, disabled alternate URLs and previews, and an allowlisted static/browser and Worker bundle boundary. It records the output digest and checks it again immediately before deploy. An unexpected artifact family fails closed; review it before updating the allowlist. Access itself is configured and verified by the owner in Cloudflare; passing local checks is not proof of hosted protection. To inspect a local staging build, set `SHK_DEPLOY_TARGET=staging`, run `npm run build`, then `npm run staging:local` on the local `dev-v0.3.0` checkout. This local check never creates a CI deployment attestation. Unset the target for normal local development.
