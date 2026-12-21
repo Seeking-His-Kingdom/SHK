@@ -79,6 +79,7 @@ async function artifactIdentity(commit) {
   const files = await walk(output);
   const expected = await actualRoutes();
   const html = new Set([...expected].map((route) => route === "/" ? "index.html" : route.slice(1) + "/index.html"));
+  html.add("404.html");
   const prefix = "workers/default/";
   const rootConfig = await json(join(output, "config.json"));
   assert.deepEqual(rootConfig, { producer: { name: "@cloudflare/vite-plugin", version: "2.0.3" }, buildContext: { isPreview: false, mode: "production" } });
@@ -87,7 +88,7 @@ async function artifactIdentity(commit) {
     name: "shk-react-staging", compatibilityDate: "2026-12-08",
     domains: [{ hostname: "staging.seekinghiskingdom.org", production: true, previews: false }],
     workersDev: false, previewUrls: false,
-    assets: { notFoundHandling: "none", runWorkerFirst: false },
+    assets: { notFoundHandling: "404-page", runWorkerFirst: false },
     manifest: { type: "partial", mainModule: "index.js", modules: {} },
   }, "Generated Worker config does not match the exact staging contract");
   const observedHtml = new Set();
@@ -101,6 +102,11 @@ async function artifactIdentity(commit) {
     const name = relative.slice(prefix.length);
     if (name.startsWith("assets/")) {
       const asset = name.slice("assets/".length);
+      if (asset === "404.html") {
+        const page = bytes.toString("utf8");
+        assert.match(page, /class="not-found"/u, "Missing custom 404 content");
+        assert.match(page, /name="robots" content="noindex, nofollow"/u, "Missing 404 indexing safeguard");
+      }
       if (html.has(asset)) observedHtml.add(asset);
       else if (publicFiles.has(asset)) {
         observedPublic.add(asset);
@@ -117,7 +123,7 @@ async function artifactIdentity(commit) {
       assert(!privateMarker.test(bytes.toString("utf8")), `Private/developer marker in artifact: ${name}`);
     }
   }
-  assert.deepEqual(observedHtml, html, "Prerendered HTML must equal actual route set");
+  assert.deepEqual(observedHtml, html, "Expected exactly the registered pages and the static 404");
   assert.deepEqual(observedPublic, publicFiles, "Approved static assets missing");
   assert(browserAssets > 0 && workerModules > 0 && files.some((f) => f.relative === prefix + "bundle/index.js"), "Missing browser or Worker runtime files");
   return { commit, files: files.length, bytes: files.reduce((n, f) => n + f.bytes.length, 0),

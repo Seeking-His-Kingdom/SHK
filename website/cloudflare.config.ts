@@ -18,7 +18,7 @@ export default defineConfig({
       previewUrls: false,
     } : {}),
     assets: {
-      notFoundHandling: "none",
+      notFoundHandling: "404-page",
       runWorkerFirst: false,
     },
   }),

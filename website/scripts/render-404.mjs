@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import console from "node:console";
+import { writeFile } from "node:fs/promises";
+import { URL } from "node:url";
+
+// Render through the finished server bundle so the error boundary, shared frame
+// and hashed client assets always come from this build. No public route is added.
+const output = new URL("../.cloudflare/output/v1/workers/default/", import.meta.url);
+const { default: worker } = await import(new URL("bundle/index.js", output));
+console.log("Rendering the static 404. React Router will report the intentional unmatched /404 request.");
+const response = await worker.fetch(new globalThis.Request("https://localhost/404"));
+assert.equal(response.status, 404, "Expected the missing-page response");
+const html = await response.text();
+assert.match(html, /class="not-found"/u);
+assert.match(html, /name="robots" content="noindex, nofollow"/u);
+await writeFile(new URL("assets/404.html", output), html, { flag: "wx" });
+console.log("Generated assets/404.html from the shared error boundary.");
