@@ -93,6 +93,8 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
       onPointerLeave={(event) => {
         if (event.pointerType !== "mouse") return;
         setHovered(false);
+        // A mouse click focuses the link or disclosure without pinning the rail.
+        if (!event.currentTarget.querySelector(":focus-visible")) setFocusHeld(false);
         setMode((previous) => previous === "closed" ? "auto" : previous);
       }}
       onFocus={() => {
