@@ -64,8 +64,19 @@ function SearchPanel({ close }: { close: () => void }) {
   }, []);
 
   useEffect(() => {
-    if (active < 0) list.current?.scrollTo(0, 0);
-    else list.current?.children[active]?.scrollIntoView({ block: "nearest" });
+    const resultsList = list.current;
+    if (!resultsList) return;
+    if (active < 0) {
+      resultsList.scrollTo(0, 0);
+      return;
+    }
+
+    // Rotation and the on-screen keyboard can shrink the list without changing the selection.
+    const observer = new ResizeObserver(() => {
+      resultsList.children[active]?.scrollIntoView({ block: "nearest" });
+    });
+    observer.observe(resultsList);
+    return () => observer.disconnect();
   }, [active, query]);
 
   return (
