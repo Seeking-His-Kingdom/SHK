@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { test } from "node:test";
 import { findSiteMapTrail, toggleSiteMapPath } from "../../app/shared/site-map/trail.ts";
-import { stringify } from "yaml";
+import { planningFiles } from "./planning.mjs";
+import { parse, stringify } from "yaml";
 import { generate, renderReading } from "./master.mjs";
 import { encode, validateSnapshot } from "./model.mjs";
 import { projectNavigation, requireDestinationUrl } from "../../app/shared/site-map/projection.ts";
@@ -60,7 +61,7 @@ const entries = [
 ];
 const routes = new Set(entries.flatMap((entry) => entry.url ? [entry.url] : []));
 const run = (data = entries, paths = routes, fields = {}) => generate(
-  Buffer.from(stringify({ map_type: "master", entries: data, ...fields })),
+  Buffer.from(stringify({ project_id: "shk", map_type: "master", entries: data.map(item => ({ launch_scope: "confirmed", ...item })), ...fields })),
   syntheticSchema,
   paths,
 );
@@ -199,4 +200,70 @@ test("mobile expansion keeps common ancestors and drops displaced subtrees", () 
   assert.deepEqual(toggleSiteMapPath(initial, "hub", false, 1), ["root"]);
   assert.deepEqual(toggleSiteMapPath(initial, "second", true, 0), ["second"]);
   assert.deepEqual(toggleSiteMapPath(initial, "root", false, 0), []);
+});
+
+test("Launch uses confirmed chains and filters cross-scope links independently of Current", () => {
+  const input = [
+    { ...group("hub"), related_pages: ["child", "maybe", "later"] },
+    page("child", "hub"),
+    page("maybe", "hub", { launch_scope: "optional", searchable: true }),
+    page("later", "hub", { launch_scope: "future" }),
+    { ...group("unknown"), launch_scope: "pending" },
+    { ...group("planned"), notes: "Private planning note" },
+    { ...group("withdrawn"), canceled: true, launch_scope: undefined },
+  ];
+  const paths = new Set(["/child", "/maybe", "/later"]);
+  const build = () => run(input, paths, { lifecycle_stage: "post_conversion", source_refs: [] });
+  const result = build();
+  assert.deepEqual(result.launch.entries.map(x => x.id), ["hub", "child", "planned"]);
+  assert.deepEqual(result.launch.entries[0].related_pages, ["child"]);
+  assert.deepEqual(result.master.entries[0].related_pages, ["child", "maybe", "later"]);
+  assert.deepEqual(result.snapshot.entries.map(x => x.id), ["hub", "child", "maybe", "later"]);
+  assert.equal(result.snapshot.entries[2].searchable, true);
+  assert.doesNotMatch(encode(result.snapshot), /launch_scope|canceled|withdrawn|Private planning/);
+  assert.doesNotMatch(renderReading(result), /withdrawn|Private planning/);
+  const views = planningFiles(result);
+  assert.deepEqual(views, planningFiles(build()));
+  for (const file of views) assert.doesNotMatch(file.text, /withdrawn/);
+  assert.deepEqual(parse(views[1].text), result.launch);
+  assert.match(views[0].text, /Launch Pending · 1/);
+  assert.throws(() => planningFiles(run(input, paths, { lifecycle_stage: "post_launch" })), /pre-launch/);
+});
+
+test("invalid classification, missing relationships and unconfirmed parents fail closed", () => {
+  const root = group("root");
+  const noRoutes = new Set();
+  for (const launch_scope of ["included", "undecided", undefined]) {
+    assert.throws(() => run([{ ...root, launch_scope }], noRoutes), /classification/);
+  }
+  for (const launch_scope of ["optional", "future", "pending"]) {
+    assert.throws(() => run([{ ...root, launch_scope }, { ...group("child"), parent_id: "root" }],
+      noRoutes), /Unconfirmed/);
+  }
+  for (const id of ["missing", "root"]) {
+    assert.throws(() => run([{ ...root, related_pages: [id] }], noRoutes), /related-page/);
+  }
+});
+
+test("canceled IDs are private, reserved and require a new classification on reinstatement", () => {
+  const retired = { ...group("kept"), url: "/old", canceled: true, launch_scope: undefined };
+  const noRoutes = new Set();
+  const result = run([retired], noRoutes);
+  assert.deepEqual(result.privateEntries, []);
+  assert.deepEqual(result.launch.entries, []);
+  assert.deepEqual(result.snapshot.entries, []);
+  for (const conflict of [{ launch_scope: "optional" }, { availability: "enabled" },
+    { implementation_status: "partial" }, { searchable: true }, { indexable: true },
+    { navigation_visibility: "visible" }, { aliases: ["Old"] }, { keywords: ["Old"] }]) {
+    assert.throws(() => run([{ ...retired, ...conflict }], noRoutes), /Canceled/);
+  }
+  assert.throws(() => run([retired, group("kept")], noRoutes), /duplicate/);
+  assert.throws(() => run([retired, page("other", undefined, { url: "/old/" })], noRoutes), /duplicate/);
+  assert.throws(() => run([retired], new Set(["/old"])), /evidence/);
+  assert.throws(() => run([retired, { ...group("child"), parent_id: "kept" }], noRoutes), /canceled parent/);
+  assert.throws(() => run([retired, { ...group("other"), related_pages: ["kept"] }], noRoutes), /related-page/);
+  assert.throws(() => run([{ ...retired, canceled: false }], noRoutes), /classification/);
+  const restored = run([{ ...retired, canceled: false, launch_scope: "confirmed" }], noRoutes);
+  assert.deepEqual(restored.launch.entries.map(x => x.id), ["kept"]);
+  assert.deepEqual(restored.snapshot.entries, []);
 });

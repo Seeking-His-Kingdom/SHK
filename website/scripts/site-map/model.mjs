@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const versions = { schema: "1.2.0", generator: 2 };
+export const versions = { schema: "2.0.0", generator: 3 };
 const idPattern = /^[a-z0-9][a-z0-9_-]*$/u;
 const pathPattern = /^\/(?:[a-z0-9][a-z0-9_-]*(?:\/[a-z0-9][a-z0-9_-]*)*\/?)?$/u;
 const labelPattern = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} &'’(),.−-]{0,99}$/u;

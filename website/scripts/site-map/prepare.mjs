@@ -8,6 +8,7 @@ import process from "node:process";
 import { generate, masterSchemaDigest, readingMarker, renderReading } from "./master.mjs";
 import { encode, sha256, validateSnapshot, versions } from "./model.mjs";
 import { actualRoutes } from "./routes.mjs";
+import { planningFiles, planningMarker } from "./planning.mjs";
 import { privateOutput, readPrivate, replacePrivate } from "./private-output.mjs";
 
 const repository = await realpath(fileURLToPath(new URL("../../../", import.meta.url)));
@@ -77,6 +78,20 @@ async function prepare() {
   if (priorView !== null && !priorView.startsWith(readingMarker + "\n")) {
     throw new Error("The reading view destination contains unrelated data");
   }
+  const plans = [];
+  if (process.argv.includes("--fresh")) {
+    for (const file of planningFiles(generated)) {
+      const path = join(dirname(destination), file.name);
+      if ([destination, masterPath, schemaPath].some(input => relative(path, input) === "")) {
+        throw new Error("Private Site Map paths must be distinct");
+      }
+      const previous = await readPrivate(path);
+      if (previous !== null && !previous.startsWith(planningMarker(file.name) + "\n")) {
+        throw new Error("Planning output destination contains unrelated data");
+      }
+      plans.push({ path, previous, text: file.text });
+    }
+  }
   const priorSnapshot = await readOptional(snapshotPath);
   const view = renderReading(generated);
   const snapshot = encode(generated.snapshot);
@@ -84,6 +99,7 @@ async function prepare() {
       sha256(await readFile(schemaPath)) !== masterSchemaDigest) {
     throw new Error("Private source changed during generation");
   }
+  for (const file of plans) await replacePrivate(file.path, file.text, file.previous);
   await replacePrivate(output, view, priorView);
   await replaceIfChanged(snapshotPath, snapshot, priorSnapshot);
   console.log("Site map: fresh Master and React routes validated. Private reading view and portable snapshot are ready.");
