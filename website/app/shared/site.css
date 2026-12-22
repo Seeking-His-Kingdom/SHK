@@ -1267,6 +1267,10 @@ button[aria-pressed="true"] {
     gap: var(--space-3);
   }
 
+  .site-map__hub-arrow {
+    margin-inline-start: auto;
+  }
+
   .mobile-menu__links .site-map__label {
     display: flex;
     align-items: center;

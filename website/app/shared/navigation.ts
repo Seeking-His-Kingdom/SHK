@@ -60,7 +60,7 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
     case "daily-games": return "calendar";
     case "mission": return "compass";
     case "beliefs": return "cross";
-    case "team": return "team";
+    case "team": return "community";
     case "involvement": return "people";
     case "legal": return "scales";
     default:

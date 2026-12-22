@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="6.5" r="3" />
+  <circle cx="4.5" cy="9" r="2.25" />
+  <circle cx="19.5" cy="9" r="2.25" />
+  <path d="M6.5 21v-3a5.5 5.5 0 0 1 11 0v3M1 19v-1.5a4 4 0 0 1 4-4M23 19v-1.5a4 4 0 0 0-4-4" />
+</svg>

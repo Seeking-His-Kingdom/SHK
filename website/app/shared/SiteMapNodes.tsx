@@ -73,8 +73,8 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
           {open && mobileHub && (
             <div className="site-map__row">
               <Link className="site-map__item" to={mobileHub} aria-current={current ? "page" : undefined}>
-                <span className="site-map__glyph"><NavigationIcon name="page" /></span>
-                <span className="site-map__label">Go to {label}</span>
+                <span className="site-map__label">{label}</span>
+                <span className="site-map__glyph site-map__hub-arrow"><NavigationIcon name="arrow-right" /></span>
               </Link>
             </div>
           )}
