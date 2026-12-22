@@ -30,9 +30,12 @@ export const desktopDestinations = [
 export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
   switch (node.id) {
     case "home": return "home";
+    case "find": return "compass";
+    case "grow": return "grow";
+    case "build": return "church";
     case "literature": return "books";
     case "start-here": return "compass";
-    case "christian-basics": return "bible";
+    case "christian-basics": return "grow";
     case "salvation": return "cross";
     case "website-help": return "support";
     case "contact-feedback": return "mail";
@@ -43,9 +46,9 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
     case "ministries": return "hands";
     case "shk-social": return "share";
     case "resources": return "stack";
-    case "free-bibles": return "reader";
+    case "free-bibles": return "free-bible";
     case "online-resources": return "globe";
-    case "immersive-bible": return "reader";
+    case "immersive-bible": return "bible";
     case "biblical-languages": return "languages";
     case "translations": return "stack";
     case "historical-writings": return "scroll";

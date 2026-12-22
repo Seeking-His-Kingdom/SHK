@@ -5,7 +5,6 @@ const iconArtwork = {
   hands: "M8 21v-2l-5-5V6a1.5 1.5 0 0 1 3 0v5m2 3-2-2a1.5 1.5 0 0 1 2-2l4 4 4-4a1.5 1.5 0 0 1 2 2l-2 2m2-3V6a1.5 1.5 0 0 1 3 0v8l-5 5v2m-4-7v7",
   share: "M6 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm12-7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm0 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM9 10.5l6-4m-6 7 6 4",
   globe: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm0 0c-5 4-5 16 0 20 5-4 5-16 0-20ZM2 12h20",
-  reader: "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14M15 4.6v8l2-1.8 2 1.8V4.4",
   languages: "M2 6h12M8 3v3m4 0Q10 14 3 17M5 9q2 4 6 6m1 6 5-12 5 12m-8-4h6",
   stack: "M20 3H6a3 3 0 0 0 0 6h14V3ZM20 9H4v6h16a3 3 0 0 0 0-6ZM19 15H6a3 3 0 0 0 0 6h13v-6ZM7 6h13M4 12h14M7 18h12",
   scroll: "M5 3h13a2 2 0 0 1 2 2v12M7 7H3V5a2 2 0 0 1 4 0v14a2 2 0 0 1-2 2h13a2 2 0 0 0 2-2v-2H7M3 19a2 2 0 0 0 2 2M11 8h5m-5 4h4",
@@ -20,6 +19,7 @@ const iconArtwork = {
   scales: "M12 3v17m-5 0h10M4 7l8-2 8 2M5 7l-3 7h6L5 7Zm14 0-3 7h6l-3-7ZM2 14q3 5 6 0m8 0q3 5 6 0",
   calendar: "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4",
   bible: "M12 6C9.2 4 6.1 4 3 5v13c3.1-1 6.2-1 9 1 2.8-2 5.9-2 9-1V5c-3.1-1-6.2-1-9 1Zm0 0v13m-5-9 2 .5m-2 3 2 .5m6-3.5 2-.5m-2 4 2-.5",
+  "free-bible": "M12 6C9.2 4 6.1 4 3 5v13c3.1-1 6.2-1 9 1 2.8-2 5.9-2 9-1V5c-3.1-1-6.2-1-9 1Zm0 0v13m-5-9 2 .5m-2 3 2 .5M17 9v5m-2.5-2.5h5",
   blocks: "M8 4h8v7H8zM3 13h8v7H3zM13 13h8v7h-8zM10 4V2m4 2V2M5 13v-2m4 2v-2m6 2v-2m4 2v-2",
   gamepad: "M8 7h8c1.9 0 3.5 1.3 4 3.1l1.4 5.4c.7 2.5-1.8 3.8-3.4 2.1L15.5 15h-7L6 17.6c-1.6 1.7-4.1.4-3.4-2.1L4 10.1A4.2 4.2 0 0 1 8 7Zm0 2.7v4m-2-2h4m5.6.5h.1m2.1-2h.1",
   books: "M4 4h4v16H4zM8 5h4v15H8zM13.5 5.1l3.8-1 4.1 14.5-3.9 1.1zM5.4 8h1.2m2.8 1h1.2m5.6.2 1.4-.4M4 20h17",
@@ -49,14 +49,4 @@ export function NavigationIcon({ name }: { name: keyof typeof iconArtwork }) {
       {typeof artwork === "string" ? <path d={artwork} /> : <use href={artwork.href} />}
     </svg>
   );
-}
-
-const visionPathIcons = {
-  find: "compass",
-  grow: "grow",
-  build: "church",
-} as const;
-
-export function VisionPathIcon({ name }: { name: keyof typeof visionPathIcons }) {
-  return <NavigationIcon name={visionPathIcons[name]} />;
 }

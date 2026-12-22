@@ -1,25 +1,25 @@
-import { NavigationIcon, VisionPathIcon } from "../shared/NavigationIcon";
+import { NavigationIcon } from "../shared/NavigationIcon";
 import { Link } from "react-router";
-import { destinations } from "../shared/navigation";
+import { destinationIcon, destinations } from "../shared/navigation";
 
 const paths = [
   {
     to: "/find",
     title: "Find",
     caption: "Explore who Jesus is.",
-    icon: "find",
+    id: "find",
   },
   {
     to: "/grow",
     title: "Grow",
     caption: "Deepen your faith.",
-    icon: "grow",
+    id: "grow",
   },
   {
     to: "/build",
     title: "Build",
     caption: "Put your faith into action.",
-    icon: "build",
+    id: "build",
   },
 ] as const;
 
@@ -56,9 +56,9 @@ export default function Home() {
           building the Kingdom of God using Scripture, tools, resources, and testimony.
         </p>
         <div className="home-paths">
-          {paths.map(({ to, title, caption, icon }) => (
+          {paths.map(({ to, title, caption, id }) => (
             <Link key={to} to={to}>
-              <VisionPathIcon name={icon} />
+              <NavigationIcon name={destinationIcon({ id })} />
               <strong>{title}</strong>
               <span>{caption}</span>
             </Link>

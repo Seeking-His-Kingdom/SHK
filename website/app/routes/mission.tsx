@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { destinations } from "../shared/navigation";
-import { NavigationIcon, VisionPathIcon } from "../shared/NavigationIcon";
+import { destinationIcon, destinations } from "../shared/navigation";
+import { NavigationIcon } from "../shared/NavigationIcon";
 import { currentSiteMap } from "../shared/site-map/current";
 import { requireDestinationUrl } from "../shared/site-map/projection";
 
@@ -33,7 +33,7 @@ export default function Mission() {
           {objectives.map(({ id, label }) => (
             <li key={id}>
               <Link to={requireDestinationUrl(currentSiteMap, id)}>
-                <VisionPathIcon name={id} />
+                <NavigationIcon name={destinationIcon({ id })} />
                 <span>{label}</span>
                 <NavigationIcon name="chevron" />
               </Link>
