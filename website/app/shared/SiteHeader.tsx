@@ -7,6 +7,15 @@ import { DestinationSearch } from "./DestinationSearch";
 import { CompactWordmark } from "./CompactWordmark";
 import { useHeaderVisibility } from "./useHeaderVisibility";
 
+function AccountLink() {
+  return (
+    <NavLink className="site-header__link" to={destinations.account.path} end>
+      <span className="site-header__glyph"><NavigationIcon name={destinations.account.icon} /></span>
+      <span className="site-header__label">{destinations.account.label}</span>
+    </NavLink>
+  );
+}
+
 export function SiteHeader() {
   const { pathname, key } = useLocation();
   const header = useRef<HTMLElement>(null);
@@ -16,6 +25,9 @@ export function SiteHeader() {
   return (
     <header ref={header} className="site-header">
       <div className="site-header__inner">
+        <div className="site-header__utilities site-header__mobile-account">
+          <AccountLink />
+        </div>
         <Link className="brand" to="/" aria-current={matchPath("/", pathname) ? "page" : undefined}>
           <span className="cross-icon" aria-hidden="true" />
           <span className="brand__full">Seeking His Kingdom</span>
@@ -38,12 +50,9 @@ export function SiteHeader() {
         </nav>
         <div className="site-header__utilities">
           <DestinationSearch key={key} />
-          <NavLink className="site-header__link" to={destinations.account.path} end>
-            <span className="site-header__glyph"><NavigationIcon name={destinations.account.icon} /></span>
-            <span className="site-header__label">{destinations.account.label}</span>
-          </NavLink>
+          <AccountLink />
+          <MobileSiteMap ref={menu} />
         </div>
-        <MobileSiteMap ref={menu} />
       </div>
     </header>
   );

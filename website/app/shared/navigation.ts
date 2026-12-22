@@ -24,7 +24,6 @@ export const desktopDestinations = [
   destinations.daily,
   destinations.bible,
   destinations.testimony,
-  destinations.tools,
   destinations.games,
 ];
 
@@ -72,7 +71,6 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
 
 export const bottomDestinations: typeof desktopDestinations = [
   destinations.games,
-  destinations.tools,
   destinations.daily,
   destinations.bible,
   destinations.testimony,

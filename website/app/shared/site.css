@@ -628,6 +628,7 @@ button[aria-pressed="true"] {
   color: var(--color-text-muted);
 }
 
+.site-header__mobile-account,
 .brand__short,
 .mobile-menu,
 .mobile-bottom-nav {
@@ -1103,12 +1104,15 @@ button[aria-pressed="true"] {
   .site-header { margin-inline-start: 0; }
 
   .site-header__inner {
-    grid-template-areas: "utilities brand menu";
-    /* Let the wordmark yield to the controls when text is enlarged. */
-    grid-template-columns: 1fr minmax(0, max-content) 1fr;
+    /* Match the space on both sides of SHK to the wider Search/Menu pair. */
+    --search-width: min(2.75rem, 14vw);
+    --menu-width: min(var(--space-12), max(16vw, 2.25rem));
+    --side-width: calc(var(--search-width) + var(--space-1) + var(--menu-width));
+    grid-template-areas: "account brand utilities";
+    grid-template-columns: minmax(var(--side-width), 1fr) minmax(0, max-content) minmax(var(--side-width), 1fr);
     column-gap: min(2vw, 0.5rem);
     padding-block: calc(var(--space-1) + env(safe-area-inset-top, 0px)) var(--space-1);
-    --header-gutter: min(var(--content-inline-gutter), 5vw);
+    --header-gutter: min(var(--content-inline-gutter), clamp(0.25rem, 10vw - 1.5rem, 5vw));
     padding-inline: max(var(--header-gutter), env(safe-area-inset-left, 0px))
       max(var(--header-gutter), env(safe-area-inset-right, 0px));
   }
@@ -1148,17 +1152,24 @@ button[aria-pressed="true"] {
     white-space: nowrap;
   }
 
-  .mobile-menu {
-    grid-area: menu;
-    justify-self: end;
-  }
-
-  .site-header__utilities {
+  .site-header__mobile-account {
+    display: flex;
+    grid-area: account;
     justify-self: start;
   }
 
+  .site-header__utilities:not(.site-header__mobile-account) > a {
+    display: none;
+  }
+
+  .mobile-menu summary {
+    inline-size: var(--menu-width);
+    min-inline-size: 0;
+    padding-inline: 0;
+  }
+
   .site-header__utilities .site-header__link {
-    min-inline-size: min(2.75rem, 13vw);
+    min-inline-size: var(--search-width);
     padding-inline: 0;
   }
 
@@ -1258,7 +1269,7 @@ button[aria-pressed="true"] {
 
   .mobile-bottom-nav ul {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
     padding: 0;
     list-style: none;
