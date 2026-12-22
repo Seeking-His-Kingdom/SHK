@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { BibleHub } from "../shared/BibleHub";
 
 export default function BiblicalLanguages() {
-  return <DestinationPlaceholder heading="Biblical Languages" />;
+  return <BibleHub id="biblical-languages" />;
 }

@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
   "generator_version": 3,
-  "source_sha256": "082f72f0328d37d4e83ab4a681d7fc025e46a8e8a0883e6e0f8b0efe0640da8f",
-  "route_sha256": "da98f3c884475083851ac7a5736c1e0976b722f5037a96f558ffff82d83c68e8",
+  "source_sha256": "4e66f0a39a3c0d7083315b1f916504268cff7fcf735269d28a37848d0f58fac2",
+  "route_sha256": "0e394f18536a4e5634591b71cc4005403108cf0212ba14781226976964936ec2",
   "entries": [
     {
       "id": "home",
@@ -95,6 +95,39 @@
       "url": "/bible/languages",
       "navigation_visibility": "visible",
       "searchable": true,
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "id": "strongs",
+      "name": "Strong’s Concordance",
+      "type": "page",
+      "parent_id": "biblical-languages",
+      "url": "/bible/strongs",
+      "navigation_visibility": "hidden",
+      "searchable": false,
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "id": "strongs-greek",
+      "name": "Greek Strong’s Index",
+      "type": "group",
+      "parent_id": "strongs",
+      "url": "/bible/strongs/greek",
+      "navigation_visibility": "hidden",
+      "searchable": false,
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "id": "strongs-hebrew",
+      "name": "Hebrew Strong’s Index",
+      "type": "group",
+      "parent_id": "strongs",
+      "url": "/bible/strongs/hebrew",
+      "navigation_visibility": "hidden",
+      "searchable": false,
       "aliases": [],
       "keywords": []
     },

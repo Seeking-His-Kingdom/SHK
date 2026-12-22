@@ -12,10 +12,12 @@ export function SiteMapHub({ id }: { id: string }) {
   return <HubPage heading={hub.name} groups={[{ id, items: hub.children }]} />;
 }
 
+type HubItem = Pick<NavigationNode, "id" | "name" | "url"> & { inactive?: true };
+
 type HubGroup = {
   id: string;
   heading?: string;
-  items: readonly NavigationNode[];
+  items: readonly HubItem[];
 };
 
 export function HubPage({ heading, groups }: { heading: string; groups: readonly HubGroup[] }) {
@@ -24,15 +26,27 @@ export function HubPage({ heading, groups }: { heading: string; groups: readonly
       <title>{heading + " | Seeking His Kingdom"}</title>
       <h1>{heading}</h1>
       {groups.map(({ id, heading, items }) => {
-        const cards = items.map((node) => node.url && (
-          <li key={node.id}>
-            <Link to={node.url}>
+        const cards = items.flatMap((node) => {
+          if (!node.url && !node.inactive) return [];
+          const label = (
+            <>
               <NavigationIcon name={destinationIcon(node)} />
               <span>{node.name}</span>
-              <NavigationIcon name="chevron" />
-            </Link>
-          </li>
-        )).filter(Boolean);
+            </>
+          );
+          return [
+            <li key={node.id}>
+              {node.url && !node.inactive ? (
+                <Link to={node.url}>
+                  {label}
+                  <NavigationIcon name="chevron" />
+                </Link>
+              ) : (
+                <span className="hub__inactive-card">{label}</span>
+              )}
+            </li>,
+          ];
+        });
         if (!cards.length) return null;
         return (
           <div key={id} className="hub__group">

@@ -257,7 +257,7 @@ button[aria-pressed="true"] {
   min-inline-size: 0;
 }
 
-.hub__group a {
+.hub__group :is(a, .hub__inactive-card) {
   display: grid;
   grid-template-columns: 1.65rem minmax(0, 1fr) 1rem;
   align-items: center;
@@ -272,6 +272,10 @@ button[aria-pressed="true"] {
   line-height: 1.35;
   overflow-wrap: anywhere;
   text-decoration: none;
+}
+
+.hub__group .hub__inactive-card {
+  border-color: var(--color-control-outline);
 }
 
 .hub__group svg {
@@ -1449,7 +1453,7 @@ button[aria-pressed="true"] {
 
 /* Keep labels readable when enlarged text leaves very little room. */
 @media (max-width: 18rem) {
-  .hub__group a {
+  .hub__group :is(a, .hub__inactive-card) {
     grid-template-columns: 24px minmax(0, 1fr) 16px;
     padding: 8px;
     gap: 6px;

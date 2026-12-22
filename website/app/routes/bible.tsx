@@ -1,5 +1,5 @@
-import { SiteMapHub } from "../shared/HubPage";
+import { BibleHub } from "../shared/BibleHub";
 
 export default function Bible() {
-  return <SiteMapHub id="bible" />;
+  return <BibleHub id="bible" />;
 }
