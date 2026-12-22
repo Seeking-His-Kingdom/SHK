@@ -35,7 +35,7 @@ export default function Mission() {
               <Link to={requireDestinationUrl(currentSiteMap, id)}>
                 <NavigationIcon name={destinationIcon({ id })} />
                 <span>{label}</span>
-                <NavigationIcon name="chevron" />
+                <NavigationIcon name="arrow-right" />
               </Link>
             </li>
           ))}

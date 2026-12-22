@@ -29,7 +29,7 @@ export function SiteHeader() {
           <AccountLink />
         </div>
         <Link className="brand" to="/" aria-current={matchPath("/", pathname) ? "page" : undefined}>
-          <span className="cross-icon" aria-hidden="true" />
+          <NavigationIcon name="home" />
           <span className="brand__full">Seeking His Kingdom</span>
           <span className="brand__short">
             <CompactWordmark />

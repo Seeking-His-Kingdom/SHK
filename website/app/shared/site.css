@@ -444,7 +444,7 @@ button[aria-pressed="true"] {
   color: #242422;
 }
 
-.not-found svg { inline-size: 1.25rem; flex-shrink: 0; }
+.not-found .cross-icon { block-size: 1.25rem; }
 .not-found :is(a, button):is(:hover, :focus-visible, :active) { text-decoration: underline; }
 
 @media (max-width: 28rem) {

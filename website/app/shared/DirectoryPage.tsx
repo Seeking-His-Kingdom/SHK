@@ -62,7 +62,7 @@ function Entry({ item }: { item: DirectoryEntry }) {
         </span>
         {item.metadata && <small className="directory__metadata">{item.metadata}</small>}
       </span>
-      <NavigationIcon name="chevron" />
+      <NavigationIcon name="arrow-right" />
     </>
   );
 

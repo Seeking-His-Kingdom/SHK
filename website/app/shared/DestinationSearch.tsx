@@ -120,7 +120,7 @@ function SearchPanel({ close }: { close: () => void }) {
                 close();
                 document.getElementById("main-content")?.focus({ preventScroll: true });
               }}>
-              {icon === "home" ? <span className="cross-icon" aria-hidden="true" /> : <NavigationIcon name={icon} />}
+              <NavigationIcon name={icon} />
               <span>{result.id === destinations.testimony.id ? destinations.testimony.label : result.name}</span>
               {result.parentName && <small>{result.parentName}</small>}
             </Link>

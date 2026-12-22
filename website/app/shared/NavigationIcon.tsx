@@ -25,7 +25,6 @@ const iconArtwork = {
   books: "M4 4h4v16H4zM8 5h4v15H8zM13.5 5.1l3.8-1 4.1 14.5-3.9 1.1zM5.4 8h1.2m2.8 1h1.2m5.6.2 1.4-.4M4 20h17",
   crook: "M7.5 21.5c1-5 .5-9.5.5-14 0-6.5 10-6 10-.5 0 1.5-.75 2.75-2 3.5",
   info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8h.01",
-  home: "m3 11 9-8 9 8M5.5 9v11h13V9M10 20v-6h4v6",
   group: "M3 7h7l2 2h9v10H3zM3 7V5h7l2 2h7v2",
   page: "M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6",
   chevron: "m9 5 7 7-7 7",
@@ -41,7 +40,9 @@ const iconArtwork = {
   "people": { href: "/icons/people.svg#icon" },
 } as const;
 
-export function NavigationIcon({ name }: { name: keyof typeof iconArtwork }) {
+export function NavigationIcon({ name }: { name: keyof typeof iconArtwork | "home" }) {
+  if (name === "home") return <span className="cross-icon" aria-hidden="true" />;
+
   const artwork = iconArtwork[name];
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.65}

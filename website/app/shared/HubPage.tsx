@@ -39,7 +39,7 @@ export function HubPage({ heading, groups }: { heading: string; groups: readonly
               {node.url && !node.inactive ? (
                 <Link to={node.url}>
                   {label}
-                  <NavigationIcon name="chevron" />
+                  <NavigationIcon name="arrow-right" />
                 </Link>
               ) : (
                 <span className="hub__inactive-card">{label}</span>

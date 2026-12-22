@@ -37,7 +37,7 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
   const title = (
     <>
       <span className="site-map__glyph">
-        {icon === "home" ? <span className="cross-icon" aria-hidden="true" /> : <NavigationIcon name={icon} />}
+        <NavigationIcon name={icon} />
       </span>
       <span className="site-map__label">{label}</span>
     </>

@@ -71,7 +71,7 @@ export default function Home() {
             <h2>
               <NavigationIcon name={icon} />
               <span>{title}</span>
-              <NavigationIcon name="chevron" />
+              <NavigationIcon name="arrow-right" />
             </h2>
             <p>{description}</p>
           </Link>
