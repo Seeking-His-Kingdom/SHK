@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "generator_version": 3,
-  "source_sha256": "4e66f0a39a3c0d7083315b1f916504268cff7fcf735269d28a37848d0f58fac2",
+  "source_sha256": "f9b9df8e65e435bcc11fbdd4011473a33ba9536325e70d6f4a8a22535e8d84d5",
   "route_sha256": "0e394f18536a4e5634591b71cc4005403108cf0212ba14781226976964936ec2",
   "entries": [
     {
@@ -104,7 +104,7 @@
       "type": "page",
       "parent_id": "biblical-languages",
       "url": "/bible/strongs",
-      "navigation_visibility": "hidden",
+      "navigation_visibility": "visible",
       "searchable": false,
       "aliases": [],
       "keywords": []
@@ -115,7 +115,7 @@
       "type": "group",
       "parent_id": "strongs",
       "url": "/bible/strongs/greek",
-      "navigation_visibility": "hidden",
+      "navigation_visibility": "visible",
       "searchable": false,
       "aliases": [],
       "keywords": []
@@ -126,7 +126,7 @@
       "type": "group",
       "parent_id": "strongs",
       "url": "/bible/strongs/hebrew",
-      "navigation_visibility": "hidden",
+      "navigation_visibility": "visible",
       "searchable": false,
       "aliases": [],
       "keywords": []
