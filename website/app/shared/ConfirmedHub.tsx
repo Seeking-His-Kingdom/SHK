@@ -1,6 +1,5 @@
 import { HubPage } from "./HubPage";
 import { currentSiteMap } from "./site-map/current";
-import { requireDestinationUrl } from "./site-map/projection";
 
 type Hub = {
   heading: string;
@@ -148,10 +147,13 @@ const hubs = {
   },
 } as const satisfies Record<string, Hub>;
 
+const destinationPaths = new Map(currentSiteMap.map(({ id, url }) => [id, url]));
+
 export function ConfirmedHub({ id }: { id: keyof typeof hubs }) {
   const { heading, children }: Hub = hubs[id];
-  const items = children.map((child) => Object.hasOwn(hubs, child.id)
-    ? { ...child, url: requireDestinationUrl(currentSiteMap, child.id) }
-    : { ...child, inactive: true as const });
+  const items = children.map((child) => {
+    const url = destinationPaths.get(child.id);
+    return url ? { ...child, url } : { ...child, inactive: true as const };
+  });
   return <HubPage heading={heading} groups={[{ id, items }]} />;
 }
