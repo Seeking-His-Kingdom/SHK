@@ -36,7 +36,7 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
     case "salvation": return "cross";
     case "website-help": return "support";
     case "contact-feedback": return "mail";
-    case "community": return "team";
+    case "community": return "community";
     case "find-church": return "church";
     case "study-groups": return "study";
     case "groups": return "people";
