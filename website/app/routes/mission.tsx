@@ -1,5 +1,47 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { Link } from "react-router";
+import { destinations } from "../shared/navigation";
+import { NavigationIcon } from "../shared/NavigationIcon";
+
+const objectives = [
+  { label: "Find", icon: "compass" },
+  { label: "Grow", icon: "study" },
+  { label: "Build", icon: "hands" },
+] as const;
 
 export default function Mission() {
-  return <DestinationPlaceholder heading="Mission & Vision" />;
+  return (
+    <article className="content-page mission-page" data-content-width="standard">
+      <title>Mission &amp; Vision | Seeking His Kingdom</title>
+      <h1>Mission &amp; Vision</h1>
+
+      <div className="mission-page__statements">
+        <section aria-labelledby="our-mission">
+          <h2 id="our-mission">Our Mission</h2>
+          <p>Mission statement placeholder</p>
+        </section>
+        <section aria-labelledby="our-vision">
+          <h2 id="our-vision">Our Vision</h2>
+          <p>Vision statement placeholder</p>
+        </section>
+      </div>
+
+      <section className="hub__group mission-page__objectives" aria-labelledby="vision-objectives">
+        <h2 id="vision-objectives">Find, Grow &amp; Build</h2>
+        <ul>
+          {objectives.map(({ label, icon }) => (
+            <li key={label}>
+              <span className="hub__inactive-card">
+                <NavigationIcon name={icon} />
+                <span>{label}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <nav aria-label="About">
+        <Link to={destinations.about.path}>Back to About</Link>
+      </nav>
+    </article>
+  );
 }

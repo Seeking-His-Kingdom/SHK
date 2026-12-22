@@ -316,6 +316,32 @@ button[aria-pressed="true"] {
   margin-block-start: var(--space-2);
 }
 
+.mission-page__statements {
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--color-control-outline);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-standard);
+}
+
+.mission-page__statements section {
+  margin: 0;
+}
+
+.mission-page__statements section + section {
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-control-outline);
+}
+
+.mission-page__statements p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.mission-page__objectives ul {
+  padding-inline-start: 0;
+}
+
 .site-frame__main:has(> .home, > .not-found) {
   min-block-size: calc(100svh - var(--site-header-clearance, 5rem));
 }
