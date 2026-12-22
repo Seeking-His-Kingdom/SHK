@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function BibleTranslations() {
-  return <DestinationPlaceholder heading="Bible Translations" />;
+  return <ConfirmedHub id="translations" />;
 }

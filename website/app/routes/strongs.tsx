@@ -1,5 +1,5 @@
-import { BibleHub } from "../shared/BibleHub";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function Strongs() {
-  return <BibleHub id="strongs" />;
+  return <ConfirmedHub id="strongs" />;
 }

@@ -1,0 +1,157 @@
+import { HubPage } from "./HubPage";
+import { currentSiteMap } from "./site-map/current";
+import { requireDestinationUrl } from "./site-map/projection";
+
+type Hub = {
+  heading: string;
+  children: readonly { id: string; name: string }[];
+};
+
+// These cards reflect the approved direct children in the Launch Site Map.
+const hubs = {
+  "bible": {
+    heading: "Bible",
+    children: [
+      { id: "immersive-bible", name: "Immersive Bible" },
+      { id: "biblical-languages", name: "Biblical Languages" },
+      { id: "translations", name: "Bible Translations" },
+    ],
+  },
+  "biblical-languages": {
+    heading: "Biblical Languages",
+    children: [
+      { id: "strongs", name: "Strong’s Concordance" },
+      { id: "language-learning", name: "Biblical Language Learning" },
+    ],
+  },
+  "strongs": {
+    heading: "Strong’s Concordance",
+    children: [
+      { id: "strongs-greek", name: "Greek Strong’s Index" },
+      { id: "strongs-hebrew", name: "Hebrew Strong’s Index" },
+    ],
+  },
+  "strongs-greek": {
+    heading: "Greek Strong’s Index",
+    children: [
+      { id: "strongs-greek-entries", name: "Greek Strong’s word and definition entries" },
+    ],
+  },
+  "strongs-hebrew": {
+    heading: "Hebrew Strong’s Index",
+    children: [
+      { id: "strongs-hebrew-entries", name: "Hebrew Strong’s word and definition entries" },
+    ],
+  },
+  "translations": {
+    heading: "Bible Translations",
+    children: [
+      { id: "english-translations", name: "English Translations" },
+      { id: "greek-translations", name: "Greek Translations" },
+      { id: "hebrew-translations", name: "Hebrew Translations" },
+    ],
+  },
+  "tools": {
+    heading: "Tools",
+    children: [
+      { id: "pps", name: "Proverbs Pair Search" },
+      { id: "heavenly-father", name: "Heavenly Father" },
+      { id: "random-verse", name: "Random Verse" },
+    ],
+  },
+  "games": {
+    heading: "Games",
+    children: [
+      { id: "group-games", name: "Group Games" },
+      { id: "quiz-games", name: "Quiz Games" },
+      { id: "word-games", name: "Word Games" },
+      { id: "misc-games", name: "Miscellaneous Games" },
+      { id: "daily-games", name: "Daily Games" },
+      { id: "childrens-games", name: "Children’s Games" },
+    ],
+  },
+  "group-games": {
+    heading: "Group Games",
+    children: [],
+  },
+  "quiz-games": {
+    heading: "Quiz Games",
+    children: [],
+  },
+  "word-games": {
+    heading: "Word Games",
+    children: [],
+  },
+  "misc-games": {
+    heading: "Miscellaneous Games",
+    children: [],
+  },
+  "daily-games": {
+    heading: "Daily Games",
+    children: [],
+  },
+  "community": {
+    heading: "Community",
+    children: [
+      { id: "find-church", name: "Find a Church" },
+      { id: "shk-social", name: "SHK Social Media" },
+    ],
+  },
+  "resources": {
+    heading: "Resources",
+    children: [
+      { id: "free-bibles", name: "Free Bibles" },
+    ],
+  },
+  "about": {
+    heading: "About",
+    children: [
+      { id: "mission", name: "Mission & Vision" },
+      { id: "beliefs", name: "Beliefs" },
+      { id: "team", name: "Team" },
+      { id: "involvement", name: "Get Involved" },
+      { id: "legal", name: "Legal & Policies" },
+    ],
+  },
+  "legal": {
+    heading: "Legal & Policies",
+    children: [
+      { id: "terms", name: "Terms of Use" },
+      { id: "disclaimers", name: "Disclaimers & Safety" },
+      { id: "community-guidelines", name: "Community Guidelines" },
+      { id: "user-content-policy", name: "User Content Policy" },
+      { id: "privacy", name: "Privacy" },
+    ],
+  },
+  "help": {
+    heading: "Help",
+    children: [
+      { id: "start-here", name: "Start Here" },
+      { id: "christian-basics", name: "Christian Basics" },
+      { id: "salvation", name: "Salvation" },
+      { id: "website-help", name: "Website Help" },
+      { id: "contact-feedback", name: "Contact & Feedback" },
+    ],
+  },
+  "christian-basics": {
+    heading: "Christian Basics",
+    children: [],
+  },
+  "website-help": {
+    heading: "Website Help",
+    children: [
+      { id: "website-guides", name: "Website Guides" },
+      { id: "site-documentation", name: "Site Documentation" },
+      { id: "technical-support", name: "Technical Support" },
+      { id: "faqs", name: "Website FAQs" },
+    ],
+  },
+} as const satisfies Record<string, Hub>;
+
+export function ConfirmedHub({ id }: { id: keyof typeof hubs }) {
+  const { heading, children }: Hub = hubs[id];
+  const items = children.map((child) => Object.hasOwn(hubs, child.id)
+    ? { ...child, url: requireDestinationUrl(currentSiteMap, child.id) }
+    : { ...child, inactive: true as const });
+  return <HubPage heading={heading} groups={[{ id, items }]} />;
+}

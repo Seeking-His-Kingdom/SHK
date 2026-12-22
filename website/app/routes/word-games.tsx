@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function WordGames() {
-  return <DestinationPlaceholder heading="Word Games" />;
+  return <ConfirmedHub id="word-games" />;
 }

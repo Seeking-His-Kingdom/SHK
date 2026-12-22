@@ -1,5 +1,5 @@
-import { BibleHub } from "../shared/BibleHub";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function BiblicalLanguages() {
-  return <BibleHub id="biblical-languages" />;
+  return <ConfirmedHub id="biblical-languages" />;
 }

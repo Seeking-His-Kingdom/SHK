@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function WebsiteHelp() {
-  return <DestinationPlaceholder heading="Website Help" />;
+  return <ConfirmedHub id="website-help" />;
 }

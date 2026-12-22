@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function GroupGames() {
-  return <DestinationPlaceholder heading="Group Games" />;
+  return <ConfirmedHub id="group-games" />;
 }

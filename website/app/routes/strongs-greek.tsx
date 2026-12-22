@@ -1,5 +1,5 @@
-import { BibleHub } from "../shared/BibleHub";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function GreekStrongs() {
-  return <BibleHub id="strongs-greek" />;
+  return <ConfirmedHub id="strongs-greek" />;
 }

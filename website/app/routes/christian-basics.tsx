@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function ChristianBasics() {
-  return <DestinationPlaceholder heading="Christian Basics" />;
+  return <ConfirmedHub id="christian-basics" />;
 }

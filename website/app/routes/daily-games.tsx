@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function DailyGames() {
-  return <DestinationPlaceholder heading="Daily Games" />;
+  return <ConfirmedHub id="daily-games" />;
 }

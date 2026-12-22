@@ -1,5 +1,5 @@
-import { SiteMapHub } from "../shared/HubPage";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function Games() {
-  return <SiteMapHub id="games" />;
+  return <ConfirmedHub id="games" />;
 }

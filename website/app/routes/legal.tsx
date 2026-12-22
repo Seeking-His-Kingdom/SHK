@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { ConfirmedHub } from "../shared/ConfirmedHub";
 
 export default function Legal() {
-  return <DestinationPlaceholder heading="Legal & Policies" />;
+  return <ConfirmedHub id="legal" />;
 }
