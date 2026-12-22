@@ -1,4 +1,4 @@
-// Refresh at phase close, on target changes or by request.
+// Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
 export const updated = "Dec 21, 2026";
 
@@ -175,7 +175,7 @@ export const targets: Target[] = [
     ],
   },
   {
-    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Games data and protected website staging",
+    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "About pages next and Games data",
     phases: [{
       id: "P1", from: "A", title: "Preparation", state: "In progress",
       children: [
@@ -193,9 +193,9 @@ export const targets: Target[] = [
           children: [
             wp(1, "A", "Game data requirements"), wp(2, "B", "Existing data and source review"),
             wp(3, "C", "Translation and answer rules"), wp(4, "D", "Subjects and attributes"),
+            wp(5, "E", "Curated passages", undefined, "Current"),
           ],
           history: [
-            idea("E", "Curated passages"),
             idea("F", "Vocabulary and readiness review", "Split into G and H"),
             idea("G", "Supplementary vocabulary"), idea("H", "Shared data readiness"),
             idea("I", "Story source check"), idea("J", "Trivia source check"),
@@ -205,23 +205,32 @@ export const targets: Target[] = [
       history: [idea("D", "Individual game page template and related games")],
     }, {
       id: "P2", from: "B", title: "Website pages and reusable content", state: "In progress",
-      children: [{
-        id: "S1", from: "F", title: "Development setup and protected staging", state: "In progress",
-        children: [
+      children: [
+        step(1, "F", "Development setup and protected staging", [
           wp(1, "A", "Parallel website and Games work"),
           wp(2, "B", "Development branches and local environments"),
-          wp(3, "C", "Deployment checks, reviewer roadmap and protected staging", undefined, "Current"),
-        ],
-        history: [idea("D", "Final integrated verification")],
-      }],
+          wp(3, "C", "Deployment checks, reviewer roadmap and protected staging"),
+          wp(4, "D", "Final integrated verification"),
+        ]),
+        step(2, "G", "Finalize the Launch Site Map", [
+          wp(1, "A", "Reconcile the post-conversion maps"),
+          wp(2, "B", "Finalize first-launch scope"),
+          wp(3, "E", "Site Map launch classifications and canceled records"),
+          wp(4, "F", "Clarify the Site Map hierarchy and simplify the menu"),
+          wp(5, "G", "Adjust primary tabs and group mobile Search with Menu"),
+        ], [
+          idea("C", "Select the v0.3.0 scope", "Moved to Step 3"),
+          idea("D", "Revise the provisional website steps", "Moved to Step 3"),
+        ]),
+        { id: "S3", title: "Select the v0.3.0 website scope", state: "Complete" },
+      ],
       history: [
-        proposed("A", "Home, About and policies", "Home and About destinations", "Legal and policy pages"),
+        idea("A", "Home, About and policies", "Revised → H"),
         proposed("B", "Help and guidance", "Start Here, Christian Basics and Salvation", "Crisis, website help and contact"),
         proposed("C", "Community and Resources directories", "Community destinations", "Resources destinations"),
-        proposed("D", "Literature and translations", "Literature, historical writings and creeds",
-          "Bible organization and translation information"),
-        proposed("E", "Protected page structures", "Account, sign-in and administration", "Testimony Wall and Staff"),
-        idea("G", "Launch Site Map and v0.3.0 scope"),
+        idea("D", "Literature and translations", "Deferred beyond v0.3.0"),
+        idea("E", "Protected page structures", "Deferred beyond v0.3.0"),
+        proposed("H", "About pages", "Mission & Vision", "Beliefs", "Team", "Get Involved"),
       ],
     }],
     history: [
