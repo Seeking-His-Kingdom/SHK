@@ -19,7 +19,10 @@ export default function Mission() {
       <div className="mission-page__statements">
         <section aria-labelledby="our-mission">
           <h2 id="our-mission">Our Mission</h2>
-          <p>Mission statement placeholder</p>
+          <p>
+            Seeking His Kingdom exists to support each other in finding, growing in, and actively
+            building the Kingdom of God using Scripture, tools, resources, and testimony.
+          </p>
         </section>
         <section aria-labelledby="our-vision">
           <h2 id="our-vision">Our Vision</h2>
