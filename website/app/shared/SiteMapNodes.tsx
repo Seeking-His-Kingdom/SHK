@@ -5,6 +5,7 @@ import { destinationIcon, destinations } from "./navigation";
 import type { NavigationNode } from "./site-map/projection";
 
 type TreeState = {
+  mobile?: boolean;
   expanded: boolean;
   trail: readonly string[];
   isOpen: (id: string, ancestor: boolean) => boolean;
@@ -29,6 +30,8 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
   const current = state.trail.at(-1) === node.id;
   const ancestor = !current && state.trail.includes(node.id);
   const open = state.expanded && state.isOpen(node.id, ancestor);
+  const mobileHub = state.mobile && hasChildren && node.url;
+  const directLink = mobileHub ? undefined : node.url;
   const icon = destinationIcon(node);
   const label = node.id === destinations.testimony.id ? destinations.testimony.label : node.name;
   const title = (
@@ -42,30 +45,39 @@ function SiteMapNode({ node, state, depth }: { node: NavigationNode; state: Tree
   const expander = hasChildren && (
     <button
       type="button"
-      className={node.url ? "site-map__expander" : "site-map__item site-map__group"}
-      hidden={Boolean(node.url) && !state.expanded}
+      className={directLink ? "site-map__expander" : "site-map__item site-map__group"}
+      hidden={Boolean(directLink) && !state.expanded}
+      aria-current={mobileHub && current && !open ? "page" : undefined}
       aria-label={(open ? "Collapse " : "Expand ") + label}
       aria-expanded={open}
       aria-controls={branchId}
       onClick={() => state.toggleBranch(node.id, !open, depth)}
     >
-      {!node.url && title}
+      {!directLink && title}
       <span className="site-map__chevron"><NavigationIcon name="chevron" /></span>
     </button>
   );
 
   return (
     <li>
-      <div className="site-map__row" data-depth={Math.min(depth, 4)} data-ancestor={ancestor || undefined}>
-        {node.url && (
-          <Link className="site-map__item" to={node.url} aria-current={current ? "page" : undefined}>
+      <div className="site-map__row" data-open={(hasChildren && open) || undefined} data-ancestor={ancestor || undefined}>
+        {directLink && (
+          <Link className="site-map__item" to={directLink} aria-current={current ? "page" : undefined}>
             {title}
           </Link>
         )}
         {expander}
       </div>
       {hasChildren && (
-        <div id={branchId} hidden={!open}>
+        <div className="site-map__branch" id={branchId} hidden={!open} data-level={Math.min(depth + 1, 4)}>
+          {open && mobileHub && (
+            <div className="site-map__row">
+              <Link className="site-map__item" to={mobileHub} aria-current={current ? "page" : undefined}>
+                <span className="site-map__glyph"><NavigationIcon name="page" /></span>
+                <span className="site-map__label">Go to {label}</span>
+              </Link>
+            </div>
+          )}
           {open && <SiteMapNodes nodes={node.children} state={state} depth={depth + 1} />}
         </div>
       )}

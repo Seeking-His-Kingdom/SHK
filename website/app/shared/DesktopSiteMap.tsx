@@ -7,6 +7,14 @@ import type { NavigationNode } from "./site-map/projection";
 import { mobileLayout } from "./useHeaderVisibility";
 import { findSiteMapTrail } from "./site-map/trail";
 
+const hoverCloseDelayMs = 500;
+// Track the pointer instead of covering adjacent content with a hit target.
+function inRailBuffer(panel: HTMLElement | null, corner: HTMLElement | null, x: number, y: number) {
+  if (!panel || !corner) return false;
+  const { right, top } = panel.getBoundingClientRect();
+  return y >= top && x >= right && x < right + corner.getBoundingClientRect().width;
+}
+
 const navigation = getSiteNavigation();
 const noOverrides: ReadonlyMap<string, boolean> = new Map();
 
@@ -14,12 +22,14 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
   const { pathname } = useLocation();
   const listId = useId();
   const rail = useRef<HTMLElement>(null);
+  const corner = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const [mode, setMode] = useState<"auto" | "open" | "closed">("auto");
   const [hovered, setHovered] = useState(false);
+  const [exit, setExit] = useState<"buffer" | "delay" | null>(null);
   const [focusHeld, setFocusHeld] = useState(false);
-  const expanded = mode === "open" || (mode === "auto" && (hovered || focusHeld));
+  const expanded = mode === "open" || (mode === "auto" && (hovered || exit !== null || focusHeld));
   const [branchState, setBranchState] = useState({ pathname, overrides: noOverrides });
   const resetBranches = branchState.pathname !== pathname ||
     (!expanded && branchState.overrides.size > 0);
@@ -34,6 +44,33 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
     overrides.set(id, open);
     setBranchState({ pathname, overrides });
   }
+
+  // Keep the open branch intact during brief slips past the chevrons.
+  useEffect(() => {
+    if (!exit) return;
+    function track(event: PointerEvent) {
+      if (event.pointerType !== "mouse") return;
+      const inside = inRailBuffer(list.current, corner.current, event.clientX, event.clientY);
+      setExit(current => current && (inside ? "buffer" : "delay"));
+    }
+    function leaveWindow() {
+      setExit(current => current && "delay");
+    }
+    document.addEventListener("pointermove", track, true);
+    document.documentElement.addEventListener("pointerleave", leaveWindow);
+    window.addEventListener("blur", leaveWindow);
+    return () => {
+      document.removeEventListener("pointermove", track, true);
+      document.documentElement.removeEventListener("pointerleave", leaveWindow);
+      window.removeEventListener("blur", leaveWindow);
+    };
+  }, [exit]);
+
+  useEffect(() => {
+    if (exit !== "delay") return;
+    const timer = window.setTimeout(() => setExit(null), hoverCloseDelayMs);
+    return () => window.clearTimeout(timer);
+  }, [exit]);
 
   // Only the panel width is dynamic. The footer covers the rail backing
   // in normal document flow, so scrolling never needs a JS measurement.
@@ -60,6 +97,7 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
       if (event.defaultPrevented || event.key !== "Escape" || !panel?.getClientRects().length) return;
       if (panel.contains(document.activeElement)) toggle.current?.focus({ preventScroll: true });
       setFocusHeld(false);
+      setExit(null);
       setMode(hovered ? "closed" : "auto");
       event.preventDefault();
     }
@@ -72,6 +110,7 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
     function resetOnMobile() {
       if (!mobile.matches) return;
       setMode("auto");
+      setExit(null);
       setHovered(false);
       setFocusHeld(false);
     }
@@ -88,11 +127,18 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
       ref={rail}
       data-expanded={expanded}
       onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") setHovered(true);
+        if (event.pointerType !== "mouse") return;
+        setExit(null);
+        setHovered(true);
       }}
       onPointerLeave={(event) => {
         if (event.pointerType !== "mouse") return;
         setHovered(false);
+        if (mode === "auto" && hovered) {
+          const inside = event.relatedTarget instanceof Element &&
+            inRailBuffer(list.current, corner.current, event.clientX, event.clientY);
+          setExit(inside ? "buffer" : "delay");
+        }
         // A mouse click focuses the link or disclosure without pinning the rail.
         if (!event.currentTarget.querySelector(":focus-visible")) setFocusHeld(false);
         setMode((previous) => previous === "closed" ? "auto" : previous);
@@ -105,7 +151,7 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
         setFocusHeld(false);
       }}
     >
-      <div className="site-map__corner">
+      <div className="site-map__corner" ref={corner}>
         <button
           type="button"
           ref={toggle}
@@ -115,6 +161,7 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
           aria-expanded={expanded}
           onClick={() => {
             setFocusHeld(false);
+            setExit(null);
             setMode(mode === "open" ? (hovered ? "closed" : "auto") : "open");
           }}
         >

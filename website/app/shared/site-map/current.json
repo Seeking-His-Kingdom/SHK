@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "generator_version": 3,
-  "source_sha256": "7981696f20cfcaba8fb0a2680551129b5a20fc83551f10fa24b295ddf3addf3d",
+  "source_sha256": "082f72f0328d37d4e83ab4a681d7fc025e46a8e8a0883e6e0f8b0efe0640da8f",
   "route_sha256": "da98f3c884475083851ac7a5736c1e0976b722f5037a96f558ffff82d83c68e8",
   "entries": [
     {
@@ -19,7 +19,7 @@
       "name": "Account",
       "type": "group",
       "url": "/account",
-      "navigation_visibility": "visible",
+      "navigation_visibility": "hidden",
       "searchable": true,
       "aliases": [],
       "keywords": []
@@ -114,7 +114,7 @@
       "name": "Testimony Wall",
       "type": "page",
       "url": "/testimony-wall",
-      "navigation_visibility": "visible",
+      "navigation_visibility": "hidden",
       "searchable": true,
       "aliases": [],
       "keywords": []

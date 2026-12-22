@@ -32,6 +32,7 @@ export function MobileSiteMap({ ref }: { ref: RefObject<HTMLDetailsElement | nul
       <nav ref={panel} className="mobile-menu__links" aria-labelledby="mobile-map-title">
         <div id="mobile-map-title">Site Map</div>
         <SiteMapNodes nodes={nodes} state={{
+          mobile: true,
           expanded: true,
           trail,
           isOpen: (id) => path.includes(id),
