@@ -47,3 +47,42 @@ export function NavigationIcon({ name }: { name: keyof typeof iconPaths }) {
     </svg>
   );
 }
+
+const visionPathArtwork = {
+  find: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="m17 7-3 7-7 3 3-7Z" />
+      <circle cx="12" cy="12" r=".7" fill="currentColor" />
+    </>
+  ),
+  grow: (
+    <>
+      <path d="M12 21v-6C12 8 6 8 2 8c0 6 4 9 10 8M12 15C11 5 16 3 22 3c0 7-3 10-10 10M7 21h10" />
+    </>
+  ),
+  build: (
+    <>
+      <circle cx="12" cy="6.5" r="3" />
+      <circle cx="4.5" cy="9" r="2.25" />
+      <circle cx="19.5" cy="9" r="2.25" />
+      <path d="M6.5 21v-3a5.5 5.5 0 0 1 11 0v3M1 19v-1.5a4 4 0 0 1 4-4M23 19v-1.5a4 4 0 0 0-4-4" />
+    </>
+  ),
+} as const;
+
+export function VisionPathIcon({ name }: { name: keyof typeof visionPathArtwork }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {visionPathArtwork[name]}
+    </svg>
+  );
+}
