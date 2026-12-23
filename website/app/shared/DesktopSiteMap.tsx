@@ -8,6 +8,7 @@ import { mobileLayout } from "./useHeaderVisibility";
 import { findSiteMapTrail } from "./site-map/trail";
 
 const hoverCloseDelayMs = 500;
+const branchMemoryMs = 15_000;
 // Track the pointer instead of covering adjacent content with a hit target.
 function inRailBuffer(panel: HTMLElement | null, corner: HTMLElement | null, x: number, y: number) {
   if (!panel || !corner) return false;
@@ -30,20 +31,31 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
   const [exit, setExit] = useState<"buffer" | "delay" | null>(null);
   const [focusHeld, setFocusHeld] = useState(false);
   const expanded = mode === "open" || (mode === "auto" && (hovered || exit !== null || focusHeld));
-  const [branchState, setBranchState] = useState({ pathname, overrides: noOverrides });
-  const resetBranches = branchState.pathname !== pathname ||
-    (!expanded && branchState.overrides.size > 0);
-  if (resetBranches) setBranchState({ pathname, overrides: noOverrides });
+  const [branchState, setBranchState] = useState<{ pathname: string; overrides: ReadonlyMap<string, boolean> } | null>(null);
+  if (expanded && !branchState) setBranchState({ pathname, overrides: noOverrides });
+
+  const trail = findSiteMapTrail(nodes, pathname);
+  const openingTrail = branchState && branchState.pathname !== pathname
+    ? findSiteMapTrail(nodes, branchState.pathname)
+    : trail;
+  const openingAncestors = openingTrail.slice(0, -1);
 
   function toggleBranch(id: string, open: boolean) {
     if (!expanded) {
       setMode("open");
       setFocusHeld(true);
     }
-    const overrides = new Map(resetBranches ? noOverrides : branchState.overrides);
-    overrides.set(id, open);
-    setBranchState({ pathname, overrides });
+    setBranchState(current => ({
+      pathname: current?.pathname ?? pathname,
+      overrides: new Map(current?.overrides ?? noOverrides).set(id, open),
+    }));
   }
+
+  useEffect(() => {
+    if (expanded || !branchState) return;
+    const timer = window.setTimeout(() => setBranchState(null), branchMemoryMs);
+    return () => window.clearTimeout(timer);
+  }, [expanded, branchState]);
 
   // Keep the open branch intact during brief slips past the chevrons.
   useEffect(() => {
@@ -99,6 +111,7 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
       setFocusHeld(false);
       setExit(null);
       setMode(hovered ? "closed" : "auto");
+      setBranchState(null);
       event.preventDefault();
     }
     document.addEventListener("keydown", onEscape);
@@ -113,6 +126,7 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
       setExit(null);
       setHovered(false);
       setFocusHeld(false);
+      setBranchState(null);
     }
     mobile.addEventListener("change", resetOnMobile);
     return () => mobile.removeEventListener("change", resetOnMobile);
@@ -162,6 +176,7 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
           onClick={() => {
             setFocusHeld(false);
             setExit(null);
+            if (mode === "open") setBranchState(null);
             setMode(mode === "open" ? (hovered ? "closed" : "auto") : "open");
           }}
         >
@@ -172,8 +187,8 @@ export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly Naviga
       <div id={listId} ref={list} className="site-map__scroll">
         <SiteMapNodes nodes={nodes} state={{
           expanded,
-          trail: findSiteMapTrail(nodes, pathname),
-          isOpen: (id, ancestor) => resetBranches ? ancestor : branchState.overrides.get(id) ?? ancestor,
+          trail,
+          isOpen: (id) => branchState?.overrides.get(id) ?? openingAncestors.includes(id),
           toggleBranch,
         }} />
       </div>
