@@ -334,6 +334,7 @@ button[aria-pressed="true"] {
   margin-block-start: var(--space-2);
 }
 
+.content-page__panel,
 .mission-page__statements {
   padding: var(--space-6);
   border: var(--border-width) solid var(--color-control-outline);
