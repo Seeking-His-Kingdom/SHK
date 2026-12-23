@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 21, 2026";
+export const updated = "Dec 22, 2026";
 
 export interface Candidate {
   letter: string;
@@ -175,7 +175,7 @@ export const targets: Target[] = [
     ],
   },
   {
-    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Mission & Vision planning and Games data",
+    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Beliefs planning and Games data",
     phases: [{
       id: "P1", from: "A", title: "Preparation", state: "In progress",
       children: [
@@ -223,6 +223,11 @@ export const targets: Target[] = [
           idea("D", "Revise the provisional website steps", "Moved to Step 3"),
         ]),
         { id: "S3", title: "Select the v0.3.0 website scope", state: "Complete" },
+        { id: "S4", from: "I", title: "Mission & Vision", state: "Complete", children: [
+          { id: "WP1", title: "Page planning and Acts 2 recovery", state: "Complete" },
+          { id: "WP2", title: "Vision Planning", state: "Complete" },
+          { id: "WP3", title: "Mission and Vision page implementation", state: "Complete" },
+        ] },
       ],
       history: [
         idea("A", "Home, About and policies", "See individual page candidates"),
@@ -231,7 +236,7 @@ export const targets: Target[] = [
         idea("D", "Literature and translations", "Deferred beyond v0.3.0"),
         idea("E", "Protected page structures", "Deferred beyond v0.3.0"),
         idea("H", "About pages", "Split into I–L"),
-        idea("I", "Mission & Vision"),
+        idea("I", "Mission & Vision", "Promoted → S4"),
         idea("J", "Beliefs"),
         idea("K", "Team"),
         idea("L", "Get Involved"),

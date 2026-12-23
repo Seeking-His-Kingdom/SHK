@@ -32,6 +32,24 @@ a {
   min-block-size: 100svh;
 }
 
+.site-frame__back-to-top {
+  align-self: center;
+  min-block-size: 2.75rem;
+  margin-block-end: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-control-outline);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-standard);
+  color: var(--color-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-frame__back-to-top:is(:hover, :focus-visible) {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+
 .skip-link {
   position: absolute;
   inset-block-start: var(--space-2);
