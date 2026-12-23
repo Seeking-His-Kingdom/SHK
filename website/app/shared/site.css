@@ -342,6 +342,14 @@ button[aria-pressed="true"] {
   background: var(--color-surface-standard);
 }
 
+.beliefs-note {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-family-serif);
+  font-size: 0.9375rem;
+  font-style: italic;
+}
+
 .mission-page__statements section {
   margin: 0;
 }

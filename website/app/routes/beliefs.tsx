@@ -6,6 +6,9 @@ export default function Beliefs() {
       <div className="content-page__panel">
         <strong>Bible:</strong> Yes.<br />
         <strong>Jesus:</strong> Yes.
+        <p className="beliefs-note">
+          SHK is not created to share specific beliefs, but to provide the resources and truth to strengthen yours.
+        </p>
       </div>
     </article>
   );
