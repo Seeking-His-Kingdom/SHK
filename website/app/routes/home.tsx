@@ -53,7 +53,7 @@ export default function Home() {
         <h2>SHK Mission Statement</h2>
         <p>
           Seeking His Kingdom exists to support each other in finding, growing in, and actively
-          building the Kingdom of God using Scripture, tools, resources, and testimony.
+          building the Kingdom of God.
         </p>
         <div className="home-paths">
           {paths.map(({ to, title, caption, id }) => (

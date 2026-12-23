@@ -17,7 +17,8 @@
 :root {
   --font-family-body: "Inter", system-ui, sans-serif;
   --font-family-heading: var(--font-family-body);
-  --font-family-brand: "Cinzel", Georgia, serif;
+  --font-family-brand: "Cinzel", var(--font-family-serif);
+  --font-family-serif: Georgia, serif;
 
   --font-size-body: 1rem;
   --font-size-heading: clamp(2rem, 5vw, 3rem);
