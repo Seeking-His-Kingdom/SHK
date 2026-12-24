@@ -93,7 +93,6 @@ const hubs = {
     heading: "Community",
     children: [
       { id: "find-church", name: "Find a Church" },
-      { id: "shk-social", name: "SHK Social Media" },
     ],
   },
   "resources": {
@@ -108,6 +107,7 @@ const hubs = {
       { id: "mission", name: "Mission & Vision" },
       { id: "beliefs", name: "Beliefs" },
       { id: "team", name: "Team" },
+      { id: "shk-social", name: "SHK Social Media" },
       { id: "involvement", name: "Get Involved" },
       { id: "legal", name: "Legal & Policies" },
     ],

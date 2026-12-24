@@ -1,7 +1,21 @@
 import { currentSiteMap } from "./site-map/current";
 import { requireDestinationUrl, type NavigationNode } from "./site-map/projection";
 
+export const contactEmail = "contact@seekinghiskingdom.org";
 export const feedbackFormUrl = "https://forms.gle/UBscseB8BNC2V3W4A";
+
+type SocialPlatform = { label: string; url: string | null };
+
+export const socialLinks = {
+  youtube: { label: "YouTube", url: "https://www.youtube.com/@Seeking-His-Kingdom" },
+  instagram: { label: "Instagram", url: "https://instagram.com/seekinghiskingdom" },
+  x: { label: "X/Twitter", url: "https://x.com/seeking_his" },
+  facebook: { label: "Facebook", url: null },
+  discord: { label: "Discord", url: null },
+  tiktok: { label: "TikTok", url: "https://www.tiktok.com/@Seeking.His.Kingdom" },
+} satisfies Record<string, SocialPlatform>;
+
+export type SocialPlatformId = keyof typeof socialLinks;
 
 function destination<Icon extends string>(id: string, label: string, icon: Icon) {
   return { id, path: requireDestinationUrl(currentSiteMap, id), label, icon };

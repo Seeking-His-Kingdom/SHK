@@ -348,6 +348,90 @@ button[aria-pressed="true"] {
   background: var(--color-surface-standard);
 }
 
+.content-page .social-platforms {
+  margin-block: var(--space-2) var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.content-page .social-platform-section {
+  margin-block-start: var(--space-4);
+}
+
+.social-platform-section + .social-platform-section {
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-control-outline);
+}
+
+.social-platforms li + li {
+  border-block-start: var(--border-width) solid var(--color-separator);
+}
+
+.social-platforms :is(a, .social-platforms__unavailable) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-2);
+}
+
+.social-platforms__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  --social-icon-surface: var(--color-surface-standard);
+}
+
+.social-platforms__label svg {
+  flex: none;
+}
+
+.social-platforms__unavailable {
+  color: var(--color-text-muted);
+}
+
+.involvement-page .content-page__panel > section {
+  margin-block-start: var(--space-8);
+}
+
+.involvement-page .content-page__panel > section:first-child {
+  margin-block-start: 0;
+}
+
+.contact-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-control-outline);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-group);
+  text-decoration: none;
+}
+
+.contact-action:not(:disabled):is(:hover, :focus-visible) {
+  border-color: currentColor;
+  text-decoration: underline;
+}
+
+.contact-action:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.contact-action > span {
+  min-inline-size: 0;
+}
+
+.contact-action svg {
+  flex: none;
+  inline-size: 1.125rem;
+}
+
 .beliefs-note {
   margin: var(--space-4) 0 0;
   color: var(--color-text-muted);

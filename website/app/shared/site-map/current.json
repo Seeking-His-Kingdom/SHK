@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
   "generator_version": 3,
-  "source_sha256": "f9b9df8e65e435bcc11fbdd4011473a33ba9536325e70d6f4a8a22535e8d84d5",
-  "route_sha256": "0e394f18536a4e5634591b71cc4005403108cf0212ba14781226976964936ec2",
+  "source_sha256": "a6d3e49e1cacbde59e893c771987ed2e3bfde314a4f026a2315d50485968f279",
+  "route_sha256": "8294e20792d4b1226162d942ca2682258cf8f5c2339845d92d7e74c8a038b213",
   "entries": [
     {
       "id": "home",
@@ -319,17 +319,6 @@
       "keywords": []
     },
     {
-      "id": "shk-social",
-      "name": "SHK Social Media",
-      "type": "page",
-      "parent_id": "community",
-      "url": "/community/social-media",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
       "id": "literature",
       "name": "Literature",
       "type": "group",
@@ -431,6 +420,17 @@
       "type": "page",
       "parent_id": "about",
       "url": "/about/team",
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "id": "shk-social",
+      "name": "SHK Social Media",
+      "type": "page",
+      "parent_id": "about",
+      "url": "/about/social-media",
       "navigation_visibility": "visible",
       "searchable": true,
       "aliases": [],

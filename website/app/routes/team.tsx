@@ -1,5 +1,24 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { Link } from "react-router";
+import { contactEmail } from "../shared/navigation";
+import { currentSiteMap } from "../shared/site-map/current";
+import { requireDestinationUrl } from "../shared/site-map/projection";
 
 export default function Team() {
-  return <DestinationPlaceholder heading="Team" />;
+  return (
+    <article className="content-page" data-content-width="narrow">
+      <title>Team | Seeking His Kingdom</title>
+      <h1>Team</h1>
+      <div className="content-page__panel">
+        <p>Team members keep their identities private.</p>
+        <p>
+          To contact the team, email{" "}
+          <a href={"mailto:" + contactEmail}>{contactEmail}</a>.
+        </p>
+        <ul>
+          <li><Link to={requireDestinationUrl(currentSiteMap, "contact-feedback")}>Contact &amp; Feedback</Link></li>
+          <li><Link to={requireDestinationUrl(currentSiteMap, "involvement")}>Get Involved</Link></li>
+        </ul>
+      </div>
+    </article>
+  );
 }

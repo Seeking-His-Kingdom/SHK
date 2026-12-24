@@ -51,3 +51,26 @@ export function NavigationIcon({ name }: { name: keyof typeof iconArtwork | "hom
     </svg>
   );
 }
+
+const socialArtwork = {
+  youtube: <><rect x="1" y="4" width="22" height="16" rx="5" /><path fill="var(--social-icon-surface, var(--color-header))" d="M10 8v8l6-4z" /></>,
+  instagram: <>
+      <g fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="2" y="2" width="20" height="20" rx="6" />
+        <circle cx="12" cy="12" r="4.5" />
+      </g>
+      <circle cx="18" cy="6" r="1.25" />
+    </>,
+  x: <path fillRule="evenodd" d="M2 2h6.5l5.1 7L20 2h2.3l-7.7 8.4L23 22h-6.5l-5.6-7.7L4 22H1.6l8.2-9.1zm3.3 1.7 12 16.6h2.4L7.6 3.7z" />,
+  facebook: <path d="M14 23V13h3.4l.6-4h-4V6.6C14 5.4 14.6 5 16 5h2V1.4C17 1.2 16 1 14.6 1 11 1 9.5 3.2 9.5 6.5V9H6v4h3.5v10z" />,
+  tiktok: <path d="M13 2h4a6 6 0 0 0 6 6v4a10 10 0 0 1-6-2v6a7 7 0 1 1-7-7h1v4.2a3 3 0 1 0 2 2.8z" />,
+  discord: <path fillRule="evenodd" d="M5 4.5Q7 3.5 9.4 3l.6 1.3q2-.3 4 0l.6-1.3Q17 3.5 19 4.5q4.1 6 4 13.1-2.6 2-5.8 2.9l-1.3-2.1 2.2-1.1-.6-.5q-5.5 2.6-11 0l-.6.5 2.2 1.1-1.3 2.1Q3.6 19.6 1 17.6.9 10.5 5 4.5ZM10.4 12a2 2.3 0 1 0-4 0 2 2.3 0 1 0 4 0Zm7.2 0a2 2.3 0 1 0-4 0 2 2.3 0 1 0 4 0Z" />,
+} as const;
+
+export function SocialPlatformIcon({ name }: { name: keyof typeof socialArtwork }) {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+      {socialArtwork[name]}
+    </svg>
+  );
+}
