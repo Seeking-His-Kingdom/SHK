@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 22, 2026";
+export const updated = "Dec 23, 2026";
 
 export interface Candidate {
   letter: string;
@@ -175,7 +175,7 @@ export const targets: Target[] = [
     ],
   },
   {
-    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Beliefs planning and Games data",
+    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Website pages reviewed · Scripture data and Games preparation open",
     phases: [{
       id: "P1", from: "A", title: "Preparation", state: "In progress",
       children: [
@@ -193,12 +193,15 @@ export const targets: Target[] = [
           children: [
             wp(1, "A", "Game data requirements"), wp(2, "B", "Existing data and source review"),
             wp(3, "C", "Translation and answer rules"), wp(4, "D", "Subjects and attributes"),
-            wp(5, "E", "Curated passages", undefined, "Current"),
+            wp(5, "E", "Key Scripture dataset"),
+            wp(6, "K", "Daily Verse calendar and editorial handoff"),
           ],
           history: [
             idea("F", "Vocabulary and readiness review", "Split into G and H"),
             idea("G", "Supplementary vocabulary"), idea("H", "Shared data readiness"),
-            idea("I", "Story source check"), idea("J", "Trivia source check"),
+            idea("I", "Bible story events"), idea("J", "Trivia source check"),
+            idea("K", "Daily Verse calendar and editorial handoff", "Promoted → WP6"),
+            idea("L", "Scripture game suitability", "Deferred to individual game development"),
           ],
         },
       ],
@@ -237,20 +240,21 @@ export const targets: Target[] = [
         idea("E", "Protected page structures", "Deferred beyond v0.3.0"),
         idea("H", "About pages", "Split into I–L"),
         idea("I", "Mission & Vision", "Promoted → S4"),
-        idea("J", "Beliefs"),
-        idea("K", "Team"),
-        idea("L", "Get Involved"),
-        idea("M", "Start Here"),
-        idea("N", "Salvation"),
-        idea("O", "Contact & Feedback"),
-        idea("P", "Find a Church"),
-        idea("Q", "SHK Social Media"),
-        idea("R", "Free Bibles"),
-        idea("S", "Daily"),
-        idea("T", "Random Verse"),
-        idea("U", "Find"),
-        idea("V", "Grow"),
-        idea("W", "Build"),
+        idea("J", "Beliefs", "First version complete"),
+        idea("K", "Team", "First version complete"),
+        idea("L", "Get Involved", "First version complete"),
+        idea("M", "Start Here", "First version complete"),
+        idea("N", "Salvation", "Waiting for content"),
+        idea("O", "Contact & Feedback", "First version complete"),
+        idea("P", "Find a Church", "First version complete"),
+        idea("Q", "SHK Social Media", "First version complete"),
+        idea("R", "Free Bibles", "Optional · deferred"),
+        idea("S", "Daily", "Waiting for shared Scripture"),
+        idea("T", "Random Verse", "Waiting for shared Scripture"),
+        idea("U", "Find", "Starter index complete"),
+        idea("V", "Grow", "Starter index complete"),
+        idea("W", "Build", "Starter index complete"),
+        idea("X", "Christian Basics", "Waiting for content"),
       ],
     }],
     history: [
