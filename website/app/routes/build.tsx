@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { MissionIndex } from "../shared/MissionIndex";
 
 export default function Build() {
-  return <DestinationPlaceholder heading="Build" />;
+  return <MissionIndex id="build" />;
 }

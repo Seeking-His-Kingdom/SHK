@@ -257,6 +257,12 @@ button[aria-pressed="true"] {
   overflow-wrap: anywhere;
 }
 
+.hub__intro-divider {
+  margin-block: var(--space-6);
+  border: 0;
+  border-block-start: var(--border-width) solid var(--color-separator);
+}
+
 .hub__group {
   margin-block-start: var(--space-6);
 }

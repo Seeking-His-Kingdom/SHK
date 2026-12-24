@@ -20,11 +20,17 @@ type HubGroup = {
   items: readonly HubItem[];
 };
 
-export function HubPage({ heading, groups }: { heading: string; groups: readonly HubGroup[] }) {
+export function HubPage({ heading, description, groups }: { heading: string; description?: string; groups: readonly HubGroup[] }) {
   return (
     <div className="hub" data-content-width="standard">
       <title>{heading + " | Seeking His Kingdom"}</title>
       <h1>{heading}</h1>
+      {description && (
+        <>
+          <p>{description}</p>
+          <hr className="hub__intro-divider" />
+        </>
+      )}
       {groups.map(({ id, heading, items }) => {
         const cards = items.flatMap((node) => {
           if (!node.url && !node.inactive) return [];

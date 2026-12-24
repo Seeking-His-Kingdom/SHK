@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { MissionIndex } from "../shared/MissionIndex";
 
 export default function Grow() {
-  return <DestinationPlaceholder heading="Grow" />;
+  return <MissionIndex id="grow" />;
 }
