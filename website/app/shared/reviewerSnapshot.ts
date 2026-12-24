@@ -175,7 +175,7 @@ export const targets: Target[] = [
     ],
   },
   {
-    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Website pages reviewed · Scripture data and Games preparation open",
+    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Candidate C planning · Shared Scripture and starter game datasets",
     phases: [{
       id: "P1", from: "A", title: "Preparation", state: "In progress",
       children: [
@@ -206,7 +206,7 @@ export const targets: Target[] = [
       ],
       history: [idea("D", "Individual game page template and related games")],
     }, {
-      id: "P2", from: "B", title: "Website pages and reusable content", state: "In progress",
+      id: "P2", from: "B", title: "Website pages and reusable content", state: "Complete",
       children: [
         step(1, "F", "Development setup and protected staging", [
           wp(1, "A", "Parallel website and Games work"),
@@ -230,6 +230,7 @@ export const targets: Target[] = [
           { id: "WP2", title: "Vision Planning", state: "Complete" },
           { id: "WP3", title: "Mission and Vision page implementation", state: "Complete" },
         ] },
+        { id: "S5", from: "Y", title: "Shared Scripture for Daily and Random Verse", state: "Cancelled" },
       ],
       history: [
         idea("A", "Home, About and policies", "See individual page candidates"),
@@ -242,25 +243,26 @@ export const targets: Target[] = [
         idea("K", "Team", "First version complete"),
         idea("L", "Get Involved", "First version complete"),
         idea("M", "Start Here", "First version complete"),
-        idea("N", "Salvation", "Waiting for content"),
+        idea("N", "Salvation", "Deferred beyond v0.3.0"),
         idea("O", "Contact & Feedback", "First version complete"),
         idea("P", "Find a Church", "First version complete"),
         idea("Q", "SHK Social Media", "First version complete"),
         idea("R", "Free Bibles", "Optional · deferred"),
-        idea("S", "Daily", "Waiting for shared Scripture"),
-        idea("T", "Random Verse", "Waiting for shared Scripture"),
+        idea("S", "Daily", "Local preview · continues under Phase Candidate C"),
+        idea("T", "Random Verse", "Local preview · continues under Phase Candidate C"),
         idea("U", "Find", "Starter index complete"),
         idea("V", "Grow", "Starter index complete"),
         idea("W", "Build", "Starter index complete"),
-        idea("X", "Christian Basics", "Waiting for content"),
+        idea("X", "Christian Basics", "Deferred beyond v0.3.0"),
       ],
     }],
     history: [
-      proposed("C", "Tools, Biblical Languages and Daily",
-        proposed("A", "Scripture and data access", "Sources, catalogs and identifiers", "Adapters, fixtures and data validation"),
-        proposed("B", "Tools", "Proverbs Pair Search", "Heavenly Father and Random Verse"),
-        proposed("C", "Biblical Languages", "Strong’s search and indexes", "Word details and learning structure"),
-        proposed("D", "Daily", "Daily sections and interactions")),
+      proposed("C", "Shared Scripture and starter game datasets",
+        proposed("A", "Establish shared Scripture and data access", "Sources, editions and identifiers", "Import, lookup and data validation"),
+        idea("B", "Tools", "Random Verse as a first consumer"),
+        idea("C", "Biblical Languages", "Deferred to later planning"),
+        idea("D", "Daily", "Daily Verse and Daily Proverb as first consumers"),
+        idea("E", "Plan the starter game datasets")),
       proposed("D", "Bible Reader",
         proposed("A", "Design and behavior", "Reader design and interaction review"),
         proposed("B", "Implementation and testing", "Reader components and navigation", "Reader integration and user review")),
