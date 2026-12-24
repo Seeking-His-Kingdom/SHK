@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 23, 2026";
+export const updated = "Dec 24, 2026";
 
 export interface Candidate {
   letter: string;
