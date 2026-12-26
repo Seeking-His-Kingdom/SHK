@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 export default defineConfig(
   globalIgnores([
     "build/", ".react-router/", ".wrangler/", ".cloudflare/", "coverage/",
-    ".vite/directory-render/", ".vite/directory-review/",
+    ".vite/directory-render/", ".vite/directory-review/", "staging-assets/scripture/",
   ]),
   js.configs.recommended,
   tseslint.configs.recommended,

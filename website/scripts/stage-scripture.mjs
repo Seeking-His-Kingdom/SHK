@@ -1,9 +1,30 @@
-import { cp } from "node:fs/promises";
+import { constants } from "node:fs";
+import { copyFile, mkdir, readdir } from "node:fs/promises";
 import process from "node:process";
-import { URL } from "node:url";
+import { fileURLToPath, URL } from "node:url";
+import { join } from "node:path";
+import { prepareScriptureAttributions } from "./scripture-attributions.mjs";
+
+async function collect(input, output) {
+  await mkdir(output);
+  const files = [];
+  const nested = [];
+  for (const entry of await readdir(input, { withFileTypes: true })) {
+    const source = join(input, entry.name);
+    const destination = join(output, entry.name);
+    if (entry.isDirectory()) nested.push(collect(source, destination));
+    else if (entry.isFile()) files.push([source, destination]);
+    else throw new Error("Unexpected Scripture input: " + source);
+  }
+  return files.concat((await Promise.all(nested)).flat());
+}
 
 if (process.env.SHK_DEPLOY_TARGET === "staging") {
-  const input = new URL("../staging-assets/scripture/", import.meta.url);
-  const output = new URL("../.cloudflare/output/v1/workers/default/assets/scripture/", import.meta.url);
-  await cp(input, output, { recursive: true, force: false, errorOnExist: true });
+  await prepareScriptureAttributions();
+  const input = fileURLToPath(new URL("../staging-assets/scripture/", import.meta.url));
+  const output = fileURLToPath(new URL("../.cloudflare/output/v1/workers/default/assets/scripture/", import.meta.url));
+  const files = await collect(input, output);
+  for (let start = 0; start < files.length; start += 96) {
+    await Promise.all(files.slice(start, start + 96).map(([source, target]) => copyFile(source, target, constants.COPYFILE_EXCL)));
+  }
 }

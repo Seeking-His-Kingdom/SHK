@@ -6,7 +6,7 @@ type Hub = {
   children: readonly { id: string; name: string }[];
 };
 
-// These cards reflect the approved direct children in the Launch Site Map.
+// Hub cards include confirmed destinations and links to related pages.
 const hubs = {
   "bible": {
     heading: "Bible",
@@ -48,6 +48,7 @@ const hubs = {
       { id: "english-translations", name: "English Translations" },
       { id: "greek-translations", name: "Greek Translations" },
       { id: "hebrew-translations", name: "Hebrew Translations" },
+      { id: "sources-and-attributions", name: "Sources and Attributions" },
     ],
   },
   "tools": {
@@ -115,6 +116,7 @@ const hubs = {
   "legal": {
     heading: "Legal & Policies",
     children: [
+      { id: "sources-and-attributions", name: "Sources and Attributions" },
       { id: "terms", name: "Terms of Use" },
       { id: "disclaimers", name: "Disclaimers & Safety" },
       { id: "community-guidelines", name: "Community Guidelines" },

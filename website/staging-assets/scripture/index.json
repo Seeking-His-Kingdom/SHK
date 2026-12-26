@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "revision": "v1-971fff936b1a2e8cdb15ff35",
+  "editions": [
+    {
+      "id": "kjv",
+      "label": "King James Version (KJV)",
+      "language": "en",
+      "direction": "ltr",
+      "bookCount": 66,
+      "chapterCount": 1189,
+      "revision": "v1-c3fb44a9f76fde4c5000297e",
+      "manifestSha256": "d454d92d9c57c10e476ad6d60911a94b5731eb64dc8a79ff9428360ba7f244be"
+    },
+    {
+      "id": "web",
+      "label": "World English Bible Updated (U.S.)",
+      "language": "en-US",
+      "direction": "ltr",
+      "bookCount": 66,
+      "chapterCount": 1189,
+      "revision": "v1-a4a2bd60974bf92a5f9753fa",
+      "manifestSha256": "75937ab703eab6b2f4ea6cd8eb8776c0ac2e0f05f128cc1ae3b6bdb30f304415"
+    },
+    {
+      "id": "asv",
+      "label": "American Standard Version (1901)",
+      "language": "en",
+      "direction": "ltr",
+      "bookCount": 66,
+      "chapterCount": 1189,
+      "revision": "v1-95266677eb5e4bab6d289b43",
+      "manifestSha256": "5996d7dfc67e3e9b8ba961dfd912045bf4ee1e4baacd9b90926ae6af9cc79819"
+    },
+    {
+      "id": "bsb",
+      "label": "Berean Standard Bible",
+      "language": "en",
+      "direction": "ltr",
+      "bookCount": 66,
+      "chapterCount": 1189,
+      "revision": "v1-c03ac84279f50afe26f84fe3",
+      "manifestSha256": "b16607cba2f9fc5ab3d99b65e678d4dcf636a62347bad810d07c0a1ac9fbf077"
+    },
+    {
+      "id": "wlc",
+      "label": "Westminster Leningrad Codex",
+      "language": "he",
+      "direction": "rtl",
+      "bookCount": 39,
+      "chapterCount": 929,
+      "revision": "v1-b75863d347ab9b58eebcfb16",
+      "manifestSha256": "64971750df46606d2e9b74fdbb9ec01d3096aba319a8d286a40b90eb14dfe23d"
+    },
+    {
+      "id": "grctr",
+      "label": "Greek Textus Receptus",
+      "language": "grc",
+      "direction": "ltr",
+      "bookCount": 27,
+      "chapterCount": 260,
+      "revision": "v1-e31393471cf90642f90c8a80",
+      "manifestSha256": "c0781bd89c675c0e3335e353bca072647847c8aa837720c1af176ee3c338ecc6"
+    },
+    {
+      "id": "grclxx",
+      "label": "Greek Septuagint (Brenton)",
+      "language": "grc",
+      "direction": "ltr",
+      "bookCount": 52,
+      "chapterCount": 1104,
+      "revision": "v1-8e7be8844f53976b26c15eca",
+      "manifestSha256": "6d66b03517042d9659d511714eedc87eded6356fee7c38121d85ea1619424e88"
+    },
+    {
+      "id": "lxx2012",
+      "label": "LXX2012 English Septuagint",
+      "language": "en-US",
+      "direction": "ltr",
+      "bookCount": 54,
+      "chapterCount": 1105,
+      "revision": "v1-9faf328fd87fc68dd666ea66",
+      "manifestSha256": "2a83803a3680e94edd7a0f6c04d03059d4c49b729b42291153e14d7f0144b412"
+    }
+  ],
+  "selections": {
+    "path": "scripture/kjv/v1-c3fb44a9f76fde4c5000297e/selections.json",
+    "sha256": "1757a6d2492cfb224fc7b4ee2cb4e4a2f70ba2856a661a3666e0822b50ae75d7"
+  }
+}

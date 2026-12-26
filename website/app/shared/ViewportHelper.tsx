@@ -4,6 +4,7 @@ import { destinations, feedbackFormUrl } from "./navigation";
 import { mobileLayout } from "./useHeaderVisibility";
 import { DevelopmentNotes, type NotesRequest } from "./DevelopmentNotes";
 import { ReviewerRoadmap } from "./ReviewerRoadmap";
+import { PassagePicker } from "./scripture/PassagePicker";
 import {
   developmentBibleTranslations,
   readBibleTranslationPreference,
@@ -26,12 +27,15 @@ export function ViewportHelper() {
   const [hidden, setHidden] = useState(false);
   const [notes, setNotes] = useState<NotesRequest | null>(null);
   const [roadmap, setRoadmap] = useState<HTMLButtonElement | null>(null);
+  const [passage, setPassage] = useState<HTMLButtonElement | null>(null);
   if (hidden) return null;
   return (
     <>
-      <Readout onHide={() => setHidden(true)} dialogOpen={!!notes || !!roadmap} onRoadmap={setRoadmap} onNotes={setNotes} />
+      <Readout onHide={() => setHidden(true)} dialogOpen={!!notes || !!roadmap || !!passage}
+        onRoadmap={setRoadmap} onNotes={setNotes} onPassage={setPassage} />
       {roadmap && <ReviewerRoadmap trigger={roadmap} onClose={() => setRoadmap(null)} />}
       {notes && <DevelopmentNotes request={notes} onClose={() => setNotes(null)} />}
+      {passage && <PassagePicker trigger={passage} onClose={() => setPassage(null)} />}
     </>
   );
 }
@@ -89,9 +93,10 @@ interface ReadoutProps {
   dialogOpen: boolean;
   onRoadmap: (trigger: HTMLButtonElement) => void;
   onNotes: (request: NotesRequest) => void;
+  onPassage: (trigger: HTMLButtonElement) => void;
 }
 
-function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
+function Readout({ onHide, dialogOpen, onRoadmap, onNotes, onPassage }: ReadoutProps) {
   const [viewport, setViewport] = useState<ReturnType<typeof measure>>(null);
   const [expanded, setExpanded] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -191,6 +196,8 @@ function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
       </button>
       <div id="viewport-details" hidden={!expanded}>
         <strong>Quick Access</strong>
+        <button className="viewport-scripture" type="button" aria-haspopup="dialog"
+          onClick={(event) => onPassage(event.currentTarget)}>Scripture Preview</button>
         <ThemePicker />
         <BibleTranslationPicker />
         <dl>

@@ -53,51 +53,101 @@ const publicFiles = new Set([
   "icons/arrow-right.svg", "icons/church.svg", "icons/community.svg",
   "icons/compass.svg", "icons/grow.svg", "icons/people.svg",
 ]);
-const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|ConfirmedHub|ContactActions|MissionIndex|NavigationIcon|PlatformLinks|biblical-languages|build|christian-basics|community|contact-feedback|current|daily|daily-games|destination-placeholder|entry\.client|find|find-church|free-bibles|games|group-games|groups|grow|heavenly-father|help|historical-writings|home|HubPage|immersive-bible|involvement|jsx-runtime|legal|lib|literature|manifest|ministries|misc-games|mission|navigation|online-resources|pps|preview-disabled|quiz-games|random-verse|resources|root|salvation|shk-social|start-here|strongs|strongs-greek|strongs-hebrew|study-groups|team|testimony-wall|tools|translations|website-help|word-games)-[A-Za-z0-9_-]+\.js$|^assets\/root-[A-Za-z0-9_-]+\.css$|^assets\/(?:cinzel-600-latin|inter-latin)-[A-Za-z0-9_-]+\.woff2$/u;
+const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|ConfirmedHub|ContactActions|MissionIndex|NavigationIcon|PlatformLinks|biblical-languages|build|christian-basics|community|contact-feedback|current|daily|daily-games|destination-placeholder|entry\.client|find|find-church|free-bibles|games|group-games|groups|grow|heavenly-father|help|historical-writings|home|HubPage|immersive-bible|involvement|jsx-runtime|legal|lib|literature|manifest|ministries|misc-games|mission|navigation|online-resources|pps|preview-disabled|quiz-games|random-verse|resources|root|salvation|sources-and-attributions|shk-social|start-here|strongs|strongs-greek|strongs-hebrew|study-groups|team|testimony-wall|tools|translations|website-help|word-games)-[A-Za-z0-9_-]+\.js$|^assets\/root-[A-Za-z0-9_-]+\.css$|^assets\/(?:cinzel-600-latin|inter-latin)-[A-Za-z0-9_-]+\.woff2$/u;
 const workerAsset = /^bundle\/assets\/(?:fog-of-war|rolldown-runtime|server-build)-[A-Za-z0-9_-]+\.js$|^bundle\/assets\/server-build-[A-Za-z0-9_-]+\.css$/u;
 
-async function walk(directory, prefix = "") {
-  const files = [];
+async function artifactPaths(directory, prefix = "") {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const children = await Promise.all(entries.map((entry) => {
+    const name = prefix + entry.name;
+    if (entry.isDirectory()) return artifactPaths(join(directory, entry.name), name + "/");
+    assert(entry.isFile(), "Unexpected artifact entry: " + name);
+    return [name];
+  }));
+  return children.flat();
+}
+
+async function walk(directory) {
   assert((await lstat(directory)).isDirectory(), "Artifact directory must be a real directory");
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const relative = prefix + entry.name;
-    const path = join(directory, entry.name);
-    const info = await lstat(path);
-    assert(!info.isSymbolicLink(), `Symlink in artifact: ${relative}`);
-    if (info.isDirectory()) files.push(...await walk(path, relative + "/"));
-    else {
-      assert(info.isFile() && info.nlink === 1, `Nonregular or linked artifact: ${relative}`);
+  const paths = await artifactPaths(directory);
+  const files = [];
+  for (let start = 0; start < paths.length; start += 96) {
+    files.push(...await Promise.all(paths.slice(start, start + 96).map(async (relative) => {
+      const path = join(directory, relative);
+      const info = await lstat(path);
+      assert(info.isFile() && info.nlink === 1, "Nonregular or linked artifact: " + relative);
       const bytes = await readFile(path);
-      assert(bytes.length > 0, `Empty artifact: ${relative}`);
-      files.push({ relative, bytes, sha256: sha256(bytes) });
-    }
+      assert(bytes.length > 0, "Empty artifact: " + relative);
+      return { relative, bytes, sha256: sha256(bytes) };
+    })));
   }
   return files.sort((a, b) => a.relative.localeCompare(b.relative, "en"));
 }
 
 async function stagingScriptureAssets(files) {
-  const release = await json(join(website, "staging-assets", "kjv.json"));
-  assert.match(release.revision, /^v1-[0-9a-f]{24}$/u, "Invalid staging Scripture revision");
-  const base = "scripture/kjv/" + release.revision + "/";
-  const manifestPath = base + "manifest.json";
-  const manifestFile = files.find(({ relative }) => relative === "workers/default/assets/" + manifestPath);
-  assert.equal(manifestFile?.sha256, release.manifestSha256, "Missing or changed Scripture manifest");
-  assert(manifestFile, "Missing staging Scripture manifest");
-  const manifest = JSON.parse(manifestFile.bytes.toString("utf8"));
-  assert.equal(manifest.revision, release.revision, "Unexpected Scripture manifest revision");
-  assert.equal(manifest.edition, "kjv", "Unexpected Scripture edition");
-  const assets = new Map([[manifestPath, release.manifestSha256], [base + "selections.json", release.selectionsSha256]]);
-  for (const [book, { chapters }] of Object.entries(manifest.books)) {
-    assert.match(book, /^[A-Z1-3][A-Z]{2}$/u, "Invalid Scripture book");
-    for (const chapter of chapters) {
-      const chapterPath = base + book + "/" + String(chapter.number).padStart(3, "0") + ".json";
-      assert.equal(chapter.path, chapterPath, "Unexpected Scripture chapter path");
-      assert(!assets.has(chapterPath), "Duplicate Scripture chapter path");
-      assets.set(chapterPath, chapter.sha256);
+  const indexPath = "scripture/index.json";
+  const indexBytes = await readFile(join(website, "staging-assets", indexPath));
+  const index = JSON.parse(indexBytes.toString("utf8"));
+  const legacyPin = await json(join(website, "staging-assets", "kjv.json"));
+  const byPath = new Map(files.map(file => [file.relative, file]));
+  const article = (name) => byPath.get("workers/default/assets/" + name);
+
+  assert.equal(index.format, 1, "Unexpected Scripture release index format");
+  const payload = { editions: index.editions, selections: index.selections };
+  assert.equal(index.revision, "v1-" + sha256(JSON.stringify(payload)).slice(0, 24), "Changed Scripture release index identity");
+  assert.deepEqual(index.editions.map(edition => edition.id), ["kjv", "web", "asv", "bsb", "wlc", "grctr", "grclxx", "lxx2012"]);
+  assert.equal(index.editions[0].revision, legacyPin.revision, "KJV baseline changed");
+  assert.equal(index.editions[0].manifestSha256, legacyPin.manifestSha256, "KJV manifest changed");
+  assert.deepEqual(index.selections, {
+    path: "scripture/kjv/" + legacyPin.revision + "/selections.json", sha256: legacyPin.selectionsSha256,
+  });
+  const checksums = new Map([[indexPath, sha256(indexBytes)], [index.selections.path, index.selections.sha256]]);
+
+  for (const edition of index.editions) {
+    assert.match(edition.revision, /^v1-[0-9a-f]{24}$/u, "Invalid staging Scripture revision");
+    assert.match(edition.manifestSha256, /^[0-9a-f]{64}$/u, "Invalid Scripture manifest checksum");
+    const base = "scripture/" + edition.id + "/" + edition.revision + "/";
+    const manifestPath = base + "manifest.json";
+    const manifestFile = article(manifestPath);
+    assert.equal(manifestFile?.sha256, edition.manifestSha256, "Missing or changed Scripture manifest: " + manifestPath);
+    const manifest = JSON.parse(manifestFile.bytes.toString("utf8"));
+    assert.equal(manifest.format, 1);
+    assert.equal(manifest.edition, edition.id);
+    assert.equal(manifest.revision, edition.revision);
+    assert.equal(manifest.bookOrder.length, edition.bookCount);
+    assert.deepEqual(new Set(Object.keys(manifest.books)), new Set(manifest.bookOrder));
+    assert.equal(new Set(manifest.bookOrder).size, edition.bookCount);
+    assert(manifest.metadata?.source?.title, "Scripture source credit is missing");
+    checksums.set(manifestPath, edition.manifestSha256);
+
+    let chapterCount = 0;
+    for (const [book, { chapters }] of Object.entries(manifest.books)) {
+      assert.match(book, /^[A-Z0-9]{3}$/u, "Invalid Scripture book");
+      let previous = 0;
+      for (const chapter of chapters) {
+        assert(Number.isSafeInteger(chapter.number) && chapter.number > previous, "Invalid Scripture chapter order");
+        previous = chapter.number;
+        const chapterPath = base + book + "/" + String(chapter.number).padStart(3, "0") + ".json";
+        assert.equal(chapter.path, chapterPath, "Unexpected Scripture chapter path");
+        assert(!checksums.has(chapterPath), "Duplicate Scripture chapter path");
+        assert.equal(chapter.strongs, undefined, "Unapproved annotation data");
+        assert.match(chapter.sha256, /^[0-9a-f]{64}$/u, "Invalid Scripture chapter checksum");
+        const file = article(chapterPath);
+        assert.equal(file?.sha256, chapter.sha256, "Missing or changed Scripture chapter: " + chapterPath);
+        const data = JSON.parse(file.bytes.toString("utf8"));
+        assert.equal(data.edition, edition.id);
+        assert.equal(data.revision, edition.revision);
+        assert.equal(data.book, book);
+        assert.equal(data.chapter, chapter.number);
+        assert.deepEqual(data.metadata, manifest.metadata);
+        checksums.set(chapterPath, chapter.sha256);
+        chapterCount++;
+      }
     }
+    assert.equal(chapterCount, edition.chapterCount);
   }
-  assert.equal(assets.size, 1191, "Expected 1189 reading chapters, manifest, and selections");
-  return assets;
+  assert.equal(checksums.size, 8164, "Expected 8154 chapters, eight manifests, selections and the release index");
+  return checksums;
 }
 
 async function artifactIdentity(commit) {

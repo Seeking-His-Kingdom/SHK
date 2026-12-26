@@ -8,13 +8,10 @@ import { readFile, realpath } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { Plugin } from "vite";
-import kjv from "./staging-assets/kjv.json" with { type: "json" };
+import index from "./staging-assets/scripture/index.json" with { type: "json" };
 
 const prefix = "/__shk-scripture-preview/";
-const pinnedManifest = "scripture/kjv/v1-fe56511047367be14c2335f2/manifest.json";
-const pinnedDigest = "1c240249cf66d6b65289144d8ffab752e21bcade1c1c5eed42e0d5986af64d6e";
-const defaultRoot = fileURLToPath(new URL("../../SHK-Scripture/wp8-kjv/", import.meta.url));
-const selectionsPath = new URL("./staging-assets/scripture/kjv/" + kjv.revision + "/selections.json", import.meta.url);
+const stagingAssets = fileURLToPath(new URL("./staging-assets/", import.meta.url));
 
 function inside(root: string, file: string) {
   const path = relative(root, file);
@@ -31,39 +28,40 @@ function send(response: ServerResponse, status: number, body: string | Buffer) {
   response.end(body);
 }
 
-async function loadEdition(rootPath: string) {
-  const root = await realpath(rootPath);
-  const manifestFile = await realpath(resolve(root, pinnedManifest));
-  if (!inside(root, manifestFile)) throw new Error("Unexpected local manifest location");
-  const manifest = await readFile(manifestFile);
-  if (createHash("sha256").update(manifest).digest("hex") !== pinnedDigest) {
-    throw new Error("Local Scripture manifest differs from the reviewed export");
+async function loadLocalAssets() {
+  const root = await realpath(stagingAssets);
+  const paths = new Set([index.selections.path]);
+  for (const edition of index.editions) {
+    const name = "scripture/" + edition.id + "/" + edition.revision + "/manifest.json";
+    const file = await realpath(resolve(root, name));
+    if (!inside(root, file)) throw new Error("Unexpected local manifest location");
+    const bytes = await readFile(file);
+    if (createHash("sha256").update(bytes).digest("hex") !== edition.manifestSha256) {
+      throw new Error("Local Scripture manifest differs from the reviewed export");
+    }
+    paths.add(name);
+    const manifest = JSON.parse(bytes.toString("utf8")) as {
+      books: Record<string, { chapters: Array<{ path: string }> }>;
+    };
+    for (const { chapters } of Object.values(manifest.books)) {
+      for (const { path } of chapters) paths.add(path);
+    }
   }
-  // The verified WP8 manifest is the allowlist. This preview serves chapter text only.
-  const parsed = JSON.parse(manifest.toString("utf8")) as {
-    books: Record<string, { chapters: Array<{ path: string }> }>;
-  };
-  const chapterPaths = new Set(Object.values(parsed.books).flatMap(({ chapters }) => chapters.map(({ path }) => path)));
-  return { root, manifest, chapterPaths };
+  return { root, paths };
 }
 
-function scripturePreviewPlugin(rootPath = process.env.SHK_KJV_EXPORT_ROOT || defaultRoot): Plugin {
-  let edition: ReturnType<typeof loadEdition> | undefined;
-
+function scripturePreviewPlugin(): Plugin {
+  let assets: ReturnType<typeof loadLocalAssets> | undefined;
   async function handle(request: IncomingMessage, response: ServerResponse, name: string) {
     if (!localRequest(request)) return send(response, 403, "{}");
     if (request.method !== "GET") return send(response, 405, "{}");
     try {
-      if (name === "selections.json") {
-        return send(response, 200, await readFile(selectionsPath));
-      }
-      edition ??= loadEdition(rootPath).catch((error: unknown) => {
-        edition = undefined;
+      assets ??= loadLocalAssets().catch((error: unknown) => {
+        assets = undefined;
         throw error;
       });
-      const { root, manifest, chapterPaths } = await edition;
-      if (name === "manifest.json") return send(response, 200, manifest);
-      if (!chapterPaths.has(name)) return send(response, 404, "{}");
+      const { root, paths } = await assets;
+      if (!paths.has(name)) return send(response, 404, "{}");
       const file = await realpath(resolve(root, name));
       if (!inside(root, file)) return send(response, 404, "{}");
       return send(response, 200, await readFile(file));

@@ -1,0 +1,172 @@
+[
+  {
+    "id": "kjv",
+    "label": "King James Version (KJV)",
+    "edition": "Standardized 1769 text",
+    "bookCount": 66,
+    "credits": [
+      "CrossWire Bible Society",
+      "eBible.org"
+    ],
+    "notices": [
+      "The King James Version text is in the public domain in the United States.",
+      "Cambridge University Press administers UK Crown rights in the Authorized Version. Check applicable permissions before reuse in the United Kingdom."
+    ],
+    "links": [
+      {
+        "label": "eBible.org source and rights notice",
+        "href": "https://ebible.org/eng-kjv/copyright.htm"
+      },
+      {
+        "label": "Cambridge permissions",
+        "href": "https://www.cambridge.org/us/rights-and-permissions/permissions"
+      }
+    ]
+  },
+  {
+    "id": "web",
+    "label": "World English Bible Updated (U.S.)",
+    "edition": null,
+    "bookCount": 66,
+    "credits": [
+      "World English Bible Updated",
+      "eBible.org"
+    ],
+    "notices": [
+      "The World English Bible text is in the public domain.",
+      "World English Bible is a trademark of eBible.org and identifies faithful copies."
+    ],
+    "links": [
+      {
+        "label": "eBible.org source and rights notice",
+        "href": "https://ebible.org/engwebu/copyright.htm"
+      }
+    ]
+  },
+  {
+    "id": "asv",
+    "label": "American Standard Version (1901)",
+    "edition": null,
+    "bookCount": 66,
+    "credits": [
+      "American Standard Version (1901)",
+      "eBible.org"
+    ],
+    "notices": [
+      "The American Standard Version (1901) text is in the public domain."
+    ],
+    "links": [
+      {
+        "label": "eBible.org source and rights notice",
+        "href": "https://ebible.org/eng-asv/copyright.htm"
+      }
+    ]
+  },
+  {
+    "id": "bsb",
+    "label": "Berean Standard Bible",
+    "edition": null,
+    "bookCount": 66,
+    "credits": [
+      "Berean Bible Translation Committee",
+      "Bible Hub",
+      "Discovery Bible",
+      "OpenBible.com",
+      "eBible.org",
+      "BSB Publishing, LLC"
+    ],
+    "notices": [
+      "Berean Standard Bible text dedicated to the public domain on April 30, 2023.",
+      "Use the edition name for faithful copies of the text."
+    ],
+    "links": [
+      {
+        "label": "eBible.org source and rights notice",
+        "href": "https://ebible.org/engbsb/copyright.htm"
+      },
+      {
+        "label": "Berean Bible terms",
+        "href": "https://berean.bible/terms.htm"
+      }
+    ]
+  },
+  {
+    "id": "wlc",
+    "label": "Westminster Leningrad Codex",
+    "edition": null,
+    "bookCount": 39,
+    "credits": [
+      "Westminster Hebrew Institute, Philadelphia",
+      "United Bible Societies",
+      "eBible.org"
+    ],
+    "notices": [
+      "The Westminster Leningrad Codex text in the selected hebwlc source is in the public domain."
+    ],
+    "links": [
+      {
+        "label": "eBible.org source and rights notice",
+        "href": "https://ebible.org/hebwlc/copyright.htm"
+      }
+    ]
+  },
+  {
+    "id": "grctr",
+    "label": "Greek Textus Receptus",
+    "edition": null,
+    "bookCount": 27,
+    "credits": [
+      "Robert Adam Boyd (editor and manuscript comparison notes)",
+      "eBible.org"
+    ],
+    "notices": [
+      "The Greek Textus Receptus New Testament text is in the public domain.",
+      "Adam Boyd dedicated the manuscript comparison notes to the public domain."
+    ],
+    "links": [
+      {
+        "label": "eBible.org source and rights notice",
+        "href": "https://ebible.org/grctr/copyright.htm"
+      }
+    ]
+  },
+  {
+    "id": "grclxx",
+    "label": "Greek Septuagint (Brenton)",
+    "edition": null,
+    "bookCount": 52,
+    "credits": [
+      "Sir Lancelot C. L. Brenton (compiler)",
+      "eBible.org"
+    ],
+    "notices": [
+      "The Greek Septuagint text in the selected Brenton compilation is in the public domain."
+    ],
+    "links": [
+      {
+        "label": "eBible.org source and rights notice",
+        "href": "https://ebible.org/grcbrent/copyright.htm"
+      }
+    ]
+  },
+  {
+    "id": "lxx2012",
+    "label": "LXX2012 English Septuagint",
+    "edition": null,
+    "bookCount": 54,
+    "credits": [
+      "Sir Lancelot Charles Lee Brenton (translation)",
+      "Michael Paul Johnson (language updates)",
+      "eBible.org"
+    ],
+    "notices": [
+      "The LXX2012 English Septuagint, including its language updates, is in the public domain."
+    ],
+    "links": [
+      {
+        "label": "eBible.org source and rights notice",
+        "href": "https://ebible.org/eng-lxx2012/copyright.htm"
+      }
+    ]
+  }
+]
