@@ -4,6 +4,11 @@ import { destinations, feedbackFormUrl } from "./navigation";
 import { mobileLayout } from "./useHeaderVisibility";
 import { DevelopmentNotes, type NotesRequest } from "./DevelopmentNotes";
 import { ReviewerRoadmap } from "./ReviewerRoadmap";
+import {
+  developmentBibleTranslations,
+  readBibleTranslationPreference,
+  setBibleTranslationPreference,
+} from "./bible-translation-preference";
 import { readThemePreference, setThemePreference } from "./theme";
 import styles from "./viewport-helper.css?inline";
 
@@ -50,6 +55,32 @@ function ThemePicker() {
       </div>
       {!saved && <small role="status">Applied for this page only. Browser storage is unavailable.</small>}
     </fieldset>
+  );
+}
+
+function BibleTranslationPicker() {
+  const [preference, setPreference] = useState(readBibleTranslationPreference);
+  const [saved, setSaved] = useState(true);
+
+  return (
+    <div className="viewport-translation">
+      <label htmlFor="viewport-bible-translation">Default Bible Translation</label>
+      <select
+        id="viewport-bible-translation"
+        value={preference ?? ""}
+        onChange={(event) => {
+          const choice = developmentBibleTranslations.find(({ id }) => id === event.currentTarget.value);
+          const nextPreference = choice?.id ?? null;
+          const persisted = setBibleTranslationPreference(nextPreference);
+          if (persisted) setPreference(nextPreference);
+          setSaved(persisted);
+        }}
+      >
+        <option value="">Use development default (KJV)</option>
+        {developmentBibleTranslations.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+      </select>
+      {!saved && <small role="status">Browser storage is unavailable. The translation preference could not be saved.</small>}
+    </div>
   );
 }
 
@@ -161,6 +192,7 @@ function Readout({ onHide, dialogOpen, onRoadmap, onNotes }: ReadoutProps) {
       <div id="viewport-details" hidden={!expanded}>
         <strong>Quick Access</strong>
         <ThemePicker />
+        <BibleTranslationPicker />
         <dl>
           <dt>SHK layout</dt><dd>{layout}</dd>
           <dt>CSS pixels</dt><dd>{width} × {height}</dd>

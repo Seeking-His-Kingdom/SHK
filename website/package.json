@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "react-router dev --host 127.0.0.1",
-    "build": "react-router build && node scripts/render-404.mjs",
+    "build": "react-router build && node scripts/stage-scripture.mjs && node scripts/render-404.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "react-router typegen && tsc --noEmit",
     "lint": "eslint . --max-warnings 0",

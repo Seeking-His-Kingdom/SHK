@@ -53,7 +53,7 @@ const publicFiles = new Set([
   "icons/arrow-right.svg", "icons/church.svg", "icons/community.svg",
   "icons/compass.svg", "icons/grow.svg", "icons/people.svg",
 ]);
-const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|ConfirmedHub|ContactActions|MissionIndex|NavigationIcon|PlatformLinks|biblical-languages|build|christian-basics|community|contact-feedback|current|daily|daily-games|destination-placeholder|entry\.client|find|find-church|free-bibles|games|group-games|groups|grow|heavenly-father|help|historical-writings|home|HubPage|immersive-bible|involvement|jsx-runtime|legal|lib|literature|manifest|ministries|misc-games|mission|navigation|online-resources|pps|quiz-games|random-verse|resources|root|salvation|shk-social|start-here|strongs|strongs-greek|strongs-hebrew|study-groups|team|testimony-wall|tools|translations|website-help|word-games)-[A-Za-z0-9_-]+\.js$|^assets\/root-[A-Za-z0-9_-]+\.css$|^assets\/(?:cinzel-600-latin|inter-latin)-[A-Za-z0-9_-]+\.woff2$/u;
+const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|ConfirmedHub|ContactActions|MissionIndex|NavigationIcon|PlatformLinks|biblical-languages|build|christian-basics|community|contact-feedback|current|daily|daily-games|destination-placeholder|entry\.client|find|find-church|free-bibles|games|group-games|groups|grow|heavenly-father|help|historical-writings|home|HubPage|immersive-bible|involvement|jsx-runtime|legal|lib|literature|manifest|ministries|misc-games|mission|navigation|online-resources|pps|preview-disabled|quiz-games|random-verse|resources|root|salvation|shk-social|start-here|strongs|strongs-greek|strongs-hebrew|study-groups|team|testimony-wall|tools|translations|website-help|word-games)-[A-Za-z0-9_-]+\.js$|^assets\/root-[A-Za-z0-9_-]+\.css$|^assets\/(?:cinzel-600-latin|inter-latin)-[A-Za-z0-9_-]+\.woff2$/u;
 const workerAsset = /^bundle\/assets\/(?:fog-of-war|rolldown-runtime|server-build)-[A-Za-z0-9_-]+\.js$|^bundle\/assets\/server-build-[A-Za-z0-9_-]+\.css$/u;
 
 async function walk(directory, prefix = "") {
@@ -75,8 +75,34 @@ async function walk(directory, prefix = "") {
   return files.sort((a, b) => a.relative.localeCompare(b.relative, "en"));
 }
 
+async function stagingScriptureAssets(files) {
+  const release = await json(join(website, "staging-assets", "kjv.json"));
+  assert.match(release.revision, /^v1-[0-9a-f]{24}$/u, "Invalid staging Scripture revision");
+  const base = "scripture/kjv/" + release.revision + "/";
+  const manifestPath = base + "manifest.json";
+  const manifestFile = files.find(({ relative }) => relative === "workers/default/assets/" + manifestPath);
+  assert.equal(manifestFile?.sha256, release.manifestSha256, "Missing or changed Scripture manifest");
+  assert(manifestFile, "Missing staging Scripture manifest");
+  const manifest = JSON.parse(manifestFile.bytes.toString("utf8"));
+  assert.equal(manifest.revision, release.revision, "Unexpected Scripture manifest revision");
+  assert.equal(manifest.edition, "kjv", "Unexpected Scripture edition");
+  const assets = new Map([[manifestPath, release.manifestSha256], [base + "selections.json", release.selectionsSha256]]);
+  for (const [book, { chapters }] of Object.entries(manifest.books)) {
+    assert.match(book, /^[A-Z1-3][A-Z]{2}$/u, "Invalid Scripture book");
+    for (const chapter of chapters) {
+      const chapterPath = base + book + "/" + String(chapter.number).padStart(3, "0") + ".json";
+      assert.equal(chapter.path, chapterPath, "Unexpected Scripture chapter path");
+      assert(!assets.has(chapterPath), "Duplicate Scripture chapter path");
+      assets.set(chapterPath, chapter.sha256);
+    }
+  }
+  assert.equal(assets.size, 1191, "Expected 1189 reading chapters, manifest, and selections");
+  return assets;
+}
+
 async function artifactIdentity(commit) {
   const files = await walk(output);
+  const scripture = target === "staging" ? await stagingScriptureAssets(files) : new Map();
   const expected = await actualRoutes();
   const html = new Set([...expected].map((route) => route === "/" ? "index.html" : route.slice(1) + "/index.html"));
   html.add("404.html");
@@ -104,8 +130,12 @@ async function artifactIdentity(commit) {
       else if (publicFiles.has(asset)) {
         observedPublic.add(asset);
         assert.equal(file.sha256, sha256(await readFile(join(website, "public", asset))), `Changed public file: ${asset}`);
+      } else if (scripture.has(asset)) {
+        assert.equal(file.sha256, scripture.get(asset), `Changed Scripture asset: ${asset}`);
+        scripture.delete(asset);
       } else {
-        assert(browserAsset.test(asset), `Unapproved browser asset: ${asset}`);
+        const stagingScriptureModule = target === "staging" && /^assets\/(?:preview|bible-translation-preference)-[A-Za-z0-9_-]+\.js$/u.test(asset);
+        assert(browserAsset.test(asset) || stagingScriptureModule, `Unapproved browser asset: ${asset}`);
         browserAssets++;
       }
     } else {
@@ -116,6 +146,7 @@ async function artifactIdentity(commit) {
       checkText(target, name, bytes.toString("utf8"));
     }
   }
+  assert.equal(scripture.size, 0, "Missing Scripture assets: " + [...scripture.keys()].join(", "));
   assert.deepEqual(observedHtml, html, "Expected exactly the registered pages and the static 404");
   assert.deepEqual(observedPublic, publicFiles, "Approved static assets missing");
   assert(browserAssets > 0 && workerModules > 0 && files.some((f) => f.relative === prefix + "bundle/index.js"), "Missing browser or Worker runtime files");

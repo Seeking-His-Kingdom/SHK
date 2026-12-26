@@ -1,5 +1,111 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { useEffect, useState } from "react";
+import {
+  getScripturePreview, readingFrom, scripturePreviewEnabled, usePreviewEdition,
+} from "../shared/scripture/preview";
+import type { Reading } from "../shared/scripture/preview";
+import type { LocatedVerse } from "../shared/scripture/lookup";
+
+type Mode = "whole-bible" | "key-verses";
+type DrawRequest = { mode: Mode; sample: number };
+type DrawnReading = {
+  reference: string;
+  context: string;
+  edition: string;
+  verses: readonly LocatedVerse[];
+};
+
+async function drawScripture(request: DrawRequest, edition: string): Promise<Reading<DrawnReading>> {
+  const { lookup, bookNames, keyVerses } = await getScripturePreview(edition);
+  if (request.mode === "whole-bible") {
+    const result = await lookup.getRandomVerse(request.sample);
+    if (!result.ok) return readingFrom(result);
+    const { book, chapter, verse } = result.value;
+    const context = (bookNames.get(book) ?? book) + " " + chapter;
+    return { status: "ready", value: {
+      reference: context + ":" + verse.label, context, edition: lookup.edition, verses: [result.value],
+    } };
+  }
+
+  const selection = keyVerses[Math.floor(request.sample * keyVerses.length)];
+  if (!selection) return { status: "unavailable" };
+  if (selection.end) {
+    const result = await lookup.getRange(selection.start, selection.end);
+    if (!result.ok) return readingFrom(result);
+    return { status: "ready", value: { ...selection, edition: lookup.edition, verses: result.value } };
+  }
+  const result = await lookup.getVerse(selection.start);
+  if (!result.ok) return readingFrom(result);
+  return { status: "ready", value: { ...selection, edition: lookup.edition, verses: [result.value] } };
+}
 
 export default function RandomVerse() {
-  return <DestinationPlaceholder heading="Random Verse" />;
+  const [mode, setMode] = useState<Mode>("whole-bible");
+  const [request, setRequest] = useState<DrawRequest | null>(null);
+  const [result, setResult] = useState<{
+    request: DrawRequest;
+    edition: string;
+    reading: Reading<DrawnReading>;
+  } | null>(null);
+  const edition = usePreviewEdition();
+
+  useEffect(() => {
+    if (!scripturePreviewEnabled || !request) return;
+    let current = true;
+    void drawScripture(request, edition).then(
+      (reading) => { if (current) setResult({ request, edition, reading }); },
+      () => { if (current) setResult({ request, edition, reading: { status: "error" } }); },
+    );
+    return () => { current = false; };
+  }, [request, edition]);
+
+  const reading = result?.request === request && result.edition === edition ? result.reading : undefined;
+  const rendered = reading?.status === "ready" ? reading.value : null;
+  const context = rendered
+    ? new URLSearchParams({ search: rendered.context, version: rendered.edition.toUpperCase() })
+    : null;
+
+  function selectMode(nextMode: Mode) {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    if (request) setRequest({ mode: nextMode, sample: Math.random() });
+  }
+
+  return (
+    <article className="content-page" data-content-width="narrow">
+      <title>Random Verse | Seeking His Kingdom</title>
+      <h1>Random Verse</h1>
+      <div className="content-page__panel">
+        <div className="random-verse__controls" role="group" aria-label="Verse source">
+          <button type="button" aria-pressed={mode === "whole-bible"} onClick={() => selectMode("whole-bible")}>
+            Whole Bible
+          </button>
+          <button type="button" aria-pressed={mode === "key-verses"} onClick={() => selectMode("key-verses")}>
+            Key Verses
+          </button>
+        </div>
+
+        <div className="random-verse__result" aria-live="polite">
+          {rendered ? (
+            <>
+              <h2>{rendered.reference} ({rendered.edition.toUpperCase()})</h2>
+              <blockquote className="content-page__scripture">
+                {rendered.verses.filter(({ verse }) => verse.text.trim()).map(({ book, chapter, verse }) => (
+                  <p key={[book, chapter, verse.label].join(".")}>{verse.text}</p>
+                ))}
+              </blockquote>
+            </>
+          ) : !request ? <p>Select New Verse to draw a reference.</p>
+            : reading?.status === "error" ? <p>This reading could not be loaded.</p>
+            : scripturePreviewEnabled && !reading ? <p>Loading the reading…</p>
+            : <p>Verse text is unavailable in this preview.</p>}
+        </div>
+
+        <div className="random-verse__controls">
+          <button type="button" onClick={() => setRequest({ mode, sample: Math.random() })}>New Verse</button>
+          {reading?.status === "error" && request && <button type="button" onClick={() => setRequest({ ...request })}>Retry reading</button>}
+          {context && <a href={"https://www.biblegateway.com/passage/?" + context}>Read in Context</a>}
+        </div>
+      </div>
+    </article>
+  );
 }
