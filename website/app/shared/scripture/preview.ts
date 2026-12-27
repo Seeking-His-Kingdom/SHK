@@ -5,6 +5,7 @@ import type { ChapterAnnotationAssets, ScriptureResult } from "./lookup";
 import { bookNamesFromManifest, keyVerseSelections } from "./preview-references";
 import index from "../../../staging-assets/scripture/index.json";
 import greek from "../../../staging-assets/strongs-greek.json";
+import hebrew from "../../../staging-assets/strongs-hebrew.json";
 import kjvGreek from "../../../staging-assets/kjv-greek-strongs.json";
 
 declare const __SHK_STAGING__: boolean;
@@ -57,7 +58,7 @@ async function readPinnedJson(path: string, expected: string): Promise<unknown> 
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-export type GreekStrongsEntry = {
+export type StrongsEntry = {
   readonly id: string;
   readonly lemma_unicode: string | null;
   readonly lemma_translit: string | null;
@@ -65,21 +66,28 @@ export type GreekStrongsEntry = {
   readonly kjv_def: string | null;
 };
 
-let greekDictionary: Promise<Readonly<Record<string, GreekStrongsEntry | undefined>>> | undefined;
+const strongsDictionaries = { greek, hebrew };
+export type StrongsLanguage = keyof typeof strongsDictionaries;
+type StrongsDictionary = Readonly<Record<string, StrongsEntry | undefined>>;
+const dictionaries = new Map<StrongsLanguage, Promise<StrongsDictionary>>();
 
-export async function getGreekStrongsEntry(value: string) {
-  const match = /^g?0*([1-9]\d{0,3})$/i.exec(value.trim());
-  if (!match?.[1]) return null;
+export async function getStrongsEntry(language: StrongsLanguage, value: string) {
+  const match = /^([gh])?0*([1-9]\d{0,3})$/i.exec(value.trim());
+  const prefix = language === "greek" ? "G" : "H";
+  const asset = strongsDictionaries[language];
+  if (!match?.[2] || (match[1] && match[1].toUpperCase() !== prefix) || Number(match[2]) > asset.entryCount) return null;
   if (!scripturePreviewEnabled) throw new Error("Scripture preview is unavailable");
 
-  greekDictionary ??= readPinnedJson(greek.path, greek.sha256).then(payload => {
-    const { entries } = payload as { entries: Readonly<Record<string, GreekStrongsEntry | undefined>> };
-    return entries;
-  }).catch((error: unknown) => {
-    greekDictionary = undefined;
-    throw error;
-  });
-  return (await greekDictionary)["G" + match[1].padStart(4, "0")] ?? null;
+  let dictionary = dictionaries.get(language);
+  if (!dictionary) {
+    dictionary = readPinnedJson(asset.path, asset.sha256).then(payload => (payload as { entries: StrongsDictionary }).entries)
+      .catch((error: unknown) => {
+        dictionaries.delete(language);
+        throw error;
+      });
+    dictionaries.set(language, dictionary);
+  }
+  return (await dictionary)[prefix + match[2].padStart(4, "0")] ?? null;
 }
 
 let annotatedKjv: Promise<ReturnType<typeof createScriptureLookup>> | undefined;

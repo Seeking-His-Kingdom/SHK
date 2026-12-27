@@ -148,22 +148,34 @@ async function stagingScriptureAssets(files) {
     assert.equal(chapterCount, edition.chapterCount);
   }
   assert.equal(checksums.size, 9354, "Expected 9343 chapters, nine manifests, selections and the release index");
-  const greek = await json(join(website, "staging-assets", "strongs-greek.json"));
-  assert.equal(greek.path, "scripture/strongs/greek.v1.json");
-  assert.match(greek.sha256, /^[0-9a-f]{64}$/u, "Invalid Greek dictionary checksum");
-  const dictionary = article(greek.path);
-  assert.equal(dictionary?.sha256, greek.sha256, "Missing or changed Greek dictionary");
-  const lexicon = JSON.parse(dictionary.bytes.toString("utf8"));
-  assert.equal(lexicon.format, 1, "Unexpected Greek dictionary format");
-  assert.deepEqual(lexicon.source, greek.source, "Greek dictionary source mismatch");
-  assert.equal(greek.source.license, "CC0-1.0", "Only the CC0 Greek dictionary is authorized");
-  assert.equal(greek.entryCount, 5624, "Unexpected Greek dictionary size");
-  assert.deepEqual(Object.keys(lexicon.entries), Array.from({ length: greek.entryCount }, (_, index) =>
-    "G" + String(index + 1).padStart(4, "0")));
-  for (const [id, entry] of Object.entries(lexicon.entries)) assert.equal(entry.id, id);
-  checksums.set(greek.path, greek.sha256);
-  await addKjvGreekWordLinks(article, index.editions[0], lexicon.entries, checksums);
+  const greek = await addStrongsDictionary(article, checksums, { language: "greek", prefix: "G", count: 5624, license: "CC0-1.0" });
+  const hebrew = await addStrongsDictionary(article, checksums, { language: "hebrew", prefix: "H", count: 8674, license: "CC BY 4.0" });
+  assert.equal(hebrew.source.author, "Open Scriptures Hebrew Bible Project");
+  assert.equal(hebrew.source.title, "Open Scriptures Hebrew Lexicon");
+  assert.equal(hebrew.source.url, "https://github.com/openscriptures/HebrewLexicon");
+  assert.equal(hebrew.source.licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
+  assert.match(hebrew.source.changes, /XML to JSONL.*JSON keyed by Strong/);
+  await addKjvGreekWordLinks(article, index.editions[0], greek.entries, checksums);
   return checksums;
+}
+
+async function addStrongsDictionary(article, checksums, { language, prefix, count, license }) {
+  const pin = await json(join(website, "staging-assets", "strongs-" + language + ".json"));
+  assert.equal(pin.path, "scripture/strongs/" + language + ".v1.json");
+  assert.match(pin.sha256, /^[0-9a-f]{64}$/u, "Invalid " + language + " dictionary checksum");
+  const file = article(pin.path);
+  assert.equal(file?.sha256, pin.sha256, "Missing or changed " + language + " dictionary");
+  const dictionary = JSON.parse(file.bytes.toString("utf8"));
+  assert.equal(dictionary.format, 1);
+  assert.deepEqual(dictionary.source, pin.source, language + " dictionary source mismatch");
+  assert.equal(pin.source.license, license, "Unapproved " + language + " dictionary license");
+  assert.equal(pin.entryCount, count);
+  assert.deepEqual(Object.keys(dictionary.entries), Array.from({ length: count }, (_, index) =>
+    prefix + String(index + 1).padStart(4, "0")));
+  for (const [id, entry] of Object.entries(dictionary.entries)) assert.equal(entry.id, id);
+  assert(!checksums.has(pin.path), "Duplicate dictionary asset");
+  checksums.set(pin.path, pin.sha256);
+  return dictionary;
 }
 
 async function addKjvGreekWordLinks(article, edition, dictionary, checksums) {

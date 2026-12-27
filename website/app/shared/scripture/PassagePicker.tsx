@@ -5,7 +5,7 @@ import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { parsePassageReference } from "./preview-references";
 import type { PassageReference } from "./preview-references";
-import { GreekStrongsPreview } from "./GreekStrongsPreview";
+import { StrongsPreview } from "./StrongsPreview";
 import { PassageVerses } from "./PassageVerses";
 import type { PassageVerse } from "./PassageVerses";
 import { getPreviewEdition, previewEditions } from "./preview";
@@ -104,6 +104,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
   const active = previewEditions.find(item => item.id === editionId);
   const catalog = edition?.id === editionId ? edition.data : undefined;
   const chapters = catalog?.books[book]?.chapters ?? [];
+  const sourcesUrl = requireDestinationUrl(currentSiteMap, "sources-and-attributions");
 
   useEffect(() => {
     const node = dialog.current;
@@ -247,10 +248,11 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
             }}>Retry</button></div>
           ) : <p role="status">Loading books…</p>}
         </form>
-        <p><Link to={requireDestinationUrl(currentSiteMap, "sources-and-attributions") + "#" + editionId} onClick={onClose}>
+        <p><Link to={sourcesUrl + "#" + editionId} onClick={onClose}>
           Sources and Attributions
         </Link></p>
-        <GreekStrongsPreview />
+        <StrongsPreview language="greek" creditsUrl={sourcesUrl + "#strongs-greek"} onClose={onClose} />
+        <StrongsPreview language="hebrew" creditsUrl={sourcesUrl + "#strongs-hebrew"} onClose={onClose} />
         <section ref={reading} tabIndex={-1} className="passage-picker__reading" aria-label="Passage" aria-live="polite">
           {passage?.status === "loading" && <p>Loading passage…</p>}
           {passage && passage.status !== "loading" && <h3>{passage.reference}</h3>}

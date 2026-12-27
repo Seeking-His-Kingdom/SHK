@@ -1,0 +1,17 @@
+{
+  "path": "scripture/strongs/hebrew.v1.json",
+  "sha256": "e0970fed6eb9efe293233a82a7fff91634bb16eb17f7afa8f68671062baf4ba7",
+  "entryCount": 8674,
+  "source": {
+    "title": "Open Scriptures Hebrew Lexicon",
+    "author": "Open Scriptures Hebrew Bible Project",
+    "url": "https://github.com/openscriptures/HebrewLexicon",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseNote": "Underlying Strong's Hebrew dictionary text is public domain; this XML encoding is licensed CC BY 4.0.",
+    "changes": "Converted from XML to JSONL and normalized for indexing, then packaged as JSON keyed by Strong’s number.",
+    "legacyCommit": "edea985a24579a83a653c79b929478d743ed7626",
+    "archiveSha256": "b2dfe6c061f4adfa01fa4743667b764aab5d718adfd0a6e705d49ffd1efbd94b",
+    "lexiconSha256": "db60d18e46d3bed413c4f6cdbc7b1bde8e0d621a24402d75ebf5fcf086f80a7d"
+  }
+}

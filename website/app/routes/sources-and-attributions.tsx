@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import attributions from "../data/scripture-attributions.v1.json";
 import greek from "../../staging-assets/strongs-greek.json";
+import hebrew from "../../staging-assets/strongs-hebrew.json";
 import { currentSiteMap } from "../shared/site-map/current";
 import { requireDestinationUrl } from "../shared/site-map/projection";
 
@@ -33,6 +34,15 @@ export default function SourcesAndAttributions() {
             <ul>
               <li><a href={greek.source.url}>Dictionary source</a></li>
               <li><a href={greek.source.licenseUrl}>CC0 1.0 public domain dedication</a></li>
+            </ul>
+          </section>
+          <section id="strongs-hebrew" aria-labelledby="strongs-hebrew-title">
+            <h3 id="strongs-hebrew-title">{hebrew.source.author}</h3>
+            <h4>{hebrew.source.title}</h4>
+            <p>{hebrew.source.changes}</p>
+            <ul>
+              <li><a href={hebrew.source.url}>Hebrew dictionary source</a></li>
+              <li><a href={hebrew.source.licenseUrl}>{hebrew.source.license}</a></li>
             </ul>
           </section>
         </section>

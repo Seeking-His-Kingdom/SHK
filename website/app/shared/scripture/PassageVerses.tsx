@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useState } from "react";
 import { bibleBookSections } from "./book-catalog";
-import { GreekStrongsDefinition } from "./GreekStrongsPreview";
+import { StrongsDefinition } from "./StrongsPreview";
 import type { LocatedVerse, ScriptureResult, ScriptureVerse, StrongsChapter, StrongsSpan } from "./lookup";
-import { getGreekStrongsEntry } from "./preview";
-import type { GreekStrongsEntry } from "./preview";
+import { getStrongsEntry } from "./preview";
+import type { StrongsEntry } from "./preview";
 import type { PassageReference } from "./preview-references";
 import { sourceNoteParts } from "./source-notes";
 
@@ -29,14 +29,14 @@ function verseText({ text, styles = [] }: ScriptureVerse, from = 0, to = text.le
 }
 
 type SelectedWord = { verseKey: string; span: StrongsSpan; text: string };
-type WordDefinitions = { word: SelectedWord; entries: (GreekStrongsEntry | null)[] | null };
+type WordDefinitions = { word: SelectedWord; entries: (StrongsEntry | null)[] | null };
 
 function LinkedWordDefinitions({ word }: { word: SelectedWord }) {
   const [result, setResult] = useState<WordDefinitions | null>(null);
 
   useEffect(() => {
     let current = true;
-    void Promise.all(word.span.ids.map(getGreekStrongsEntry)).then(
+    void Promise.all(word.span.ids.map(id => getStrongsEntry("greek", id))).then(
       entries => { if (current) setResult({ word, entries }); },
       () => { if (current) setResult({ word, entries: null }); },
     );
@@ -50,7 +50,7 @@ function LinkedWordDefinitions({ word }: { word: SelectedWord }) {
       {entries === undefined && <p>Loading Greek definition…</p>}
       {entries === null && <p>The definition could not be loaded.</p>}
       {entries?.map((entry, index) => entry
-        ? <GreekStrongsDefinition key={entry.id} entry={entry} heading="h4" />
+        ? <StrongsDefinition key={entry.id} entry={entry} heading="h4" />
         : <p key={word.span.ids[index]}>{word.span.ids[index]} is unavailable in the Greek dictionary.</p>)}
     </div>
   );
