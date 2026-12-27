@@ -58,7 +58,9 @@ export function RainbowSky({ filled = bands.length, preview = false, cover = fal
   const uid = useId();
   const paint = (name: string) => "url(#" + uid + name + ")";
   const done = filled === bands.length;
-  return <svg className="promise-landscape" viewBox="0 0 600 432" preserveAspectRatio="none" aria-hidden="true">
+  // The 5:3 card adds 60 units of scenery on each side of the 600 × 432 play area.
+  const margin = cover ? 60 : 0;
+  return <svg className="promise-landscape" viewBox={cover ? "-60 0 720 432" : "0 0 600 432"} aria-hidden="true">
     <defs>
       <linearGradient id={uid + "sky"} x2="0" y2="1">
         <stop stopColor="#53c1f1" /><stop offset=".8" stopColor="#ebfcf9" />
@@ -72,13 +74,13 @@ export function RainbowSky({ filled = bands.length, preview = false, cover = fal
       </g>
       <path id={uid+"spark"} fill="#fff9c1" d="M0-20 5-5 16 0 5 5 0 20-5 5-16 0-5-5Z" />
     </defs>
-    <path fill={paint("sky")} d="M0 0H600V432H0Z" />
-    <g className="promise-sun" transform="translate(519 76)">
+    <rect x={-margin} width={600 + 2 * margin} height="432" fill={paint("sky")} />
+    <g className="promise-sun" transform={`translate(${519 + margin} 76)`}>
       {Array.from({length:12},(_,i) => <path key={i} transform={`rotate(${i*30})`} d="M0-47V-60" stroke="#fff3a8" strokeWidth="7" strokeLinecap="round" />)}
       <circle r="40" fill="#fff2ae" /><circle r="34" fill="#ffcf48" />
       <path d="M-16-4q4-8 8 0m15 0q4-8 8 0M-6 9q6 8 12 0" stroke="#713926" strokeWidth="4" strokeLinecap="round" fill="none" />
     </g>
-    <g fill="none" stroke="#2c7797" strokeWidth="4.5" strokeLinecap="round">
+    <g transform={cover ? "translate(-12 12)" : undefined} fill="none" stroke="#2c7797" strokeWidth="4.5" strokeLinecap="round">
       <path d="M42 102q12-4 21 9 7-17 20-16m-3-30q8-4 14 5 6-11 14-9" />
     </g>
     <path fill="#fffdf4" d="M19 302a281 281 0 0 1 562 0H392a92 92 0 0 0-184 0Z" />
@@ -90,17 +92,19 @@ export function RainbowSky({ filled = bands.length, preview = false, cover = fal
     </g>
     <use href={"#"+uid+"cloud"} x="-44" y="309" />
     <use href={"#"+uid+"cloud"} x="470" y="309" />
-    <path d="M0 300Q59 251 151 307Q247 280 332 319Q459 244 600 295V356H0Z" fill="#8cc965" />
-    <path d="M0 299Q96 292 191 338H406Q506 260 600 303V356H0Z" fill="#49a572" />
-    <path d="M0 337Q145 317 338 336T600 329V432H0Z" fill={paint("lake")} />
+    <g transform={cover ? "translate(-60 0) scale(1.2 1)" : undefined}>
+      <path d="M0 300Q59 251 151 307Q247 280 332 319Q459 244 600 295V356H0Z" fill="#8cc965" />
+      <path d="M0 299Q96 292 191 338H406Q506 260 600 303V356H0Z" fill="#49a572" />
+      <path d="M0 337Q145 317 338 336T600 329V432H0Z" fill={paint("lake")} />
+    </g>
     <ellipse cx="300" cy="366" rx="143" ry="15" fill="#177da3" opacity=".5" />
-    <g transform={cover ? "translate(99 197) scale(.67)" : "translate(120 214) scale(.6)"}>
+    <g transform={cover ? "translate(78 180) scale(.74)" : "translate(120 214) scale(.6)"}>
       <ArkBoat aboard={["Rabbit","Lion","Elephant"]} />
     </g>
     <g fill="none" stroke="#edffff" strokeWidth="6" strokeLinecap="round" opacity=".81">
       <path d="M10 360h81m424-10h45M83 378h67m298 1h71M198 396q21 7 57 0m76 9h42M263 384h61" />
     </g>
-    {[0,1].map(i=><g key={i} transform={i ? "translate(600) scale(-1 1)" : undefined}>
+    {[0,1].map(i=><g key={i} transform={i ? `translate(${600 + margin}) scale(-1 1)` : `translate(${-margin})`}>
       <path fill="#186e67" d="M0 352Q32 342 37 392Q95 329 78 413Q129 380 137 442H0Z" />
       <path fill="#81c449" d="M0 388Q31 372 46 425Q73 383 99 435H0Z" />
       <path d="M42 432l-14-42m44 41 24-29" stroke="#36835c" strokeWidth="6" />
