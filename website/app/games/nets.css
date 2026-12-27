@@ -50,9 +50,9 @@
   border-radius: 24% / 32%;
   background: #fff4c8;
   color: #173d60;
-  font: 900 13cqw/1 system-ui, sans-serif;
-  border: 1cqw solid #693b2a;
-  box-shadow: inset 0 0 0 .68cqw #ffc965, 0 .65cqw 0 #6c3927;
+  font: 900 13cqmin/1 system-ui, sans-serif;
+  border: 1cqmin solid #693b2a;
+  box-shadow: inset 0 0 0 .68cqmin #ffc965, 0 .65cqmin 0 #6c3927;
 }
 .game-page .nets-goal .nets-fish { inline-size: 89%; }
 .nets-bag {
@@ -66,12 +66,12 @@
   content: "";
   position: absolute;
   z-index: -1;
-  top: 2cqw;
+  top: 2cqmin;
   left: 6.7%;
-  height: .88cqw;
+  height: .88cqmin;
   width: 25%;
   background: #ffd681;
-  outline: .4cqw solid #955633;
+  outline: .4cqmin solid #955633;
   transform-origin: left;
   transform: rotate(-26deg);
 }
@@ -88,26 +88,28 @@
   height: 53%;
   border-radius: 50%;
   background: #123f60;
-  border: .6cqw dashed #fff4c4;
+  border: .6cqmin dashed #fff4c4;
   color: #94d5e1;
 }
 .game-page .nets-slot svg { inline-size: 78%; block-size: 78%; }
-.nets-slot[data-filled=true] { background: #e5fff3; border: .65cqw solid #83e99f; }
+.nets-slot[data-filled=true] { background: #e5fff3; border: .65cqmin solid #83e99f; }
 .nets-slot span {
   position: absolute;
   display: grid;
   place-items: center;
-  top: -1.7cqw;
-  right: -1cqw;
-  width: 4.8cqw;
-  height: 4.8cqw;
+  top: -1.7cqmin;
+  right: -1cqmin;
+  width: 4.8cqmin;
+  height: 4.8cqmin;
   background: #136451;
   border-radius: 50%;
   color: white;
-  border: .3cqw solid white;
-  font: bold 3.5cqw/1 sans-serif;
+  border: .3cqmin solid white;
+  font: bold 3.5cqmin/1 sans-serif;
 }
 .nets-water button.nets-swimmer {
+  left: calc(50% + var(--offset) * 100%);
+  top: calc(var(--depth) * 100cqw);
   position: absolute;
   display: grid;
   place-items: center;
@@ -126,19 +128,19 @@
 .nets-swimmer[data-caught=false]:nth-of-type(even) .nets-fish { transform: scaleX(-1); }
 .nets-swimmer[data-guide=true] {
   background: #fffade38;
-  box-shadow: 0 0 0 .7cqw #fff5ba, 0 0 2cqw #fff0a8;
+  box-shadow: 0 0 0 .7cqmin #fff5ba, 0 0 2cqmin #fff0a8;
 }
 .game-page .nets-swimmer svg.kids-hand {
   position: absolute;
-  bottom: -2cqw;
+  bottom: -2cqmin;
   right: 0;
-  inline-size: 8.5cqw;
-  block-size: 9.5cqw;
+  inline-size: 8.5cqmin;
+  block-size: 9.5cqmin;
 }
 .nets-water .nets-swimmer:focus-visible {
-  outline: .9cqw solid white;
-  outline-offset: .35cqw;
-  box-shadow: 0 0 0 1.8cqw #163451;
+  outline: .9cqmin solid white;
+  outline-offset: .35cqmin;
+  box-shadow: 0 0 0 1.8cqmin #163451;
 }
 .nets-swimmer[data-missed=true] { background: #ffd3a452; }
 .nets-again {
@@ -146,32 +148,32 @@
   display: grid;
   place-items: center;
   right: 0;
-  bottom: -.4cqw;
-  width: 8cqw;
-  height: 8cqw;
+  bottom: -.4cqmin;
+  width: 8cqmin;
+  height: 8cqmin;
   border-radius: 50%;
   color: #663417;
   background: #fff3ca;
-  font: bold 6cqw/1 sans-serif;
+  font: bold 6cqmin/1 sans-serif;
 }
 .nets-voice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .kids-caption button.nets-haul { background: #ffcf78; border-color: #ffde94; color: #102e42; font-weight: 700; }
 .kids-caption button.nets-haul:hover { background: #ffe5aa; }
 .nets-haul span { font-size: 1.4rem; }
 [data-finished=true] .nets-water { aspect-ratio: 1/.47; }
-[data-hauled=true] .nets-rig { height: 100cqw; }
-[data-hauled=true] .nets-bag { transform: translateY(-12cqw); }
+[data-hauled=true] .nets-rig { height: 100cqmin; }
+[data-hauled=true] .nets-bag { transform: translateY(-12cqmin); }
 [data-hauled=true] .nets-goal,
 [data-hauled=true] .nets-bag::before,
 [data-hauled=true] .nets-bag::after,
 [data-hauled=true] .nets-swimmer[data-caught=false] { visibility: hidden; }
-[data-hauled=true] .nets-water .nets-swimmer { height: 19cqw; }
+[data-hauled=true] .nets-water .nets-swimmer { height: 19cqmin; }
 .nets-splash {
   position: absolute;
   inset: 5% auto auto 12%;
   color: #fffbd5;
-  font: bold 10cqw/1 sans-serif;
-  text-shadow: 71cqw 1cqw #fffbd5, 8cqw 32cqw #fffbd5, 55cqw 31cqw #fffbd5;
+  font: bold 10cqmin/1 sans-serif;
+  text-shadow: 71cqmin 1cqmin #fffbd5, 8cqmin 32cqmin #fffbd5, 55cqmin 31cqmin #fffbd5;
 }
 .nets-water .nets-motion {
   position: absolute;
@@ -213,4 +215,4 @@
   50% { transform: scaleX(1.06) rotate(-5deg); }
 }
 @keyframes nets-retry { from { transform: rotate(-130deg); } }
-@keyframes nets-sparkle { from { opacity: 0; transform: translateY(4cqw); } }
+@keyframes nets-sparkle { from { opacity: 0; transform: translateY(4cqmin); } }

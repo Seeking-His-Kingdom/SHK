@@ -46,7 +46,7 @@
 .game-page__back { border-radius: 50%; font-size: 1.3rem; }
 .game-page__back:hover { background: var(--color-surface-group); }
 .game-page__back svg { transform: rotate(180deg); }
-.game-page svg:not(.city-card) { inline-size: 1.15em; block-size: 1.15em; }
+.game-page svg:not(.city-card, :where(.kids-scenery *)) { inline-size: 1.15em; block-size: 1.15em; }
 .game-page__guides {
   display: flex;
   justify-content: center;

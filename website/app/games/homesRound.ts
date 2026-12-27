@@ -47,8 +47,12 @@ export function chooseHome(round: HomesRound, home: Habitat): HomesRound {
 
 // Fractional board coordinates match the painted horizon. Dropping back on
 // the starting circle or outside the scene cancels without marking a mistake.
-export function dropHome(x: number, y: number): Habitat | undefined {
-  if (x < 0 || y < 0 || x > 1 || y > 1 || Math.hypot(x - .5, y - .46) <= .15) return;
+export function dropHome(x: number, y: number, aspect = 1): Habitat | undefined {
+  if (x < 0 || y < 0 || x > 1 || y > 1) return;
+  // The starting disk is 30% of the shorter side, even after rotation.
+  const dx = (x - .5) * Math.max(1, aspect);
+  const dy = (y - .46) * Math.max(1, 1 / aspect);
+  if (Math.hypot(dx, dy) <= .15) return;
   if (y < .43) return "Sky";
   return x < .5 ? "Land" : "Sea";
 }

@@ -66,49 +66,49 @@
   position: absolute;
   left: 50%;
   top: 57.9%;
-  width: 27cqw;
-  height: 23cqw;
+  width: 27cqmin;
+  height: 23cqmin;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   display: grid;
   place-items: center;
   color: white;
-  border: .75cqw dashed #fffde1;
+  border: .75cqmin dashed #fffde1;
   background: #075b8280;
-  box-shadow: 0 0 0 .38cqw #1b48513d;
+  box-shadow: 0 0 0 .38cqmin #1b48513d;
   pointer-events: none;
 }
 [data-home=Sky] .homes-mark { top: 40.7%; background: #1978ab6b; }
 [data-home=Land] .homes-mark { background: #39753291; }
-.game-page .homes-mark svg { inline-size: 13cqw; block-size: 11cqw; }
+.game-page .homes-mark svg { inline-size: 13cqmin; block-size: 11cqmin; }
 .homes-mark[data-occupied=true] { background: none; border-color: transparent; box-shadow: none; }
 .homes-round .homes-place:focus-visible { outline: none; }
 .homes-place[data-guide=true] .homes-mark,
 .homes-place[data-over=true] .homes-mark {
   border-style: solid;
   border-color: #ffffdf;
-  box-shadow: 0 0 0 1.2cqw #ffb432, 0 0 0 1.75cqw #814819;
+  box-shadow: 0 0 0 1.2cqmin #ffb432, 0 0 0 1.75cqmin #814819;
 }
 .homes-place:focus-visible .homes-mark {
-  outline: .95cqw solid #192e50;
-  outline-offset: 1.35cqw;
+  outline: .95cqmin solid #192e50;
+  outline-offset: 1.35cqmin;
 }
 .game-page .homes-mark svg.kids-hand, .homes-retry {
   position: absolute;
-  inline-size: 9cqw;
-  block-size: 10cqw;
-  bottom: -3cqw;
-  right: -2cqw;
+  inline-size: 9cqmin;
+  block-size: 10cqmin;
+  bottom: -3cqmin;
+  right: -2cqmin;
 }
 .homes-retry {
   display: grid;
   place-items: center;
-  height: 9cqw;
-  border: .45cqw solid #fee8b6;
+  height: 9cqmin;
+  border: .45cqmin solid #fee8b6;
   color: white;
   background: #99462d;
   border-radius: 50%;
-  font: bold 7cqw/1 sans-serif;
+  font: bold 7cqmin/1 sans-serif;
   z-index: 4;
 }
 .homes-scene .homes-piece {
@@ -130,8 +130,8 @@
   inset: 0;
   border-radius: inherit;
   background: #fff7d9;
-  border: .75cqw solid #ffce69;
-  box-shadow: 0 0 0 .55cqw #83552a, 0 1.4cqw 2cqw #19364c40, inset 0 0 0 .7cqw #fffef5;
+  border: .75cqmin solid #ffce69;
+  box-shadow: 0 0 0 .55cqmin #83552a, 0 1.4cqmin 2cqmin #19364c40, inset 0 0 0 .7cqmin #fffef5;
   z-index: -1;
 }
 .game-page .homes-piece svg {
@@ -153,7 +153,7 @@
 .homes-piece[data-home=Sea] svg { transform: scaleX(-1); }
 .homes-piece[data-moving=true] { cursor: grabbing; }
 .homes-piece[data-moving=true]::before { opacity: .45; }
-.homes-scene .homes-piece:focus-visible { outline: .9cqw solid #133257; outline-offset: 1.2cqw; }
+.homes-scene .homes-piece:focus-visible { outline: .9cqmin solid #133257; outline-offset: 1.2cqmin; }
 .homes-scene .kids-next { top: 46%; }
 .homes-round[data-finished=true] .kids-next { display: none; }
 

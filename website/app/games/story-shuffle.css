@@ -185,21 +185,86 @@
   .story-prompt:not(:has(button)) { justify-content: center; }
 }
 
-@container play (min-width: 33rem) and (max-height: 30rem) {
+/* Keep progress, the story and the next action together above the cards.
+   The illustrations retain their original framing even when space is tight. */
+.game-page[data-expanded] .story-shuffle {
+  width: min(100%, 75rem);
+  --gutter: clamp(.4rem, 1.5cqmin, 1rem);
+}
+.game-page[data-expanded] .story-cards { gap: var(--gutter); }
+.game-page[data-expanded] .story-shuffle .story-card {
+  scroll-margin: .5rem;
+  font-size: clamp(.94rem, 2.3cqmin, 1.15rem);
+}
+.game-page[data-expanded] .story-text { padding: .35rem .45rem; }
+.game-page[data-expanded] .story-picture { align-self: center; }
+@container play (min-width: 34rem) {
   .game-page[data-expanded] .story-shuffle {
     display: grid;
     align-items: center;
-    grid-template-columns: auto 1fr;
-    column-gap: .7rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--gutter);
   }
-  .game-page[data-expanded] .story-shuffle > :is(.story-prompt, .story-cards, .kids-finish, .kids-actions) { grid-column: 1 / -1; }
-  .game-page[data-expanded] .story-prompt { margin: .25rem 0; }
+  .game-page[data-expanded] .story-shuffle > :is(.story-cards, .kids-finish, .kids-actions) { grid-column: 1 / -1; }
+  .game-page[data-expanded] .story-shuffle .kids-bar { padding: 0; }
+  .game-page[data-expanded] .story-prompt { margin: 0; }
+  .game-page[data-expanded] .story-shuffle :is(.story-picker,h2) {
+    font-size: clamp(1.05rem, 2.45cqw, 1.85rem);
+    padding-inline: .45rem;
+  }
   .game-page[data-expanded] .story-card {
-    flex: 1 1 45%;
+    flex-basis: calc((100% - 2 * var(--gutter)) / 3);
+    justify-content: center;
+  }
+  .game-page[data-expanded] .story-cards:has(> :nth-child(7)) .story-card {
+    flex-basis: calc((100% - 3 * var(--gutter)) / 4);
+  }
+}
+@container play (min-width: 34rem) and (max-aspect-ratio: 4/5) {
+  .game-page[data-expanded] .story-shuffle .story-cards .story-card { flex-basis: calc((100% - var(--gutter)) / 2); }
+  .game-page[data-expanded] .story-picture { max-width: 39cqh; }
+  .game-page[data-expanded] .story-cards:has(> :nth-child(7)) .story-card {
+    flex-direction: row;
+    min-height: 19cqh;
+    text-align: left;
+  }
+  .game-page[data-expanded] .story-cards:has(> :nth-child(7)) .story-picture { width: 48%; }
+}
+@container play (min-width: 34rem) and (min-aspect-ratio: 8/5) {
+  .game-page[data-expanded] .story-shuffle .story-card {
     flex-direction: row;
     text-align: left;
-    font-size: .95rem;
+    min-height: min(37cqh, 15rem);
   }
-  .game-page[data-expanded] .story-picture { width: 36%; }
-  .game-page[data-expanded] .story-text { padding: .25rem .4rem; }
+  .game-page[data-expanded] .story-picture { width: 45%; }
+  .game-page[data-expanded] .story-cards:has(> :nth-child(7)) .story-picture { width: 37%; }
+  .game-page[data-expanded] .story-text { padding: .2rem .4rem; }
+  .game-page[data-expanded] .story-prompt { font-size: clamp(.94rem, 2.1cqmin, 1.07rem); }
+}
+@container play (max-width: 33.99rem) {
+  .game-page[data-expanded] .story-shuffle .story-card {
+    flex-basis: 100%;
+    flex-direction: row;
+    text-align: left;
+  }
+  .game-page[data-expanded] .story-picture { width: min(40%, 21cqh); }
+  .game-page[data-expanded] .story-cards:has(> :nth-child(7)) .story-picture { width: min(35%, 16cqh); }
+  .game-page[data-expanded] .story-shuffle .kids-bar { min-height: 1.6rem; }
+}
+
+@container play (min-width: 34rem) and (max-width: 46rem) and (min-aspect-ratio: 8/5) {
+  .game-page[data-expanded] .story-shuffle .story-picture { width: 35%; }
+  .game-page[data-expanded] .story-prompt [role=status] { max-width: 10rem; }
+  .game-page[data-expanded] .story-cards:has(> :nth-child(7)) .story-picture { width: 29%; }
+  .game-page[data-expanded] .story-shuffle .story-card { font-size: .9rem; line-height: 1.16; }
+  .game-page[data-expanded] .story-text { padding-inline: .22rem; }
+}
+@container play (min-width: 34rem) and (max-width: 39rem) and (min-aspect-ratio: 8/5) {
+  .game-page[data-expanded] .story-cards:has(> :nth-child(7)) .story-card {
+    flex-basis: calc((100% - 2 * var(--gutter)) / 3);
+  }
+}
+@container play (max-width: 23rem) {
+  .game-page[data-expanded] .story-shuffle .story-card { line-height: 1.15; }
+  .game-page[data-expanded] .story-shuffle .story-text { padding: .2rem .3rem; }
 }

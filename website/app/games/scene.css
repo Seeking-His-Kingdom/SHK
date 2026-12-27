@@ -1,0 +1,237 @@
+/* The play container already excludes the toolbar and device safe areas.
+   Keep sizing local to it so rotation never replaces an active round. */
+.kids-scenery { display: none; }
+.game-page[data-expanded] .kids-play:has(.kids-scene) { padding: 0; display: block; }
+.game-page[data-expanded] .kids-scene {
+  display: grid;
+  grid-template-columns: 1fr auto minmax(0, max-content) 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  position: relative;
+  width: 100%;
+  height: 100cqh;
+  min-height: 15rem;
+  max-width: none;
+  background: #7bd5f5;
+  margin: 0;
+  isolation: isolate;
+}
+.game-page[data-expanded] :is(.mend-session, .nets-round) { background: #98ddf5; }
+.game-page[data-expanded] :is(.mend-session, .nets-round) > [data-board] { display: contents; }
+.game-page[data-expanded] .kids-scene .kids-bar {
+  grid-area: 1 / 2;
+  min-height: 0;
+  padding: .38rem .65rem;
+}
+.game-page[data-expanded] .kids-scene .kids-caption {
+  grid-area: 1 / 3;
+  min-height: 0;
+  padding: .35rem .7rem .35rem 0;
+  color: #112f4d;
+  font: bold clamp(1.08rem, 4.3cqmin, 1.7rem)/1.16 Georgia,serif;
+  text-wrap: balance;
+}
+.game-page[data-expanded] .kids-scene .kids-finish {
+  grid-area: 1 / 1 / -1 / -1;
+  place-self: center;
+  position: relative;
+  width: fit-content;
+  max-width: 94%;
+  padding: clamp(.65rem, 3cqmin, 1.5rem);
+  margin: auto;
+  color: #fff9e6;
+  border: 3px solid #ffce70;
+  background: #10324e;
+  border-radius: 1.4rem;
+  box-shadow: 0 .45rem 1rem #19375745;
+}
+.game-page[data-expanded] .kids-scene .kids-finish h2 { color: inherit; margin: 0; }
+.game-page[data-expanded] .kids-scene :is(.ark-picture, .homes-scene, .nets-water, .mend-lake) {
+  grid-area: 2 / 1 / 3 / -1;
+  container-type: size;
+  overflow: clip;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.game-page[data-expanded] .kids-scene :is(svg.ark-scene, .homes-art, .nets-lake) { display: none; }
+.game-page[data-expanded] .kids-scenery {
+  display: block;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.game-page .kids-scenery > svg {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.game-page .kids-scenery > .scene-sky { block-size: calc(var(--horizon) + 1px); }
+.game-page .kids-scenery > .scene-water { top: var(--horizon); block-size: calc(100% - var(--horizon)); }
+.game-page .kids-scenery > .scene-boat {
+  inline-size: calc(.55 * var(--rig));
+  block-size: calc(.28333 * var(--rig));
+  top: var(--boat-top);
+  left: var(--center, 50%);
+  translate: -50% 0;
+}
+.game-page[data-expanded] .kids-scene .kids-next { font-size: clamp(1.1rem, 6cqmin, 2rem); }
+@container play (max-width: 23rem) {
+  .game-page[data-expanded] .kids-scene .kids-bar { padding-inline: .38rem; }
+  .game-page[data-expanded] .kids-scene .kids-caption { font-size: 1rem; }
+  .game-page[data-expanded] .kids-scene .kids-caption button { padding-inline: .35rem; }
+}
+
+/* The meadow extends to the edges. The deck and animals keep their proportions. */
+.ark-picture { --horizon: 28%; }
+.game-page .kids-scenery > .scene-ark {
+  top: 35%;
+  left: 50%;
+  translate: -50% -74%;
+  inline-size: min(88cqw, 80cqh);
+  block-size: min(49.42cqw, 44.92cqh);
+}
+.game-page .kids-scenery .ark-animal { inline-size: 100px; block-size: 100px; }
+.game-page[data-expanded] .ark-grid {
+  inset: 44% 0 4%;
+  width: min(94cqw, 176cqh, 90rem);
+  margin: auto;
+  gap: 2.8cqmin;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.game-page[data-expanded] .ark-grid .ark-animal {
+  inline-size: min(27cqw, 24cqh);
+  block-size: min(27cqw, 24cqh);
+}
+.game-page[data-expanded] .ark-grid[data-mode="Animal Cards"] { max-width: 126cqh; }
+.game-page[data-expanded] .ark-grid[data-mode=Meadow] .ark-spot::before {
+  width: min(26cqw, 25cqh);
+  height: 4cqmin;
+  top: calc(50% + min(10cqw, 36%));
+}
+.game-page[data-expanded] .ark-grid .kids-hand {
+  right: calc(50% - 15cqmin);
+  bottom: calc(50% - 13cqmin);
+}
+
+@container play (max-aspect-ratio: 2/3) {
+  .game-page[data-expanded] .ark-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 2cqmin;
+  }
+  .game-page[data-expanded] .ark-grid .ark-animal {
+    inline-size: min(31cqw, 15cqh);
+    block-size: min(31cqw, 15cqh);
+  }
+  .game-page[data-expanded] .ark-grid .kids-hand {
+    right: calc(50% - 17cqmin);
+    bottom: calc(50% - min(14cqmin, 7cqh));
+  }
+}
+
+/* The three painted regions follow the same horizon as dropHome(). */
+.homes-scene { --horizon: 43%; }
+.game-page[data-expanded] .homes-scene .homes-piece { width: 30cqmin; height: 30cqmin; }
+
+/* Net and boat use a common drawing scale. The width of the school is
+   independent of that scale so uncaught fish can swim across the lake. */
+.nets-water {
+  --rig: min(100cqw, 99cqh);
+  --boat-top: calc(42.5cqh - .425 * var(--rig));
+  --horizon: calc(var(--boat-top) + .218 * var(--rig));
+}
+.game-page[data-expanded] .nets-rig { height: 100%; }
+.game-page[data-expanded] .nets-goal {
+  top: calc(var(--boat-top) + .135 * var(--rig));
+  left: 50%;
+  translate: -50% 0;
+  width: calc(.24 * var(--rig));
+  height: calc(.17 * var(--rig));
+}
+.game-page[data-expanded] .nets-bag {
+  width: var(--rig);
+  height: calc(.225 * var(--rig));
+  top: 42.5%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.game-page[data-expanded] [data-hauled=true] .nets-bag { transform: translateY(-12cqh); }
+.game-page[data-expanded] .nets-water .nets-swimmer {
+  top: calc(var(--depth) * 100%);
+  width: 27cqmin;
+  height: max(44px, 18cqmin);
+}
+.game-page[data-expanded] .nets-water .nets-swimmer[data-caught=true] {
+  left: calc(50% + var(--offset) * var(--rig));
+  width: calc(.27 * var(--rig));
+  height: calc(.19 * var(--rig));
+}
+.game-page[data-expanded] .nets-splash { text-shadow: 71cqw 1cqh #fffbd5, 8cqw 32cqh #fffbd5, 55cqw 31cqh #fffbd5; }
+
+/* Keep the holes registered to the 600-unit net. Its origin and scale
+   also position the boat, including when the patch tray moves sideways. */
+.mend-lake {
+  --center: 50%;
+  --extension: max(0px, 30cqh - 29cqw);
+  --rig: min(105cqw, 100cqh);
+  --boat-top: calc((78cqh - .75 * var(--rig)) / 2 - .3 * var(--extension));
+  --horizon: calc(var(--boat-top) + .22 * var(--rig));
+  --net-top: calc(var(--boat-top) + var(--extension));
+  --hole-y: calc(var(--net-top) + .5 * var(--rig));
+}
+.game-page[data-expanded] .mend-lake .mend-net {
+  inline-size: var(--rig);
+  block-size: var(--rig);
+  left: var(--center);
+  top: var(--net-top);
+  translate: -50% 0;
+  pointer-events: none;
+}
+.game-page[data-expanded] .mend-lake :is(.mend-hole, .mend-carry) {
+  width: calc(.25 * var(--rig));
+  min-height: 0;
+  top: var(--hole-y);
+  left: var(--center);
+}
+.game-page[data-expanded] .mend-hole[data-place="0"] { left: calc(var(--center) - .29 * var(--rig)); }
+.game-page[data-expanded] .mend-hole[data-place="1"] { top: calc(var(--hole-y) + .08 * var(--rig)); }
+.game-page[data-expanded] .mend-hole[data-place="2"] { left: calc(var(--center) + .29 * var(--rig)); }
+
+.game-page[data-expanded] .mend-lake .mend-shelf { inset: auto 3% 1%; height: 22cqmin; }
+.game-page[data-expanded] .mend-lake .mend-patch { top: calc(99% - 11cqmin); width: 20cqmin; min-height: 0; }
+.game-page[data-expanded] .mend-lake .mend-patch[aria-pressed=true] { top: calc(99% - 13cqmin); }
+@container play (min-aspect-ratio: 6/5) {
+  .mend-lake {
+    --center: 40%;
+    --rig: min(80cqw, 126cqh);
+    --boat-top: calc((100cqh - .75 * var(--rig)) / 2);
+  }
+  .game-page[data-expanded] .mend-lake .mend-shelf { inset: 3% auto 3% 90%; height: auto; box-sizing: border-box; width: min(18cqw, 31cqmin); translate: -50% 0; }
+  .game-page[data-expanded] .mend-lake .mend-patch { width: min(15cqw, 25cqmin); left: 90%; }
+  .game-page[data-expanded] .mend-lake .mend-patch[data-place="0"] { top: 19%; }
+  .game-page[data-expanded] .mend-lake .mend-patch[data-place="1"] { top: 50%; }
+  .game-page[data-expanded] .mend-lake .mend-patch[data-place="2"] { top: 81%; }
+  .game-page[data-expanded] .mend-lake .mend-patch[aria-pressed=true] { left: 89%; }
+  .game-page[data-expanded] .mend-lake .kids-next { top: 50%; left: var(--center); animation: none; }
+  .game-page[data-expanded] .mend-lake .mend-fish { top: 29%; left: 59%; width: 16cqmin; }
+}
+
+.mend-long-lines { display: none; }
+@container play (aspect-ratio < 1) {
+  .game-page[data-expanded] .mend-lines { display: none; }
+  .game-page[data-expanded] .mend-lake .mend-long-lines {
+    display: block;
+    top: calc(var(--boat-top) + .22833 * var(--rig));
+    left: 50%;
+    translate: -50% 0;
+    inline-size: var(--rig);
+    block-size: calc(.11167 * var(--rig) + var(--extension));
+    pointer-events: none;
+  }
+}

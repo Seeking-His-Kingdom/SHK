@@ -179,14 +179,115 @@
   }
 }
 
-@container play (min-width: 33rem) and (max-height: 30rem) {
-  .game-page[data-expanded] .mail-board { width: min(100%, 60rem); }
-  .game-page[data-expanded] .mail-envelope { padding-block: .2rem; font-size: 1.2rem; }
-  .game-page[data-expanded] .mail-envelope .mail-icon { inline-size: 3rem; }
-  .game-page[data-expanded] .mail-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .game-page[data-expanded] .mail-slot { flex-direction: row; text-align: left; gap: .4rem; }
-  .game-page[data-expanded] .mail-window { width: 34%; }
-  .game-page[data-expanded] .mail-caption { padding: .2rem; }
-  .game-page[data-expanded] .mail-caption strong { font-size: 1.05rem; }
-  .game-page[data-expanded] .mail-caption > span { font-size: .94rem; }
+/* The delivery note and the city grid share the short side of a phone.
+   A delivered letter yields the grid's space to the reading and next action. */
+.game-page[data-expanded] .mail-board {
+  width: min(100%, 68rem);
+}
+.game-page[data-expanded] .mail-board:has(.mail-result) .mail-slots { display: none; }
+.game-page[data-expanded] .mail-result { margin-top: .6rem; }
+.game-page[data-expanded] .mail-slots { gap: clamp(.42rem, 1.4cqmin, .9rem); }
+.game-page[data-expanded] .mail-board .mail-slot {
+  gap: .25rem;
+  padding: .24rem;
+}
+.game-page[data-expanded] .mail-caption { padding: .12rem; }
+.game-page[data-expanded] .mail-caption strong { font-size: clamp(1.03rem, 2.8cqmin, 1.45rem); }
+.game-page[data-expanded] .mail-caption > span { font-size: clamp(.94rem, 2.25cqmin, 1.08rem); }
+.game-page[data-expanded] .mail-window { max-width: min(100%, 26cqh); }
+.game-page[data-expanded] .mail-board .mail-envelope { padding-block: .25rem; }
+.game-page[data-expanded] .mail-board .mail-icon { max-width: 9cqh; }
+@container play (max-width: 34rem) {
+  .game-page[data-expanded] .mail-board .kids-bar { min-height: 1.5rem; }
+  .game-page[data-expanded] .mail-board .mail-envelope { margin-bottom: .65rem; font-size: 1.15rem; }
+  .game-page[data-expanded] .mail-board .mail-note { font-size: 1rem; }
+  .game-page[data-expanded] .mail-board .mail-prompt { margin: .3rem auto .5rem; }
+  .game-page[data-expanded] .mail-window { max-width: min(100%, 18cqh); }
+}
+@container play (min-width: 34rem) and (max-aspect-ratio: 1) {
+  .game-page[data-expanded] .mail-window { max-width: 33cqh; }
+}
+@container play (min-width: 35rem) and (min-aspect-ratio: 1) {
+  .game-page[data-expanded] .mail-board {
+    display: grid;
+    grid-template-columns: minmax(0, 28fr) minmax(0, 72fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: clamp(.65rem, 2cqw, 2rem);
+    width: min(100%, 84rem);
+  }
+  .game-page[data-expanded] .mail-task { grid-area: 1 / 1 / 3; }
+  .game-page[data-expanded] .mail-board .mail-prompt { margin-block: .55rem 0; }
+  .game-page[data-expanded] .mail-board .mail-envelope {
+    flex-direction: column;
+    gap: .2rem;
+    padding: .5rem;
+    font-size: clamp(1.05rem, 2.2cqw, 1.8rem);
+  }
+  .game-page[data-expanded] .mail-envelope .mail-icon { width: min(11cqw, 20cqh); max-width: none; }
+  .game-page[data-expanded] .mail-slots {
+    grid-area: 1 / 2 / 3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(min-content, 1fr);
+    min-height: min(93cqh, 55rem);
+  }
+  .game-page[data-expanded] .mail-board .mail-slot {
+    flex-direction: row;
+    text-align: left;
+    gap: clamp(.35rem, 1cqmin, .85rem);
+  }
+  .game-page[data-expanded] .mail-window { width: 42%; max-width: 43cqh; }
+  .game-page[data-expanded] .mail-board:has(.mail-result) {
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: 2fr 3fr;
+    max-width: 57rem;
+  }
+  .game-page[data-expanded] .mail-result { grid-area: 1 / 2; align-self: end; }
+  .game-page[data-expanded] .mail-board > :is(.kids-actions, .kids-finish) {
+    grid-area: 2 / 2;
+    align-self: start;
+    padding-top: .5rem;
+  }
+}
+@container play (min-width: 35rem) and (min-aspect-ratio: 1) and (max-height: 30rem) {
+  .game-page[data-expanded] .mail-board .mail-note { font-size: 1rem; }
+  .game-page[data-expanded] .mail-board .mail-prompt { font-size: .94rem; }
+  .game-page[data-expanded] .mail-board .mail-window { width: 32%; }
+  .game-page[data-expanded] .mail-board .mail-envelope { padding: .22rem; }
+  .game-page[data-expanded] .mail-board .mail-caption > span { font-size: .91rem; }
+  .game-page[data-expanded] .mail-board .mail-caption strong { margin-bottom: .12rem; }
+  .game-page[data-expanded] .mail-board .mail-slots { grid-auto-rows: auto; }
+}
+
+@container play (min-width: 35rem) and (max-width: 46rem) and (max-height: 30rem) {
+  .game-page[data-expanded] .mail-board { grid-template-columns: minmax(0, 24fr) minmax(0, 76fr); }
+  .game-page[data-expanded] .mail-board .mail-window { width: 27%; }
+  .game-page[data-expanded] .mail-board .mail-slot { padding: .15rem; gap: .26rem; }
+  .game-page[data-expanded] .mail-board .mail-envelope .mail-icon { width: 2.8rem; }
+}
+
+/* A tablet has enough height for three illustrated cities across. */
+@container play (min-width: 48rem) and (min-height: 35rem) and (min-aspect-ratio: 1) {
+  .game-page[data-expanded] .mail-board .mail-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    min-height: 0;
+  }
+  .game-page[data-expanded] .mail-board .mail-slot {
+    flex-direction: column;
+    text-align: center;
+    padding: .4rem;
+    justify-content: center;
+    min-height: min(40cqh, 22rem);
+  }
+  .game-page[data-expanded] .mail-board .mail-window {
+    width: 100%;
+    max-width: min(100%, 71cqh - 11rem);
+  }
+}
+@container play (min-width: 35rem) and (max-height: 18rem) {
+  .game-page[data-expanded] .mail-board .kids-bar { min-height: 1.4rem; padding: 0; }
+  .game-page[data-expanded] .mail-task .mail-envelope { margin-bottom: .4rem; }
+  .game-page[data-expanded] .mail-board .mail-caption { padding: 0; }
+  .game-page[data-expanded] .mail-board .mail-note { line-height: 1.14; }
 }

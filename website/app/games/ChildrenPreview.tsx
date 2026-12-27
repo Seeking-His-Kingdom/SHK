@@ -20,6 +20,7 @@ import { ArkScene } from "./ArkArt";
 import { type ChildGame, forAge, suggestedAges } from "./children";
 import { previews } from "./previews";
 import "./children.css";
+import "./scene.css";
 
 const games = [
   { ...previews.ark, ages: [3, 6], reading: "picture", artwork: <ArkScene cover /> },

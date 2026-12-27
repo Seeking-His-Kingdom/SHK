@@ -5,6 +5,7 @@ import { celebration } from "./kidsAudio";
 import { useKidsSound } from "./KidsSounds";
 import { PieceArt, RepairNet } from "./MendArt";
 import { choose, dropHole, guide, mended, newRepair, type Piece, type Repair, type Shape } from "./mendRound";
+import { Scenery } from "./SceneArt";
 import { previews } from "./previews";
 import { usePictureRounds } from "./usePictureRounds";
 import "./mend.css";
@@ -95,7 +96,12 @@ function Workshop({ board, update, complete, finished }: {
 
   return <div data-board="">
     <div className="mend-lake" ref={scene} role="group" aria-label="Fishing net">
+      <Scenery setting="lake" />
       <FishingLake/>
+      <svg className="mend-long-lines" viewBox="0 0 600 67" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M180 0 39 67M420 0 561 67" fill="none" stroke="#623726" strokeWidth="10"/>
+        <path d="M180 0 39 67M420 0 561 67" fill="none" stroke="#ffda7d" strokeWidth="6"/>
+      </svg>
       <RepairNet/>
       <span className="mend-shelf" aria-hidden="true"/>
       {board.patches.map((shape, i) => piece("patch", shape, i))}
@@ -131,7 +137,7 @@ export function MendTheNet() {
       <p>Fix three nets to finish. The next net comes down on its own.</p>
     </>}
     parentNote={<p>Help the fishermen mend their nets. Your child can match shapes by their outlines. Try tracing a hole with your finger, then look for a patch with the same edges.</p>}>
-    <div ref={panel} className="mend-session kids-session" data-finished={finished}>
+    <div ref={panel} className="mend-session kids-session kids-scene" data-finished={finished}>
       {!finished && <RoundBar number={number} complete={complete} hint={complete ? undefined : hint}/>}
       <Workshop key={number} board={round} update={update} complete={complete} finished={finished}/>
       {finished && <RoundEnd message="Three nets mended!" replay={replay}/>}

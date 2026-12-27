@@ -318,43 +318,9 @@
 .game-page[data-day] :is(.mail-note, .mail-progress, .mail-prompt, .joy-prompt, .story-prompt strong,
     .promise-game .kids-caption, .satchel > h2, .satchel-story h2, .satchel-story h2 span) { color: var(--play-accent); }
 .game-page[data-day] .light-pictures button:hover { color: #fff6df; }
-.game-page[data-expanded] :is(.ark-round, .homes-round, .nets-round) {
-  width: min(100%, 41rem, max(14rem, 92cqh - 5.5rem));
-  max-width: none;
-}
 .game-page[data-expanded] .kids-choose { padding: .25rem; }
 .game-page[data-expanded] .kids-options { margin-block: .6rem 0; }
 @container play (min-aspect-ratio: 6/5) and (min-width: 28rem) {
-  /* Keep the image square and the caption beside it for sideways play. */
-  .game-page[data-expanded] :is(.ark-round, .homes-round, .nets-round) {
-    --board: min(60cqw, 91cqh, 42rem);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--board);
-    grid-template-rows: 1fr 1fr;
-    align-items: center;
-    gap: .75rem clamp(.6rem, 3cqw, 2.5rem);
-    width: min(100%, calc(var(--board) + 21rem));
-  }
-  .game-page[data-expanded] .nets-round [data-board] { display: contents; }
-  .game-page[data-expanded] :is(.ark-round .ark-picture, .homes-round .homes-scene, .nets-round .nets-water) {
-    grid-area: 1 / 2 / 3 / 3;
-    width: 100%;
-  }
-  .game-page[data-expanded] :is(.ark-round, .homes-round, .nets-round) .kids-bar {
-    grid-area: 1 / 1;
-    align-self: end;
-  }
-  .game-page[data-expanded] :is(.ark-round, .homes-round, .nets-round) .kids-caption {
-    grid-area: 2 / 1;
-    align-self: start;
-    flex-wrap: wrap;
-    padding: 0;
-    text-wrap: balance;
-  }
-  .game-page[data-expanded] :is(.ark-round, .homes-round, .nets-round) .kids-finish {
-    grid-area: 1 / 1 / 3 / 2;
-    padding: 0;
-  }
   .game-page[data-expanded] .kids-finish h2 { font-size: clamp(1.1rem, 6cqh, 1.8rem); }
   .game-page[data-expanded] .kids-actions { margin-top: .55rem; gap: .35rem; }
   .game-page[data-expanded] .kids-actions > * { padding: .25rem .45rem; }

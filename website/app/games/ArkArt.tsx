@@ -123,11 +123,7 @@ export function ArkScene({ aboard = [], cover = false }: { aboard?: readonly Ani
     </g>
     <path fill={paint("grass")} d="M0 242Q140 289 310 263T600 249V622H0Z" />
     <path fill="#b7d76a" d="M0 279Q172 245 285 280Q410 320 600 269V310Q437 357 274 310T0 325" />
-    <ArkBoat aboard={aboard} />
-    <path fill="#8ba950" d="M189 301Q319 331 424 290L329 244Z" />
-    <path fill="#ffcb73" stroke="#87411f" strokeWidth="6" strokeLinejoin="round" d="M265 192H335L391 295H209Z" />
-    <path stroke="#b36a38" strokeWidth="5" d="M260 209h81M251 225h98M241 243h118M231 264h138M220 284h160" />
-    <path stroke="#ffdf88" strokeWidth="6" strokeLinecap="round" d="M266 196L214 293M334 196L386 293" />
+    <BoardingArk aboard={aboard} />
     {[0,1].map(i=><g key={i} transform={i ? "translate(600) scale(-1 1)" : undefined}>
       <path fill="#439058" d="M0 159Q40 130 39 200Q65 165 71 226Q130 211 109 265L0 293" />
       <path fill="#6fbb55" d="M0 212Q51 181 51 247Q83 210 106 264Q142 230 180 279L0 300" />
@@ -142,4 +138,14 @@ export function ArkScene({ aboard = [], cover = false }: { aboard?: readonly Ani
       <g transform="translate(305 192) scale(1.5)"><AnimalArt animal="Lion" /></g>
     </>}
   </svg>;
+}
+
+export function BoardingArk({ aboard }: { aboard: readonly Animal[] }) {
+  return <>
+    <ArkBoat aboard={aboard} />
+    <path fill="#8ba950" d="M189 301Q319 331 424 290L329 244Z" />
+    <path fill="#ffcb73" stroke="#87411f" strokeWidth="6" strokeLinejoin="round" d="M265 192H335L391 295H209Z" />
+    <path stroke="#b36a38" strokeWidth="5" d="M260 209h81M251 225h98M241 243h118M231 264h138M220 284h160" />
+    <path stroke="#ffdf88" strokeWidth="6" strokeLinecap="round" d="M266 196L214 293M334 196L386 293" />
+  </>;
 }

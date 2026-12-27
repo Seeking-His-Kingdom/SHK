@@ -79,17 +79,7 @@ export function FishingLake() {
     <path d="M0 133h126m29 0h67m196 0h124m-76 10h56m-470-2h51m443-2h56m-465 9h76m197-1h38" stroke="#fff5c5" strokeWidth="5" strokeLinecap="round" />
     <path d="M0 159Q30 171 60 159T120 159T180 159T240 159T300 159T360 159T420 159T480 159T540 159T600 159" stroke="#e6fff5" strokeWidth="6" fill="none" />
     <path d="M84 166 0 429V179L23 164ZM120 166 6 572H38L150 164ZM398 157 162 600H51L293 160ZM436 163 284 586 319 600 462 165ZM523 158 453 568 594 576 566 164Z" fill={`url(#${id}light)`} />
-    <g stroke="#52302b" strokeWidth="6" strokeLinejoin="round">
-      <path d="M299 12V134" strokeWidth="10" strokeLinecap="round" />
-      <path d="M303 17q32 7 55-1l-14 13 13 9q-29 6-54-2Z" fill="#ef5a36" stroke="none" />
-      <path d="M292 22Q232 47 218 105Q254 96 292 105Z" fill="#fff3ca" stroke="#b9713e" strokeWidth="3" />
-      <path d="M291 28Q264 65 261 99L291 103Z" fill="#f9d693" stroke="none" />
-      <path d="M302 36Q341 52 351 94L302 101Z" fill="#fffbdf" stroke="#bd804d" strokeWidth="3" />
-    </g>
-    <Fisher x={209} scarf="#3b7383" /><Fisher x={381} scarf="#c94933" />
-    <path d="M145 108Q295 147 455 108Q438 142 410 158H193Q160 140 145 108Z" stroke="#5d3634" strokeWidth="6" fill="#ad512c" />
-    <path d="M148 109Q303 149 452 109M180 138Q290 160 420 138" fill="none" stroke="#ffb253" strokeWidth="7" strokeLinecap="round" />
-    <path d="M169 157q14-8 31 1T232 158T264 158T296 158T328 158T360 158T392 158T424 158" fill="none" stroke="#edfff7" strokeWidth="8" strokeLinecap="round" />
+    <FishingBoat />
     <path d="M0 555Q56 525 128 558T282 566Q364 529 435 544T600 527V600H0" fill="#105784" />
     <path d="M0 559Q50 547 148 578Q210 599 351 568Q505 544 600 570V600H0" fill="#ebbc82" />
     <path d="M0 565Q50 555 148 584Q210 605 351 574Q507 550 600 576V600H0" fill="#ffe4a6" />
@@ -126,4 +116,20 @@ export function Net() {
       <path d="M-4-10H4V10H-4Z" fill="#fff9d3" />
     </g>)}
   </svg>;
+}
+
+export function FishingBoat() {
+  return <>
+    <g stroke="#52302b" strokeWidth="6" strokeLinejoin="round">
+      <path d="M299 12V134" strokeWidth="10" strokeLinecap="round" />
+      <path d="M303 17q32 7 55-1l-14 13 13 9q-29 6-54-2Z" fill="#ef5a36" stroke="none" />
+      <path d="M292 22Q232 47 218 105Q254 96 292 105Z" fill="#fff3ca" stroke="#b9713e" strokeWidth="3" />
+      <path d="M291 28Q264 65 261 99L291 103Z" fill="#f9d693" stroke="none" />
+      <path d="M302 36Q341 52 351 94L302 101Z" fill="#fffbdf" stroke="#bd804d" strokeWidth="3" />
+    </g>
+    <Fisher x={209} scarf="#3b7383" /><Fisher x={381} scarf="#c94933" />
+    <path d="M145 108Q295 147 455 108Q438 142 410 158H193Q160 140 145 108Z" stroke="#5d3634" strokeWidth="6" fill="#ad512c" />
+    <path d="M148 109Q303 149 452 109M180 138Q290 160 420 138" fill="none" stroke="#ffb253" strokeWidth="7" strokeLinecap="round" />
+    <path d="M169 157q14-8 31 1T232 158T264 158T296 158T328 158T360 158T392 158T424 158" fill="none" stroke="#edfff7" strokeWidth="8" strokeLinecap="round" />
+  </>;
 }

@@ -131,21 +131,23 @@ export function LettersOnTheMove() {
       <p>For a reading challenge, let your child use the clue alone. Hint still gives help with the city name.</p>
     </>}>
     <div className="mail-board kids-session" ref={panel}>
-      <PictureBar hint={solved ? undefined : readHint}>
-        <strong className="mail-progress">Letter {number} of {choices.length}</strong>
-      </PictureBar>
-      <button className="mail-envelope" type="button" disabled={solved}
-        aria-label={title + (solved ? " delivered" : " envelope. Tap for a hint or drag to a city.")}
-        aria-pressed={hint} onPointerDown={start} onPointerMove={track} onPointerUp={release}
-        onLostPointerCapture={clearDrag} onPointerCancel={clearDrag}
-        onClick={e => { if (e.detail === 0) readHint(); }}>
-        <MailIcon/><span>{title}</span>
-      </button>
-      <h2 className="mail-note">{current.note}</h2>
-      <div className="mail-prompt" role="status" aria-atomic="true">
-        {solved ? "✓ Delivered to " + current.city + "!" :
-          hint ? (missed ? "Try again! " : "") + current.hint :
-          missed ? "Try another city!" : "Tap a city or drag the letter."}
+      <div className="mail-task">
+        <PictureBar hint={solved ? undefined : readHint}>
+          <strong className="mail-progress">Letter {number} of {choices.length}</strong>
+        </PictureBar>
+        <button className="mail-envelope" type="button" disabled={solved}
+          aria-label={title + (solved ? " delivered" : " envelope. Tap for a hint or drag to a city.")}
+          aria-pressed={hint} onPointerDown={start} onPointerMove={track} onPointerUp={release}
+          onLostPointerCapture={clearDrag} onPointerCancel={clearDrag}
+          onClick={e => { if (e.detail === 0) readHint(); }}>
+          <MailIcon/><span>{title}</span>
+        </button>
+        <h2 className="mail-note">{current.note}</h2>
+        <div className="mail-prompt" role="status" aria-atomic="true">
+          {solved ? "✓ Delivered to " + current.city + "!" :
+            hint ? (missed ? "Try again! " : "") + current.hint :
+            missed ? "Try another city!" : "Tap a city or drag the letter."}
+        </div>
       </div>
       <div className="mail-slots" ref={slots} role="group" aria-label="Delivery destinations">
         {choices.map(id => {

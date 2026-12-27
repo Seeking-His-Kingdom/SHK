@@ -5,6 +5,7 @@ import { usePictureRounds } from "./usePictureRounds";
 import { AnimalArt, ArkScene } from "./ArkArt";
 import { animals, chooseAnimal, deal, showPair, type Mode, type Round } from "./arkRound";
 import { ChildrenGame, GuideHand, ModeChoice, BoardCelebration, RoundBar, RoundEnd } from "./ChildrenGame";
+import { Scenery } from "./SceneArt";
 import { previews } from "./previews";
 import "./ark.css";
 
@@ -64,9 +65,10 @@ function Play({ mode, changeMode }: { mode: Mode; changeMode: () => void }) {
     setRound(showPair(round));
   }
 
-  return <div className="ark-round kids-session" ref={panel} data-finished={finished}>
+  return <div className="ark-round kids-session kids-scene" ref={panel} data-finished={finished}>
     {!finished && <RoundBar number={number} complete={complete} hint={complete ? undefined : hint} />}
     <div className="ark-picture" data-board="" ref={board}>
+      <Scenery setting="meadow" aboard={round.aboard} />
       <ArkScene aboard={round.aboard} />
       {!complete && <div className="ark-grid" data-mode={mode} role="group" aria-label={mode}>
         {round.cards.map((animal, i) => {

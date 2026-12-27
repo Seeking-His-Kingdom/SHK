@@ -44,7 +44,7 @@ export function RepairNet() {
         <circle cx="21" cy="21" r="4.5" fill="#fff5c6"/>
       </pattern>
     </defs>
-    <g fill="none" strokeLinecap="round">
+    <g className="mend-lines" fill="none" strokeLinecap="round">
       <path d="M180 137 39 204M420 137 561 204" stroke="#653328" strokeWidth="10"/>
       <path d="M180 137 39 204M420 137 561 204" stroke="#ffda7d" strokeWidth="6"/>
     </g>

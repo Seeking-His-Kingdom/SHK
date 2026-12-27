@@ -66,3 +66,14 @@ test("the whole scene accepts drops, with a neutral starting circle and safe out
   assert.equal(dropHome(.2,.43), "Land");
   assert.equal(dropHome(.8,.43), "Sea");
 });
+
+test("the neutral circle tracks the shorter side without swallowing nearby habitat drops", () => {
+  for (const [w,h] of [[390,780],[768,960],[820,820],[1024,710],[844,300]]) {
+    const side = Math.min(w,h);
+    assert.equal(dropHome(.5 + .14*side/w, .46, w/h), undefined);
+    assert.equal(dropHome(.5, .46 - .14*side/h, w/h), undefined);
+    assert.equal(dropHome(.5 - .16*side/w, .46, w/h), "Land");
+    assert.equal(dropHome(.5 + .16*side/w, .46, w/h), "Sea");
+    assert.equal(dropHome(.5, .46 - .16*side/h, w/h), "Sky");
+  }
+});

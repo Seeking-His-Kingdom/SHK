@@ -1,10 +1,11 @@
 import { celebration } from "./kidsAudio";
 import { useKidsSound } from "./KidsSounds";
-import { useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { useCelebrationDelay, usePictureRounds } from "./usePictureRounds";
 import { ChildrenGame, GuideHand, ModeChoice, BoardCelebration, RoundBar, RoundEnd } from "./ChildrenGame";
 import { FishingLake, LittleFish, Net } from "./FishingArt";
 import { cast, catchFish, full, haul, nextFish, type Mode, type NetRound } from "./netRound";
+import { Scenery } from "./SceneArt";
 import { previews } from "./previews";
 import "./nets.css";
 
@@ -87,6 +88,7 @@ function Pond({ round, update, still, toggleMotion, finished }: {
 
   return <div ref={board} data-board="" data-hauled={hauled} data-finished={finished}>
     <div className="nets-water" data-still={still} role="group" aria-label={round.mode + ". " + cue}>
+      <Scenery setting="lake" />
       <FishingLake />
       <Rig round={round} />
       {school.map((fish, i) => {
@@ -97,7 +99,7 @@ function Pond({ round, update, still, toggleMotion, finished }: {
         const x = inNet ? slot(index, round.target) : [18, 50, 82][i % 3]!;
         const y = inNet ? depth - (hauled ? lift : 0) : (i < 3 ? 65 : 85) + (i % 2 ? 1 : -1);
         return <button key={i} type="button" className="nets-swimmer"
-          style={{ left: x + "%", top: y + "cqw" }}
+          style={{ "--offset": (x - 50) / 100, "--depth": y / 100 } as CSSProperties}
           data-caught={inNet} data-missed={wrong} data-guide={pointing}
           aria-label={"Fish " + (i + 1) + ", " + fish + (inNet ? ", in the net" : pointing ? ", hint" : "")}
           disabled={filled || inNet} onClick={() => pick(i)}>
@@ -146,7 +148,7 @@ function Play({ mode, changeMode }: { mode: Mode; changeMode: () => void }) {
     setRound({ ...round, missed: undefined, hint: nextFish(round) });
   }
 
-  return <div ref={panel} className="nets-round kids-session">
+  return <div ref={panel} className="nets-round kids-session kids-scene">
     {!finished && <RoundBar number={number} complete={complete} hint={full(round) ? undefined : hint} />}
     <Pond key={number} round={round} update={update} still={still}
       toggleMotion={() => setStill(!still)} finished={finished} />

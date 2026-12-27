@@ -4,6 +4,7 @@ import { useRef, useState, type PointerEvent } from "react";
 import { BoardCelebration, ChildrenGame, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
 import { CreatureArt, Landscape } from "./CreationArt";
 import { chooseHome, dropHome, habitats, newScene, type Habitat, type HomesRound } from "./homesRound";
+import { Scenery } from "./SceneArt";
 import { previews } from "./previews";
 import { usePictureRounds } from "./usePictureRounds";
 import "./homes.css";
@@ -58,7 +59,7 @@ function Scene({ round, change, demonstrate }: {
     const rect = board.current.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
-    const over = dropHome(x, y);
+    const over = dropHome(x, y, rect.width / rect.height);
     setMove({ x: x * 100, y: y * 100, over });
     return over;
   }
@@ -74,6 +75,7 @@ function Scene({ round, change, demonstrate }: {
 
   return <div className="homes-scene" ref={board} data-board="" role="group"
     aria-label={current ? "Find a home for the " + round.animals[current].toLowerCase() : "All three animals are home"}>
+    <Scenery setting="homes" />
     <Landscape />
     {round.order.slice(0, round.placed + 1).map(home => {
       const active = current === home;
@@ -140,7 +142,7 @@ export function CreationHomes() {
       <p>Find a home for all three animals. Three new friends arrive each round. Use the arrow by the game controller to leave early.</p>
     </>}
     parentNote={<p>Your child sorts flying birds, land animals and swimming fish into a picture of creation. Showing one animal at a time lets children choose where it moves without reading. <strong>Genesis 1:20–25</strong></p>}>
-    <div ref={panel} className="homes-round kids-session" data-finished={finished}>
+    <div ref={panel} className="homes-round kids-session kids-scene" data-finished={finished}>
       {!finished && <RoundBar number={number} complete={complete}
         hint={complete ? undefined : () => setRound({ ...round, hint: true, missed: undefined })} />}
       <Scene key={number} round={round} change={place} demonstrate={number === 1} />
