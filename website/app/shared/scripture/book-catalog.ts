@@ -130,17 +130,41 @@ export const bibleBookSections = [
   },
 ] as const;
 
+const septuagintBookAliases = {
+  TOB: ["Tobit", "Tobias"],
+  JDT: ["Judith", "Jth"],
+  ESG: ["Greek Esther", "Esther (Greek)"],
+  WIS: ["Wisdom", "Wisdom of Solomon", "Wisd"],
+  SIR: ["Sirach", "Ecclesiasticus", "Ben Sira", "Ecclus"],
+  BAR: ["Baruch", "Bar"],
+  LJE: ["Letter of Jeremiah", "Epistle of Jeremiah", "Epistle of Jeremy", "Let Jer"],
+  SUS: ["Susanna", "Sus"],
+  BEL: ["Bel and the Dragon", "Bel"],
+  "1MA": ["1 Maccabees", "1 Macc", "1 Mac", "1Macc", "I Maccabees", "I Macc"],
+  "2MA": ["2 Maccabees", "2 Macc", "2 Mac", "2Macc", "II Maccabees", "II Macc"],
+  "3MA": ["3 Maccabees", "3 Macc", "3 Mac", "3Macc", "III Maccabees", "III Macc"],
+  "4MA": ["4 Maccabees", "4 Macc", "4 Mac", "4Macc", "IV Maccabees", "IV Macc"],
+  "1ES": ["1 Esdras", "I Esdras", "1 Esd", "1Esd"],
+  MAN: ["Prayer of Manasseh", "Prayer of Manasses", "Pr Man"],
+  DAG: ["Greek Daniel", "Daniel (Greek)"],
+  S3Y: ["Prayer of Azariah", "Prayer of Azarias", "Song of the Three Young Men", "Song of the Three Holy Children"],
+} as const;
+
 export function normalizeBookName(name: string) {
   return name.replace(/\./g, "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-const sharedBookIds = new Map<string, string>();
+const bookIds = new Map<string, string>();
 for (const section of bibleBookSections) {
   for (const { id, name, aliases } of section.books) {
-    for (const label of [id, name, ...aliases]) sharedBookIds.set(normalizeBookName(label), id);
+    for (const label of [id, name, ...aliases]) bookIds.set(normalizeBookName(label), id);
   }
 }
 
+for (const [id, aliases] of Object.entries(septuagintBookAliases)) {
+  for (const label of [id, ...aliases]) bookIds.set(normalizeBookName(label), id);
+}
+
 export function resolveBibleBook(name: string) {
-  return sharedBookIds.get(normalizeBookName(name));
+  return bookIds.get(normalizeBookName(name));
 }
