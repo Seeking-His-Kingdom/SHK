@@ -79,3 +79,15 @@ html:has(.passage-picker[open]) { overflow: hidden; }
   .passage-picker header, .passage-picker__body { padding-inline: 0.75rem; }
   .passage-picker__address { gap: 0.5rem; }
 }
+
+.passage-picker .passage-picker__cross-reference {
+  min-block-size: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: pre-wrap;
+}

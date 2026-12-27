@@ -1,3 +1,5 @@
+import { normalizeBookName, resolveBibleBook } from "./book-catalog";
+
 export type KeyVerseSelection = {
   readonly reference: string;
   readonly context: string;
@@ -5,7 +7,30 @@ export type KeyVerseSelection = {
   readonly end?: string;
 };
 
-const bookKey = (name: string) => name.trim().toLowerCase().replace(/^psalms?$/, "psalm");
+export type PassageReference = {
+  readonly book: string;
+  readonly chapter: string;
+  readonly verse?: string;
+  readonly endChapter?: string;
+  readonly endVerse?: string;
+};
+
+const readableReference = /^(.+?)\s+([1-9]\d*)(?:\s*:\s*([1-9]\d*[a-z]*)(?:\s*[-–—]\s*(?:([1-9]\d*)\s*:\s*)?([1-9]\d*[a-z]*))?)?$/i;
+
+export function parsePassageReference(input: string, names: ReadonlyMap<string, string>): PassageReference | null {
+  const [, label, chapter, verse, endChapter, endVerse] = readableReference.exec(input.trim()) ?? [];
+  if (!label || !chapter) return null;
+
+  const key = normalizeBookName(label);
+  const nativeId = key.toUpperCase();
+  const sharedId = resolveBibleBook(label);
+  const book = names.has(nativeId) ? nativeId : (
+    [...names].find(([, name]) => normalizeBookName(name) === key)?.[0]
+    ?? (sharedId && names.has(sharedId) ? sharedId : undefined)
+  );
+  if (!book) return null;
+  return { book, chapter, verse: verse?.toLowerCase(), endChapter, endVerse: endVerse?.toLowerCase() };
+}
 
 export function bookNamesFromManifest(manifest: unknown): ReadonlyMap<string, string> {
   if (typeof manifest !== "object" || manifest === null || !("books" in manifest)
@@ -25,12 +50,11 @@ export function bookNamesFromManifest(manifest: unknown): ReadonlyMap<string, st
 
 /** Resolve preview display labels to edition-native references without splitting a selection. */
 export function keyVerseSelections(references: readonly string[], names: ReadonlyMap<string, string>) {
-  const bookIds = new Map(Array.from(names, ([id, name]) => [bookKey(name), id]));
   return references.map((reference): KeyVerseSelection => {
-    const [, name, chapter, verse, endChapter, endVerse] =
-      /^(.+?) ([1-9]\d*):([1-9]\d*[a-z]*)(?:[–-](?:([1-9]\d*):)?([1-9]\d*[a-z]*))?$/.exec(reference) ?? [];
-    const book = name && bookIds.get(bookKey(name));
-    if (!book || !chapter || !verse) throw new TypeError("Invalid Key Verse selection: " + reference);
+    const selection = parsePassageReference(reference, names);
+    if (!selection?.verse) throw new TypeError("Invalid Key Verse selection: " + reference);
+    const { book, chapter, verse, endChapter, endVerse } = selection;
+    const name = readableReference.exec(reference.trim())?.[1] ?? names.get(book) ?? book;
     const context = name + " " + chapter + (endChapter && endChapter !== chapter ? "-" + endChapter : "");
     return {
       reference,

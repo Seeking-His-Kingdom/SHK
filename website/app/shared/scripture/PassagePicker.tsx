@@ -4,6 +4,9 @@ import { Link } from "react-router";
 import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import type { ScriptureVerse } from "./lookup";
+import { parsePassageReference } from "./preview-references";
+import type { PassageReference } from "./preview-references";
+import { sourceNoteParts } from "./source-notes";
 import { getPreviewEdition, previewEditions } from "./preview";
 
 type EditionData = Awaited<ReturnType<typeof getPreviewEdition>>;
@@ -13,7 +16,6 @@ type Passage =
   | { status: "message"; reference: string; message: string }
   | { status: "ready"; reference: string; verses: readonly ScriptureVerse[] };
 
-const verseRange = /^([1-9]\d*[a-z]?)(?:\s*[-–—]\s*([1-9]\d*[a-z]?))?$/i;
 const extraNames: ReadonlyMap<string, string> = new Map([
   ["TOB", "Tobit"], ["JDT", "Judith"], ["WIS", "Wisdom"], ["SIR", "Sirach"],
   ["BAR", "Baruch"], ["LJE", "Letter of Jeremiah"], ["S3Y", "Prayer of Azarias"],
@@ -50,10 +52,6 @@ function BookOptions({ catalog }: { catalog: EditionData }) {
   );
 }
 
-function noteText(usfm: string) {
-  return usfm.replace(/^\\[fx]\s+\S+\s*/, "").replace(/\\\+?[a-z][a-z0-9]*\*?\s*/gi, " ").trim();
-}
-
 function verseText({ text, styles = [] }: ScriptureVerse) {
   const italic = styles.filter(span => span.marker === "add" || span.marker === "it");
   if (italic.length === 0) return text;
@@ -67,32 +65,29 @@ function verseText({ text, styles = [] }: ScriptureVerse) {
   });
 }
 
-async function readPassage(
-  catalog: EditionData, book: string, chapter: string, verseInput: string, heading: string,
-): Promise<Passage> {
-  const reference = bookName(book, catalog) + " " + chapter + (verseInput ? ":" + verseInput : "") + " · " + heading;
+async function readPassage(catalog: EditionData, selection: PassageReference, heading: string): Promise<Passage> {
+  const { book, chapter, verse, endChapter, endVerse } = selection;
+  const endLabel = endVerse ? "–" + (endChapter && endChapter !== chapter ? endChapter + ":" : "") + endVerse : "";
+  const reference = bookName(book, catalog) + " " + chapter + (verse ? ":" + verse + endLabel : "") + " · " + heading;
   const message = (text: string): Passage => ({ status: "message", reference, message: text });
   const ready = (verses: readonly ScriptureVerse[]): Passage => ({ status: "ready", reference, verses });
   const address = book + "." + chapter;
-  if (!verseInput) {
+  if (!verse) {
     const result = await catalog.lookup.getChapter(address);
     if (!result.ok) return message(result.status === "outside-coverage" ? "This chapter is outside this edition’s coverage." : "This chapter could not be loaded.");
     return result.value.verses.length ? ready(result.value.verses) : message("The source has no verse text for this chapter.");
   }
 
-  const match = verseRange.exec(verseInput);
-  if (!match) return message("Enter a verse or a range such as 35h, 1–2, or 35h–35l.");
-  const start = match[1]?.toLowerCase();
-  if (!start) return message("Enter a verse or a range.");
-  const end = match[2]?.toLowerCase();
-  const result = end
-    ? await catalog.lookup.getRange(address + "." + start, address + "." + end)
-    : await catalog.lookup.getVerse(address + "." + start);
+  const start = address + "." + verse;
+  const result = endVerse
+    ? await catalog.lookup.getRange(start, book + "." + (endChapter ?? chapter) + "." + endVerse)
+    : await catalog.lookup.getVerse(start);
   if (result.ok) return ready("verse" in result.value ? [result.value.verse] : result.value.map(value => value.verse));
 
   if (result.status === "unavailable-text" && result.reason === "note-only") {
     const data = await catalog.lookup.getChapter(address);
-    const note = data.ok && data.value.verses.find(row => !row.text && row.covers.includes(start) && (!end || row.covers.includes(end)));
+    const note = data.ok && data.value.verses.find(row => !row.text && row.covers.includes(verse)
+      && (!endVerse || ((!endChapter || endChapter === chapter) && row.covers.includes(endVerse))));
     if (note) return ready([note]);
     return message("This selection includes a note-only verse. Open the chapter or choose the note-only range to see its note.");
   }
@@ -104,6 +99,7 @@ async function readPassage(
 
 export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const reading = useRef<HTMLElement>(null);
   const request = useRef(0);
   const cancelPending = useCallback(() => { request.current++; }, []);
   const [editionId, setEditionId] = useState("kjv");
@@ -111,6 +107,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
   const [book, setBook] = useState("");
   const [chapter, setChapter] = useState("1");
   const [verse, setVerse] = useState("");
+  const [typedReference, setTypedReference] = useState("");
   const [passage, setPassage] = useState<Passage | null>(null);
   const [retry, setRetry] = useState(0);
   const active = previewEditions.find(item => item.id === editionId);
@@ -147,19 +144,49 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
     setPassage(null);
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!catalog || !active || !chapters.length) return;
+  async function showPassage(selection: PassageReference, input: string) {
+    if (!catalog || !active) return;
     const id = ++request.current;
     setPassage({ status: "loading" });
     try {
-      const result = await readPassage(catalog, book, chapter, verse.trim(), active.label);
+      const result = await readPassage(catalog, selection, active.label);
       if (id === request.current) setPassage(result);
     } catch {
       if (id === request.current) setPassage({
-        status: "message", reference: bookName(book, catalog) + " " + chapter, message: "This passage could not be loaded.",
+        status: "message", reference: input, message: "This passage could not be loaded.",
       });
     }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!catalog || !chapters.length) return;
+    const typed = typedReference.trim();
+    const input = typed || book + " " + chapter + (verse.trim() ? ":" + verse.trim() : "");
+    const selection = parsePassageReference(input, catalog.bookNames);
+    if (selection) {
+      void showPassage(selection, input);
+      return;
+    }
+    cancelPending();
+    setPassage({
+      status: "message", reference: typed || bookName(book, catalog) + " " + chapter,
+      message: typed
+        ? "Enter a reference like Jn 3:16 or Genesis 1:30–2:3 using a book in this edition."
+        : "Enter a verse or a range such as 35h, 1–2, or 35h–35l.",
+    });
+  }
+
+  function followCrossReference(selection: PassageReference, label: string) {
+    if (!catalog) return;
+    const { book, chapter, verse, endChapter, endVerse } = selection;
+    const end = endVerse ? "–" + (endChapter && endChapter !== chapter ? endChapter + ":" : "") + endVerse : "";
+    setBook(book);
+    setChapter(chapter);
+    setVerse((verse ?? "") + end);
+    setTypedReference("");
+    reading.current?.focus({ preventScroll: true });
+    void showPassage(selection, label);
   }
 
   return (
@@ -169,7 +196,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
         <button type="button" onClick={onClose}>Close</button>
       </header>
       <div className="passage-picker__body">
-        <form onSubmit={(event) => { void submit(event); }}>
+        <form onSubmit={submit}>
           <label>Edition
             <select value={editionId} onChange={(event) => {
               clearReading();
@@ -186,6 +213,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
                 <select value={book} onChange={(event) => {
                   const next = event.currentTarget.value;
                   clearReading();
+                  setTypedReference("");
                   setBook(next);
                   setChapter(String(catalog.books[next]?.chapters[0]?.number ?? 1));
                   setVerse("");
@@ -198,6 +226,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
                 <label>Chapter
                   <select value={chapter} onChange={(event) => {
                     clearReading();
+                    setTypedReference("");
                     setChapter(event.currentTarget.value);
                     setVerse("");
                   }}>
@@ -207,10 +236,17 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
                 <label>Verse or range (optional)
                   <input value={verse} placeholder="e.g. 1–2" autoComplete="off" onChange={(event) => {
                     clearReading();
+                    setTypedReference("");
                     setVerse(event.currentTarget.value);
                   }} />
                 </label>
               </div>
+              <label>Or enter a reference
+                <input value={typedReference} placeholder="e.g. Jn 3:16" autoComplete="off" onChange={(event) => {
+                  clearReading();
+                  setTypedReference(event.currentTarget.value);
+                }} />
+              </label>
               <button type="submit">Read passage</button>
             </>
           ) : catalog === null ? (
@@ -223,7 +259,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
         <p><Link to={requireDestinationUrl(currentSiteMap, "sources-and-attributions") + "#" + editionId} onClick={onClose}>
           Sources and Attributions
         </Link></p>
-        <section className="passage-picker__reading" aria-label="Passage" aria-live="polite">
+        <section ref={reading} tabIndex={-1} className="passage-picker__reading" aria-label="Passage" aria-live="polite">
           {passage?.status === "loading" && <p>Loading passage…</p>}
           {passage && passage.status !== "loading" && <h3>{passage.reference}</h3>}
           {passage?.status === "message" && <p>{passage.message}</p>}
@@ -235,7 +271,12 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
               {!!row.notes?.length && (
                 <details open={!row.text}>
                   <summary>{row.notes.length === 1 ? "Source note" : "Source notes"}</summary>
-                  {row.notes.map((note, index) => <p key={index}>{noteText(note.usfm)}</p>)}
+                  {catalog && row.notes.map((note, index) => (
+                    <p key={index}>{sourceNoteParts(note.usfm, catalog.bookNames).map(({ text, target }, position) => target ? (
+                      <button key={position} type="button" className="passage-picker__cross-reference"
+                        onClick={() => followCrossReference(target, text.trim())}>{text}</button>
+                    ) : text)}</p>
+                  ))}
                 </details>
               )}
             </div>
