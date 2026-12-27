@@ -7,6 +7,7 @@ import index from "../../../staging-assets/scripture/index.json";
 import greek from "../../../staging-assets/strongs-greek.json";
 import hebrew from "../../../staging-assets/strongs-hebrew.json";
 import kjvGreek from "../../../staging-assets/kjv-greek-strongs.json";
+import kjvHebrew from "../../../staging-assets/kjv-hebrew-strongs.json";
 
 declare const __SHK_STAGING__: boolean;
 
@@ -90,26 +91,32 @@ export async function getStrongsEntry(language: StrongsLanguage, value: string) 
   return (await dictionary)[prefix + match[2].padStart(4, "0")] ?? null;
 }
 
-let annotatedKjv: Promise<ReturnType<typeof createScriptureLookup>> | undefined;
+const kjvWordLinks = { greek: kjvGreek, hebrew: kjvHebrew };
+const annotatedKjv = new Map<StrongsLanguage, Promise<ReturnType<typeof createScriptureLookup>>>();
 
-function loadGreekWordLinks(manifest: unknown, manifestSha256: string, reference: string) {
-  annotatedKjv ??= readPinnedJson(kjvGreek.path, kjvGreek.sha256).then(payload => {
-    const layer = payload as {
-      edition: string;
-      revision: string;
-      readingManifestSha256: string;
-      chapters: ChapterAnnotationAssets;
-    };
-    if (layer.edition !== kjvGreek.edition || layer.revision !== kjvGreek.revision
-      || layer.readingManifestSha256 !== manifestSha256) {
-      throw new Error("Greek word links do not match the KJV text");
-    }
-    return createScriptureLookup(manifest, read, layer.chapters);
-  }).catch((error: unknown) => {
-    annotatedKjv = undefined;
-    throw error;
-  });
-  return annotatedKjv.then(lookup => lookup.getStrongs(reference));
+function loadWordLinks(language: StrongsLanguage, manifest: unknown, manifestSha256: string, reference: string) {
+  const pin = kjvWordLinks[language];
+  let pending = annotatedKjv.get(language);
+  if (!pending) {
+    pending = readPinnedJson(pin.path, pin.sha256).then(payload => {
+      const layer = payload as {
+        edition: string;
+        revision: string;
+        readingManifestSha256: string;
+        chapters: ChapterAnnotationAssets;
+      };
+      if (layer.edition !== pin.edition || layer.revision !== pin.revision
+        || layer.readingManifestSha256 !== manifestSha256) {
+        throw new Error("Strong’s word links do not match the KJV text");
+      }
+      return createScriptureLookup(manifest, read, layer.chapters);
+    }).catch((error: unknown) => {
+      annotatedKjv.delete(language);
+      throw error;
+    });
+    annotatedKjv.set(language, pending);
+  }
+  return pending.then(lookup => lookup.getStrongs(reference));
 }
 
 async function loadEdition(id: string) {
@@ -126,8 +133,8 @@ async function loadEdition(id: string) {
   const { books, bookOrder } = payload as PreviewManifest;
   return {
     lookup, bookNames: bookNamesFromManifest(payload), books, bookOrder,
-    getGreekWordLinks: id === kjvGreek.edition && edition.revision === kjvGreek.revision
-      ? (reference: string) => loadGreekWordLinks(payload, edition.manifestSha256, reference)
+    getWordLinks: id === "kjv" && Object.values(kjvWordLinks).every(pin => pin.revision === edition.revision)
+      ? (language: StrongsLanguage, reference: string) => loadWordLinks(language, payload, edition.manifestSha256, reference)
       : undefined,
   };
 }

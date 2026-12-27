@@ -264,7 +264,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
               bookNames={catalog.bookNames}
               language={active?.language}
               direction={active?.direction === "rtl" ? "rtl" : "ltr"}
-              loadGreekWordLinks={catalog.getGreekWordLinks}
+              loadWordLinks={catalog.getWordLinks}
               followCrossReference={followCrossReference}
             />
           )}

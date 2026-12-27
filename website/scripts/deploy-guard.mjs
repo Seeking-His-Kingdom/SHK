@@ -155,7 +155,8 @@ async function stagingScriptureAssets(files) {
   assert.equal(hebrew.source.url, "https://github.com/openscriptures/HebrewLexicon");
   assert.equal(hebrew.source.licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
   assert.match(hebrew.source.changes, /XML to JSONL.*JSON keyed by Strong/);
-  await addKjvGreekWordLinks(article, index.editions[0], greek.entries, checksums);
+  await addKjvWordLinks(article, index.editions[0], greek.entries, checksums, { language: "greek", chapters: 260, spans: 122112 });
+  await addKjvWordLinks(article, index.editions[0], hebrew.entries, checksums, { language: "hebrew", chapters: 929, spans: 226772, ids: 8574 });
   return checksums;
 }
 
@@ -178,17 +179,18 @@ async function addStrongsDictionary(article, checksums, { language, prefix, coun
   return dictionary;
 }
 
-async function addKjvGreekWordLinks(article, edition, dictionary, checksums) {
-  const pin = await json(join(website, "staging-assets", "kjv-greek-strongs.json"));
-  const folder = "scripture/strongs/kjv-greek/v1/";
+async function addKjvWordLinks(article, edition, dictionary, checksums, { language, chapters, spans, ids }) {
+  const pin = await json(join(website, "staging-assets", "kjv-" + language + "-strongs.json"));
+  const folder = "scripture/strongs/kjv-" + language + "/v1/";
   assert.equal(pin.path, folder + "index.json");
   assert.equal(pin.edition, edition.id);
   assert.equal(pin.revision, edition.revision);
-  assert.equal(pin.chapterCount, 260);
-  assert.equal(pin.spanCount, 122112);
+  assert.equal(pin.chapterCount, chapters);
+  assert.equal(pin.spanCount, spans);
+  assert.equal(pin.idCount, ids);
   assert.match(pin.sha256, /^[0-9a-f]{64}$/u);
   const index = article(pin.path);
-  assert.equal(index?.sha256, pin.sha256, "Missing or changed KJV Greek word links index");
+  assert.equal(index?.sha256, pin.sha256, "Missing or changed KJV " + language + " word links index");
   const layer = JSON.parse(index.bytes.toString("utf8"));
   assert.equal(layer.format, 1);
   assert.equal(layer.edition, pin.edition);
@@ -196,30 +198,37 @@ async function addKjvGreekWordLinks(article, edition, dictionary, checksums) {
   assert.equal(layer.readingManifestSha256, edition.manifestSha256);
 
   const manifest = JSON.parse(article("scripture/kjv/" + pin.revision + "/manifest.json").bytes.toString("utf8"));
-  const { annotationRevision, annotationManifestSha256, ...source } = layer.source;
+  const { annotationRevision, annotationManifestSha256, annotationEditionNotice, changes, ...source } = layer.source;
   assert.match(annotationRevision, /^v1-[0-9a-f]{24}$/u);
   assert.match(annotationManifestSha256, /^[0-9a-f]{64}$/u);
   assert.deepEqual(source, { ...manifest.metadata.source, rights: manifest.metadata.rights });
   assert.equal(manifest.bookOrder.indexOf("MAT"), 39);
-  const expected = manifest.bookOrder.slice(39).flatMap(book => manifest.books[book].chapters.map(chapter => ({ book, chapter })));
+  if (language === "hebrew") {
+    assert.equal(annotationEditionNotice, "https://ebible.org/eng-kjv2006/copyright.htm");
+    assert.match(changes, /rebound them to the current chapter checksums/);
+  }
+  const books = language === "hebrew" ? manifest.bookOrder.slice(0, 39) : manifest.bookOrder.slice(39);
+  const expected = books.flatMap(book => manifest.books[book].chapters.map(chapter => ({ book, chapter })));
   assert.equal(expected.length, pin.chapterCount);
   assert.deepEqual(Object.keys(layer.chapters), expected.map(({ book, chapter }) => book + "." + chapter.number));
 
   const lookup = createScriptureLookup(manifest, async path => article(path).bytes, layer.chapters);
   checksums.set(pin.path, pin.sha256);
   let wordSpans = 0;
+  const linkedIds = new Set();
   for (const { book, chapter } of expected) {
     const ref = book + "." + chapter.number;
     const asset = layer.chapters[ref];
     assert.equal(asset.path, folder + book + "/" + String(chapter.number).padStart(3, "0") + ".json");
-    assert(!checksums.has(asset.path), "Duplicate KJV Greek chapter link asset");
+    assert(!checksums.has(asset.path), "Duplicate KJV " + language + " chapter link asset");
     const result = await lookup.getStrongs(ref);
-    assert(result.ok, "Invalid KJV Greek word links at " + ref);
+    assert(result.ok, "Invalid KJV " + language + " word links at " + ref);
     assert.deepEqual(result.value.structure, {});
     for (const spans of Object.values(result.value.verses)) {
       let previous = 0;
       for (const span of spans) {
-        assert(span.start >= previous && span.ids.every(id => Object.hasOwn(dictionary, id)), "Invalid Greek word span at " + ref);
+        assert(span.start >= previous && span.ids.every(id => Object.hasOwn(dictionary, id)), "Invalid " + language + " word span at " + ref);
+        for (const id of span.ids) linkedIds.add(id);
         previous = span.end;
         wordSpans++;
       }
@@ -227,6 +236,7 @@ async function addKjvGreekWordLinks(article, edition, dictionary, checksums) {
     checksums.set(asset.path, asset.sha256);
   }
   assert.equal(wordSpans, pin.spanCount);
+  if (ids !== undefined) assert.equal(linkedIds.size, ids);
 }
 
 async function artifactIdentity(commit) {

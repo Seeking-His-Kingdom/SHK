@@ -3,15 +3,14 @@ import { bibleBookSections } from "./book-catalog";
 import { StrongsDefinition } from "./StrongsPreview";
 import type { LocatedVerse, ScriptureResult, ScriptureVerse, StrongsChapter, StrongsSpan } from "./lookup";
 import { getStrongsEntry } from "./preview";
-import type { StrongsEntry } from "./preview";
+import type { StrongsEntry, StrongsLanguage } from "./preview";
 import type { PassageReference } from "./preview-references";
 import { sourceNoteParts } from "./source-notes";
 
 export type PassageVerse = Pick<LocatedVerse, "book" | "chapter" | "verse">;
 
-const newTestamentBooks = new Set<string>(bibleBookSections
-  .filter(section => section.testament === "new")
-  .flatMap(section => section.books.map(book => book.id)));
+const wordLinkLanguages = new Map<string, StrongsLanguage>(bibleBookSections.flatMap(({ testament, books }) =>
+  books.map(({ id }) => [id, testament === "new" ? "greek" : "hebrew"] as const)));
 
 function verseText({ text, styles = [] }: ScriptureVerse, from = 0, to = text.length) {
   if (from === to) return null;
@@ -31,27 +30,28 @@ function verseText({ text, styles = [] }: ScriptureVerse, from = 0, to = text.le
 type SelectedWord = { verseKey: string; span: StrongsSpan; text: string };
 type WordDefinitions = { word: SelectedWord; entries: (StrongsEntry | null)[] | null };
 
-function LinkedWordDefinitions({ word }: { word: SelectedWord }) {
+function LinkedWordDefinitions({ word, language }: { word: SelectedWord; language: StrongsLanguage }) {
+  const name = language === "hebrew" ? "Hebrew" : "Greek";
   const [result, setResult] = useState<WordDefinitions | null>(null);
 
   useEffect(() => {
     let current = true;
-    void Promise.all(word.span.ids.map(id => getStrongsEntry("greek", id))).then(
+    void Promise.all(word.span.ids.map(id => getStrongsEntry(language, id))).then(
       entries => { if (current) setResult({ word, entries }); },
       () => { if (current) setResult({ word, entries: null }); },
     );
     return () => { current = false; };
-  }, [word]);
+  }, [word, language]);
 
   const entries = result?.word === word ? result.entries : undefined;
   return (
     <div className="passage-picker__word-definitions">
       <p><strong>{word.text}</strong></p>
-      {entries === undefined && <p>Loading Greek definition…</p>}
+      {entries === undefined && <p>Loading {name} definition…</p>}
       {entries === null && <p>The definition could not be loaded.</p>}
       {entries?.map((entry, index) => entry
         ? <StrongsDefinition key={entry.id} entry={entry} heading="h4" />
-        : <p key={word.span.ids[index]}>{word.span.ids[index]} is unavailable in the Greek dictionary.</p>)}
+        : <p key={word.span.ids[index]}>{word.span.ids[index]} is unavailable in the {name} dictionary.</p>)}
     </div>
   );
 }
@@ -61,52 +61,53 @@ type PassageVersesProps = {
   bookNames: ReadonlyMap<string, string>;
   language?: string;
   direction: "ltr" | "rtl";
-  loadGreekWordLinks?: (reference: string) => Promise<ScriptureResult<StrongsChapter>>;
+  loadWordLinks?: (language: StrongsLanguage, reference: string) => Promise<ScriptureResult<StrongsChapter>>;
   followCrossReference: (selection: PassageReference, label: string) => void;
 };
 
 type LinkedChapters = { status: "ready"; chapters: ReadonlyMap<string, StrongsChapter> } | { status: "error" };
 
-export function PassageVerses({ verses, bookNames, language, direction, loadGreekWordLinks, followCrossReference }: PassageVersesProps) {
+export function PassageVerses({ verses, bookNames, language, direction, loadWordLinks, followCrossReference }: PassageVersesProps) {
   const [showLinks, setShowLinks] = useState(false);
   const [links, setLinks] = useState<LinkedChapters | null>(null);
   const [selectedWord, setSelectedWord] = useState<SelectedWord | null>(null);
-  const supportsGreek = loadGreekWordLinks && newTestamentBooks.has(verses[0]?.book ?? "");
+  const wordLinkLanguage = loadWordLinks ? wordLinkLanguages.get(verses[0]?.book ?? "") : undefined;
+  const wordLinkLabel = wordLinkLanguage === "hebrew" ? "Hebrew" : "Greek";
 
   useEffect(() => {
-    if (!showLinks || !supportsGreek || !loadGreekWordLinks) return;
+    if (!showLinks || !wordLinkLanguage || !loadWordLinks) return;
     let current = true;
     const addresses = new Set(verses.map(({ book, chapter }) => book + "." + chapter));
     void Promise.all([...addresses].map(async address => {
-      const result = await loadGreekWordLinks(address);
-      if (!result.ok) throw new Error("Greek word links are unavailable");
+      const result = await loadWordLinks(wordLinkLanguage, address);
+      if (!result.ok) throw new Error("Strong’s word links are unavailable");
       return [address, result.value] as const;
     })).then(
       chapters => { if (current) setLinks({ status: "ready", chapters: new Map(chapters) }); },
       () => { if (current) setLinks({ status: "error" }); },
     );
     return () => { current = false; };
-  }, [loadGreekWordLinks, showLinks, supportsGreek, verses]);
+  }, [loadWordLinks, showLinks, wordLinkLanguage, verses]);
 
   return (
     <>
-      {supportsGreek && (
+      {wordLinkLanguage && (
         <label className="passage-picker__word-toggle">
           <input type="checkbox" checked={showLinks} onChange={event => {
             setShowLinks(event.currentTarget.checked);
             setSelectedWord(null);
             setLinks(null);
           }} />
-          Show Greek word links
+          Show {wordLinkLabel} word links
         </label>
       )}
-      {showLinks && !links && <p>Loading Greek word links…</p>}
-      {showLinks && links?.status === "error" && <p>Greek word links could not be loaded. Turn them on again to retry.</p>}
+      {showLinks && !links && <p>Loading {wordLinkLabel} word links…</p>}
+      {showLinks && links?.status === "error" && <p>{wordLinkLabel} word links could not be loaded. Turn them on again to retry.</p>}
       {verses.map(({ book, chapter, verse: row }) => {
         const address = book + "." + chapter;
         const key = address + "." + row.label;
-        const spans = supportsGreek && showLinks && links?.status === "ready" ? links.chapters.get(address)?.verses[row.label] ?? [] : [];
-        const selected = supportsGreek && showLinks && selectedWord?.verseKey === key ? selectedWord : null;
+        const spans = wordLinkLanguage && showLinks && links?.status === "ready" ? links.chapters.get(address)?.verses[row.label] ?? [] : [];
+        const selected = wordLinkLanguage && showLinks && selectedWord?.verseKey === key ? selectedWord : null;
         return (
           <div key={key} className="passage-picker__verse">
             {row.text ? (
@@ -125,7 +126,7 @@ export function PassageVerses({ verses, bookNames, language, direction, loadGree
                 {verseText(row, spans.at(-1)?.end ?? 0)}
               </p>
             ) : <p>Verses {row.label} contain a source note only.</p>}
-            {selected && <LinkedWordDefinitions word={selected} />}
+            {selected && wordLinkLanguage && <LinkedWordDefinitions word={selected} language={wordLinkLanguage} />}
             {!!row.notes?.length && (
               <details open={!row.text}>
                 <summary>{row.notes.length === 1 ? "Source note" : "Source notes"}</summary>

@@ -12,6 +12,7 @@ import index from "./staging-assets/scripture/index.json" with { type: "json" };
 import greek from "./staging-assets/strongs-greek.json" with { type: "json" };
 import hebrew from "./staging-assets/strongs-hebrew.json" with { type: "json" };
 import kjvGreek from "./staging-assets/kjv-greek-strongs.json" with { type: "json" };
+import kjvHebrew from "./staging-assets/kjv-hebrew-strongs.json" with { type: "json" };
 
 const prefix = "/__shk-scripture-preview/";
 const stagingAssets = fileURLToPath(new URL("./staging-assets/", import.meta.url));
@@ -50,15 +51,17 @@ async function loadLocalAssets() {
       for (const { path } of chapters) paths.add(path);
     }
   }
-  const layerFile = await realpath(resolve(root, kjvGreek.path));
-  if (!inside(root, layerFile)) throw new Error("Unexpected Greek word links location");
-  const layerBytes = await readFile(layerFile);
-  if (createHash("sha256").update(layerBytes).digest("hex") !== kjvGreek.sha256) {
-    throw new Error("Local Greek word links differ from the reviewed export");
+  for (const pin of [kjvGreek, kjvHebrew]) {
+    const layerFile = await realpath(resolve(root, pin.path));
+    if (!inside(root, layerFile)) throw new Error("Unexpected KJV word links location");
+    const layerBytes = await readFile(layerFile);
+    if (createHash("sha256").update(layerBytes).digest("hex") !== pin.sha256) {
+      throw new Error("Local KJV word links differ from the reviewed export");
+    }
+    const layer = JSON.parse(layerBytes.toString("utf8")) as { chapters: Record<string, { path: string }> };
+    paths.add(pin.path);
+    for (const chapter of Object.values(layer.chapters)) paths.add(chapter.path);
   }
-  const layer = JSON.parse(layerBytes.toString("utf8")) as { chapters: Record<string, { path: string }> };
-  paths.add(kjvGreek.path);
-  for (const chapter of Object.values(layer.chapters)) paths.add(chapter.path);
   return { root, paths };
 }
 
