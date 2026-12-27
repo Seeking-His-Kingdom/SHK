@@ -1,0 +1,212 @@
+.joy {
+  max-width: min(100%, clamp(20rem, 80svh, 45rem));
+  margin: auto;
+  container-type: inline-size;
+}
+.joy-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-end;
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+  background: #37336b;
+  border-radius: 1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+}
+.joy-cover { border-radius: 0; }
+.joy-stage .joy-landscape, .game-page .joy-stage .joy-landscape {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: -1;
+}
+.joy-stage .joy-pad {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  width: 31%;
+  height: 72%;
+  margin-bottom: 4%;
+  touch-action: manipulation;
+  border-radius: 40% 40% 20% 20%;
+  -webkit-tap-highlight-color: transparent;
+}
+.joy-stage .joy-pad:focus-visible {
+  outline: 3px dashed white;
+  outline-offset: -3px;
+}
+.joy-stage .joy-pad[aria-disabled=true] { cursor: default; }
+.joy-pad::before, .joy-pad::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.joy-pad::before {
+  inset: -35% -6% 8%;
+  clip-path: polygon(37% 0, 63% 0, 100% 100%, 0 100%);
+  background: linear-gradient(#fff5b914, #ffeca337);
+}
+.joy-pad::after {
+  inset: 76% 2% 5%;
+  border-radius: 50%;
+  background: #ffce7c;
+  box-shadow: inset 0 0 0 .6cqw #9b493b, 0 1.3cqw #893645, 0 2cqw #71283d66;
+}
+.joy-pad[data-lit=true]::before {
+  background: linear-gradient(#fff0ab21, #fff6bdde 80%);
+}
+.joy-pad[data-lit=true]::after {
+  box-shadow: inset 0 0 0 .8cqw #ffcb43, 0 1.3cqw #bf5f28, 0 0 4cqw #fff49b;
+  background: #fffab8;
+}
+.joy-stage .joy-instrument, .game-page .joy-stage .joy-instrument {
+  display: block;
+  inline-size: 95%;
+  block-size: auto;
+  filter: drop-shadow(0 1cqw .3cqw #52244470);
+  pointer-events: none;
+}
+.joy-pad[data-lit=true] .joy-instrument, .game-page .joy-pad[data-lit=true] .joy-instrument {
+  filter: drop-shadow(0 0 .75cqw #fffacc) drop-shadow(0 0 1.7cqw #ffdb66);
+}
+.game-page .joy-pad .kids-hand {
+  position: absolute;
+  bottom: -7%;
+  right: 5%;
+  inline-size: 38%;
+  block-size: auto;
+  filter: drop-shadow(0 .6cqw .5cqw #59295288);
+}
+.joy-retry, .joy-note {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset: 0 0 auto auto;
+  color: #40274b;
+  background: #fff5d3;
+  border-radius: 50%;
+  width: 9cqw;
+  aspect-ratio: 1;
+  font: bold 7cqw/1 system-ui, sans-serif;
+  box-shadow: 0 .5cqw #25324c;
+}
+.joy-note { color: #143f51; background: #98ffd9; }
+.joy-strip {
+  display: flex;
+  justify-content: center;
+  gap: min(9cqw, 3rem);
+  list-style: none;
+  padding: .35rem 0 0;
+  margin: 0;
+}
+.joy-strip li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #fff4d9;
+  border-radius: 50%;
+  border: 3px solid #97b7d2;
+  width: clamp(2.75rem, 17cqw, 5rem);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+}
+.joy-strip li + li::before {
+  content: "";
+  position: absolute;
+  right: calc(100% + min(4.5cqw, 1.5rem));
+  width: min(2.5cqw, .85rem);
+  height: min(2.5cqw, .85rem);
+  transform: rotate(45deg);
+  border: solid #b4cce1;
+  border-width: 3px 3px 0 0;
+}
+.joy-strip li[data-done=true] { border-color: #82f4c6; background: #c4f8e6; }
+.joy-strip li span {
+  position: absolute;
+  right: -10%;
+  bottom: -8%;
+  display: grid;
+  place-items: center;
+  background: #91f8c2;
+  border-radius: 50%;
+  width: 44%;
+  aspect-ratio: 1;
+  color: #0d3b3f;
+  font: bold clamp(.9rem, 4.5cqw, 1.3rem)/1 system-ui, sans-serif;
+  box-shadow: 0 0 0 2px #173448;
+}
+.joy-strip li[aria-current] {
+  border-color: #ffca4e;
+  box-shadow: 0 0 0 2px #152b45, 0 0 0 5px #ffcd60;
+}
+.game-page .joy-strip .joy-instrument { inline-size: 85%; block-size: auto; }
+.joy-prompt {
+  padding: .62rem .1rem .4rem;
+  font: bold clamp(1.1rem, 5cqw, 1.55rem)/1.25 Georgia, serif;
+  color: #ffe2a1;
+}
+.joy-spoken { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.joy-tools {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+  margin-top: .65rem;
+}
+.joy .joy-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  border-radius: .85rem;
+  border: 1px solid #91afc3;
+  background: #153b55;
+  color: #fff6df;
+  font-weight: 600;
+  font-size: clamp(.82rem, 4.25cqw, 1rem);
+  padding: .25rem clamp(.35rem, 2cqw, .85rem);
+  min-width: min(42%, 9.2rem);
+  touch-action: manipulation;
+}
+.game-page .joy-tools button svg { inline-size: 1.45em; block-size: 1.45em; color: #ffcf78; }
+.joy .joy-tools button[aria-disabled=true] { cursor: default; opacity: .65; }
+.joy .joy-tools button:hover:not([aria-disabled=true]) { border-color: #ffe193; }
+@media (max-width: 22rem) {
+  .joy .joy-tools button { min-width: 36%; }
+}
+/* Keep the bottom controls clear of the fixed navigation on short phones. */
+@media (max-height: 40rem) {
+  .joy[data-finished=false] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .joy :is(.kids-bar, .joy-stage, .joy-tools) { grid-column: 1 / -1; }
+  .joy .kids-bar { padding-bottom: .15rem; }
+  .joy-strip { padding: .3rem .45rem .6rem; }
+  .joy-strip li { width: min(15cqw, 3.3rem); }
+  .joy-prompt { padding: 0 .2rem; font-size: 1rem; }
+  .joy-tools { margin-top: .3rem; }
+}
+.joy[data-finished=true] .joy-stage { max-width: min(100%, 54svh, 26rem); margin-inline: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .joy-pad[data-lit=true] .joy-instrument { animation: joy-lift .45s ease-out both; }
+  .joy-pad:not([aria-disabled=true]):active .joy-instrument { scale: .9; }
+  .joy-note { animation: joy-sing .85s ease-out both; }
+}
+@keyframes joy-lift {
+  0% { transform: translateY(0); }
+  45% { transform: translateY(-11%) scale(1.08); }
+  100% { transform: translateY(-6%) scale(1.05); }
+}
+@keyframes joy-sing {
+  from { opacity: .5; transform: translateY(100%) scale(.4); }
+  40%, 75% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-32%); }
+}

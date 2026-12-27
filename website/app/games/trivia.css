@@ -1,0 +1,99 @@
+.trivia {
+  display: grid;
+  justify-items: center;
+  gap: .85rem;
+  padding: clamp(1rem,3vw,2rem);
+  color: #fff4dc;
+  border-radius: 1rem;
+  box-shadow: inset 0 0 0 5px #101e30, inset 0 0 0 6px #b59558;
+}
+.trivia > * { width: min(100%, 34rem); margin: 0; box-sizing: border-box; min-width: 0; }
+.trivia h2 { font: bold 1.55rem/1.2 Georgia,serif; color: inherit; }
+.trivia-flag { color: #ffcf78; font-weight: bold; letter-spacing: .035em; }
+.trivia-meta { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.trivia button, .trivia select, .trivia input[type=search] {
+  background: #16334a;
+  border: 1px solid #8fa9b8;
+  border-radius: .65rem;
+  color: inherit;
+  font: inherit;
+  padding: .55rem;
+  min-width: 0;
+  min-height: 44px;
+}
+.trivia button, .trivia select { cursor: pointer; text-wrap: balance; }
+.trivia button:hover { background: #28566d; }
+.trivia :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.trivia button[aria-pressed=true] { background: #fff3d7; color: #112d43; }
+.trivia .trivia-main { background: #ffcf78; color: #10293b; font-weight: bold; }
+.trivia .trivia-main:hover { background: #ffe1a7; }
+.trivia button:disabled { cursor: default; opacity: .55; }
+.trivia select { display: block; width: 100%; margin-top: .35rem; }
+.trivia input::placeholder { color: #cbdae4; }
+.trivia progress { accent-color: #ffcf78; height: .65rem; }
+.trivia-row, .trivia-options, .trivia-list { display: grid; gap: .55rem; }
+.trivia-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.trivia-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.trivia-list { max-height: var(--game-choice-list-height); overflow-y: auto; padding: .35rem; }
+.trivia-list button { text-align: left; }
+.trivia-prompt {
+  display: grid;
+  align-content: center;
+  hyphens: none;
+  text-wrap: balance;
+  min-height: 5rem;
+  background: #fff3d7;
+  color: #132d44;
+  border-radius: .75rem;
+  padding: .8rem;
+  font: bold clamp(1.12rem, 4vw, 1.35rem)/1.35 Georgia,serif;
+}
+.trivia h2[data-result=right] { color: #91efbe; }
+.trivia h2[data-result=wrong] { color: #ffaba6; }
+.trivia-reveal { display: grid; gap: .65rem; }
+.trivia-answer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .7rem;
+  padding: .7rem .85rem;
+  border-radius: .75rem;
+  text-align: left;
+}
+.trivia-answer--wrong { background: #ffe3df; color: #832626; }
+.trivia-answer--right { background: #d8f6e7; color: #0c5739; }
+.trivia-answer > span {
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border: 2px solid;
+  border-radius: 50%;
+  font: bold 1.1rem/1 system-ui, sans-serif;
+}
+.trivia-answer small { display: block; font-size: .82rem; font-weight: 600; }
+.trivia-answer strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .2rem .6rem;
+  line-height: 1.35;
+  margin-top: .15rem;
+}
+.trivia-answer strong + strong { border-top: 1px solid #0002; margin-top: .4rem; padding-top: .4rem; }
+.trivia-answer strong span { font-size: .78rem; font-weight: 500; }
+.trivia-reveal p { margin: 0; text-wrap: pretty; }
+.trivia-reveal p:first-of-type { margin-top: .25rem; }
+.trivia-result { font-size: 2.6rem; color: #ffcf78; }
+.trivia-sources { background: #102439; padding: .55rem .75rem .85rem; border-radius: .65rem; }
+.trivia-sources label { display: flex; justify-content: center; align-items: center; gap: .65rem; min-height: 44px; text-align: left; cursor: pointer; }
+.trivia-sources input { flex: none; margin: 0; width: 1.2rem; height: 1.2rem; accent-color: #ffcf78; }
+.trivia-sources small { display: block; margin-top: .25rem; }
+.trivia-reveal .trivia-source { padding-top: .65rem; border-top: 1px solid #70869b; color: #ffcf78; font-weight: bold; }
+.trivia > p, .trivia-sources small, .trivia-sources label { text-wrap: balance; }
+@media (max-width: 31rem) {
+  .trivia { gap: .65rem; }
+  .trivia-prompt { padding-inline: .55rem; }
+  .trivia-meta { gap: .25rem .75rem; font-size: .9rem; }
+}

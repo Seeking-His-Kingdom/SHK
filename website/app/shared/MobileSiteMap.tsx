@@ -1,14 +1,13 @@
 import { useRef, useState, type RefObject } from "react";
-import { useLocation } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
 import { SiteMapNodes } from "./SiteMapNodes";
-import { getSiteNavigation } from "./site-map/current";
-import { findSiteMapTrail, toggleSiteMapPath } from "./site-map/trail";
+import { getSiteNavigation, usePreviewLocation } from "./site-map/current";
+import { siteMapPath, findSiteMapTrail, toggleSiteMapPath } from "./site-map/trail";
 
 const nodes = getSiteNavigation();
 
 export function MobileSiteMap({ ref }: { ref: RefObject<HTMLDetailsElement | null> }) {
-  const { pathname } = useLocation();
+  const pathname = siteMapPath(usePreviewLocation());
   const panel = useRef<HTMLElement>(null);
   const trail = findSiteMapTrail(nodes, pathname);
   const [selection, setSelection] = useState<string[] | null>(null);

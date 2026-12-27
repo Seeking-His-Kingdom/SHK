@@ -1,0 +1,163 @@
+.promise-game {
+  position: relative;
+  width: min(100%, clamp(20rem, 65svh, 38rem));
+  margin-inline: auto;
+  container: promise / inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.promise-game .kids-actions button { touch-action: manipulation; }
+.promise-game .kids-bar h2 { font: bold clamp(1.06rem, 5cqw, 1.65rem)/1 Georgia, serif; }
+.promise-sky, .promise-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #82d8f4;
+  aspect-ratio: 600/432;
+}
+.promise-cover { aspect-ratio: 5/3; }
+.promise-sky { border-radius: 1rem; touch-action: manipulation; }
+.game-page .promise-sky .promise-landscape, .promise-cover .promise-landscape {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.game-page .promise-sky .ark-animal, .promise-cover .ark-animal { inline-size: 100px; block-size: 100px; }
+.promise-clouds[data-clear=true] .promise-west { transform: translateX(-160px); }
+.promise-clouds[data-clear=true] .promise-east { transform: translateX(165px); }
+.promise-sky[data-over=true] { box-shadow: 0 0 0 3px #ffe598, 0 0 1rem #ffce5d9c; }
+.promise-arc > path { opacity: .09; }
+.promise-arc > g { opacity: .18; }
+.promise-arc[data-active=true] > path { opacity: .47; }
+.promise-arc[data-active=true] > g { opacity: 1; }
+.promise-arc[data-filled=true] > path { opacity: 1; }
+.promise-arc[data-filled=true] > g { opacity: .64; }
+.promise-tools { container: tools / inline-size; }
+.promise-game .kids-caption {
+  margin: .25rem 0 .7rem;
+  color: #fff6df;
+  padding-top: 0;
+  line-height: 1.25;
+}
+.promise-voice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.promise-paints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(.55rem, 3cqw, 1.2rem);
+  max-width: 26rem;
+  margin: 0 auto;
+  padding-bottom: .75rem;
+}
+.promise-game .promise-paint, .promise-ghost {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 20cqw, 5.25rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #fffbeb;
+  box-shadow: inset 0 .2rem .15rem #ffffff70, inset 0 -.25rem .15rem #14154040, 0 .2rem .25rem #04152977;
+  touch-action: none;
+  cursor: grab;
+}
+.game-page .promise-game .promise-stamp { inline-size: 62%; block-size: 62%; pointer-events: none; }
+.promise-game .promise-paint:disabled { cursor: default; }
+.promise-paint:disabled .promise-stamp { opacity: .38; }
+.promise-paint:disabled::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: #0d1d365e;
+}
+.promise-check, .promise-again {
+  position: absolute;
+  right: -7%;
+  bottom: -6%;
+  display: grid;
+  place-items: center;
+  width: 43%;
+  aspect-ratio: 1;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #b4ffdb;
+  color: #102e41;
+  pointer-events: none;
+  font: 800 clamp(.86rem, 4.5cqw, 1.35rem)/1 system-ui, sans-serif;
+}
+.promise-again { background: #fff4c0; }
+.promise-paint[data-hint=true] { outline: 3px solid #ffd151; outline-offset: 3px; }
+.game-page .promise-game .kids-hand {
+  position: absolute;
+  right: -12%;
+  bottom: -18%;
+  inline-size: 61%;
+  block-size: auto;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #081a3577);
+}
+.promise-game .promise-ghost {
+  position: absolute;
+  z-index: 4;
+  width: clamp(40px, 15cqw, 4rem);
+  transform: translate(-50%, -105%);
+  pointer-events: none;
+  filter: drop-shadow(0 .35rem .25rem #071b3066);
+}
+.promise-ghost::after {
+  content: "";
+  position: absolute;
+  bottom: -.7rem;
+  width: .52rem;
+  height: .52rem;
+  background: #fff;
+  border: 2px solid #173656;
+  border-radius: 50%;
+}
+@container tools (width < 19rem) {
+  .promise-game .kids-caption { font-size: .88rem; margin: 0 0 .45rem; }
+}
+@media (max-height: 49rem) {
+  .promise-game.kids-session { scroll-margin-bottom: 1rem; }
+  .promise-game .kids-caption { min-height: 2.2rem; }
+  .promise-game .promise-paint { max-width: 9.5svh; }
+  .promise-paints { max-width: min(100%, 50svh); }
+}
+@media (hover:hover) and (pointer:fine) {
+  .promise-game .promise-paint:enabled:hover { scale: 1.05; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .promise-sky .promise-west, .promise-sky .promise-east { transition: transform 1.1s ease-in-out; }
+  .promise-sky .promise-glints { animation: promise-shine .85s ease-in-out 3; }
+  .promise-arc > path, .promise-arc > g { transition: opacity .45s ease; }
+  .promise-arc[data-active=true] > path { animation: promise-glow 1.35s .45s ease-in-out 3; }
+  .promise-again { animation: promise-retry .38s ease-out; }
+}
+@keyframes promise-shine { 50% { opacity: .25; } }
+@keyframes promise-glow { 50% { opacity: .72; } }
+@keyframes promise-retry { from { transform: rotate(-90deg) scale(.5); } }
+@media (max-height: 34rem) and (min-width: 34rem) {
+  .promise-game, .promise-game[data-stage=complete] {
+    width: 100%;
+    max-width: 51rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    column-gap: .65rem;
+  }
+  .promise-game .kids-bar { grid-column: 1; grid-row: 1; align-self: end; }
+  .promise-game .promise-tools { grid-column: 2; grid-row: 1 / 3; }
+  .promise-game .promise-sky {
+    align-self: start;
+    margin-inline: auto;
+    width: min(100%, clamp(13rem, calc(138svh - 17rem), 26rem));
+  }
+  .promise-game .promise-paints { max-width: 17rem; gap: .7rem; }
+  .promise-game .promise-paint { width: clamp(44px, 15svh, 3.5rem); max-width: none; }
+  .promise-game .kids-finish h2 { font-size: 1.3rem; }
+  .promise-game .kids-actions { flex-direction: column; }
+  .promise-game .kids-bar button span { display: none; }
+}

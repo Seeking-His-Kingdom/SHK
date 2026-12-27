@@ -1,11 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { useLocation } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
 import { SiteMapNodes } from "./SiteMapNodes";
-import { getSiteNavigation } from "./site-map/current";
+import { getSiteNavigation, usePreviewLocation } from "./site-map/current";
 import type { NavigationNode } from "./site-map/projection";
 import { mobileLayout } from "./useHeaderVisibility";
-import { findSiteMapTrail } from "./site-map/trail";
+import { siteMapPath, findSiteMapTrail } from "./site-map/trail";
 
 const hoverCloseDelayMs = 500;
 const branchMemoryMs = 15_000;
@@ -20,7 +19,7 @@ const navigation = getSiteNavigation();
 const noOverrides: ReadonlyMap<string, boolean> = new Map();
 
 export function DesktopSiteMap({ nodes = navigation }: { nodes?: readonly NavigationNode[] }) {
-  const { pathname } = useLocation();
+  const pathname = siteMapPath(usePreviewLocation());
   const listId = useId();
   const rail = useRef<HTMLElement>(null);
   const corner = useRef<HTMLDivElement>(null);

@@ -1,0 +1,125 @@
+.mend-session { margin: auto; max-width: min(100%, clamp(19rem, 62svh, 36rem)); }
+.mend-lake, .mend-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  background: #069ab5;
+  aspect-ratio: 1;
+}
+.mend-lake { border-radius: .95rem; }
+.mend-cover { aspect-ratio: 5/3; }
+.mend-lake > svg, .mend-cover > svg,
+.game-page .mend-lake > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  inline-size: 100%;
+  block-size: auto;
+}
+.mend-cover > svg { top: -18%; }
+.mend-cover > span {
+  position: absolute;
+  width: 23%;
+  top: 62%;
+  left: 21%;
+  transform: translate(-50%,-50%);
+}
+.mend-cover > span:nth-of-type(2) { left: 50%; top: 73%; }
+.mend-cover > span:nth-of-type(3) { left: 79%; }
+.mend-shelf {
+  position: absolute;
+  inset: 77% 3% 1%;
+  border: 1cqw solid #633832;
+  border-radius: 4cqw;
+  background:
+    repeating-linear-gradient(0deg,#fff1b412 0 2%,transparent 2% 9%),
+    linear-gradient(#f7c278,#d78442);
+  box-shadow: inset 0 1cqw #ffe4a1, inset 0 -1cqw #ac552b, 0 .6cqw #533435;
+}
+.mend-lake button, .mend-carry {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  width: 25%;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  user-select: none;
+  touch-action: manipulation;
+}
+.mend-lake [data-place="0"] { left: 21%; }
+.mend-lake [data-place="1"] { left: 50%; }
+.mend-lake [data-place="2"] { left: 79%; }
+.mend-hole { top: 50%; }
+.mend-hole[data-place="1"] { top: 58%; }
+.mend-lake .mend-patch {
+  top: 88%;
+  width: 20%;
+  touch-action: none;
+  cursor: grab;
+}
+.mend-lake button:disabled { cursor: default; }
+.mend-lake .mend-patch:disabled { visibility: hidden; }
+.game-page .mend-lake .mend-piece, .mend-cover .mend-piece {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  pointer-events: none;
+}
+.mend-lake button[aria-pressed=true] .mend-piece {
+  transform: scale(1.09);
+  filter: drop-shadow(0 0 .5cqw white) drop-shadow(0 0 1cqw #ffdf53);
+}
+.mend-lake .mend-patch[aria-pressed=true] { top: 85%; }
+.mend-lake .mend-hole[aria-pressed=true] .mend-piece path:last-child { fill: #147896; }
+.game-page .mend-lake .kids-hand {
+  position: absolute;
+  inline-size: 44%;
+  block-size: auto;
+  top: 51%;
+  left: 64%;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #3b2b54a0);
+}
+.mend-retry {
+  position: absolute;
+  top: 2%;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 9cqw;
+  height: 9cqw;
+  border-radius: 50%;
+  color: white;
+  font: bold 7cqw/1 system-ui,sans-serif;
+  background: #954022;
+  box-shadow: 0 0 0 .6cqw #fff7cd;
+}
+.mend-carry {
+  pointer-events: none;
+  filter: drop-shadow(0 1cqw 1cqw #0c233d88);
+  z-index: 3;
+}
+.mend-lake .kids-next { top: 88%; }
+.mend-fish { position: absolute; width: 18%; left: 73%; top: 20%; }
+.game-page .mend-fish .nets-fish { inline-size: 100%; block-size: auto; }
+.mend-voice { position: absolute; overflow: hidden; clip-path: inset(50%); height: 1px; width: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mend-lake .mend-hole:disabled .mend-piece { animation: mend-fit .4s ease-out; }
+  .mend-lake [data-missed=true] .mend-piece { animation: mend-rock .38s; }
+  .mend-fish { animation: mend-swim 1.6s ease-out; }
+  @keyframes mend-fit {
+    from { transform: scale(.75) rotate(-9deg); }
+    55% { transform: scale(1.14); }
+  }
+  @keyframes mend-rock {
+    25% { transform: rotate(-10deg); }
+    70% { transform: rotate(10deg); }
+  }
+  @keyframes mend-swim {
+    from { transform: translate(-440%, 12%); }
+    55% { transform: translate(-150%, -60%) rotate(-8deg); }
+  }
+}

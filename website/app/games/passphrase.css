@@ -1,0 +1,43 @@
+.phrase {
+  display: grid;
+  justify-items: center;
+  gap: .8rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: #fff4dc;
+  border-radius: 1rem;
+  box-shadow: inset 0 0 0 5px #101e30, inset 0 0 0 6px #b59558;
+}
+.phrase > * { width: min(100%, 27rem); box-sizing: border-box; min-width: 0; margin: 0; }
+.phrase h2 { color: inherit; margin: 0; font: bold 1.5rem/1.2 Georgia,serif; }
+.phrase-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
+.phrase button, .phrase select {
+  background: #16334a;
+  border: 1px solid #8fa9b8;
+  border-radius: .65rem;
+  color: inherit;
+  font: inherit;
+  padding: .55rem;
+  min-height: 44px;
+  width: 100%;
+  cursor: pointer;
+}
+.phrase button:hover { background: #28566d; }
+.phrase :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.phrase button[aria-pressed=true], .phrase-card { background: #fff3d7; color: #152e42; }
+.phrase .phrase-main { background: #ffcf78; color: #10293b; font-weight: bold; }
+.phrase .phrase-main:hover { background: #ffe1a7; }
+.phrase button:disabled { cursor: default; opacity: .55; }
+.phrase select { margin-top: .25rem; }
+.phrase fieldset { padding: 0; border: none; }
+.phrase legend { margin: 0 auto .4rem; }
+.phrase fieldset .phrase-pair { margin-top: .55rem; }
+.phrase fieldset label { display: flex; align-items: center; text-align: left; gap: .35rem; padding: 0 .3rem; background: #ffffff0e; min-height: 44px; border-radius: .45rem; cursor: pointer; }
+.phrase input { accent-color: #ffcf78; width: 1.1rem; height: 1.1rem; flex: none; }
+.phrase-score { background: #11273e; border: 1px solid #718597; padding: .6rem; border-radius: .6rem; }
+.phrase-score[data-active=true] { border-color: #ffcf78; color: #ffcf78; }
+.phrase-score b { margin-left: .4rem; font-size: 1.25rem; }
+.phrase-clock time { display: block; font: bold 2.55rem/1.1 system-ui; font-variant-numeric: tabular-nums; }
+.phrase-clock progress { width: 100%; accent-color: #ffcf78; }
+.phrase-clock[data-urgent=true] { color: #ffb09a; }
+.phrase-card { border-radius: .8rem; padding: 1rem; font: bold clamp(1.6rem,6vw,2.3rem)/1.2 Georgia,serif; display: grid; align-content: center; min-height: 8rem; }
+.phrase-card + .phrase-pair button { min-height: 3.5rem; }

@@ -1,0 +1,83 @@
+.game-page {
+  --game-choice-list-height: clamp(18rem, 50svh, 36rem);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.site-frame__main:has(> .game-page) { padding-block-start: var(--space-4); }
+
+.game-page__heading {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  margin-block-end: var(--space-3);
+}
+
+.game-page h1 {
+  font: var(--font-weight-brand) clamp(1.45rem, 7vw, 2.4rem)/1.15 var(--font-family-brand);
+  text-wrap: balance;
+  margin: 0;
+}
+
+.game-page__back, .game-page__guides button, .game-page__related a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  font: inherit;
+}
+
+.game-page__back { border-radius: 50%; font-size: 1.3rem; }
+.game-page__back:hover { background: var(--color-surface-group); }
+.game-page__back svg { transform: rotate(180deg); }
+.game-page svg:not(.city-card) { inline-size: 1.15em; block-size: 1.15em; }
+.game-page__guides {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.game-page__guides button, .game-page__guides dialog, .game-page__related a {
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-standard);
+  border: 1px solid var(--color-control-outline);
+  color: var(--color-text);
+  padding: var(--space-2) var(--space-4);
+}
+
+.game-page__guides button { cursor: pointer; }
+.game-page__guides button:hover, .game-page__related a:hover { background: var(--color-header); }
+.game-page__guides dialog {
+  box-sizing: border-box;
+  inline-size: min(24rem, 90vw);
+  padding: var(--space-6);
+}
+
+.game-page__guides dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.game-page h2 { font-size: 1.2rem; margin: 0; }
+.game-page__play {
+  margin: var(--space-4) auto var(--space-6);
+}
+
+.game-page__related {
+  border-block-start: 1px solid var(--color-separator);
+  padding-block-start: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+}
+
+.game-page__related small { color: var(--color-text-muted); }
+
+/* Keep the main action above the fixed mobile navigation on short screens. */
+@media (max-height: 46rem) {
+  .site-frame__main:has(> .game-page) { padding-block-start: var(--space-2); }
+  .game-page__heading { margin-block-end: var(--space-2); }
+  .game-page__play { margin-block-start: var(--space-2); }
+}
+
+.game-page__play > :first-child {
+  background: radial-gradient(ellipse at 50% 34%, #25445b, #111e32 62%, #091729);
+}

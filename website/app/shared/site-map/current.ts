@@ -1,8 +1,15 @@
+import { useSyncExternalStore } from "react";
+import { useLocation } from "react-router";
+import { previews } from "../../games/previews";
 import snapshot from "./current.json";
 import { projectNavigation, type PortableEntry } from "./projection";
 import { createDestinationSearch } from "./search";
 
-export const currentSiteMap: readonly PortableEntry[] = snapshot.entries as PortableEntry[];
+declare const __SHK_STAGING__: boolean;
+
+export const currentSiteMap: readonly PortableEntry[] = (import.meta.env.DEV || __SHK_STAGING__)
+  ? [...snapshot.entries as PortableEntry[], ...Object.values(previews)]
+  : snapshot.entries as PortableEntry[];
 
 export function getSiteNavigation() {
   return projectNavigation(currentSiteMap);
@@ -14,3 +21,19 @@ export function searchDestinations(query: string) {
   search ??= createDestinationSearch(currentSiteMap);
   return search(query);
 }
+
+const subscribe = () => () => {};
+const prerenderedSearch = () => "";
+
+// Static pages contain the category without a query. Hydrate that same page
+// before selecting the game and highlighting its entry in the Site Map.
+// React Router supplies subsequent updates, including back/forward navigation.
+function useHydratedPreviewLocation() {
+  const { pathname, search, key } = useLocation();
+  const query = useSyncExternalStore(subscribe, () => search, prerenderedSearch);
+  return { pathname, search: query, key };
+}
+
+export const usePreviewLocation = (import.meta.env.DEV || __SHK_STAGING__)
+  ? useHydratedPreviewLocation
+  : useLocation;

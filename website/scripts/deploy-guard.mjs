@@ -8,7 +8,7 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { actualRoutes } from "./site-map/routes.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
-import { checkBuild, checkText, checkWorker, deployment, verifyArtifact } from "./deploy-policy.mjs";
+import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const website = fileURLToPath(new URL("../", import.meta.url));
 const cf = join(website, ".cloudflare");
@@ -185,11 +185,11 @@ async function artifactIdentity(commit) {
         scripture.delete(asset);
       } else {
         const stagingScriptureModule = target === "staging" && /^assets\/(?:preview|bible-translation-preference)-[A-Za-z0-9_-]+\.js$/u.test(asset);
-        assert(browserAsset.test(asset) || stagingScriptureModule, `Unapproved browser asset: ${asset}`);
+        assert(browserAsset.test(asset) || stagingScriptureModule || stagingGameAsset(target, name), `Unapproved browser asset: ${asset}`);
         browserAssets++;
       }
     } else {
-      assert(name === "bundle/index.js" || workerAsset.test(name), `Unapproved Worker module: ${name}`);
+      assert(name === "bundle/index.js" || workerAsset.test(name) || stagingGameAsset(target, name), `Unapproved Worker module: ${name}`);
       workerModules++;
     }
     if (/\.(?:html|js|css|svg|txt)$/u.test(name)) {

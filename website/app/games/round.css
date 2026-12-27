@@ -1,0 +1,169 @@
+.round, .round__ballot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.round { max-inline-size: 36rem; }
+.round h2 {
+  margin: 0;
+  font: 600 clamp(1.4rem, 4vw, 2rem)/1.2 var(--font-family-brand);
+  scroll-margin-block: 1rem;
+}
+.round p { max-inline-size: none; min-block-size: 0; }
+.round__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  inline-size: 100%;
+  font-size: .875rem;
+  border-block-end: 1px solid #ffffff42;
+  padding-block-end: .75rem;
+}
+.round__speech, .round__note {
+  box-sizing: border-box;
+  inline-size: 100%;
+  text-align: start;
+}
+.round__speech {
+  background: #fff1d0;
+  color: #1b2b3a;
+  border-radius: var(--radius-panel);
+  padding: 1rem;
+}
+.round__speech strong, .round__note strong {
+  display: block;
+  font-size: .8rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  margin-block-end: .25rem;
+}
+.round__speech strong { color: #725121; }
+.round__note strong { color: var(--on-dark-metallic); }
+.round__speech p { font: 1.25rem/1.4 var(--font-family-serif); }
+.round__check {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  gap: .6rem;
+  text-align: start;
+  cursor: pointer;
+}
+.round__check input {
+  flex: none;
+  margin: 0;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--on-dark-metallic);
+}
+.round__seats, .round__votes, .round__totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  gap: .5rem;
+  inline-size: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.round__seats button { padding: .4rem; }
+.round__seats button[aria-pressed="true"]:enabled {
+  background: #fff1d0;
+  color: #101e30;
+  font-weight: bold;
+}
+.round__seats button[aria-pressed="true"]::before { content: "✓ "; }
+.round__votes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); }
+.round__votes label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem;
+}
+.round__votes select {
+  background: #0d192b;
+  color: #fff0cc;
+  font: inherit;
+  border: 1px solid var(--on-dark-metallic);
+  border-radius: var(--radius-control);
+  padding-inline: .4rem;
+  min-block-size: 2.75rem;
+}
+.round__totals li {
+  padding: .5rem;
+  background: #0d192b;
+  border-radius: var(--radius-control);
+}
+.round__totals strong { display: block; color: var(--on-dark-metallic); }
+@media (max-width: 32rem) {
+  .round, .round__ballot { gap: .75rem; }
+  .round__speech { padding: .75rem; }
+  .round__speech p { font-size: 1.125rem; }
+}
+
+.round__optional {
+  display: flex;
+  align-items: center;
+  font-size: .875rem;
+  color: #e2e6ea;
+}
+.round__optional input { inline-size: 1rem; block-size: 1rem; }
+.round__optional .round__help {
+  display: grid;
+  place-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--on-dark-metallic);
+  font-size: 1.15rem;
+}
+.round__explanation {
+  box-sizing: border-box;
+  inline-size: min(24rem, 92vw);
+  padding: 1.25rem;
+  border: 1px solid var(--on-dark-metallic);
+  border-radius: var(--radius-panel);
+  background: #13263b;
+  color: #fff0cc;
+  text-align: start;
+}
+.round__explanation::backdrop { background: rgb(0 0 0 / 65%); }
+.round__explanation h3 { margin: 0; }
+.round .round__explanation p { margin-block: .9rem; font-size: 1rem; }
+
+.deal__specials {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: .25rem .75rem;
+  border: 1px solid #ffffff42;
+  border-radius: var(--radius-panel);
+}
+.deal__specials legend {
+  color: var(--on-dark-metallic);
+  font-size: .875rem;
+  padding-inline: .4rem;
+}
+.deal__key li { gap: .5rem; }
+.deal__key li span { flex: none; }
+.deal__key li strong { text-align: end; }
+.round__signal {
+  background: #0d192b;
+  padding: 1rem;
+  border: 1px solid var(--on-dark-metallic);
+  border-radius: var(--radius-panel);
+}
+.round__signal strong { display: block; font-size: 1.25rem; }
+@media (width < 45rem) {
+  .deal:has(.deal__specials) .city-card { inline-size: min(40%, 14svh); }
+}
+@media (width < 45rem) and (max-height: 42rem) {
+  .deal:has(.deal__specials) .city-card { display: none; }
+}

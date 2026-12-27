@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkBuild, checkText, checkWorker, deployment, verifyArtifact } from "./deploy-policy.mjs";
+import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const sha = "a".repeat(40);
 const targets = ["staging", "rehearsal", "production"];
@@ -70,5 +70,18 @@ test("private content is blocked everywhere and reviewer content stays on stagin
       if (target === "staging") scan();
       else assert.throws(scan);
     }
+  }
+});
+
+test("game code and styles are restricted to staging build outputs", () => {
+  for (const path of ["assets/assets/GroupGamesPreview-abCd_12-.js", "bundle/assets/ChildrenPreview-34X.css",
+    "assets/assets/Scriptle-T1.js", "assets/assets/preload-helper-a.js", "bundle/assets/twenty-X.js"]) {
+    assert(stagingGameAsset("staging", path));
+    for (const target of ["production", "rehearsal"]) assert(!stagingGameAsset(target, path));
+  }
+  for (const path of ["assets/assets/private-a.js", "bundle/assets/preload-helper-a.js",
+    "assets/assets/GroupGamesPreview-a.js.map", "assets/assets/Scriptle-data.json",
+    "assets/assets/Scriptle-a/b.js", "assets/GamePage-a.js", "bundle/assets/bookOrder-b.css"]) {
+    assert(!stagingGameAsset("staging", path));
   }
 });

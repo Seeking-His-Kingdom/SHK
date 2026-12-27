@@ -1,5 +1,26 @@
+import { lazy, Suspense } from "react";
+import { usePreviewLocation } from "../shared/site-map/current";
 import { ConfirmedHub } from "../shared/ConfirmedHub";
+import { previews } from "../games/previews";
 
-export default function Games() {
+declare const __SHK_STAGING__: boolean;
+
+const Children = (import.meta.env.DEV || __SHK_STAGING__) ? lazy(() => import("../games/ChildrenPreview")) : null;
+
+function GamesPreview() {
+  const { search } = usePreviewLocation();
+  if (Children) {
+    const page = new URLSearchParams(search).get("preview");
+    if (page && (page === previews.children.id || Object.values(previews).some(entry =>
+      entry.parent_id === previews.children.id && entry.id === page))) {
+      return <Suspense fallback={null}><Children page={page} /></Suspense>;
+    }
+  }
+  return <Games />;
+}
+
+function Games() {
   return <ConfirmedHub id="games" />;
 }
+
+export default (import.meta.env.DEV || __SHK_STAGING__) ? GamesPreview : Games;

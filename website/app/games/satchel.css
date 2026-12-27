@@ -1,0 +1,154 @@
+.satchel {
+  width: min(100%, clamp(32rem, 87svh, 47rem));
+  margin-inline: auto;
+  container-type: inline-size;
+}
+.satchel-scene {
+  position: relative;
+  display: block;
+  background: #9cdbd2;
+  aspect-ratio: 640/356;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1rem;
+  user-select: none;
+  container-type: inline-size;
+}
+.satchel-cover { aspect-ratio: 5/3; border-radius: 0; }
+.satchel-scene .satchel-valley, .game-page .satchel-scene .satchel-valley {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: -1;
+}
+.satchel-scene .satchel-object {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 21%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 48% 38%, #fffef0 32%, #ffedb8 78%);
+  border: max(2px,.53cqi) solid #fffbea;
+  box-shadow: 0 0 0 .45cqi #b76f2c, 0 1.1cqi 0 .27cqi #864922, 0 1.8cqi 1.7cqi #5c351457;
+  touch-action: manipulation;
+  translate: -50% -50%;
+}
+.satchel-object:nth-of-type(1) { left: 21.8%; top: 41%; }
+.satchel-object:nth-of-type(2) { left: 50%; top: 23%; }
+.satchel-object:nth-of-type(3) { left: 78.2%; top: 41%; }
+.satchel-cover .satchel-object:nth-of-type(1) { top: 44%; }
+.satchel-cover .satchel-object:nth-of-type(3) { top: 44%; }
+.satchel-scene .satchel-object[aria-pressed=true] {
+  box-shadow: 0 0 0 .7cqi #86472b, 0 0 0 1.55cqi #ffcc3f, 0 0 0 1.95cqi #fff7b2, 0 1.4cqi 2.7cqi 1.2cqi #ba6c2666;
+  background: radial-gradient(#fffbd2, #ffe990);
+}
+.satchel-object[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  bottom: -3.3cqi;
+  border: 1.65cqi solid transparent;
+  border-top: 2cqi solid #86472b;
+  border-bottom: none;
+}
+.satchel .satchel-scene button:focus-visible { outline: 3px solid #0a365a; outline-offset: 2.2cqi; }
+.satchel-object .satchel-art, .game-page .satchel-object .satchel-art {
+  inline-size: 89%;
+  block-size: 89%;
+  filter: drop-shadow(0 .5cqi 0 #66250027);
+}
+.satchel-scene .satchel-bag {
+  position: absolute;
+  left: 33%;
+  top: 48%;
+  width: 34%;
+  height: 42%;
+  border-radius: 16%;
+  touch-action: manipulation;
+}
+.satchel-bag:hover { box-shadow: inset 0 0 2.2cqi #fff19b; }
+.satchel-clue {
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2.75rem 1fr 2.75rem;
+  width: 93%;
+  margin: clamp(-1rem,-3cqi,-.35rem) auto 0;
+  padding-block: .65rem;
+  color: #3e271e;
+  background: linear-gradient(100deg,#ffe5a5,#fff6d5 22% 78%,#ffe5a5);
+  border-radius: .8rem;
+  box-shadow: inset 0 0 0 2px #aa652d, inset 0 0 0 5px #ffecbe, inset 0 0 0 6px #dfa963, 0 .3rem .4rem #07182965;
+}
+.satchel .satchel-clue button {
+  font: bold 2rem/1 Georgia,serif;
+  color: #83441d;
+  border-radius: .7rem;
+  touch-action: manipulation;
+}
+.satchel .satchel-clue button:hover { background: #cc7a3138; }
+.satchel .satchel-clue button:focus-visible { outline-color: #12375b; outline-offset: -6px; }
+.satchel-clue strong { font-size: .83rem; color: #85401e; letter-spacing: .05em; text-transform: uppercase; }
+.satchel-clue p {
+  margin: .25rem 0 .15rem;
+  font: 600 clamp(1.02rem, 3.1cqi, 1.28rem)/1.28 Georgia,serif;
+  text-wrap: balance;
+  min-height: 2.56em;
+  display: grid;
+  align-items: center;
+}
+.satchel > h2 { margin: .8rem auto .5rem; font: bold 1.32rem Georgia,serif; color: #ffefcc; }
+.satchel-answers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.35rem,2cqi,.8rem); }
+.satchel .satchel-answers button {
+  font: bold clamp(1.05rem,4.7cqi,1.35rem)/1.2 Georgia,serif;
+  background: linear-gradient(#236178,#16425f);
+  border: 1.5px solid #9cc9c7;
+  color: #fffaf0;
+  border-radius: .85rem;
+  min-height: 3.2rem;
+  padding: .3rem .12rem;
+  box-shadow: 0 .18rem 0 #031424;
+  touch-action: manipulation;
+}
+.satchel .satchel-answers button:hover { background: #2a637c; border-color: #ffdc95; }
+.satchel .satchel-answers button[data-retry=true] { border-style: dashed; color: #ffdd9f; }
+.satchel-story h2 {
+  color: #fff8d7;
+  margin: .15rem 0 .75rem;
+  font: bold clamp(1.6rem,6cqi,2.15rem) Georgia,serif;
+}
+.satchel-story h2 span { color: #ffc65e; }
+.satchel-story ul { list-style: none; display: grid; gap: .45rem; margin: 0; padding: 0; }
+.satchel-story li {
+  display: grid;
+  grid-template-columns: clamp(3.6rem,15cqi,5.4rem) 1fr;
+  gap: clamp(.45rem,2cqi,1rem);
+  align-items: center;
+  padding: .6rem .7rem;
+  border-radius: .9rem;
+  background: #fff3d4;
+  color: #3e271e;
+  text-align: left;
+  line-height: 1.35;
+}
+.game-page .satchel-story .satchel-art { inline-size: 100%; block-size: auto; }
+.satchel-story small { display: block; margin-top: .25rem; font-weight: 650; color: #086364; }
+.satchel-story p { margin: .45rem 0 0; }
+.satchel .kids-actions button { min-height: 48px; }
+@container (max-width: 26rem) {
+  .satchel-clue { width: 100%; }
+  .satchel-clue p { min-height: 3.84em; }
+  .satchel-story li { padding: .5rem; }
+}
+@container (max-width: 19rem) {
+  .satchel-clue p { font-size: 1rem; min-height: 5.12em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .satchel-object { transition: scale .18s ease, box-shadow .18s ease; }
+  .satchel button.satchel-object:hover { scale: 1.04; }
+  .satchel button.satchel-object:active { scale: .96; }
+  .satchel-object[aria-pressed=true] .satchel-art { animation: satchel-lift .35s ease-out; }
+  @keyframes satchel-lift { 45% { transform: translateY(-6%) rotate(6deg); } }
+}

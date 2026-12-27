@@ -1,0 +1,181 @@
+.homes-round {
+  margin: auto;
+  max-width: min(100%, clamp(19rem, 62svh, 38rem));
+}
+.homes-scene, .homes-cover {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: #91dcf4;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.homes-scene { border-radius: .95rem; }
+.homes-cover { aspect-ratio: 5/3; }
+.homes-round[data-finished=true] .homes-scene {
+  max-width: min(100%, clamp(14rem, 45svh, 24rem));
+  margin-inline: auto;
+}
+.homes-cover .homes-art, .game-page .homes-scene .homes-art {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.homes-cover > span {
+  display: grid;
+  position: absolute;
+  place-items: center;
+  width: 30%;
+  height: 46%;
+  top: 3%;
+  left: 35%;
+}
+.homes-cover > span:nth-of-type(2) { left: 10%; top: 51%; }
+.homes-cover > span:nth-of-type(3) { left: 60%; top: 53%; transform: scaleX(-1) rotate(-7deg); }
+.homes-cover > span svg { width: 100%; height: 100%; }
+.homes-cover > span:nth-of-type(2)::before, .homes-piece[data-home=Land]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 78%;
+  height: 17%;
+  bottom: 0;
+  background: #3c753855;
+  border-radius: 50%;
+}
+
+/* Paint the large tap areas directly over the three parts of the landscape. */
+.homes-scene button {
+  position: absolute;
+  min-height: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.homes-scene .homes-place {
+  top: 43%;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  touch-action: manipulation;
+}
+.homes-scene .homes-place[data-home=Sea] { left: 50%; }
+.homes-scene .homes-place[data-home=Sky] { top: 0; bottom: 57%; width: 100%; }
+.homes-mark {
+  position: absolute;
+  left: 50%;
+  top: 57.9%;
+  width: 27cqw;
+  height: 23cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: white;
+  border: .75cqw dashed #fffde1;
+  background: #075b8280;
+  box-shadow: 0 0 0 .38cqw #1b48513d;
+  pointer-events: none;
+}
+[data-home=Sky] .homes-mark { top: 40.7%; background: #1978ab6b; }
+[data-home=Land] .homes-mark { background: #39753291; }
+.game-page .homes-mark svg { inline-size: 13cqw; block-size: 11cqw; }
+.homes-mark[data-occupied=true] { background: none; border-color: transparent; box-shadow: none; }
+.homes-round .homes-place:focus-visible { outline: none; }
+.homes-place[data-guide=true] .homes-mark,
+.homes-place[data-over=true] .homes-mark {
+  border-style: solid;
+  border-color: #ffffdf;
+  box-shadow: 0 0 0 1.2cqw #ffb432, 0 0 0 1.75cqw #814819;
+}
+.homes-place:focus-visible .homes-mark {
+  outline: .95cqw solid #192e50;
+  outline-offset: 1.35cqw;
+}
+.game-page .homes-mark svg.kids-hand, .homes-retry {
+  position: absolute;
+  inline-size: 9cqw;
+  block-size: 10cqw;
+  bottom: -3cqw;
+  right: -2cqw;
+}
+.homes-retry {
+  display: grid;
+  place-items: center;
+  height: 9cqw;
+  border: .45cqw solid #fee8b6;
+  color: white;
+  background: #99462d;
+  border-radius: 50%;
+  font: bold 7cqw/1 sans-serif;
+  z-index: 4;
+}
+.homes-scene .homes-piece {
+  display: grid;
+  place-items: center;
+  left: 50%;
+  top: 46%;
+  width: 30%;
+  height: 30%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  z-index: 2;
+}
+.homes-scene .homes-piece::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff7d9;
+  border: .75cqw solid #ffce69;
+  box-shadow: 0 0 0 .55cqw #83552a, 0 1.4cqw 2cqw #19364c40, inset 0 0 0 .7cqw #fffef5;
+  z-index: -1;
+}
+.game-page .homes-piece svg {
+  display: block;
+  inline-size: 83%;
+  block-size: 83%;
+  pointer-events: none;
+}
+.homes-scene .homes-piece:disabled {
+  transform: translate(-50%, -50%) scale(.9);
+  pointer-events: none;
+  opacity: 1;
+  z-index: 1;
+}
+.homes-piece:disabled::before { opacity: 0; }
+.homes-piece[data-home=Sky] { top: 17.5%; }
+.homes-piece[data-home=Land] { top: 76%; left: 25%; }
+.homes-piece[data-home=Sea] { top: 76%; left: 75%; }
+.homes-piece[data-home=Sea] svg { transform: scaleX(-1); }
+.homes-piece[data-moving=true] { cursor: grabbing; }
+.homes-piece[data-moving=true]::before { opacity: .45; }
+.homes-scene .homes-piece:focus-visible { outline: .9cqw solid #133257; outline-offset: 1.2cqw; }
+.homes-scene .kids-next { top: 46%; }
+.homes-round[data-finished=true] .kids-next { display: none; }
+
+@media (max-width: 34rem) and (max-height: 45rem) {
+  .homes-round[data-finished=true] .homes-scene { max-width: 34svh; }
+  .homes-round .kids-finish { padding-top: .65rem; }
+  .homes-round .kids-finish h2 { font-size: clamp(1.18rem, 5.7vw, 1.5rem); }
+}
+@media (hover:hover) {
+  .homes-place:enabled:hover .homes-mark:not([data-occupied=true]) { border-style: solid; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .homes-piece:not([data-moving=true]) { transition: left .42s ease, top .42s ease, transform .42s ease; }
+  .homes-piece::before { transition: opacity .2s ease; }
+  .homes-piece:enabled { animation: homes-appear .35s ease-out; }
+  .homes-wing {
+    transform-origin: 81px 74px;
+    animation: homes-flap 1.45s ease-in-out 3;
+  }
+  .homes-retry { animation: homes-try .35s ease-out; }
+  .homes-scene .kids-next { animation: homes-appear .28s .25s ease-out both; }
+}
+@keyframes homes-flap { 50% { transform: rotate(-24deg) scaleY(.87); } }
+@keyframes homes-try { from { transform: rotate(-100deg); } }
+@keyframes homes-appear { from { opacity: 0; scale: .75; } }

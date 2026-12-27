@@ -1,0 +1,186 @@
+.story-cover {
+  display: block;
+  position: relative;
+  aspect-ratio: 5 / 3;
+  background: radial-gradient(ellipse at 45% 120%, #056579, #193356 82%);
+  overflow: hidden;
+}
+.story-cover .story-art {
+  width: 47%;
+  position: absolute;
+  border: .32rem solid #fff8de;
+  border-bottom-width: .7rem;
+  border-radius: .65rem;
+  box-shadow: 0 4px 8px #09152e77;
+}
+.story-cover svg:first-child { top: 18%; left: 5%; transform: rotate(-14deg); }
+.story-cover svg:nth-child(2) { top: 20%; right: 6%; transform: rotate(13deg); }
+.story-cover svg:last-child { bottom: 7%; left: 26%; transform: rotate(-3deg); }
+.story-shuffle {
+  container-type: inline-size;
+  width: min(100%, 54rem);
+  margin-inline: auto;
+  scroll-margin-top: 1.5rem;
+}
+.story-shuffle :is(h2, .story-picker) {
+  display: grid;
+  place-items: center;
+  margin: auto;
+  min-height: 44px;
+  width: fit-content;
+  max-width: 100%;
+  font: bold clamp(1.25rem, 4.7cqi, 1.85rem)/1.15 Georgia, serif;
+  text-wrap: balance;
+  padding: .15rem .75rem;
+  border: 1px solid transparent;
+}
+.story-shuffle h2 span span { visibility: hidden; }
+.story-shuffle .story-picker {
+  position: relative;
+  background: #173954;
+  border-color: #84a9c1;
+  border-radius: .85rem;
+}
+.story-picker span span { color: #ffcf78; }
+.story-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font: 1rem system-ui, sans-serif;
+  cursor: pointer;
+  opacity: 0;
+}
+.story-picker:focus-within { outline: 3px solid #ffd46b; outline-offset: 2px; }
+.story-prompt {
+  display: flex;
+  gap: .45rem;
+  align-items: center;
+  justify-content: center;
+  margin: .35rem auto .55rem;
+  min-height: 44px;
+  font-size: clamp(.93rem, 3.85cqi, 1.1rem);
+  line-height: 1.24;
+}
+.story-prompt [role=status] {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  text-align: left;
+  text-wrap: balance;
+}
+.story-prompt strong { color: #ffdb8c; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.story-shuffle .story-prompt button {
+  flex: none;
+  border-radius: .7rem;
+  padding-inline: .6rem;
+  font-weight: 600;
+  border: 1px solid #94b5ca;
+  background: #173954;
+}
+.story-shuffle .story-prompt button:disabled { opacity: .48; cursor: default; }
+.story-prompt button span { font: bold 1.3em/1 system-ui,sans-serif; }
+.story-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(.42rem, 1.6cqi, .85rem);
+}
+.story-shuffle .story-card {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  text-align: left;
+  color: #183049;
+  background: #fffae9;
+  border: 3px solid #fff3cf;
+  border-radius: .9rem;
+  box-shadow: 0 .15rem #b5864b;
+  overflow: hidden;
+  font: 600 clamp(.94rem, 4.35cqi, 1.08rem)/1.22 var(--font-family-body, system-ui, sans-serif);
+  scroll-margin-block: 3rem calc(var(--mobile-bottom-clearance, 0px) + 5rem);
+  touch-action: manipulation;
+}
+.story-picture {
+  display: block;
+  align-self: stretch;
+  width: 34%;
+  position: relative;
+  background: #a0dacc;
+  overflow: hidden;
+  border-radius: .72rem;
+  flex: none;
+  aspect-ratio: 5/3;
+}
+.game-page .story-picture .story-art {
+  display: block;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.game-page .story-picture .satchel-art { inline-size: 100px; block-size: 100px; }
+.story-text { display: block; padding: .36rem .55rem; }
+.story-text small {
+  display: block;
+  margin-top: .25rem;
+  color: #285e61;
+  font-size: .84em;
+  font-weight: 600;
+}
+.story-shuffle .story-card[data-mark=done] {
+  cursor: default;
+  background: #dbf6e5;
+  border-color: #78dca7;
+  box-shadow: 0 .15rem #30866e;
+}
+.story-shuffle .story-card[data-mark=retry] { border-color: #ffa277; }
+.story-shuffle .story-card[data-mark=hint] {
+  border-color: #ffca4f;
+  box-shadow: 0 0 .6rem #ffd76cbb;
+}
+.story-picture b {
+  position: absolute;
+  top: .22rem;
+  left: .22rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #116347;
+  color: white;
+  border: 2px solid white;
+  width: 1.7rem;
+  height: 1.7rem;
+  box-shadow: 0 1px 4px #152b3faa;
+  font: bold 1.1rem/1 system-ui, sans-serif;
+}
+[data-mark=hint] .story-picture b { color: #4c350d; background: #ffca4f; }
+[data-mark=retry] .story-picture b { color: #54270e; background: #ffa277; }
+@media (hover: hover) {
+  .story-shuffle .story-card:enabled:hover { border-color: #ffd46b; background: white; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-picture b { animation: story-stamp .25s ease-out; }
+  @keyframes story-stamp { from { transform: scale(.55) rotate(-25deg); } 65% { transform: scale(1.13); } }
+}
+@container (min-width: 33rem) {
+  .story-shuffle .story-card {
+    flex: 0 0 32%;
+    flex-direction: column;
+    text-align: center;
+    font-size: clamp(.96rem, 2.4cqi, 1.1rem);
+  }
+  .story-picture { width: 100%; }
+  .story-text { margin-block: auto; padding: .5rem; }
+  .story-picture b { width: 2rem; height: 2rem; }
+}
+@container (min-width: 43rem) {
+  .story-cards:has(> :nth-child(7)) .story-card { flex-basis: 23.7%; font-size: 1rem; }
+}
+@container (max-width: 32.99rem) {
+  .story-card .story-picture { align-self: center; }
+  .story-prompt { justify-content: space-between; }
+  .story-shuffle .story-prompt button { padding-inline: .4rem; }
+  .story-shuffle .story-prompt [role=status] { gap: .38rem; }
+  .story-prompt:not(:has(button)) { justify-content: center; }
+}

@@ -971,8 +971,8 @@ button[aria-pressed="true"] {
   background: var(--color-header);
 }
 
-/* Only the edge follows the header. The button and rows stay fixed. */
-.site-map__corner::after {
+/* Only the compact rail needs a separate edge beside the button. */
+.site-map[data-expanded="false"] .site-map__corner::after {
   content: "";
   position: absolute;
   inset-inline-end: 0;
@@ -984,7 +984,7 @@ button[aria-pressed="true"] {
   transition: transform 160ms ease-out;
 }
 
-.site-header[data-scroll-hidden]:not(:focus-within) ~ .site-map .site-map__corner::after {
+.site-header[data-scroll-hidden]:not(:focus-within) ~ .site-map[data-expanded="false"] .site-map__corner::after {
   transform: scaleY(1);
 }
 
@@ -1010,8 +1010,18 @@ button[aria-pressed="true"] {
   max-inline-size: min(28rem, calc(100vw - env(safe-area-inset-right, 0px) - var(--space-2)));
 }
 
-.site-header[data-scroll-hidden]:not(:focus-within) ~ .site-map[data-expanded="true"] .site-map__scroll {
-  background: linear-gradient(var(--gold-bright) 0 0) top right / calc(100% - var(--site-map-clearance) + 1px) 1px no-repeat var(--color-header) padding-box;
+/* The header slides over the expanded backing. Its exposed edge follows
+   the measured list width all the way up, even during the transition. */
+.site-map[data-expanded="true"]::before {
+  inset-block-start: 0;
+}
+
+/* Start the moving divider at the rail edge without masking header controls. */
+.site-header:has(~ .site-map[data-expanded="true"]) {
+  border-block-end-color: transparent;
+  background: linear-gradient(var(--gold-bright) 0 0) bottom right /
+    calc(100% + var(--site-map-clearance) - var(--rail-width, var(--site-map-clearance)))
+    1px no-repeat border-box var(--color-header);
 }
 
 .site-map__nodes {

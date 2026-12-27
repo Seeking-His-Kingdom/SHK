@@ -1,0 +1,251 @@
+.light-studio {
+  container: light / inline-size;
+  max-width: 56rem;
+  margin-inline: auto;
+  --light-gold: #ffcf78;
+}
+.light-studio h2 { font: bold clamp(1.25rem, 5.5cqw, 2rem)/1.2 Georgia, serif; }
+.light-picker { padding-block: .6rem; }
+.light-pictures {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(.85rem,3cqw,1.6rem) auto .2rem;
+}
+.light-pictures button {
+  border-radius: 48% 48% 1rem 1rem / 37% 37% 1rem 1rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  padding: .45rem;
+  background: radial-gradient(ellipse closest-side, #d5bc644a, transparent);
+}
+.light-pictures button > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  font: bold clamp(1.05rem, 3.1cqw, 1.45rem)/1.1 Georgia, serif;
+}
+.light-pictures button > span span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+  background: #ffd16e;
+  color: #182e45;
+  font: bold .8em/1 sans-serif;
+}
+.light-pictures button:is(:hover,:focus-visible) { background-color: #355576; }
+.light-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 65% 70%, #efb458, transparent 55%),
+    repeating-conic-gradient(from 12deg at 64% 50%, #ffffff0e 0 10deg, transparent 10deg 22deg),
+    linear-gradient(145deg, #1b2661, #536fc2 60%, #622b70);
+  aspect-ratio: 5/3;
+}
+.light-cover .light-glass {
+  position: absolute;
+  top: 5%;
+  right: 2%;
+  width: 72%;
+  height: auto;
+  transform: rotate(8deg);
+}
+.light-cover-paints {
+  position: absolute;
+  bottom: 7%;
+  left: 8%;
+  background: #11324a;
+  width: 26%;
+  border-radius: 15%;
+  padding: 3%;
+  transform: rotate(-10deg);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .35rem;
+  border: 2px solid #ffe69a;
+}
+.light-cover-paints > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  color: #142a4b;
+}
+.light-cover-paints svg { display: block; width: 58%; }
+.light-window { position: relative; width: 100%; margin-inline: auto; }
+.game-page .light-studio .light-glass {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 398/438;
+  filter: drop-shadow(0 .2rem .5rem #01091b77);
+}
+.light-pane[role=button] {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  stroke-width: 5;
+  stroke: transparent;
+}
+.light-window .light-pane:focus { outline: none; }
+@media (hover: hover) and (pointer: fine) {
+  .light-pane[role=button]:hover + g > path:last-child { stroke: #ff960e; stroke-width: 7; }
+}
+.light-pane[role=button]:focus-visible + g > path:last-child {
+  stroke-width: 7;
+  stroke-dasharray: 12 5;
+  stroke: #b03a00;
+}
+.light-bar { margin-inline: auto; max-width: 48rem; }
+.light-bar h2 { font-size: clamp(1.15rem, 5.4cqw, 1.7rem); }
+.light-studio h2:focus { outline: none; }
+.light-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: .65rem;
+  margin: 0 auto;
+  max-width: 47rem;
+}
+.light-workspace .light-window { max-width: min(18rem, 43svh); }
+.light-tools { width: min(100%, 20rem); margin-inline: auto; }
+.light-tools p { font-weight: 600; line-height: 1.2; margin: 0 0 .7rem; font-size: clamp(.9rem,4.8cqw,1.06rem); }
+.light-paints {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .55rem clamp(.22rem, 1.35cqw, .6rem);
+}
+.light-studio .light-paints button {
+  display: grid;
+  justify-self: center;
+  place-items: center;
+  width: 100%;
+  max-width: 3.55rem;
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 50%;
+  color: #0d2743;
+  box-shadow: inset 0 2px 3px #ffffff9c, inset 0 -3px 2px #16273040;
+  background-image: linear-gradient(155deg, #fff5, transparent 60%);
+  touch-action: manipulation;
+}
+.light-studio .light-paints .light-paint { color: #fff; }
+.light-studio .light-paints .light-paint:is(:first-child,:nth-child(6),:nth-child(7)) { color: #112d47; }
+.light-studio .light-paints button[aria-pressed=true] {
+  box-shadow: 0 0 0 2px #0c1f39, 0 0 0 4px #fff4c9, inset 0 2px 3px #ffffff88;
+}
+.light-studio .light-paints button[aria-disabled=true] { opacity: .6; cursor: default; }
+.light-paints .light-erase, .light-paints .light-undo {
+  background: #e9f0f7;
+  border-radius: 32%;
+}
+.light-studio .light-paints button span {
+  position: absolute;
+  top: -.2rem;
+  right: -.12rem;
+  display: grid;
+  place-items: center;
+  width: 1.16rem;
+  height: 1.16rem;
+  border: 1px solid white;
+  border-radius: 50%;
+  color: white;
+  background: #0e3753;
+  font: 800 .8rem/1 system-ui, sans-serif;
+}
+.game-page .light-studio .light-paints button svg { inline-size: 55%; block-size: 55%; }
+.light-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .6rem;
+  margin: 1rem auto 0;
+  max-width: 27rem;
+}
+.light-studio .light-actions :is(button,a) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .4rem;
+  background: #173d57;
+  border: 1px solid #93bdd0;
+  border-radius: .85rem;
+  color: #fff5da;
+  min-height: 46px;
+  font-size: clamp(.91rem, 3.6cqw, 1.1rem);
+  line-height: 1.15;
+  text-decoration: none;
+  padding: .35rem;
+  font-weight: 600;
+}
+.light-studio .light-actions :is(button,a):hover { background-color: #254d6a; }
+.light-studio .light-actions .light-gold { color: #142b43; background: var(--light-gold); border-color: var(--light-gold); }
+.light-studio .light-actions .light-gold:hover { background: #ffe39c; }
+.light-studio .light-actions .light-gold span { font: bold 1.55rem/1 sans-serif; }
+.game-page .light-actions svg { inline-size: 1.4rem; block-size: 1.4rem; flex-shrink: 0; }
+.light-voice { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.light-point { position: absolute; pointer-events: none; }
+.game-page .light-point .kids-hand { inline-size: 2.5rem; block-size: 2.75rem; }
+.light-finished .light-window {
+  margin-block: 1rem;
+  max-width: min(26rem, 47svh);
+  isolation: isolate;
+}
+.light-finished .light-window::before {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  z-index: -1;
+  background: radial-gradient(closest-side, #fffbd3, #ffd65788 72%, transparent),
+    repeating-conic-gradient(#fff1c055 0 4deg, transparent 4deg 17deg);
+  mask-image: radial-gradient(ellipse, black 46%, transparent 71%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .light-finished .light-window::before { animation: light-glow 1.5s ease-in-out 2; }
+  .light-pictures button:hover svg { transform: translateY(-.2rem); }
+}
+@keyframes light-glow { 50% { transform: scale(1.18); opacity: .7; } }
+@container light (width < 31rem) {
+  .light-pictures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem .25rem; }
+  .light-pictures button:last-child { grid-column: 1 / -1; width: 50%; justify-self: center; }
+  .light-pictures button > span { gap: .28rem; font-size: clamp(.95rem, 4.6cqw, 1.25rem); }
+  .light-pictures button { padding: .18rem; gap: .38rem; }
+  .light-pictures button > span span { font-size: .68em; }
+}
+@container light (width >= 33rem) {
+  .light-workspace { grid-template-columns: 1fr minmax(15rem, .81fr); gap: 1.5rem; }
+  .light-workspace .light-window { max-width: min(26rem, 58svh); }
+  .light-tools p { margin-bottom: 1.3rem; text-wrap: balance; }
+  .light-actions { margin-top: 1.3rem; }
+}
+/* On a short phone, keep the paints and Done above the bottom navigation. */
+@media (max-height: 46rem) {
+  .light-studio.kids-session { scroll-margin-bottom: .5rem; }
+  @container light (width < 33rem) {
+    .light-bar { padding-bottom: .2rem; }
+    .light-workspace { gap: .5rem; }
+    .light-workspace .light-window { max-width: clamp(12.5rem, calc(90svh - 20rem), 18rem); }
+    .light-tools p { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    .light-studio .light-paints button { max-width: clamp(44px, 7.4svh, 3.55rem); }
+    .light-actions { margin-top: .55rem; }
+    .light-finished .light-window { margin-block: .55rem; max-width: 42svh; }
+  }
+}
+/* Leave the bottom corner clear for the development viewport badge. */
+@media (max-height: 46rem) and (max-width: 26rem) {
+  :root:has(.viewport-helper) .light-studio .light-actions {
+    margin-inline-end: 2.5rem;
+    gap: .35rem;
+  }
+  :root:has(.viewport-helper) .light-studio .light-actions :is(button,a) {
+    padding-inline: .15rem;
+    gap: .2rem;
+  }
+}

@@ -1,0 +1,89 @@
+.ark-round { margin: auto; max-width: min(100%, clamp(19rem, 65svh, 35rem)); }
+.ark-picture {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 600 / 620;
+  container-type: inline-size;
+}
+.ark-round .ark-picture { border-radius: .9rem; }
+.ark-round[data-finished=true] .ark-picture { aspect-ratio: 600 / 322; }
+.game-page .ark-picture svg.ark-scene { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 600/620; }
+.game-page .ark-picture .ark-scene svg.ark-animal { inline-size: 100px; block-size: 100px; }
+.ark-grid {
+  position: absolute;
+  inset: 50% 5% 4%;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-rows: 1fr 1fr;
+  gap: 3cqw;
+}
+.ark-grid .ark-spot {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 4cqw;
+  touch-action: manipulation;
+}
+.ark-grid[data-mode="Animal Cards"] .ark-spot {
+  background: #fff8e2;
+  box-shadow: 0 1cqw 0 #708c44, inset 0 0 0 .5cqw #fffdf5;
+}
+.ark-grid[data-mode="Animal Cards"] .ark-empty { background: #7da24e55; box-shadow: inset 0 .7cqw #7194496b; }
+.game-page .ark-grid .ark-animal { display: block; inline-size: 19cqw; block-size: 19cqw; }
+.ark-grid[data-mode=Meadow] .ark-spot:nth-child(odd) { transform: translate(-1cqw,1.2cqw); }
+.ark-grid[data-mode=Meadow] .ark-spot:nth-child(even) { transform: translate(1cqw,-1.2cqw); }
+.ark-grid[data-mode=Meadow] .ark-spot:not(.ark-empty)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 72%;
+  height: 19%;
+  bottom: 4%;
+  border-radius: 50%;
+  background: #5483358a;
+}
+.ark-grid .ark-spot[aria-pressed=true] {
+  background: #ffe58c;
+  box-shadow: inset 0 0 0 1.1cqw #294878, 0 .8cqw #294878;
+}
+.ark-grid .ark-spot[data-missed=true] { background: #ffe4c9; box-shadow: inset 0 0 0 1cqw #b55d3b; }
+.ark-marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: -.75cqw;
+  right: -.75cqw;
+  width: 7.5cqw;
+  height: 7.5cqw;
+  border-radius: 50%;
+  background: #294878;
+  color: white;
+  font: bold 5cqw/1 sans-serif;
+}
+[data-missed] .ark-marker { background: #963c23; }
+.ark-grid button[data-guide] { outline: .9cqw dashed #774a1f; outline-offset: -.4cqw; }
+.game-page .ark-grid svg.kids-hand {
+  position: absolute;
+  bottom: -1cqw;
+  right: .6cqw;
+  inline-size: 9cqw;
+  block-size: 10cqw;
+  z-index: 1;
+  pointer-events: none;
+}
+.ark-picture .ark-grid button:focus-visible { outline: 3px solid #13395c; outline-offset: 1px; }
+@media (hover:hover) {
+  .ark-grid button:hover .ark-animal { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ark-arrival { transform-origin: center; transform-box: fill-box; animation: ark-peek .45s ease-out; }
+  [data-guide=second] .kids-hand { animation-delay: -.8s; }
+  .ark-spot[data-missed=true] .ark-animal { animation: ark-wiggle .35s ease-in-out; }
+  .kids-finish h2 span { display: inline-block; animation: ark-peek .6s ease-in-out 2; }
+}
+@keyframes ark-peek { 0% { transform: scale(.35); } 70% { transform: scale(1.1); } }
+@keyframes ark-wiggle { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }

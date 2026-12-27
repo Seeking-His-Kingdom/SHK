@@ -1,0 +1,216 @@
+.nets-round {
+  margin: auto;
+  max-width: min(100%, clamp(19rem, 64svh, 38rem));
+}
+.nets-cover, .nets-water {
+  position: relative;
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+  isolation: isolate;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #068caa;
+}
+.nets-cover { aspect-ratio: 5/3; }
+.nets-round .nets-water { border-radius: .95rem; }
+.nets-cover .nets-lake, .game-page .nets-water .nets-lake {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.nets-cover > span, .nets-example > span:not(.nets-rig) {
+  display: block;
+  position: absolute;
+  width: 29%;
+  left: 4%;
+  top: 50%;
+  transform: rotate(-9deg);
+}
+.nets-cover > span:nth-of-type(2) { left: 35%; top: 59%; transform: rotate(7deg); }
+.nets-cover > span:nth-of-type(3) { left: 67%; top: 47%; transform: scaleX(-1) rotate(-10deg); }
+.nets-example > span:nth-of-type(2) { top: 58%; left: 13%; }
+.nets-example > span:nth-of-type(3) { top: 67%; left: 57%; transform: scaleX(-1) rotate(-6deg); }
+.nets-example > span:nth-of-type(4) { top: 79%; left: 26%; transform: rotate(4deg); }
+.nets-cover .nets-fish, .game-page .nets-water .nets-fish {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.nets-rig { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+.nets-goal {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  box-sizing: border-box;
+  top: 13.5%;
+  left: 38%;
+  width: 24%;
+  height: 17%;
+  border-radius: 24% / 32%;
+  background: #fff4c8;
+  color: #173d60;
+  font: 900 13cqw/1 system-ui, sans-serif;
+  border: 1cqw solid #693b2a;
+  box-shadow: inset 0 0 0 .68cqw #ffc965, 0 .65cqw 0 #6c3927;
+}
+.game-page .nets-goal .nets-fish { inline-size: 89%; }
+.nets-bag {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 31.25%;
+  height: 22.5%;
+}
+.nets-bag::before, .nets-bag::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 2cqw;
+  left: 6.7%;
+  height: .88cqw;
+  width: 25%;
+  background: #ffd681;
+  outline: .4cqw solid #955633;
+  transform-origin: left;
+  transform: rotate(-26deg);
+}
+.nets-bag::after { left: auto; right: 6.7%; transform-origin: right; transform: rotate(26deg); }
+.game-page .nets-bag .nets-mesh { display: block; inline-size: 100%; block-size: 100%; }
+.nets-slot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  box-sizing: border-box;
+  width: 15.4%;
+  height: 53%;
+  border-radius: 50%;
+  background: #123f60;
+  border: .6cqw dashed #fff4c4;
+  color: #94d5e1;
+}
+.game-page .nets-slot svg { inline-size: 78%; block-size: 78%; }
+.nets-slot[data-filled=true] { background: #e5fff3; border: .65cqw solid #83e99f; }
+.nets-slot span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: -1.7cqw;
+  right: -1cqw;
+  width: 4.8cqw;
+  height: 4.8cqw;
+  background: #136451;
+  border-radius: 50%;
+  color: white;
+  border: .3cqw solid white;
+  font: bold 3.5cqw/1 sans-serif;
+}
+.nets-water button.nets-swimmer {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 27%;
+  height: 19%;
+  min-height: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  touch-action: manipulation;
+  opacity: 1;
+}
+.nets-swimmer svg, .nets-again { pointer-events: none; }
+.nets-swimmer:disabled, .nets-swimmer:disabled * { pointer-events: none; }
+.nets-water .nets-swimmer[data-caught=true] { transform: translate(-50%, -50%) scale(.5); }
+.nets-drift { display: block; width: 92%; }
+.nets-swimmer[data-caught=false]:nth-of-type(even) .nets-fish { transform: scaleX(-1); }
+.nets-swimmer[data-guide=true] {
+  background: #fffade38;
+  box-shadow: 0 0 0 .7cqw #fff5ba, 0 0 2cqw #fff0a8;
+}
+.game-page .nets-swimmer svg.kids-hand {
+  position: absolute;
+  bottom: -2cqw;
+  right: 0;
+  inline-size: 8.5cqw;
+  block-size: 9.5cqw;
+}
+.nets-water .nets-swimmer:focus-visible {
+  outline: .9cqw solid white;
+  outline-offset: .35cqw;
+  box-shadow: 0 0 0 1.8cqw #163451;
+}
+.nets-swimmer[data-missed=true] { background: #ffd3a452; }
+.nets-again {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 0;
+  bottom: -.4cqw;
+  width: 8cqw;
+  height: 8cqw;
+  border-radius: 50%;
+  color: #663417;
+  background: #fff3ca;
+  font: bold 6cqw/1 sans-serif;
+}
+.nets-voice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.kids-caption button.nets-haul { background: #ffcf78; border-color: #ffde94; color: #102e42; font-weight: 700; }
+.kids-caption button.nets-haul:hover { background: #ffe5aa; }
+.nets-haul span { font-size: 1.4rem; }
+[data-finished=true] .nets-water { aspect-ratio: 1/.47; }
+[data-hauled=true] .nets-rig { height: 100cqw; }
+[data-hauled=true] .nets-bag { transform: translateY(-12cqw); }
+[data-hauled=true] .nets-goal,
+[data-hauled=true] .nets-bag::before,
+[data-hauled=true] .nets-bag::after,
+[data-hauled=true] .nets-swimmer[data-caught=false] { visibility: hidden; }
+[data-hauled=true] .nets-water .nets-swimmer { height: 19cqw; }
+.nets-splash {
+  position: absolute;
+  inset: 5% auto auto 12%;
+  color: #fffbd5;
+  font: bold 10cqw/1 sans-serif;
+  text-shadow: 71cqw 1cqw #fffbd5, 8cqw 32cqw #fffbd5, 55cqw 31cqw #fffbd5;
+}
+.nets-water .nets-motion {
+  position: absolute;
+  right: .35rem;
+  top: .35rem;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: #103b58d9;
+}
+.nets-water .nets-motion:focus-visible { outline-color: #122943; outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .nets-water .nets-motion { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nets-swimmer {
+    transition: left .48s ease-in-out, top .48s ease-out, transform .48s ease-in-out;
+  }
+  .nets-bag { transition: transform .48s ease-out; }
+  .nets-water[data-still=true] :is(.nets-swimmer:enabled .nets-drift, .nets-tail, .kids-hand) { animation: none; }
+  .nets-round .nets-tail { transform-origin: 32px 51px; animation: nets-wag 1.15s ease-in-out infinite; }
+  .nets-swimmer:enabled .nets-drift { animation: nets-swim 6.2s ease-in-out infinite; }
+  .nets-swimmer:nth-of-type(even) .nets-drift { animation-direction: reverse; animation-delay: -2s; }
+  .nets-swimmer:nth-of-type(3n) .nets-drift { animation-delay: -4s; animation-duration: 7.5s; }
+  .nets-swimmer:is(:hover, :focus-visible, [data-guide=true]) .nets-drift { animation-play-state: paused; }
+  .nets-swimmer[data-missed=true] .nets-again { animation: nets-retry .4s ease-out; }
+  .nets-splash { animation: nets-sparkle .6s ease-out 2; }
+}
+@keyframes nets-swim {
+  0%,100% { transform: translate(-16%, -5%) rotate(5deg); }
+  38% { transform: translate(14%, 5%) rotate(-4deg); }
+  65% { transform: translate(16%, -6%) rotate(-6deg); }
+}
+@keyframes nets-wag {
+  0%,100% { transform: scaleX(.79) rotate(7deg); }
+  50% { transform: scaleX(1.06) rotate(-5deg); }
+}
+@keyframes nets-retry { from { transform: rotate(-130deg); } }
+@keyframes nets-sparkle { from { opacity: 0; transform: translateY(4cqw); } }
