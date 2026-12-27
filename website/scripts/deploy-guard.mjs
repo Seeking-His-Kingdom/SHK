@@ -187,7 +187,7 @@ async function addKjvGreekWordLinks(article, edition, dictionary, checksums) {
   const { annotationRevision, annotationManifestSha256, ...source } = layer.source;
   assert.match(annotationRevision, /^v1-[0-9a-f]{24}$/u);
   assert.match(annotationManifestSha256, /^[0-9a-f]{64}$/u);
-  assert.deepEqual(source, { ...manifest.metadata.source, notices: manifest.metadata.notices });
+  assert.deepEqual(source, { ...manifest.metadata.source, rights: manifest.metadata.rights });
   assert.equal(manifest.bookOrder.indexOf("MAT"), 39);
   const expected = manifest.bookOrder.slice(39).flatMap(book => manifest.books[book].chapters.map(chapter => ({ book, chapter })));
   assert.equal(expected.length, pin.chapterCount);

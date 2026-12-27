@@ -14,7 +14,12 @@
       "eBible.org"
     ],
     "annotationRevision": "v1-fe56511047367be14c2335f2",
-    "annotationManifestSha256": "1c240249cf66d6b65289144d8ffab752e21bcade1c1c5eed42e0d5986af64d6e"
+    "annotationManifestSha256": "1c240249cf66d6b65289144d8ffab752e21bcade1c1c5eed42e0d5986af64d6e",
+    "rights": {
+      "US": "The King James Version text is in the public domain in the United States.",
+      "GB": "Cambridge University Press administers UK Crown rights in the Authorized Version. Check applicable permissions before reuse in the United Kingdom.",
+      "UKPermissions": "https://www.cambridge.org/us/rights-and-permissions/permissions"
+    }
   },
   "chapters": {
     "MAT.1": {
