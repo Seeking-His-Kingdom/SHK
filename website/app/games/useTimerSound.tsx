@@ -1,3 +1,5 @@
+import { GameTool } from "./GamePage";
+import { SoundToggle } from "./SoundToggle";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { renderCue, scheduleWarnings, type TimerStyle } from "./timerAudio";
 import "./timer-sound.css";
@@ -102,17 +104,8 @@ export function useTimerSound(style: TimerStyle, seconds: number,
     else unlock();
     try { localStorage.setItem(preference, next); } catch { /* Session only. */ }
   }
-  const label = mode === "unavailable" ? "Retry timer sound" : on ? "Timer sound on" : "Timer sound off";
-  function button(compact = false) {
-    return <button className="timer-sound" type="button" aria-pressed={on}
-      aria-label={mode === "unavailable" ? label : "Timer sound"} title={label} onClick={toggle}>
-      <svg viewBox="0 0 28 28" aria-hidden="true" stroke="currentColor" strokeWidth="2.5"
-        strokeLinecap="round" strokeLinejoin="round" fill="none">
-        <path d="M3 10h5l6-6v20l-6-6H3Z" fill="currentColor" />
-        <path d={on ? "M18 9q5 5 0 10m4-14q9 9 0 18" : "m19 11 6 6m0-6-6 6"} />
-      </svg>
-      {!compact && label}
-    </button>;
-  }
-  return { button, unlock: on ? unlock : undefined };
+  return {
+    button: <GameTool><SoundToggle timer mode={mode} toggle={toggle} /></GameTool>,
+    unlock: on ? unlock : undefined,
+  };
 }

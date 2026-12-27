@@ -18,6 +18,7 @@ export function RainbowOfPromise() {
   const { play } = useKidsSound();
   const [round, setRound] = useState(() => newRainbow());
   const [preview, setPreview] = useState(true);
+  const firstView = useRef(true);
   const [finished, setFinished] = useState(false);
   const [move, setMove] = useState<Move>();
   const panel = useRef<HTMLDivElement>(null);
@@ -39,7 +40,8 @@ export function RainbowOfPromise() {
     if (!finished && document.activeElement === document.body) {
       el.querySelector<HTMLButtonElement>(".promise-paint:enabled")?.focus({ preventScroll: true });
     }
-    el.scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (!firstView.current) el.scrollIntoView({ block: "nearest", behavior: "instant" });
+    firstView.current = false;
   }, [finished]);
 
   function paint(id: number) {

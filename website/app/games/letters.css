@@ -178,3 +178,15 @@
     75% { transform: translateY(8%) rotate(12deg); }
   }
 }
+
+@container play (min-width: 33rem) and (max-height: 30rem) {
+  .game-page[data-expanded] .mail-board { width: min(100%, 60rem); }
+  .game-page[data-expanded] .mail-envelope { padding-block: .2rem; font-size: 1.2rem; }
+  .game-page[data-expanded] .mail-envelope .mail-icon { inline-size: 3rem; }
+  .game-page[data-expanded] .mail-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-page[data-expanded] .mail-slot { flex-direction: row; text-align: left; gap: .4rem; }
+  .game-page[data-expanded] .mail-window { width: 34%; }
+  .game-page[data-expanded] .mail-caption { padding: .2rem; }
+  .game-page[data-expanded] .mail-caption strong { font-size: 1.05rem; }
+  .game-page[data-expanded] .mail-caption > span { font-size: .94rem; }
+}

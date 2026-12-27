@@ -124,7 +124,7 @@ function prompt(round: HomesRound) {
 export function CreationHomes() {
   const { play } = useKidsSound();
   const { panel, round, setRound, number, complete, last, finished, replay } = usePictureRounds(
-    newScene, board => board.placed === habitats.length,
+    newScene, board => board.placed === habitats.length, { keepHeadingOnOpen: true },
   );
 
   function place(next: HomesRound) {

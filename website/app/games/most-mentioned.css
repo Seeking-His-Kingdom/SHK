@@ -126,3 +126,20 @@
   .mm-modes button { min-height: 4.5rem; gap: .3rem; }
   .mm-grid, .mm-line { max-height: 49svh; }
 }
+
+@container play (min-width: 33rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .mm:has(.mm-guess) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    max-width: 68rem;
+    margin-inline: auto;
+    align-items: center;
+  }
+  .game-page[data-expanded] .mm:has(.mm-guess) > :is(.mm-header, progress, .mm-guess) { grid-column: 1; }
+  .game-page[data-expanded] .mm:has(.mm-guess) .mm-caption { grid-area: 1 / 2; }
+  .game-page[data-expanded] .mm:has(.mm-guess) .mm-grid {
+    grid-area: 2 / 2 / 5 / 3;
+    grid-template-columns: minmax(0, 1fr);
+    max-height: max(10rem, 90cqh - 4rem);
+  }
+  .game-page[data-expanded] .mm-header h2 { font-size: 1.22rem; }
+}

@@ -58,9 +58,9 @@ export function checkText(target, name, text) {
 
 // The game hubs use lazy imports. Their compiled modules are for protected
 // staging only. Keep the file types and the two output roots explicit.
-const gameCode = /^(?:ChildrenPreview|DailyGamesPreview|GroupGamesPreview|QuizGamesPreview|WordGamesPreview|GamePage|Scriptle|bookOrder|twenty|useTimerSound)-[A-Za-z0-9_-]+\.js$/u;
+const gameCode = /^(?:ChildrenPreview|DailyGamesPreview|GroupGamesPreview|QuizGamesPreview|WordGamesPreview|GamePage|Scriptle|bookOrder|twenty|SoundToggle|useTimerSound)-[A-Za-z0-9_-]+\.js$/u;
 const gameStyle = /^(?:ChildrenPreview|GroupGamesPreview|QuizGamesPreview|WordGamesPreview|GamePage|Scriptle|useTimerSound)-[A-Za-z0-9_-]+\.css$/u;
-const browserSupport = /^(?:navigation|preload-helper)-[A-Za-z0-9_-]+\.js$/u;
+const browserSupport = /^(?:navigation|preload-helper|react-dom)-[A-Za-z0-9_-]+\.js$/u;
 export function stagingGameAsset(target, name) {
   if (target !== "staging") return false;
   const match = /^(assets|bundle)\/assets\/([^/]+)$/u.exec(name);

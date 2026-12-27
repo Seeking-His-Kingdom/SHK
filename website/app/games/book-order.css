@@ -113,3 +113,35 @@
 @media (min-width: 44rem) {
   .order-modes button { font-size: 1rem; }
 }
+
+@container play (min-width: 40rem) {
+  .game-page[data-expanded] .order-game > :is(.order-modes, .order-bank, .order-answers, .order-swap, .order-bar, progress) {
+    width: min(100%, 64rem);
+  }
+  .game-page[data-expanded] .order-modes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .game-page[data-expanded] .order-swap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.game-page[data-expanded] .order-bar:has(time) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--play-bg);
+  padding-block: .25rem;
+}
+
+@container play (min-width: 33rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .game-page__play > .order-game:has(.order-line, .order-bank) {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    max-width: 64rem;
+    margin-inline: auto;
+    align-items: center;
+  }
+  .game-page[data-expanded] .order-game:has(.order-line, .order-bank) > :is(.order-bar, progress, [aria-live]) {
+    grid-column: 1;
+  }
+  .game-page[data-expanded] .order-game .order-bar { flex-wrap: wrap; }
+  .game-page[data-expanded] .game-page__play .order-game :is(.order-line, .order-bank) {
+    grid-area: 1 / 2 / 4 / 3;
+    max-height: max(12rem, 90cqh);
+  }
+}

@@ -1,13 +1,15 @@
-.trivia {
+.trivia, .trivia-question, .trivia-responses {
   display: grid;
   justify-items: center;
   gap: .85rem;
+}
+.trivia {
   padding: clamp(1rem,3vw,2rem);
   color: #fff4dc;
   border-radius: 1rem;
   box-shadow: inset 0 0 0 5px #101e30, inset 0 0 0 6px #b59558;
 }
-.trivia > * { width: min(100%, 34rem); margin: 0; box-sizing: border-box; min-width: 0; }
+.trivia > *, .trivia-question > *, .trivia-responses > * { width: min(100%, 34rem); margin: 0; box-sizing: border-box; min-width: 0; }
 .trivia h2 { font: bold 1.55rem/1.2 Georgia,serif; color: inherit; }
 .trivia-flag { color: #ffcf78; font-weight: bold; letter-spacing: .035em; }
 .trivia-meta { display: flex; flex-wrap: wrap; justify-content: space-between; }
@@ -91,9 +93,22 @@
 .trivia-sources input { flex: none; margin: 0; width: 1.2rem; height: 1.2rem; accent-color: #ffcf78; }
 .trivia-sources small { display: block; margin-top: .25rem; }
 .trivia-reveal .trivia-source { padding-top: .65rem; border-top: 1px solid #70869b; color: #ffcf78; font-weight: bold; }
-.trivia > p, .trivia-sources small, .trivia-sources label { text-wrap: balance; }
+.trivia > p, .trivia-responses > p, .trivia-sources small, .trivia-sources label { text-wrap: balance; }
 @media (max-width: 31rem) {
-  .trivia { gap: .65rem; }
+  .trivia, .trivia-question, .trivia-responses { gap: .65rem; }
   .trivia-prompt { padding-inline: .55rem; }
   .trivia-meta { gap: .25rem .75rem; font-size: .9rem; }
+}
+
+@container play (min-width: 33rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .game-page__play > .trivia:has(.trivia-question) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    max-width: 62rem;
+    margin-inline: auto;
+    align-items: start;
+  }
+  .game-page[data-expanded] :is(.trivia-question, .trivia-responses) { gap: .45rem; }
+  .game-page[data-expanded] .trivia-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+  .game-page[data-expanded] .trivia-prompt { padding: .65rem; font-size: 1.13rem; }
+  .game-page[data-expanded] .game-page__play .trivia-responses .trivia-list { max-height: max(9rem, 55cqh); }
 }

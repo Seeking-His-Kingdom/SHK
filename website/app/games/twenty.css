@@ -42,3 +42,18 @@
 .twenty-board b { display: block; font-size: 1.65rem; color: #ffcf78; }
 .twenty ol { list-style-position: inside; padding: 0; max-height: 29svh; overflow: auto; }
 .twenty-all { width: 100%; margin-bottom: .5rem; }
+
+@container play (min-width: 33rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .game-page__play > .twenty:is(:has(fieldset), :has(.twenty-count)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    max-width: 58rem;
+    margin-inline: auto;
+  }
+  .game-page[data-expanded] .twenty:has(fieldset) > :not(fieldset),
+  .game-page[data-expanded] .twenty:has(.twenty-count) > :not(button) { grid-column: 1; }
+  .game-page[data-expanded] .twenty:has(fieldset) fieldset { grid-area: 1 / 2 / 6 / 3; }
+  .game-page[data-expanded] .twenty:has(fieldset) > .twenty-primary { grid-column: 2; grid-row: 6; }
+  .game-page[data-expanded] .twenty:has(.twenty-count) > button { grid-column: 2; }
+  .game-page[data-expanded] .twenty:has(.twenty-count) { grid-auto-flow: dense; }
+}

@@ -56,9 +56,11 @@ export function Passphrase() {
   }, [stage, game?.hold]);
 
   const play = game && (game.stage === "handoff" || game.stage === "clue");
-  return <section className="phrase" ref={panel} onClickCapture={sound.unlock}>
+  return <section className="phrase" data-stage={!game ? "setup" : game.hold ? "hold" : game.stage}
+    ref={panel} onClickCapture={sound.unlock}>
+    {sound.button}
     {!game ? <>
-      <h2>Choose a clock</h2>
+      <h2 className="phrase-choose">Choose a clock</h2>
       <div className="phrase-pair">
         <button aria-pressed={shared} onClick={()=>setShared(true)}>Shared</button>
         <button aria-pressed={!shared} onClick={()=>setShared(false)}>Individual</button>
@@ -73,7 +75,6 @@ export function Passphrase() {
           {[1,3,5,7,10].map(n=><option key={n}>{n}</option>)}
         </select></label>
       </div>
-      {sound.button()}
       <fieldset><legend>Subjects</legend>
         <button aria-pressed={allowed.length===categories.length}
           onClick={()=>setAllowed(allowed.length===categories.length ? [] : categories)}>
@@ -87,8 +88,8 @@ export function Passphrase() {
       {!allowed.length && <p>Choose at least one category.</p>}
       <button className="phrase-main" disabled={!allowed.length} onClick={start}>Start game</button>
     </> : <>
-      <small>Round {game.round} · First to {target} · {shared ? "Shared" : "Individual"}</small>
-      <div className="phrase-pair">{(["A","B"] as const).map(side=>
+      <small className="phrase-round">Round {game.round} · First to {target} · {shared ? "Shared" : "Individual"}</small>
+      <div className="phrase-pair phrase-scores">{(["A","B"] as const).map(side=>
         <div key={side} className="phrase-score" data-active={!!play && game.team===side}>
           Team {side} <b>{game.scores[side]}</b>
         </div>)}</div>
@@ -101,13 +102,11 @@ export function Passphrase() {
         <h2 tabIndex={-1}>Game paused</h2>
         <p>Team {game.team} · {game.seconds}s remaining</p>
         {game.stage==="clue" && <small>Resume when only the clue-giver can see the phone.</small>}
-        {sound.button()}
         <button className="phrase-main" onClick={()=>act("resume")}>Resume</button>
         <button onClick={()=>act("end")}>End game</button>
       </> : play ? <>
         <div className="phrase-clock" data-urgent={running && game.seconds<=5}>
           <time>{game.seconds}s</time>
-          {sound.button(true)}
           <progress aria-label="Seconds left" max={seconds} value={game.seconds}/>
         </div>
         {game.stage==="handoff" ? <>
@@ -117,7 +116,7 @@ export function Passphrase() {
         </> : covered ? <>
           <h2 tabIndex={-1}>Subject hidden</h2>
           <p>Team {game.team}’s clock is still running.</p>
-          <button onClick={()=>act("tick")}>Show subject</button>
+          <button className="phrase-main" onClick={()=>act("tick")}>Show subject</button>
         </> : <>
           <h2 tabIndex={-1}>Team {game.team} · Give clues</h2>
           <strong className="phrase-card" aria-live="off">{game.deck[game.index]}</strong>
@@ -126,7 +125,7 @@ export function Passphrase() {
             <button className="phrase-main" onClick={()=>act("correct")}>Correct</button>
           </div>
         </>}
-        <div className="phrase-pair">
+        <div className="phrase-pair phrase-controls">
           <button onClick={()=>act("pause")}>Pause</button>
           <button onClick={()=>act("end")}>End game</button>
         </div>

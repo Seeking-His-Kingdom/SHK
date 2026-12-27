@@ -184,3 +184,22 @@
   .story-shuffle .story-prompt [role=status] { gap: .38rem; }
   .story-prompt:not(:has(button)) { justify-content: center; }
 }
+
+@container play (min-width: 33rem) and (max-height: 30rem) {
+  .game-page[data-expanded] .story-shuffle {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto 1fr;
+    column-gap: .7rem;
+  }
+  .game-page[data-expanded] .story-shuffle > :is(.story-prompt, .story-cards, .kids-finish, .kids-actions) { grid-column: 1 / -1; }
+  .game-page[data-expanded] .story-prompt { margin: .25rem 0; }
+  .game-page[data-expanded] .story-card {
+    flex: 1 1 45%;
+    flex-direction: row;
+    text-align: left;
+    font-size: .95rem;
+  }
+  .game-page[data-expanded] .story-picture { width: 36%; }
+  .game-page[data-expanded] .story-text { padding: .25rem .4rem; }
+}

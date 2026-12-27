@@ -130,6 +130,7 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
 
     // Prefer covering the heading so the newest clues stay readable.
     const viewport = window.visualViewport;
+    const play = form.closest(".game-page__play");
     const header = document.querySelector(".site-header");
     const nav = document.querySelector(".mobile-bottom-nav");
     const position = () => {
@@ -137,8 +138,9 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
       const top = viewport?.offsetTop ?? 0;
       const bottom = top + (viewport?.height ?? window.innerHeight);
       const footer = nav?.getBoundingClientRect();
-      const above = box.top - Math.max(top, header?.getBoundingClientRect().bottom ?? 0) - 8;
-      const below = Math.min(bottom, footer?.height ? footer.top : bottom) - box.bottom - 8;
+      const frame = play?.closest("[data-expanded]") ? play.getBoundingClientRect() : null;
+      const above = box.top - Math.max(top, frame?.top ?? header?.getBoundingClientRect().bottom ?? 0) - 8;
+      const below = Math.min(bottom, frame?.bottom ?? (footer?.height ? footer.top : bottom)) - box.bottom - 8;
       const up = above >= Math.min(menu.scrollHeight + 2, 3 * 44 + 2) || above >= below;
       menu.dataset.side = up ? "above" : "below";
       menu.style.setProperty("--room", Math.max(0, up ? above : below) + "px");
@@ -150,6 +152,7 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
     const controller = new AbortController();
     const { signal } = controller;
     document.addEventListener("pointerdown", dismiss, { signal });
+    play?.addEventListener("scroll", position, { signal });
     for (const target of [window, viewport]) {
       target?.addEventListener("scroll", position, { signal });
       target?.addEventListener("resize", position, { signal });

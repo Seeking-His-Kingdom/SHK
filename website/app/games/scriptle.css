@@ -255,3 +255,34 @@
 @media (width < 20rem) {
   .scriptle-clues { grid-template-columns: 1fr; }
 }
+
+
+.game-page[data-day] .scriptle-seal { color: #ffda92; }
+.game-page[data-expanded] .scriptle-names {
+  max-height: max(10rem, 50cqh);
+  overflow: auto;
+  padding: .35rem;
+}
+@container play (min-width: 33rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .game-page__play > .scriptle {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    max-width: 62rem;
+    row-gap: .375rem;
+    margin-inline: auto;
+    align-items: center;
+  }
+  .game-page[data-expanded] .scriptle > :is(.scriptle-modes, .scriptle-heading, .scriptle-picker, .scriptle-solution, button) { grid-column: 1; }
+  .game-page[data-expanded] .scriptle-history {
+    grid-area: 1 / 2 / 6 / 3;
+    max-height: max(13rem, 90cqh);
+    overflow: auto;
+    padding: .35rem;
+  }
+  .game-page[data-expanded] .scriptle-intro { grid-area: 1 / 2 / 4 / 3; }
+  .game-page[data-expanded] .scriptle-heading { gap: .65rem; padding: 0; }
+  .game-page[data-expanded] .scriptle-heading h2 { font-size: clamp(1.25rem, 4cqw, 2rem); }
+  .game-page[data-expanded] .scriptle-picker:has(.scriptle-names) { display: contents; }
+  .game-page[data-expanded] .scriptle-entry { grid-column: 1; width: 100%; }
+  .game-page[data-expanded] .scriptle:has(.scriptle-names) .scriptle-intro { grid-area: 3 / 1; font-size: .92rem; line-height: 1.22; }
+  .game-page[data-expanded] .scriptle-names { grid-area: 1 / 2 / 5 / 3; width: 100%; max-height: 89cqh; }
+}

@@ -41,3 +41,121 @@
 .phrase-clock[data-urgent=true] { color: #ffb09a; }
 .phrase-card { border-radius: .8rem; padding: 1rem; font: bold clamp(1.6rem,6vw,2.3rem)/1.2 Georgia,serif; display: grid; align-content: center; min-height: 8rem; }
 .phrase-card + .phrase-pair button { min-height: 3.5rem; }
+
+/* In play view, keep the live prompt and the two passing actions together. */
+.game-page[data-expanded] .phrase {
+  width: min(100%, 68rem);
+  margin: auto;
+  padding: clamp(.65rem, 3cqmin, 2rem);
+  gap: clamp(.42rem, 2cqh, 1.25rem);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+.game-page[data-expanded] .phrase > * { width: min(100%, 34rem); }
+.game-page[data-expanded] .phrase :is(button, select, .phrase-score) {
+  background: var(--play-panel);
+  border-color: var(--play-line);
+  box-sizing: border-box;
+}
+.game-page[data-expanded] .phrase :is(button[aria-pressed=true], .phrase-main) {
+  background: var(--play-accent);
+  border-color: var(--play-accent);
+  color: var(--play-on-accent);
+  font-weight: bold;
+}
+.game-page[data-expanded] .phrase button:hover { filter: brightness(1.12); }
+.game-page[data-expanded] .phrase-score[data-active=true] {
+  color: var(--play-accent);
+  border-color: currentColor;
+}
+.game-page[data-expanded] .phrase :is(p, small) { color: var(--play-muted); }
+.game-page[data-expanded] .phrase fieldset label { background: var(--play-panel); }
+.game-page[data-expanded] .phrase-clock progress { accent-color: var(--play-accent); }
+.game-page[data-day] .phrase-clock[data-urgent=true] { color: #ac341c; }
+.game-page[data-expanded] .phrase-card {
+  min-height: clamp(7rem, 27cqh, 16rem);
+  padding: clamp(.5rem, 3cqmin, 1.3rem);
+  font-size: clamp(1.65rem, 8cqmin, 3.6rem);
+  text-wrap: balance;
+  border: 2px solid #e8c684;
+  box-shadow: 0 .3rem 1rem #030d181a;
+}
+.game-page[data-expanded] .phrase :is(.phrase-main, .phrase-card + .phrase-pair button) {
+  min-height: clamp(48px, 9cqh, 68px);
+  font-size: 1.15rem;
+}
+.game-page[data-expanded] .phrase-controls button { color: var(--play-muted); }
+
+@container play (min-width: 30rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .phrase {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: clamp(.8rem, 3cqw, 2.5rem);
+    align-items: center;
+  }
+  .game-page[data-expanded] .phrase > * { grid-column: 2; width: 100%; }
+  .game-page[data-expanded] .phrase .phrase-round { grid-area: 1 / 1; font-size: .84rem; }
+  .game-page[data-expanded] .phrase .phrase-scores { grid-area: 2 / 1; }
+  .game-page[data-expanded] .phrase .phrase-clock { grid-area: 3 / 1; }
+  .game-page[data-expanded] .phrase .phrase-controls { grid-area: 4 / 1; }
+  .game-page[data-expanded] .phrase :is([role=status], h2:not(.phrase-choose)) { grid-row: 1; }
+  .game-page[data-expanded] .phrase :is([role=status], h2) { font-size: clamp(1.2rem, 7cqh, 1.7rem); }
+  .game-page[data-expanded] .phrase :is(.phrase-card, .phrase-clock + h2 + p) { grid-row: 2 / span 2; }
+  .game-page[data-expanded] .phrase-card {
+    min-height: clamp(5rem, 44cqh, 15rem);
+    font-size: clamp(1.45rem, min(5.4cqw, 11cqh), 3.5rem);
+  }
+  .game-page[data-expanded] .phrase :is(.phrase-score,button) { padding: .35rem .25rem; }
+  .game-page[data-expanded] .phrase .phrase-score b { margin-inline-start: .18rem; }
+  .game-page[data-expanded] .phrase .phrase-controls button { white-space: nowrap; }
+  .game-page[data-expanded] .phrase[data-stage=setup] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-page[data-expanded] .phrase[data-stage=setup] > * { grid-column: 1; }
+  .game-page[data-expanded] .phrase[data-stage=setup] fieldset { grid-area: 1 / 2 / 5 / 3; }
+  .game-page[data-expanded] .phrase[data-stage=setup] .phrase-main { grid-column: 1 / -1; max-width: 28rem; }
+  .game-page[data-expanded] .phrase[data-stage=setup] :is(.phrase-pair,legend) { gap: .32rem; }
+  .game-page[data-expanded] .phrase[data-stage=setup] fieldset label { min-height: 40px; }
+  .game-page[data-expanded] .phrase:is([data-stage=hold],[data-stage=point],[data-stage=won]) .phrase-round { align-self: end; }
+  .game-page[data-expanded] .phrase:is([data-stage=hold],[data-stage=point],[data-stage=won]) .phrase-scores { grid-row: 2 / span 2; }
+}
+@container play (max-height: 23rem) {
+  .game-page[data-expanded] .phrase { gap: .36rem .9rem; padding-block: .5rem; }
+  .game-page[data-expanded] .phrase p { font-size: .9rem; line-height: 1.3; }
+  .game-page[data-expanded] .phrase-clock time { font-size: 2rem; }
+  .game-page[data-expanded] .phrase select { margin-top: .1rem; }
+  .game-page[data-expanded] .phrase fieldset .phrase-pair { margin-top: .3rem; }
+  .game-page[data-expanded] .phrase .phrase-main,
+  .game-page[data-expanded] .phrase-card + .phrase-pair button { min-height: 44px; }
+}
+
+@container play ((max-height: 34rem) and (max-width: 25rem)) or
+  ((max-height: 18rem) and (min-aspect-ratio: 6/5)) {
+  .game-page[data-expanded] .phrase[data-stage=setup] {
+    padding-block: .38rem;
+    row-gap: .32rem;
+  }
+  .game-page[data-expanded] .phrase[data-stage=setup] :is(p, fieldset label) {
+    font-size: .9rem;
+    line-height: 1.25;
+  }
+  .game-page[data-expanded] .phrase[data-stage=setup] .phrase-choose { font-size: 1.2rem; }
+  .game-page[data-expanded] .phrase[data-stage=setup] fieldset label {
+    min-height: 38px;
+    padding: 0 .15rem;
+    gap: .25rem;
+  }
+  .game-page[data-expanded] .phrase[data-stage=setup] fieldset .phrase-pair {
+    margin-top: .2rem;
+    gap: .25rem;
+  }
+  .game-page[data-expanded] .phrase[data-stage=setup] fieldset input { margin: 0; }
+  .game-page[data-expanded] .phrase[data-stage=setup] legend { margin-block-end: .15rem; }
+}
+@container play (max-width: 39rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .phrase {
+    font-size: .9rem;
+    padding-inline: .45rem;
+    column-gap: .5rem;
+  }
+  .game-page[data-expanded] .phrase .phrase-round { font-size: .78rem; }
+  .game-page[data-expanded] .phrase .phrase-pair { gap: .35rem; }
+  .game-page[data-expanded] .phrase-card { font-size: clamp(1.4rem, 9cqh, 1.9rem); }
+}

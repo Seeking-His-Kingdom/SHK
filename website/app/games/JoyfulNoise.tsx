@@ -53,7 +53,7 @@ function useExample(index: number | null, onCue: () => void, advance: () => void
 
 export function JoyfulNoise() {
   const { panel, round, setRound, number, complete, last, finished, replay } = usePictureRounds(
-    newPattern, board => board.matched === board.pattern.length,
+    newPattern, board => board.matched === board.pattern.length, { keepHeadingOnOpen: true },
   );
   const sound = useJoySound();
   const showing = round.showing !== null;

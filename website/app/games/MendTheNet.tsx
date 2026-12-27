@@ -113,7 +113,7 @@ function Workshop({ board, update, complete, finished }: {
 }
 
 export function MendTheNet() {
-  const { panel, round, setRound, number, complete, last, finished, replay } = usePictureRounds(newRepair, mended);
+  const { panel, round, setRound, number, complete, last, finished, replay } = usePictureRounds(newRepair, mended, { keepHeadingOnOpen: true });
   const { play } = useKidsSound();
   function update(next: Repair) {
     if (mended(next)) play(celebration(last));
@@ -131,7 +131,7 @@ export function MendTheNet() {
       <p>Fix three nets to finish. The next net comes down on its own.</p>
     </>}
     parentNote={<p>Help the fishermen mend their nets. Your child can match shapes by their outlines. Try tracing a hole with your finger, then look for a patch with the same edges.</p>}>
-    <div ref={panel} className="mend-session kids-session">
+    <div ref={panel} className="mend-session kids-session" data-finished={finished}>
       {!finished && <RoundBar number={number} complete={complete} hint={complete ? undefined : hint}/>}
       <Workshop key={number} board={round} update={update} complete={complete} finished={finished}/>
       {finished && <RoundEnd message="Three nets mended!" replay={replay}/>}

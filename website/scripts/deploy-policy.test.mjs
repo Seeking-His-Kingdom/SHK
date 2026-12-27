@@ -75,11 +75,13 @@ test("private content is blocked everywhere and reviewer content stays on stagin
 
 test("game code and styles are restricted to staging build outputs", () => {
   for (const path of ["assets/assets/GroupGamesPreview-abCd_12-.js", "bundle/assets/ChildrenPreview-34X.css",
-    "assets/assets/Scriptle-T1.js", "assets/assets/preload-helper-a.js", "bundle/assets/twenty-X.js"]) {
+    "assets/assets/SoundToggle-AbCdEF12.js", "bundle/assets/SoundToggle-X3.js",
+    "assets/assets/Scriptle-T1.js", "assets/assets/react-dom-m492Ty.js", "assets/assets/preload-helper-a.js", "bundle/assets/twenty-X.js"]) {
     assert(stagingGameAsset("staging", path));
     for (const target of ["production", "rehearsal"]) assert(!stagingGameAsset(target, path));
   }
-  for (const path of ["assets/assets/private-a.js", "bundle/assets/preload-helper-a.js",
+  for (const path of ["assets/assets/SoundToggle-a.css", "bundle/assets/SoundToggle-a.js.map",
+    "assets/assets/private-a.js", "bundle/assets/react-dom-a.js", "assets/assets/react-dom-a.js.map", "bundle/assets/preload-helper-a.js",
     "assets/assets/GroupGamesPreview-a.js.map", "assets/assets/Scriptle-data.json",
     "assets/assets/Scriptle-a/b.js", "assets/GamePage-a.js", "bundle/assets/bookOrder-b.css"]) {
     assert(!stagingGameAsset("staging", path));

@@ -283,24 +283,84 @@
   .kids-caption { font-size: .95rem; }
 }
 
-.kids-parents > .kids-sound { margin-inline-start: .5rem; }
-.kids-sound { white-space: nowrap; }
-.kids-collection .kids-sound[aria-pressed=true], .game-page__guides .kids-sound[aria-pressed=true] {
+.kids-parents > .game-sound { margin-inline-start: .5rem; }
+.game-sound { white-space: nowrap; }
+.kids-collection .game-sound[aria-pressed=true] {
   background: #12615c;
   border-color: #84d5c3;
   color: #fff;
 }
-.game-page .game-page__guides .kids-sound svg, .kids-parents .kids-sound svg {
+.kids-parents .game-sound svg {
   inline-size: 1.35rem;
   block-size: 1.35rem;
 }
-@media (max-width: 29rem) {
-  .game-page__guides:has(.kids-sound) button { padding-inline: .55rem; }
-  .game-page__guides .kids-sound { min-inline-size: 2.75rem; }
-  .game-page__guides .kids-sound span { display: none; }
-}
 @media (max-width: 22rem) {
-  .game-page__guides:has(.kids-sound) { gap: .35rem; }
-  .game-page__guides:has(.kids-sound) button { padding-inline: .38rem; gap: .28rem; }
-  .kids-parents > .kids-sound { padding-inline: .55rem; }
+  .kids-parents > .game-sound { padding-inline: .55rem; }
+}
+
+/* The fixed toolbar holds Back's replacement (Exit) and Hint. Keep the
+   round progress and the actual puzzle together in the play area. */
+.game-page[data-expanded] .kids-play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  padding: clamp(6px, 2cqmin, 1rem);
+}
+.game-page[data-expanded] .kids-session { scroll-margin: 0; }
+.game-page[data-expanded] .kids-bar {
+  display: flex;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 0 .25rem;
+}
+.game-page[data-expanded] .kids-bar > a { display: none; }
+.game-page[data-expanded] .kids-finish h2 { color: var(--play-ink); }
+.game-page[data-day] :is(.mail-note, .mail-progress, .mail-prompt, .joy-prompt, .story-prompt strong,
+    .promise-game .kids-caption, .satchel > h2, .satchel-story h2, .satchel-story h2 span) { color: var(--play-accent); }
+.game-page[data-day] .light-pictures button:hover { color: #fff6df; }
+.game-page[data-expanded] :is(.ark-round, .homes-round, .nets-round) {
+  width: min(100%, 41rem, max(14rem, 92cqh - 5.5rem));
+  max-width: none;
+}
+.game-page[data-expanded] .kids-choose { padding: .25rem; }
+.game-page[data-expanded] .kids-options { margin-block: .6rem 0; }
+@container play (min-aspect-ratio: 6/5) and (min-width: 28rem) {
+  /* Keep the image square and the caption beside it for sideways play. */
+  .game-page[data-expanded] :is(.ark-round, .homes-round, .nets-round) {
+    --board: min(60cqw, 91cqh, 42rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--board);
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    gap: .75rem clamp(.6rem, 3cqw, 2.5rem);
+    width: min(100%, calc(var(--board) + 21rem));
+  }
+  .game-page[data-expanded] .nets-round [data-board] { display: contents; }
+  .game-page[data-expanded] :is(.ark-round .ark-picture, .homes-round .homes-scene, .nets-round .nets-water) {
+    grid-area: 1 / 2 / 3 / 3;
+    width: 100%;
+  }
+  .game-page[data-expanded] :is(.ark-round, .homes-round, .nets-round) .kids-bar {
+    grid-area: 1 / 1;
+    align-self: end;
+  }
+  .game-page[data-expanded] :is(.ark-round, .homes-round, .nets-round) .kids-caption {
+    grid-area: 2 / 1;
+    align-self: start;
+    flex-wrap: wrap;
+    padding: 0;
+    text-wrap: balance;
+  }
+  .game-page[data-expanded] :is(.ark-round, .homes-round, .nets-round) .kids-finish {
+    grid-area: 1 / 1 / 3 / 2;
+    padding: 0;
+  }
+  .game-page[data-expanded] .kids-finish h2 { font-size: clamp(1.1rem, 6cqh, 1.8rem); }
+  .game-page[data-expanded] .kids-actions { margin-top: .55rem; gap: .35rem; }
+  .game-page[data-expanded] .kids-actions > * { padding: .25rem .45rem; }
+}
+@container play (max-height: 27rem) {
+  .game-page[data-expanded] .kids-choose h2 { font-size: 1.25rem; }
+  .game-page[data-expanded] .kids-options { max-width: min(100%, max(18rem, 175cqh - 10rem)); }
+  .game-page[data-expanded] .kids-mode-label { font-size: 1rem; padding: .25rem .45rem; }
 }

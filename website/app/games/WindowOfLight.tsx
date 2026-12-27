@@ -1,3 +1,4 @@
+import { GameTool } from "./GamePage";
 import { useKidsSound } from "./KidsSounds";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -71,12 +72,14 @@ function ColorWindow({ picture, drawing, update, show }: {
     <div className="kids-bar light-bar">
       <Link to={previews.children.url} title="Back to Games" aria-label="Back to Games"><BackPicture /></Link>
       <h2 tabIndex={-1}>{picture.name}</h2>
-      <button type="button" aria-label="Hint" title="Hint" aria-pressed={hint} onClick={() => setHint(!hint)}>
-        <svg viewBox="0 0 28 28" aria-hidden="true" fill="currentColor" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-          <path d="M10 19c0-3-3-3-3-8a7 7 0 0 1 14 0c0 5-3 5-3 8Z" stroke="none" />
-          <path d="M11 22h6m-5 3h4M1 11h2m22 0h2M4 3l2 2m16 0 2-2M4 18l-2 2m22-2 2 2" />
-        </svg><span>Hint</span>
-      </button>
+      <GameTool inlineUntilExpanded>
+        <button type="button" aria-label="Hint" title="Hint" aria-pressed={hint} onClick={() => setHint(!hint)}>
+          <svg viewBox="0 0 28 28" aria-hidden="true" fill="currentColor" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <path d="M10 19c0-3-3-3-3-8a7 7 0 0 1 14 0c0 5-3 5-3 8Z" stroke="none" />
+            <path d="M11 22h6m-5 3h4M1 11h2m22 0h2M4 3l2 2m16 0 2-2M4 18l-2 2m22-2 2 2" />
+          </svg><span>Hint</span>
+        </button>
+      </GameTool>
     </div>
     <div className="light-workspace">
       <div className="light-window">

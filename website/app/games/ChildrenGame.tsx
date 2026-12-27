@@ -1,7 +1,7 @@
 import { SoundButton, useKidsSound } from "./KidsSounds";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router";
-import { GamePage } from "./GamePage";
+import { GamePage, GameTool } from "./GamePage";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { boardsPerGame } from "./children";
 import { previews } from "./previews";
@@ -16,7 +16,8 @@ interface Props {
 }
 
 export function ChildrenGame({ title, help, parentNote, children }: Props) {
-  return <GamePage title={title} help={help} parentNote={parentNote} parent={collection} guideControl={<SoundButton />}>
+  return <GamePage title={title} help={help} parentNote={parentNote} parent={collection}>
+    <GameTool><SoundButton /></GameTool>
     <section className="kids-play" aria-label={title}>{children}</section>
   </GamePage>;
 }
@@ -43,15 +44,16 @@ export function RoundBar({ number, complete, hint }: {
 }
 
 export function PictureBar({ children, hint }: { children: ReactNode; hint?: () => void }) {
-  return <div className="kids-bar">
-    <Link to={collection.to} aria-label="Back to Games" title="Back to Games"><BackPicture /></Link>
-    {children}
-    {hint && <button type="button" onClick={hint} title="Hint" aria-label="Hint">
+  const tip = hint && <button type="button" onClick={hint} title="Hint" aria-label="Hint">
       <svg viewBox="0 0 28 28" aria-hidden="true" fill="currentColor" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
         <path d="M10 19c0-3-3-3-3-8a7 7 0 0 1 14 0c0 5-3 5-3 8Z" stroke="none" />
         <path d="M11 22h6m-5 3h4M1 11h2m22 0h2M4 3l2 2m16 0 2-2M4 18l-2 2m22-2 2 2" />
       </svg><span>Hint</span>
-    </button>}
+    </button>;
+  return <div className="kids-bar">
+    <Link to={collection.to} aria-label="Back to Games" title="Back to Games"><BackPicture /></Link>
+    {children}
+    <GameTool inlineUntilExpanded>{tip}</GameTool>
   </div>;
 }
 

@@ -76,6 +76,11 @@ export function TriviaGame() {
       const game = panel.current;
       if (!game) return;
       game.querySelector("h2")?.focus({ preventScroll: true });
+      const play = game.closest(".game-page[data-expanded] .game-page__play");
+      if (play) {
+        play.scrollTop = 0;
+        return;
+      }
       // The page's scroll padding reserves room for the mobile navigation.
       game.scrollIntoView({ block: game.getBoundingClientRect().top < 0 ? "start" : "nearest" });
     });
@@ -112,9 +117,8 @@ export function TriviaGame() {
   }
 
   return <section className="trivia" ref={panel}>
-    <small className="trivia-flag">{stage==="setup" || stage==="summary"
-      ? (includeAI ? sources+" + AI drafts" : sources+" only")
-      : item?.origin==="AI" ? "AI-generated · Draft" : item?.origin}</small>
+    {(stage==="setup" || stage==="summary") &&
+      <small className="trivia-flag">{includeAI ? sources+" + AI drafts" : sources+" only"}</small>}
     {stage==="setup" ? <>
       <h2 tabIndex={-1}>Choose a round</h2>
       <div className="trivia-row">
@@ -152,34 +156,39 @@ export function TriviaGame() {
       <button className="trivia-main" onClick={start}>Play again</button>
       <button onClick={()=>go("setup")}>Change settings</button>
     </> : item && <>
-      <div className="trivia-meta">
-        <span>{mode} · {answered+Number(!locked)}{daily && " of 5"}</span>
-        <span>{score} correct</span>
-      </div>
-      {daily && <progress aria-label="Answers submitted" value={answered} max={5}/>}
-      <h2 tabIndex={-1} data-result={locked ? (isCorrect ? "right" : "wrong") : undefined}>
-        {locked ? (isCorrect ? "Correct!" : "Incorrect") : item.format}
-      </h2>
-      <div className="trivia-prompt">{item.prompt}</div>
-      {locked ? <>
-        <AnswerReview item={item} selected={selected} />
-        <button className="trivia-main" onClick={next}>{daily && deck.length===1 ? "See results" : "Next"}</button>
-      </> : <>
-        <p>{item.format==="Search" ? "Search and select one person." : item.format==="True or false" ?
-          "Choose true or false." : item.answers.length===1 ? "Select one answer." : "Select "+item.answers.length+" answers."}</p>
-        {item.format==="Search" && <input type="search" aria-label="Search people" placeholder="Search people"
-          autoComplete="off" value={query} onChange={e=>{setSelected([]);setQuery(e.target.value);}}/>}
-        <div className={item.format==="Search" ? "trivia-list" :
-          item.format==="True or false" ? "trivia-row" : "trivia-options"}>
-          {item.format==="Search" && !findChoices(item.choices,query).length && <p>No matches</p>}
-          {(item.format==="Search" ? findChoices(item.choices,query) : item.choices).map(c=>
-            <button key={c.id} aria-pressed={selected.includes(c.id)}
-              disabled={item.answers.length>1 && selected.length===item.answers.length && !selected.includes(c.id)}
-              onClick={()=>choose(c.id,item.answers.length)}>{c.label}</button>)}
+      <div className="trivia-question">
+        <small className="trivia-flag">{item.origin==="AI" ? "AI-generated · Draft" : item.origin}</small>
+        <div className="trivia-meta">
+          <span>{mode} · {answered+Number(!locked)}{daily && " of 5"}</span>
+          <span>{score} correct</span>
         </div>
-        <button ref={checkButton} className="trivia-main" disabled={selected.length!==item.answers.length} onClick={submit}>Check answer</button>
-      </>}
-      {(!daily || !locked || deck.length>1) && <button onClick={()=>go(answered ? "summary" : "setup")}>End round</button>}
+        {daily && <progress aria-label="Answers submitted" value={answered} max={5}/>}
+        <h2 tabIndex={-1} data-result={locked ? (isCorrect ? "right" : "wrong") : undefined}>
+          {locked ? (isCorrect ? "Correct!" : "Incorrect") : item.format}
+        </h2>
+        <div className="trivia-prompt">{item.prompt}</div>
+      </div>
+      <div className="trivia-responses">
+        {locked ? <>
+          <AnswerReview item={item} selected={selected} />
+          <button className="trivia-main" onClick={next}>{daily && deck.length===1 ? "See results" : "Next"}</button>
+        </> : <>
+          <p>{item.format==="Search" ? "Search and select one person." : item.format==="True or false" ?
+            "Choose true or false." : item.answers.length===1 ? "Select one answer." : "Select "+item.answers.length+" answers."}</p>
+          {item.format==="Search" && <input type="search" aria-label="Search people" placeholder="Search people"
+            autoComplete="off" value={query} onChange={e=>{setSelected([]);setQuery(e.target.value);}}/>}
+          <div className={item.format==="Search" ? "trivia-list" :
+            item.format==="True or false" ? "trivia-row" : "trivia-options"}>
+            {item.format==="Search" && !findChoices(item.choices,query).length && <p>No matches</p>}
+            {(item.format==="Search" ? findChoices(item.choices,query) : item.choices).map(c=>
+              <button key={c.id} aria-pressed={selected.includes(c.id)}
+                disabled={item.answers.length>1 && selected.length===item.answers.length && !selected.includes(c.id)}
+                onClick={()=>choose(c.id,item.answers.length)}>{c.label}</button>)}
+          </div>
+          <button ref={checkButton} className="trivia-main" disabled={selected.length!==item.answers.length} onClick={submit}>Check answer</button>
+        </>}
+        {(!daily || !locked || deck.length>1) && <button onClick={()=>go(answered ? "summary" : "setup")}>End round</button>}
+      </div>
     </>}
   </section>;
 }

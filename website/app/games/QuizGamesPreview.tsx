@@ -108,6 +108,7 @@ function Quiz() {
       setLeft(0);
     }
   }}>
+    {sound.button}
     {!active ? <>
       <h2 ref={heading} tabIndex={-1}>Choose a mode</h2>
       <div className="order-modes">
@@ -143,7 +144,6 @@ function Quiz() {
           {[0,30,60,120].map(n => <option key={n} value={n}>{n ? n+" sec" : "Off"}</option>)}
         </select></label>
       </div>
-      {seconds > 0 && sound.button()}
       <button className="order-main" onClick={start}>Start round</button>
     </> : done ? <>
       <h2 ref={heading} tabIndex={-1}>{expired ? "Time’s up!" : round ? "All "+count+" books in order!" : "Round complete!"}</h2>
@@ -155,7 +155,7 @@ function Quiz() {
     </> : <>
       <div className="order-bar">
         <strong>{mode}</strong>
-        {!!deadline && <><time>{left}s</time>{sound.button(true)}</>}
+        {!!deadline && <time>{left}s</time>}
         <button onClick={end}>End round</button>
       </div>
       {quiz && question && <>

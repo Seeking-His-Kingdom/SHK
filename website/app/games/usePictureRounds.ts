@@ -32,8 +32,10 @@ export function useCelebrationDelay(ready: boolean, advance: () => void) {
 export function usePictureRounds<T>(
   makeBoard: (previous?: T, earlier?: T) => T,
   isComplete: (board: T) => boolean,
+  { keepHeadingOnOpen = false } = {},
 ) {
   const panel = useRef<HTMLDivElement>(null);
+  const firstView = useRef(true);
   const [round, setRound] = useState<T>(() => makeBoard());
   const [previous, setPrevious] = useState<T>();
   const [number, setNumber] = useState(1);
@@ -63,13 +65,17 @@ export function usePictureRounds<T>(
     const frame = requestAnimationFrame(() => {
       const el = panel.current;
       if (!el) return;
+      // Don't scroll the full-screen entry off a short screen on arrival.
+      const keepTop = firstView.current && keepHeadingOnOpen;
+      firstView.current = false;
+      if (keepTop) return;
       if (!finished && document.activeElement === document.body) {
         el.querySelector<HTMLButtonElement>("[data-board] button:enabled")?.focus({ preventScroll: true });
       }
       el.scrollIntoView({ block: "nearest", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [number, finished]);
+  }, [number, finished, keepHeadingOnOpen]);
 
   return { panel, round, setRound, number, complete, last, finished, replay };
 }

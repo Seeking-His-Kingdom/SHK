@@ -48,3 +48,21 @@
 .hangman-keys button[aria-disabled=true] { cursor: default; background: #392533; color: #f9a79f; text-decoration: line-through; border-color: #995865; }
 .hangman-keys button[data-hit=true] { background: #15483f; color: #b0f1c7; text-decoration: none; border-color: #68b494; }
 .hangman-answer { border-radius: .6rem; padding: 1rem; }
+
+/* Keep the alphabet beside the drawing during a landscape round. */
+@container play (min-width: 34rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .game-page__play > .hangman:has(.hangman-keys) {
+    grid-template-columns: minmax(0, 2fr) minmax(20rem, 3fr);
+    align-items: center;
+    max-width: 56rem;
+    margin-inline: auto;
+  }
+  .game-page[data-expanded] .hangman-keys { grid-area: 1 / 2 / 4 / 3; }
+  .game-page[data-expanded] .hangman-status { gap: .35rem; }
+  .game-page[data-expanded] .hangman-status h2 { font-size: 1.22rem; }
+  .game-page[data-expanded] .hangman-word b { font-size: 1.3rem; }
+  .game-page[data-expanded] .hangman-word { gap: .35rem .8rem; }
+}
+@container play (max-width: 21rem) {
+  .game-page[data-expanded] .hangman-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; }
+}

@@ -152,3 +152,20 @@
   .satchel-object[aria-pressed=true] .satchel-art { animation: satchel-lift .35s ease-out; }
   @keyframes satchel-lift { 45% { transform: translateY(-6%) rotate(6deg); } }
 }
+
+@container play (min-width: 34rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .satchel:has(.satchel-scene) {
+    width: min(100%, 68rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 46%);
+    align-items: center;
+    gap: .4rem .85rem;
+  }
+  .game-page[data-expanded] .satchel:has(.satchel-scene) .kids-bar { grid-area: 1 / 1; align-self: end; }
+  .game-page[data-expanded] .satchel-scene { grid-area: 2 / 1 / 4 / 2; align-self: start; }
+  .game-page[data-expanded] .satchel-clue { grid-area: 1 / 2; width: 100%; margin: 0; font-size: 1rem; }
+  .game-page[data-expanded] .satchel-clue p { font-size: clamp(1rem, 4.5cqh, 1.2rem); }
+  .game-page[data-expanded] .satchel > h2 { grid-area: 2 / 2; font-size: 1.2rem; margin: 0; }
+  .game-page[data-expanded] .satchel-answers { grid-area: 3 / 2; gap: .35rem; }
+  .game-page[data-expanded] .satchel-answers button { font-size: .98rem; padding-inline: .2rem; }
+}

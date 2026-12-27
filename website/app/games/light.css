@@ -1,5 +1,6 @@
 .light-studio {
   container: light / inline-size;
+  width: 100%;
   max-width: 56rem;
   margin-inline: auto;
   --light-gold: #ffcf78;
@@ -248,4 +249,27 @@
     padding-inline: .15rem;
     gap: .2rem;
   }
+}
+
+@container play (min-width: 30rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .light-picker { padding: 0; }
+  .game-page[data-expanded] .light-pictures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-block: .4rem 0;
+    gap: .35rem;
+  }
+  .game-page[data-expanded] .light-pictures button { padding: .25rem; gap: .35rem; }
+  .game-page[data-expanded] .light-pictures button:last-child { grid-column: auto; width: 100%; }
+  .game-page[data-expanded] .light-pictures button > span { font-size: 1rem; }
+  .game-page[data-expanded] .light-pictures .light-glass { max-width: min(15rem, 58cqh); }
+  .game-page[data-expanded] .light-workspace { grid-template-columns: minmax(0, 1fr) minmax(15rem, .9fr); gap: .7rem; }
+  .game-page[data-expanded] .light-workspace .light-window { max-width: min(26rem, calc(87cqh - 2.2rem)); }
+  .game-page[data-expanded] .light-tools p { margin-bottom: .45rem; font-size: .95rem; }
+  .game-page[data-expanded] .light-actions { margin-top: .5rem; }
+  .game-page[data-expanded] .light-paints button { max-width: clamp(44px, 18cqh, 3.55rem); }
+}
+
+@container play (max-height: 18rem) and (min-width: 30rem) {
+  .game-page[data-expanded] .light-tools p { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .game-page[data-expanded] .light-bar h2 { font-size: 1.2rem; }
 }

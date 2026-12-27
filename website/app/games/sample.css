@@ -100,3 +100,14 @@
   .deal, .deal__handoff, .deal__controls { row-gap: var(--space-2); }
   .deal .city-card { inline-size: min(40%, 18svh); }
 }
+
+@container play (min-width: 33rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .deal:has(> .city-card), .game-page[data-expanded] .deal__handoff:has(> .city-card) {
+    flex-direction: row;
+    justify-content: center;
+    gap: clamp(.6rem, 3cqw, 2rem);
+  }
+  .game-page[data-expanded] .deal .city-card { inline-size: min(31%, 53cqh, 17rem); flex: none; }
+  .game-page[data-expanded] .deal__controls { gap: .55rem; }
+  .game-page[data-expanded] .deal__handoff { gap: .6rem; }
+}

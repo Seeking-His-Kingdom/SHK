@@ -30,18 +30,22 @@ export function LettersOnTheMove() {
     if (!drag || !slots.current) return;
     const list = slots.current;
     const { x, y } = drag;
-    const style = getComputedStyle(document.documentElement);
-    const bottom = window.innerHeight - (parseFloat(style.scrollPaddingBottom) || 0);
-    const top = parseFloat(style.scrollPaddingTop) || 0;
+    // Expanded play scrolls inside the fixed toolbar, independently of the page.
+    const play = list.closest<HTMLElement>(".game-page[data-expanded] .game-page__play");
+    const scroller = play ?? document.scrollingElement ?? document.documentElement;
+    const bounds = play?.getBoundingClientRect();
+    const style = getComputedStyle(scroller);
+    const bottom = (bounds?.bottom ?? window.innerHeight) - (parseFloat(style.scrollPaddingBottom) || 0);
+    const top = (bounds?.top ?? 0) + (parseFloat(style.scrollPaddingTop) || 0);
     if (y > top + 36 && y < bottom - 36) return;
     let frame = 0;
     function scroll() {
       const rect = list.getBoundingClientRect();
       const step = y >= bottom - 36 ? Math.min(7, rect.bottom - bottom) : -Math.min(7, top - rect.top);
       if (y >= bottom - 36 ? step <= 0 : step >= 0) return;
-      const before = window.scrollY;
-      window.scrollBy({ top: step, behavior: "instant" });
-      if (window.scrollY === before) return;
+      const before = scroller.scrollTop;
+      scroller.scrollBy({ top: step, behavior: "instant" });
+      if (scroller.scrollTop === before) return;
       const rects = Array.from(list.children, el => el.getBoundingClientRect());
       const over = choices[dropSlot(x, y, rects)];
       setDrag(prev => prev && prev.over !== over ? { ...prev, over } : prev);
