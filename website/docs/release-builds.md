@@ -47,6 +47,14 @@ npm run production:verify && npm exec -- cf deploy --prebuilt --no-provision
 
 Preflight checks the branch, target, clean checkout, commit, tool versions and absence of previous output. The guard checks GitHub's Linux run for the same push, exact Worker settings, static assets, expected HTML, robots directives and private or reviewer markers. Verification repeats those checks, compares the artifact digest and Linux attempt, and checks the latest branch tip for staging and production immediately before deployment. Stop on failure. Do not deploy an older build manually.
 
+## Target release checklist
+
+- Freeze the approved Drive sources for Key Scripture, Daily Verse, Game Subjects and Trivia. Check their source dates, collect the approved records and leave editorial notes and private drafts in Drive.
+- Before the final release candidate, run `node scripts/export-curated.mjs "<private Drive planning folder>" <target version> <build version> production <UTC ISO timestamp> <target tag>` from `website`. Use `staging` and omit the tag for an interim snapshot. This script is for an authorized local export. CI uses the committed snapshots and does not read Drive.
+- Check the public snapshot diff, export timestamp, build, target and intended tag. Verify Scripture IDs against the pinned reading edition. Review any subject eligibility changes and the Trivia question approval states. The production export includes only approved AI Trivia rows. The existing public delivery rules still apply.
+- Refresh the reviewer roadmap, commit the approved release inputs together, and run the guarded staging and production checks for that exact candidate. Verify the signed-in staging pages using the same snapshot.
+- Obtain owner approval before advancing `main`. Verify its independent Linux check, match the live production deployment to the approved commit, and record the release tag, commit and snapshot pins. Later collection edits can be released through an explicit snapshot refresh.
+
 ## One-time rehearsal
 
 1. After local review and an approved push, verify protected staging. Confirm the rehearsal hostname, Worker name and routing are unused. If setup requires changing existing protection or traffic, pause for review.

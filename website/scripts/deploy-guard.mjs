@@ -150,6 +150,28 @@ async function stagingScriptureAssets(files) {
     assert.equal(chapterCount, edition.chapterCount);
   }
   assert.equal(checksums.size, 9354, "Expected 9343 chapters, nine manifests, selections and the release index");
+
+  const selections = JSON.parse(article(index.selections.path).bytes.toString("utf8"));
+  const { metadata, references, referenceIds, versesByDate } = selections;
+  assert.match(metadata?.targetVersion, /^v\d+\.\d+\.\d+$/u);
+  assert(metadata.buildVersion.startsWith(metadata.targetVersion), "Invalid curated build version");
+  assert.equal(new Date(metadata.exportedAt).toISOString(), metadata.exportedAt);
+  assert(["staging", "production"].includes(metadata.deploymentTarget), "Invalid curated export target");
+  assert(referenceIds.length > 0 && new Set(referenceIds).size === referenceIds.length);
+  assert.equal(references.length, referenceIds.length);
+  assert(Object.values(versesByDate).every(({ id }) => referenceIds.includes(id)), "Unapproved Daily Verse ID");
+
+  for (const name of ["subjects", "trivia"]) {
+    const path = "scripture/curated/" + name + ".v1.json";
+    const artifact = article(path);
+    const digest = sha256(await readFile(join(website, "staging-assets", path)));
+    assert.equal(artifact?.sha256, digest, "Missing or changed curated snapshot: " + path);
+    const snapshot = JSON.parse(artifact.bytes.toString("utf8"));
+    for (const field of ["targetVersion", "buildVersion", "deploymentTarget", "exportedAt", "releaseTag"]) {
+      assert.equal(snapshot.metadata[field], metadata[field], "Curated snapshot build does not match: " + path);
+    }
+    checksums.set(path, digest);
+  }
   const greek = await addStrongsDictionary(article, checksums, { language: "greek", prefix: "G", count: 5624, license: "CC0-1.0", revision: 2 });
   const hebrew = await addStrongsDictionary(article, checksums, { language: "hebrew", prefix: "H", count: 8674, license: "CC BY 4.0", revision: 2 });
   assert.equal(hebrew.source.author, "Open Scriptures Hebrew Bible Project");

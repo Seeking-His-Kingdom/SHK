@@ -1,0 +1,496 @@
+{
+  "metadata": {
+    "targetVersion": "v0.3.0",
+    "buildVersion": "v0.3.0-dev.3.6.1",
+    "deploymentTarget": "staging",
+    "exportedAt": "2026-12-27T20:56:40.101Z",
+    "releaseTag": null,
+    "sources": {
+      "gameSubjects": {
+        "date": "2026-12-21",
+        "sha256": "1db1875acd65a92b73884bcb07476944be7965acaf31f850ee85de50a717a731"
+      }
+    }
+  },
+  "status": "pilot",
+  "subjects": [
+    {
+      "id": "shk-person-0001",
+      "name": "Paul",
+      "category": "People",
+      "qualifier": "Saul of Tarsus",
+      "playableSpelling": "Paul",
+      "references": [
+        "ACT.21.39",
+        "ACT.13.9",
+        "ACT.9.11"
+      ],
+      "aliases": [
+        {
+          "value": "Saul",
+          "references": [
+            "ACT.13.9"
+          ]
+        },
+        {
+          "value": "Saul of Tarsus",
+          "references": [
+            "ACT.9.11",
+            "ACT.13.9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0002",
+      "name": "Saul",
+      "category": "People",
+      "qualifier": "king of Israel, son of Kish",
+      "playableSpelling": "Saul",
+      "references": [
+        "1SA.9.1-2",
+        "1SA.10.21",
+        "1SA.11.15",
+        "2SA.5.1-2"
+      ],
+      "aliases": [
+        {
+          "value": "King Saul",
+          "references": [
+            "1SA.18.6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0003",
+      "name": "Joseph",
+      "category": "People",
+      "qualifier": "son of Jacob and Rachel",
+      "playableSpelling": "Joseph",
+      "references": [
+        "GEN.30.22-25",
+        "GEN.35.22-24"
+      ],
+      "aliases": [
+        {
+          "value": "Zaphnath-paaneah",
+          "references": [
+            "GEN.41.45"
+          ],
+          "edition": "KJV"
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0004",
+      "name": "Joseph",
+      "category": "People",
+      "qualifier": "husband of Mary",
+      "playableSpelling": "Joseph",
+      "references": [
+        "MAT.1.16",
+        "MAT.1.19-20",
+        "MAT.1.24"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-person-0005",
+      "name": "David",
+      "category": "People",
+      "qualifier": "son of Jesse",
+      "playableSpelling": "David",
+      "references": [
+        "1SA.17.12",
+        "1SA.16.19"
+      ],
+      "aliases": [
+        {
+          "value": "King David",
+          "references": [
+            "2SA.3.31"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0006",
+      "name": "Noah",
+      "category": "People",
+      "qualifier": "son of Lamech",
+      "playableSpelling": "Noah",
+      "references": [
+        "GEN.5.28-29",
+        "GEN.6.9"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-person-0007",
+      "name": "Abraham",
+      "category": "People",
+      "qualifier": "father of Isaac",
+      "playableSpelling": "Abraham",
+      "references": [
+        "GEN.17.4-5",
+        "GEN.21.2-3",
+        "GEN.11.27"
+      ],
+      "aliases": [
+        {
+          "value": "Abram",
+          "references": [
+            "GEN.17.5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0008",
+      "name": "Sarah",
+      "category": "People",
+      "qualifier": "mother of Isaac",
+      "playableSpelling": "Sarah",
+      "references": [
+        "GEN.17.15",
+        "GEN.21.2-3"
+      ],
+      "aliases": [
+        {
+          "value": "Sarai",
+          "references": [
+            "GEN.17.15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0009",
+      "name": "Moses",
+      "category": "People",
+      "qualifier": "brother of Aaron and Miriam",
+      "playableSpelling": "Moses",
+      "references": [
+        "EXO.2.10",
+        "NUM.26.59"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-person-0010",
+      "name": "Miriam",
+      "category": "People",
+      "qualifier": "sister of Aaron and Moses",
+      "playableSpelling": "Miriam",
+      "references": [
+        "EXO.15.20",
+        "NUM.26.59"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-person-0011",
+      "name": "Ruth",
+      "category": "People",
+      "qualifier": "daughter-in-law of Naomi",
+      "playableSpelling": "Ruth",
+      "references": [
+        "RUT.1.22"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-person-0012",
+      "name": "Esther",
+      "category": "People",
+      "qualifier": "raised by Mordecai",
+      "playableSpelling": "Esther",
+      "references": [
+        "EST.2.7",
+        "EST.2.5"
+      ],
+      "aliases": [
+        {
+          "value": "Hadassah",
+          "references": [
+            "EST.2.7"
+          ]
+        },
+        {
+          "value": "Queen Esther",
+          "references": [
+            "EST.2.17",
+            "EST.2.22"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0013",
+      "name": "Daniel",
+      "category": "People",
+      "qualifier": "also called Belteshazzar",
+      "playableSpelling": "Daniel",
+      "references": [
+        "DAN.10.11",
+        "DAN.1.6-7"
+      ],
+      "aliases": [
+        {
+          "value": "Belteshazzar",
+          "references": [
+            "DAN.1.7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0014",
+      "name": "Jonah",
+      "category": "People",
+      "qualifier": "son of Amittai",
+      "playableSpelling": "Jonah",
+      "references": [
+        "JON.1.1",
+        "2KI.14.25"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-person-0015",
+      "name": "John the Baptist",
+      "category": "People",
+      "qualifier": "son of Zacharias",
+      "playableSpelling": "John the Baptist",
+      "references": [
+        "LUK.3.2-3",
+        "MAT.3.1"
+      ],
+      "aliases": [
+        {
+          "value": "John",
+          "references": [
+            "MAT.3.1",
+            "MAT.3.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0016",
+      "name": "Peter",
+      "category": "People",
+      "qualifier": "brother of Andrew",
+      "playableSpelling": "Peter",
+      "references": [
+        "MAT.4.18",
+        "MAT.10.2"
+      ],
+      "aliases": [
+        {
+          "value": "Simon",
+          "references": [
+            "MAT.4.18"
+          ]
+        },
+        {
+          "value": "Simon Peter",
+          "references": [
+            "MAT.16.16"
+          ]
+        },
+        {
+          "value": "Cephas",
+          "references": [
+            "JHN.1.40-42"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0017",
+      "name": "Mary",
+      "category": "People",
+      "qualifier": "mother of Jesus",
+      "playableSpelling": "Mary",
+      "references": [
+        "MAT.1.18",
+        "MAT.1.16"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-person-0018",
+      "name": "Mary Magdalene",
+      "category": "People",
+      "qualifier": "witness at the tomb",
+      "playableSpelling": "Mary Magdalene",
+      "references": [
+        "LUK.8.2",
+        "JHN.20.1",
+        "JHN.20.18"
+      ],
+      "aliases": [
+        {
+          "value": "Mary",
+          "references": [
+            "LUK.8.2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-person-0019",
+      "name": "Martha",
+      "category": "People",
+      "qualifier": "sister of Lazarus",
+      "playableSpelling": "Martha",
+      "references": [
+        "LUK.10.38",
+        "JHN.11.1-2",
+        "JHN.11.19",
+        "JHN.11.21"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-person-0020",
+      "name": "Lydia",
+      "category": "People",
+      "qualifier": "from Thyatira",
+      "playableSpelling": "Lydia",
+      "references": [
+        "ACT.16.14"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-place-0001",
+      "name": "Bethlehem",
+      "category": "Places",
+      "qualifier": "in Judea",
+      "playableSpelling": "Bethlehem",
+      "references": [
+        "LUK.2.4",
+        "MAT.2.1"
+      ],
+      "aliases": [
+        {
+          "value": "Beth-lehem",
+          "references": [
+            "RUT.1.22"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-place-0002",
+      "name": "Valley of Elah",
+      "category": "Places",
+      "qualifier": "where Israel faced the Philistines",
+      "playableSpelling": "Valley of Elah",
+      "references": [
+        "1SA.17.1-4",
+        "1SA.17.19"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-thing-0001",
+      "name": "Manger",
+      "category": "Things",
+      "qualifier": "feeding trough",
+      "playableSpelling": "Manger",
+      "references": [
+        "LUK.2.7",
+        "LUK.2.12",
+        "LUK.2.16"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-thing-0002",
+      "name": "Sling",
+      "category": "Things",
+      "qualifier": "used to throw stones",
+      "playableSpelling": "Sling",
+      "references": [
+        "1SA.17.40",
+        "1SA.17.49-50"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-idea-0001",
+      "name": "Faith",
+      "category": "Ideas",
+      "qualifier": "as illustrated in Hebrews 11",
+      "playableSpelling": "Faith",
+      "references": [
+        "HEB.11.7-8"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-idea-0002",
+      "name": "Prayer",
+      "category": "Ideas",
+      "qualifier": "addressing God",
+      "playableSpelling": "Prayer",
+      "references": [
+        "DAN.6.10",
+        "ACT.16.25"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shk-event-0001",
+      "name": "The birth of Jesus",
+      "category": "Events",
+      "qualifier": "Luke’s account in Bethlehem",
+      "playableSpelling": "The birth of Jesus",
+      "references": [
+        "LUK.2.4-7",
+        "LUK.2.16",
+        "LUK.2.21"
+      ],
+      "aliases": [
+        {
+          "value": "Birth of Jesus",
+          "references": [
+            "MAT.2.1"
+          ]
+        },
+        {
+          "value": "The Nativity",
+          "references": [
+            "LUK.2.4-7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shk-event-0002",
+      "name": "David and Goliath",
+      "category": "Events",
+      "qualifier": "the encounter in the Valley of Elah",
+      "playableSpelling": "David and Goliath",
+      "references": [
+        "1SA.17.2-4",
+        "1SA.17.19",
+        "1SA.17.23",
+        "1SA.17.40-50"
+      ],
+      "aliases": [
+        {
+          "value": "David defeats Goliath",
+          "references": [
+            "1SA.17.23",
+            "1SA.17.49-50"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -49,7 +49,8 @@ async function readLocalAsset<T>(root: string, asset: LocalAsset): Promise<T> {
 
 async function loadLocalAssets() {
   const root = await realpath(stagingAssets);
-  const paths = new Set([index.selections.path, greek.path, hebrew.path]);
+  const paths = new Set([index.selections.path, "scripture/curated/subjects.v1.json",
+    "scripture/curated/trivia.v1.json", greek.path, hebrew.path]);
   for (const edition of index.editions) {
     const path = "scripture/" + edition.id + "/" + edition.revision + "/manifest.json";
     const manifest = await readLocalAsset<{ books: Record<string, { chapters: LocalAsset[] }> }>(
