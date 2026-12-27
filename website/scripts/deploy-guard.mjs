@@ -95,7 +95,7 @@ async function stagingScriptureAssets(files) {
   assert.equal(index.format, 1, "Unexpected Scripture release index format");
   const payload = { editions: index.editions, selections: index.selections };
   assert.equal(index.revision, "v1-" + sha256(JSON.stringify(payload)).slice(0, 24), "Changed Scripture release index identity");
-  assert.deepEqual(index.editions.map(edition => edition.id), ["kjv", "web", "asv", "bsb", "wlc", "grctr", "grclxx", "lxx2012"]);
+  assert.deepEqual(index.editions.map(edition => edition.id), ["kjv", "web", "asv", "bsb", "wlc", "grctr", "grclxx", "lxx2012", "bbe"]);
   assert.equal(index.editions[0].revision, legacyPin.revision, "KJV baseline changed");
   assert.equal(index.editions[0].manifestSha256, legacyPin.manifestSha256, "KJV manifest changed");
   assert.deepEqual(index.selections, {
@@ -146,7 +146,7 @@ async function stagingScriptureAssets(files) {
     }
     assert.equal(chapterCount, edition.chapterCount);
   }
-  assert.equal(checksums.size, 8164, "Expected 8154 chapters, eight manifests, selections and the release index");
+  assert.equal(checksums.size, 9354, "Expected 9343 chapters, nine manifests, selections and the release index");
   return checksums;
 }
 

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "revision": "v1-971fff936b1a2e8cdb15ff35",
+  "revision": "v1-82804076b1cd036a2cfb0bc0",
   "editions": [
     {
       "id": "kjv",
@@ -81,6 +81,16 @@
       "chapterCount": 1105,
       "revision": "v1-9faf328fd87fc68dd666ea66",
       "manifestSha256": "2a83803a3680e94edd7a0f6c04d03059d4c49b729b42291153e14d7f0144b412"
+    },
+    {
+      "id": "bbe",
+      "label": "Bible in Basic English (BBE)",
+      "language": "en-GB",
+      "direction": "ltr",
+      "bookCount": 66,
+      "chapterCount": 1189,
+      "revision": "v1-371183b79f643a8c1fe54963",
+      "manifestSha256": "f684567c7f375baf03f216bbbad0f1cfda911cb25dc0c3b6270acee8dfe7a5b3"
     }
   ],
   "selections": {

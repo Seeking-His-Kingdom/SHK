@@ -168,5 +168,24 @@
         "href": "https://ebible.org/eng-lxx2012/copyright.htm"
       }
     ]
+  },
+  {
+    "id": "bbe",
+    "label": "Bible in Basic English (BBE)",
+    "edition": null,
+    "bookCount": 66,
+    "credits": [
+      "Samuel Henry Hooke",
+      "eBible.org"
+    ],
+    "notices": [
+      "The Bible in Basic English reading text is in the public domain."
+    ],
+    "links": [
+      {
+        "label": "eBible.org source and rights notice",
+        "href": "https://ebible.org/engBBE/copyright.htm"
+      }
+    ]
   }
 ]
