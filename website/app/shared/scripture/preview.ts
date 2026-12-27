@@ -9,6 +9,7 @@ import hebrew from "../../../staging-assets/strongs-hebrew.json";
 import kjvGreek from "../../../staging-assets/kjv-greek-strongs.json";
 import kjvHebrew from "../../../staging-assets/kjv-hebrew-strongs.json";
 import hebrewConcordance from "../../../staging-assets/kjv-hebrew-concordance.json";
+import greekConcordance from "../../../staging-assets/kjv-greek-concordance.json";
 
 declare const __SHK_STAGING__: boolean;
 
@@ -100,7 +101,7 @@ export async function getStrongsEntry(language: StrongsLanguage, value: string) 
   return entry && partsOfSpeech ? { ...entry, partsOfSpeech } : entry ?? null;
 }
 
-export type HebrewConcordanceEntry = {
+export type StrongsConcordanceEntry = {
   readonly occurrences: number;
   readonly verses: readonly (readonly [book: string, chapter: number, verse: string, occurrences: number])[];
 };
@@ -111,32 +112,38 @@ type ConcordanceIndex = {
   wordLinksSha256: string;
   shards: Readonly<Record<string, { path: string; sha256: string } | undefined>>;
 };
-type ConcordanceShard = Readonly<Record<string, HebrewConcordanceEntry | undefined>>;
-let concordanceIndex: Promise<ConcordanceIndex> | undefined;
+type ConcordanceShard = Readonly<Record<string, StrongsConcordanceEntry | undefined>>;
+const concordancePins = { greek: greekConcordance, hebrew: hebrewConcordance };
+const concordanceIndexes = new Map<StrongsLanguage, Promise<ConcordanceIndex>>();
 const concordanceShards = new Map<string, Promise<ConcordanceShard>>();
 
-export async function getHebrewConcordance(id: string): Promise<HebrewConcordanceEntry | null> {
-  if (!/^H\d{4}$/.test(id) || !scripturePreviewEnabled) return null;
-  concordanceIndex ??= readPinnedJson(hebrewConcordance.path, hebrewConcordance.sha256).then(payload => {
-    const index = payload as ConcordanceIndex;
-    if (index.edition !== kjvHebrew.edition || index.revision !== kjvHebrew.revision || index.wordLinksSha256 !== kjvHebrew.sha256) {
-      throw new Error("Hebrew concordance does not match the KJV word links");
-    }
-    return index;
-  }).catch((error: unknown) => {
-    concordanceIndex = undefined;
-    throw error;
-  });
-  const key = id.slice(1, 3);
-  const asset = (await concordanceIndex).shards[key];
-  if (!asset) return null;
-  let shard = concordanceShards.get(key);
-  if (!shard) {
-    shard = readPinnedJson(asset.path, asset.sha256).then(payload => payload as ConcordanceShard).catch((error: unknown) => {
-      concordanceShards.delete(key);
+export async function getStrongsConcordance(language: StrongsLanguage, id: string): Promise<StrongsConcordanceEntry | null> {
+  if (!/^[GH]\d{4}$/.test(id) || !scripturePreviewEnabled) return null;
+  const pin = concordancePins[language];
+  const wordLinks = kjvWordLinks[language];
+  let pending = concordanceIndexes.get(language);
+  if (!pending) {
+    pending = readPinnedJson(pin.path, pin.sha256).then(payload => {
+      const index = payload as ConcordanceIndex;
+      if (index.edition !== wordLinks.edition || index.revision !== wordLinks.revision || index.wordLinksSha256 !== wordLinks.sha256) {
+        throw new Error("The concordance does not match the KJV word links");
+      }
+      return index;
+    }).catch((error: unknown) => {
+      concordanceIndexes.delete(language);
       throw error;
     });
-    concordanceShards.set(key, shard);
+    concordanceIndexes.set(language, pending);
+  }
+  const asset = (await pending).shards[id.slice(1, 3)];
+  if (!asset) return null;
+  let shard = concordanceShards.get(asset.path);
+  if (!shard) {
+    shard = readPinnedJson(asset.path, asset.sha256).then(payload => payload as ConcordanceShard).catch((error: unknown) => {
+      concordanceShards.delete(asset.path);
+      throw error;
+    });
+    concordanceShards.set(asset.path, shard);
   }
   return (await shard)[id] ?? null;
 }

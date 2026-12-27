@@ -14,6 +14,8 @@ import hebrew from "./staging-assets/strongs-hebrew.json" with { type: "json" };
 import kjvGreek from "./staging-assets/kjv-greek-strongs.json" with { type: "json" };
 import kjvHebrew from "./staging-assets/kjv-hebrew-strongs.json" with { type: "json" };
 import hebrewConcordance from "./staging-assets/kjv-hebrew-concordance.json" with { type: "json" };
+import greekConcordance from "./staging-assets/kjv-greek-concordance.json" with { type: "json" };
+import greekStudy from "./staging-assets/greek-study.json" with { type: "json" };
 
 const prefix = "/__shk-scripture-preview/";
 const stagingAssets = fileURLToPath(new URL("./staging-assets/", import.meta.url));
@@ -33,45 +35,52 @@ function send(response: ServerResponse, status: number, body: string | Buffer) {
   response.end(body);
 }
 
+type LocalAsset = { path: string; sha256: string };
+
+async function readLocalAsset<T>(root: string, asset: LocalAsset): Promise<T> {
+  const file = await realpath(resolve(root, asset.path));
+  if (!inside(root, file)) throw new Error("Unexpected Scripture asset location");
+  const bytes = await readFile(file);
+  if (createHash("sha256").update(bytes).digest("hex") !== asset.sha256) {
+    throw new Error("Local Scripture asset differs from its reviewed export");
+  }
+  return JSON.parse(bytes.toString("utf8")) as T;
+}
+
 async function loadLocalAssets() {
   const root = await realpath(stagingAssets);
   const paths = new Set([index.selections.path, greek.path, hebrew.path]);
   for (const edition of index.editions) {
-    const name = "scripture/" + edition.id + "/" + edition.revision + "/manifest.json";
-    const file = await realpath(resolve(root, name));
-    if (!inside(root, file)) throw new Error("Unexpected local manifest location");
-    const bytes = await readFile(file);
-    if (createHash("sha256").update(bytes).digest("hex") !== edition.manifestSha256) {
-      throw new Error("Local Scripture manifest differs from the reviewed export");
-    }
-    paths.add(name);
-    const manifest = JSON.parse(bytes.toString("utf8")) as {
-      books: Record<string, { chapters: Array<{ path: string }> }>;
-    };
-    for (const { chapters } of Object.values(manifest.books)) {
-      for (const { path } of chapters) paths.add(path);
+    const path = "scripture/" + edition.id + "/" + edition.revision + "/manifest.json";
+    const manifest = await readLocalAsset<{ books: Record<string, { chapters: LocalAsset[] }> }>(
+      root, { path, sha256: edition.manifestSha256 },
+    );
+    paths.add(path);
+    for (const book of Object.values(manifest.books)) {
+      for (const chapter of book.chapters) paths.add(chapter.path);
     }
   }
   for (const pin of [kjvGreek, kjvHebrew]) {
-    const layerFile = await realpath(resolve(root, pin.path));
-    if (!inside(root, layerFile)) throw new Error("Unexpected KJV word links location");
-    const layerBytes = await readFile(layerFile);
-    if (createHash("sha256").update(layerBytes).digest("hex") !== pin.sha256) {
-      throw new Error("Local KJV word links differ from the reviewed export");
-    }
-    const layer = JSON.parse(layerBytes.toString("utf8")) as { chapters: Record<string, { path: string }> };
+    const layer = await readLocalAsset<{ chapters: Record<string, LocalAsset> }>(root, pin);
     paths.add(pin.path);
     for (const chapter of Object.values(layer.chapters)) paths.add(chapter.path);
   }
-  const concordancePath = await realpath(resolve(root, hebrewConcordance.path));
-  if (!inside(root, concordancePath)) throw new Error("Unexpected Hebrew concordance location");
-  const concordanceBytes = await readFile(concordancePath);
-  if (createHash("sha256").update(concordanceBytes).digest("hex") !== hebrewConcordance.sha256) {
-    throw new Error("Local Hebrew concordance differs from the reviewed export");
+  for (const pin of [hebrewConcordance, greekConcordance]) {
+    const concordance = await readLocalAsset<{ shards: Record<string, LocalAsset> }>(root, pin);
+    paths.add(pin.path);
+    for (const shard of Object.values(concordance.shards)) paths.add(shard.path);
   }
-  const concordance = JSON.parse(concordanceBytes.toString("utf8")) as { shards: Record<string, { path: string }> };
-  paths.add(hebrewConcordance.path);
-  for (const shard of Object.values(concordance.shards)) paths.add(shard.path);
+  const study = await readLocalAsset<{
+    evidence: LocalAsset;
+    codeIndex: LocalAsset;
+    editions: Record<string, { chapters: Record<string, LocalAsset> }>;
+  }>(root, greekStudy);
+  paths.add(greekStudy.path);
+  paths.add(study.evidence.path);
+  paths.add(study.codeIndex.path);
+  for (const edition of Object.values(study.editions)) {
+    for (const chapter of Object.values(edition.chapters)) paths.add(chapter.path);
+  }
   return { root, paths };
 }
 

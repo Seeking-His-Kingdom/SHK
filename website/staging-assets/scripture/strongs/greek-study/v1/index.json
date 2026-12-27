@@ -1,0 +1,3409 @@
+{
+  "format": 1,
+  "offsetUnit": "utf16",
+  "wordFields": [
+    "start",
+    "end",
+    "strongsId",
+    "lemma",
+    "morphology"
+  ],
+  "legacyCommit": "edea985a24579a83a653c79b929478d743ed7626",
+  "dictionaryLabels": {
+    "dictionaryEntries": 5523,
+    "labeledEntries": 5523,
+    "reservedNumbers": 101,
+    "multipleLabels": 28,
+    "dictionaryCorpusDisagreements": [
+      "G0001",
+      "G0017",
+      "G0018",
+      "G0032",
+      "G0188",
+      "G0228",
+      "G0299",
+      "G0302",
+      "G0441",
+      "G0443",
+      "G0495",
+      "G0558",
+      "G0561",
+      "G0686",
+      "G0891",
+      "G0957",
+      "G1046",
+      "G1169",
+      "G1170",
+      "G1204",
+      "G1205",
+      "G1208",
+      "G1222",
+      "G1306",
+      "G1400",
+      "G1401",
+      "G1426",
+      "G1445",
+      "G1446",
+      "G1451",
+      "G1471",
+      "G1545",
+      "G1596",
+      "G1617",
+      "G1622",
+      "G1715",
+      "G1725",
+      "G1726",
+      "G1772",
+      "G1787",
+      "G1799",
+      "G1854",
+      "G1855",
+      "G1883",
+      "G1888",
+      "G1900",
+      "G2115",
+      "G2190",
+      "G2193",
+      "G2228",
+      "G2229",
+      "G2236",
+      "G2245",
+      "G2259",
+      "G2260",
+      "G2396",
+      "G2436",
+      "G2453",
+      "G2484",
+      "G2504",
+      "G2505",
+      "G2509",
+      "G2526",
+      "G2530",
+      "G2531",
+      "G2534",
+      "G2555",
+      "G2613",
+      "G2713",
+      "G2714",
+      "G2736",
+      "G2866",
+      "G2881",
+      "G2943",
+      "G2945",
+      "G3060",
+      "G3152",
+      "G3173",
+      "G3188",
+      "G3342",
+      "G3353",
+      "G3360",
+      "G3365",
+      "G3366",
+      "G3379",
+      "G3381",
+      "G3383",
+      "G3385",
+      "G3397",
+      "G3428",
+      "G3458",
+      "G3606",
+      "G3615",
+      "G3618",
+      "G3640",
+      "G3641",
+      "G3693",
+      "G3697",
+      "G3698",
+      "G3699",
+      "G3704",
+      "G3740",
+      "G3753",
+      "G3755",
+      "G3759",
+      "G3765",
+      "G3766",
+      "G3777",
+      "G3785",
+      "G3835",
+      "G3839",
+      "G3882",
+      "G3897",
+      "G3924",
+      "G3925",
+      "G3979",
+      "G4008",
+      "G4042",
+      "G4066",
+      "G4099",
+      "G4103",
+      "G4107",
+      "G4116",
+      "G4133",
+      "G4183",
+      "G4217",
+      "G4225",
+      "G4226",
+      "G4245",
+      "G4250",
+      "G4274",
+      "G4319",
+      "G4346",
+      "G4386",
+      "G4413",
+      "G4434",
+      "G4450",
+      "G4459",
+      "G4514",
+      "G4606",
+      "G4642",
+      "G4680",
+      "G4773",
+      "G4851",
+      "G4869",
+      "G4992",
+      "G5012",
+      "G5037",
+      "G5105",
+      "G5106",
+      "G5122",
+      "G5150",
+      "G5154",
+      "G5179",
+      "G5212",
+      "G5231",
+      "G5238",
+      "G5270",
+      "G5307",
+      "G5384",
+      "G5484",
+      "G5514",
+      "G5565",
+      "G5613",
+      "G5616",
+      "G5618",
+      "G5619"
+    ],
+    "labelsFromFormOf": {
+      "G5209": "G4771"
+    }
+  },
+  "evidence": {
+    "path": "scripture/strongs/greek-study/v1/lexical-evidence.json",
+    "sha256": "4b720630afdae913faad3c989886cd66bce0480a5e894ac4e7913317189678c5"
+  },
+  "codeIndex": {
+    "path": "scripture/strongs/greek-study/v1/morphology-codes.json",
+    "sha256": "1ea32c4a555a3323fc83debce6af22689959f7e9b1098a136d1dff07818a2ac6"
+  },
+  "stepBible": {
+    "title": "Translators Brief lexicon of Extended Strong’s for Greek (TBESG)",
+    "credit": "STEP Bible",
+    "creditUrl": "https://www.STEPBible.org",
+    "url": "https://github.com/STEPBible/STEPBible-Data/blob/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Lexicons/TBESG%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Greek%20-%20STEPBible.org%20CC%20BY.txt",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "734a5b64a1152f67604bf09d32f15c0ba537151961752fcf168087b41b4d93ea",
+    "changes": "Extracted part-of-speech codes for original Strong’s numbers and mapped codes to broad English labels."
+  },
+  "editions": {
+    "grctisch": {
+      "edition": "grctisch",
+      "revision": "v1-f7aad3df4a3fe4480ae921d2",
+      "source": {
+        "title": "Tischendorf Greek New Testament",
+        "version": "2.7",
+        "credits": [
+          "Constantin von Tischendorf",
+          "G. Clint Yale",
+          "Maurice A. Robinson",
+          "Ulrik Sandborg-Petersen",
+          "eBible.org"
+        ],
+        "source": "https://github.com/morphgnt/tischendorf-data",
+        "notice": "https://ebible.org/grc-tisch/copyright.htm",
+        "license": "Public domain (text and grammatical analysis)",
+        "archive": "tools/lit-import/data/raw/bible/grc/grctisch/grc-tisch_usfm.zip",
+        "sha256": "f7aad3df4a3fe4480ae921d236d0cc35eea14e8fbf0077afd2da37cb2dce6d07",
+        "wordCount": 137548
+      },
+      "nativeMorphology": true,
+      "verseCount": 7939,
+      "lemmaCount": 137548,
+      "structureWordCount": 0,
+      "chapterCount": 260,
+      "chapters": {
+        "MAT.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/001.json",
+          "sha256": "cf43ee418ac6ec6ccb11dc29c166f378a63b34d27be6ff255754bf8852477b77"
+        },
+        "MAT.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/002.json",
+          "sha256": "675003c428ce0b431059869feb5388a7878f2ba22fd20353dd336d2e390ee528"
+        },
+        "MAT.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/003.json",
+          "sha256": "160cc05fd89578153eccc59b1da61f4e527c633a342207eee9b1601d744bd90d"
+        },
+        "MAT.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/004.json",
+          "sha256": "611c9363be908758466925c4e2398fd0a11c560e2a357f90525595a58e88d3dd"
+        },
+        "MAT.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/005.json",
+          "sha256": "7b075e9883b7eda6400ec0b703b2a9a743dc5e6ab04ccf8f44bb2bb97cad2ea3"
+        },
+        "MAT.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/006.json",
+          "sha256": "cf3fadc5d3f97e92c6abe3137ad4d790acd05f9ba6d54e0f63e16709195068aa"
+        },
+        "MAT.7": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/007.json",
+          "sha256": "8141ee14d3829c12ce52b74e05a169b2c4be79b74b284853b3744f8d979ea5a0"
+        },
+        "MAT.8": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/008.json",
+          "sha256": "1f600a285e6d0defa6b26ebae398152afe6af351d95eda4c9365a0d7a6430392"
+        },
+        "MAT.9": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/009.json",
+          "sha256": "2420f2576bd30401ffbbe7bb07ffde6b5b7be9a0bba60639c4b52e5aa41f830d"
+        },
+        "MAT.10": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/010.json",
+          "sha256": "f9e73b709142b9839f9c4a6ea4bcfb5e54c30601c3e65b60a592bf6849f1ba64"
+        },
+        "MAT.11": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/011.json",
+          "sha256": "ad5ca337fe10cf04ffe5df65e008d415e672abee6c6622f8021456074861765b"
+        },
+        "MAT.12": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/012.json",
+          "sha256": "1a2dfff660b8cb6e65e31f81a643c77299ba037c8a5325a4d33b5363dd65d3d9"
+        },
+        "MAT.13": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/013.json",
+          "sha256": "307219ec3823287e55fd24256218024f11a8ee1ded46c5509e80e27c9fb275d5"
+        },
+        "MAT.14": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/014.json",
+          "sha256": "ac4336452589c33dcc4d35ec2ba088eb4c90d4e0ecabb71f7652861cf0761fd4"
+        },
+        "MAT.15": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/015.json",
+          "sha256": "c59cd74bd5a074751192c5ba9f77264f5c940a3ac7125301e421dc52b4c7ee66"
+        },
+        "MAT.16": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/016.json",
+          "sha256": "9145da613cfe40b9d748e6e0ab5737934a73604c0b3e70393d2bac214bb5ad54"
+        },
+        "MAT.17": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/017.json",
+          "sha256": "8d0531666dd7339c4573c36ffe1b3890639c26c282908f3db40da1c08766384b"
+        },
+        "MAT.18": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/018.json",
+          "sha256": "cd797154eb78d14d07a3332881460f9386e6e3d6fa91623b59e32010be9d1235"
+        },
+        "MAT.19": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/019.json",
+          "sha256": "b710a11b73455b01f113aa0feb33e83e65fd9d1c75515c6c2ce406b4e80fee7e"
+        },
+        "MAT.20": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/020.json",
+          "sha256": "e865f3933b0738db632de5fcf3cf04314276a55072ffff194d1193eccfac9344"
+        },
+        "MAT.21": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/021.json",
+          "sha256": "fb447aca8ac949402efe4f81889140dfb62d53d733efa0c2a98deaec28df32ef"
+        },
+        "MAT.22": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/022.json",
+          "sha256": "7da3849102829ba1427c07bae7fe6f1ec996eb98431bc878c50bd49c9d59792e"
+        },
+        "MAT.23": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/023.json",
+          "sha256": "c53b13f1d02621ca178fd748468be63a2cfff325003aa86a5465dccde815d7a5"
+        },
+        "MAT.24": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/024.json",
+          "sha256": "11f111d401e9c3c7d80bf70a3783cac61d16c489a3cd144e9d7436e0502f11f7"
+        },
+        "MAT.25": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/025.json",
+          "sha256": "962fa5af1167e1dfbd8ebc0c63d85658d6244c3956b7c6011012519663d6c35b"
+        },
+        "MAT.26": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/026.json",
+          "sha256": "abff6d7450bc1b0e30186f6dd5ee75764bc7d8553557166cf83ea475547ef8bc"
+        },
+        "MAT.27": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/027.json",
+          "sha256": "e3d707af5bc855fb7af3e31a76a6ff15e9d8854f58fab032c0a912ef488b8f7e"
+        },
+        "MAT.28": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MAT/028.json",
+          "sha256": "f48b43ea490e972959fe372518d3d89eee15f85aecdde2999178857bd7168848"
+        },
+        "MRK.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/001.json",
+          "sha256": "a0e8c4c12e1341a0053eba0008a6b73d74682bbc92d0a81fcd6531e985864984"
+        },
+        "MRK.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/002.json",
+          "sha256": "7469138a8390d05aea6c100e3dcc625a92ea86a355d57f5ab1c4873a0455f9a4"
+        },
+        "MRK.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/003.json",
+          "sha256": "318db49ea0b4c830b998ef6b775a111061a0cbfcb170d9d0ac410f1143508d66"
+        },
+        "MRK.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/004.json",
+          "sha256": "8ce4812ad20bb96bf437ab66a999535807191c576311cb295dbb64ca481ef3be"
+        },
+        "MRK.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/005.json",
+          "sha256": "8b59d7a3f2f1689252453fc66f066163e5e59ad0e653c4b9b5f8eebd8e7277ba"
+        },
+        "MRK.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/006.json",
+          "sha256": "02a57b689eb036b8da37c07904d240e42d50362f58ab0f978960c71ca0395b4f"
+        },
+        "MRK.7": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/007.json",
+          "sha256": "bb52ababa6f99e0a2189669039eb34ebbedef99aef395f2255be30f27ce9da71"
+        },
+        "MRK.8": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/008.json",
+          "sha256": "8097dd36bb51429367762edeeedd223697f4f6c9ff0ddd7a9e3e4a8206563197"
+        },
+        "MRK.9": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/009.json",
+          "sha256": "f6b7e894b43ac1e8628c2b9e66ea1e7800b0edda177b61ec590b711d0e54b828"
+        },
+        "MRK.10": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/010.json",
+          "sha256": "d2d217602470a11d7fbfe0721cb420b302a94d5930e2bb25f7c38183f3c04698"
+        },
+        "MRK.11": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/011.json",
+          "sha256": "b81d15831dc28e119fc7209c27bb1eba14619b4db4c01433a8592d0d667c4f76"
+        },
+        "MRK.12": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/012.json",
+          "sha256": "c70c751da722ab2ff622f6fd21d74dfe7792b978a87b6e275d345dfb118a0956"
+        },
+        "MRK.13": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/013.json",
+          "sha256": "c6cd587c83bb76b42953437aa22c57143f7922ca48edb27a975272118327571f"
+        },
+        "MRK.14": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/014.json",
+          "sha256": "24b87b2186b6cc0472d55b8d179d86f06a69cce6b49655fc7f41901f49aba492"
+        },
+        "MRK.15": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/015.json",
+          "sha256": "07ba27a84621a82013e165f3a442bde8dd6c286d470fcbfd0c16465220d8fe43"
+        },
+        "MRK.16": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/MRK/016.json",
+          "sha256": "f3c4a2080c4983243f31729b15d7316470db507b4b68a61c5785cdf777c73192"
+        },
+        "LUK.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/001.json",
+          "sha256": "c44c3088012b126cda1ef9499aaefca06926ba7d1f1456ee9a7a699771948dc7"
+        },
+        "LUK.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/002.json",
+          "sha256": "b84c6ec432a8acf2a88762fb7d1f77ac9fcf6320a42e6fb82400ca993f385f1a"
+        },
+        "LUK.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/003.json",
+          "sha256": "85e4f5f7148170e7d9622e8acea1f6157743f9b77b261632bc7246c84858a0d7"
+        },
+        "LUK.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/004.json",
+          "sha256": "c444c5352348ec79c69fcb6ddfee3622ba5745a7ce26e895b0317853d95394cd"
+        },
+        "LUK.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/005.json",
+          "sha256": "45939fbfbcb178321ddc19bbaedf7ac373a79c6baa5b6f7199b70fb9371ea9bc"
+        },
+        "LUK.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/006.json",
+          "sha256": "7409dc54d2df9bdecfaac076d29678121e6fb6e2250b16ae1d8c7856c68f050a"
+        },
+        "LUK.7": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/007.json",
+          "sha256": "e518ecbfb34651d7a01a299232c9469523e98436917e68639e1f9f1fb266ad11"
+        },
+        "LUK.8": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/008.json",
+          "sha256": "4133764c2d2da447aacd609f2830e1bbd78a8c5be81bc04a8f0cd5c03ab924d8"
+        },
+        "LUK.9": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/009.json",
+          "sha256": "d6b75f220d1d42e9a688405fe142e1e629a68ecc70d1d09410a58607384d2cc6"
+        },
+        "LUK.10": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/010.json",
+          "sha256": "074bc2ce406d88f3f93e15ffbdacb861438831bda47d70e9841d6036e1f66f0b"
+        },
+        "LUK.11": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/011.json",
+          "sha256": "227e9bbb5d0478b9c69bf054c64e6daadc36de0f3e6d57928239071dfde93b3e"
+        },
+        "LUK.12": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/012.json",
+          "sha256": "c9adcc2f2dd7267be9d22be0cf3847425729b06d68fd1e64298a0f6df5727e03"
+        },
+        "LUK.13": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/013.json",
+          "sha256": "bf1abe9a0a3d6c66694f92cefa0de44edfacad748d282d6958d7f850780c06d5"
+        },
+        "LUK.14": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/014.json",
+          "sha256": "c9d658afa08c9cf33d722c81bf4c3704afce71515eca042029bede9a2aa515ec"
+        },
+        "LUK.15": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/015.json",
+          "sha256": "473b7ca6cacd3283ca7ca854acbaa499e9bdaae97632aeb37465543a333e8ea1"
+        },
+        "LUK.16": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/016.json",
+          "sha256": "ce9c97c0f9f0db912175a4a0434873941efca718e045e67987e5ac65f6ca3c46"
+        },
+        "LUK.17": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/017.json",
+          "sha256": "a76a0843939809c64732edbc2b20adec633ce4cae6f640bf6ff045296185a844"
+        },
+        "LUK.18": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/018.json",
+          "sha256": "7c8cef010fc380e765fbe72d84e24861757dd4a8a0eeab853ed9b15dbf895818"
+        },
+        "LUK.19": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/019.json",
+          "sha256": "16a9aa520ef9c747264f3fcae80d01d49e0b58ea4993f7b42e36f5666f7bd0f4"
+        },
+        "LUK.20": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/020.json",
+          "sha256": "d0f09e1369b4e8553630d28cd135c75e5662f83026172d30aad4e04711adf55e"
+        },
+        "LUK.21": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/021.json",
+          "sha256": "aa6b9afeda6328dbc33f9363612ab33cb5dce91510202647efe4370f32cc1d88"
+        },
+        "LUK.22": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/022.json",
+          "sha256": "f7fc776ab134b9c91f898ef8f9c958b6ca0a6e2dd6436598e560e9a9a46456b1"
+        },
+        "LUK.23": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/023.json",
+          "sha256": "cd812a7de401ad763e1aabd22811119766e1e8bcab6ca689b47d305b7049cb07"
+        },
+        "LUK.24": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/LUK/024.json",
+          "sha256": "31d974fd603289b405901ec73324d08fa4eb03446cd04c5719fe46232127ebe0"
+        },
+        "JHN.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/001.json",
+          "sha256": "21623cd7501c9844904d09fc261d6caa5f05caa0a9a3232d1ef2642a499eb76b"
+        },
+        "JHN.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/002.json",
+          "sha256": "2a5533a2b5f33fa7952a6a7eb1a6502329c48f3c12aa63bf561fd63b233fdfcf"
+        },
+        "JHN.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/003.json",
+          "sha256": "f73f98d318bd58870e278044b015b1bc2137463f2f30ddb90e7cdef8c227875b"
+        },
+        "JHN.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/004.json",
+          "sha256": "9dfdffdb083b9e90bcba66fe5c0c10d94f6f3e487e282c817cfdf0152b34dea2"
+        },
+        "JHN.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/005.json",
+          "sha256": "d2bfddacf751bdf94643b07291628bbf85670076c36d300e1413f70bebc4b3ca"
+        },
+        "JHN.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/006.json",
+          "sha256": "acd8de5a256da325b9d22df434a5cc5cb926b05d60e38c113f4e2b00f2d08038"
+        },
+        "JHN.7": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/007.json",
+          "sha256": "28a3c0373483a439203b39319e741c4b5e7617c22c30ee71a01c795b8fcaf929"
+        },
+        "JHN.8": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/008.json",
+          "sha256": "dc9d23471df965312544351e4852083962c6c5177a08695b4415f4017a7db1ba"
+        },
+        "JHN.9": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/009.json",
+          "sha256": "37486dc8eec202cdec538bd565c20440e2c18fada21f656c7ca5e2bf8f59cdee"
+        },
+        "JHN.10": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/010.json",
+          "sha256": "6bc22af0a2dbd4e1ef71ba75bcbf79fd1ec92e40cd8945cda5449f4379d435cc"
+        },
+        "JHN.11": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/011.json",
+          "sha256": "d3eaf9bc49142b7722b1db5ce057c92a8570327e7a8f24f4915963867f337f4f"
+        },
+        "JHN.12": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/012.json",
+          "sha256": "d03d47def74c6d41c46bb28be42713ef60ded76912e79a2b8cf3fc797be3045b"
+        },
+        "JHN.13": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/013.json",
+          "sha256": "6ce1c229e892a6d63851d609906b8f801eff0312e97e16af3a1aada1c2dc404c"
+        },
+        "JHN.14": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/014.json",
+          "sha256": "f0453e2b755fd81eb9ae524d71f42fbacc23bfba06914eb42a22cf995adfed7d"
+        },
+        "JHN.15": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/015.json",
+          "sha256": "e801d563dd6d249973c936ae8a2b25f74430016b51d74fa5b9f691b0beadf940"
+        },
+        "JHN.16": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/016.json",
+          "sha256": "381d183d72f8899960d448b9d49b04a8a24550600341a77a9980f879d015ae93"
+        },
+        "JHN.17": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/017.json",
+          "sha256": "1ee84f48e2f8adb2826e44448a52903554f70af0ca837989055e07166ec654be"
+        },
+        "JHN.18": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/018.json",
+          "sha256": "6890ceb51b02cd586a36fd74475da057f5d4ceafcc7795eeb42fb1fa3c74ca13"
+        },
+        "JHN.19": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/019.json",
+          "sha256": "2e210a4d7fe1ddd4f0fbc20055e0ab23d86ccae4f2708334ec440030af64363b"
+        },
+        "JHN.20": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/020.json",
+          "sha256": "ecc23ebf94e89889009e2426baaa4286564ad9537602354113411b7d0bed1cce"
+        },
+        "JHN.21": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JHN/021.json",
+          "sha256": "007cd532f23506393af5400f01a02b5bacff286ac77835404465dc0d44606c7d"
+        },
+        "ACT.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/001.json",
+          "sha256": "8a23a4431570e5fa3082069dd0ca2e72b67c16599e34e9781a06d64bd73286d6"
+        },
+        "ACT.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/002.json",
+          "sha256": "984dc4ebfa2c690c4dc08475945b85b7739317261da61652fad482fa208c2b69"
+        },
+        "ACT.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/003.json",
+          "sha256": "6943f39bfa6a5610f81a3f7992dc8761246705f1593071b291011f28c533285a"
+        },
+        "ACT.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/004.json",
+          "sha256": "a8b7436f9b84a087771aee715a6e00eebbfeb6220625401403e07de888ca9624"
+        },
+        "ACT.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/005.json",
+          "sha256": "86c5f01297dbd66b5ef0b2871fcc73680999de4b5a7733bfd53ba8205feb25ee"
+        },
+        "ACT.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/006.json",
+          "sha256": "20a7ba15ca95a0b02533c0d9a4d7ccaf51d7a5037ad2d0319842aa45b1842623"
+        },
+        "ACT.7": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/007.json",
+          "sha256": "361ad28fa919458a3e5c6107516505de5f3dd264dd67aeb5e65f06d5eca6b805"
+        },
+        "ACT.8": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/008.json",
+          "sha256": "be9baf460fc853c1583e55564b75f816b964653f5471b439c581c69798bda8ce"
+        },
+        "ACT.9": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/009.json",
+          "sha256": "1675c29fabaf7dcc3c16317eb8d77d29759ddb48531617807dab590e41c0fc04"
+        },
+        "ACT.10": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/010.json",
+          "sha256": "915ba6331dd37699feff5dc0ff3385db3c76f2cef8f4e1abbdf02e3de3cb0a1f"
+        },
+        "ACT.11": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/011.json",
+          "sha256": "2a059ff1d7d612038f660ce2196206914d2f1c0cb98917875bba1ed6abb83d09"
+        },
+        "ACT.12": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/012.json",
+          "sha256": "28fc223d1e76e2289aa9cb9efc17e38509a92b4883390809a09794b22d0ace9f"
+        },
+        "ACT.13": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/013.json",
+          "sha256": "630f50e21a623fbf1518de4f196d25cc2706a60d8034db7d2b8a3719625383fb"
+        },
+        "ACT.14": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/014.json",
+          "sha256": "05e9064f675853662d55be42ac225485cf9a0945cfa19d2225e81b34fca5d222"
+        },
+        "ACT.15": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/015.json",
+          "sha256": "3b00c8f2e5f0f2c2814e6231d0db4549d0be17aa5fd881d2b33d804b7f326bb5"
+        },
+        "ACT.16": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/016.json",
+          "sha256": "9072eabd6a6b755370dc729355f6f501f586e0dc49f73a3c663aa229b3e47faf"
+        },
+        "ACT.17": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/017.json",
+          "sha256": "f741f5451a4ec2b66691a938a91eddc8e63d18608c54f9938086161c73fa8261"
+        },
+        "ACT.18": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/018.json",
+          "sha256": "0d9a18a24f9b4d08eb176d35fa378a23f22f849af6ea7d7cb5c6aaf649fc5bf5"
+        },
+        "ACT.19": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/019.json",
+          "sha256": "cfe2ed2551ed35cd03d979d0e804b35f97b8b92b0419bf25e57957ced0938251"
+        },
+        "ACT.20": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/020.json",
+          "sha256": "331c419c16d31ae35d4adf6100014fdce528c930c1e623eef8699813a82f20b1"
+        },
+        "ACT.21": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/021.json",
+          "sha256": "75c689ad21b84670b6df7c64f5a9845f0e02412a9c2eb1ba6ba48df2bc27e9d4"
+        },
+        "ACT.22": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/022.json",
+          "sha256": "8ab89f0ecbb9ae6932ac7603a6f0b8de9ef6e8fe69abe42fd6709c9c18ecb156"
+        },
+        "ACT.23": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/023.json",
+          "sha256": "5d4469b3c33ee5e2fc8aee8ea694b18695b1257cd0ac1f9afee9a5ec3a96bb13"
+        },
+        "ACT.24": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/024.json",
+          "sha256": "cf6641917da08a8e96f51a7527a44a344545279df7a033dbb82741a675f34ee3"
+        },
+        "ACT.25": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/025.json",
+          "sha256": "dad2d53db09c14fd1e69d18a8f5ebcfd47e25c3036408c36269888b0dfbd51cd"
+        },
+        "ACT.26": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/026.json",
+          "sha256": "9bbef706b41a7c50d935c18df3a081ddb37477f19e75d35aeb0ea001353e3cf1"
+        },
+        "ACT.27": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/027.json",
+          "sha256": "dd68afcc722bf486c6ab65c76be71a3520375822eab35ed7b4e19d6d3252cfb6"
+        },
+        "ACT.28": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ACT/028.json",
+          "sha256": "1499bce4cc3fd7fc5a1ecc7931fd41964ad87dc386fc0f3f6139a6598ed80c53"
+        },
+        "ROM.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/001.json",
+          "sha256": "76d138486b3060a842f3de48a782b7dcc91a5acdd9fa0c9154071c1b73682a63"
+        },
+        "ROM.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/002.json",
+          "sha256": "e3cfac5a69e7240e7c38956215aa45b0a67d81d56a8a37df83e5cf95a93c9088"
+        },
+        "ROM.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/003.json",
+          "sha256": "41fd609d6fa469aadbee6b13ebd2965b12af2b784e5bd62669a7904c3e033ac2"
+        },
+        "ROM.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/004.json",
+          "sha256": "e2dea59d9afe6633b5f6f915c6879ccdadd924106b8dcdec3057b77c1381c148"
+        },
+        "ROM.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/005.json",
+          "sha256": "7e7cca0089c960b5e211c4735a15046bdd0bf87617f10ea25099d429be547869"
+        },
+        "ROM.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/006.json",
+          "sha256": "55ec3ad9b62d822589de69ca9396c644fe918b0602c6b62d571b41b195236518"
+        },
+        "ROM.7": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/007.json",
+          "sha256": "7919b9025d131dcf846c26cadab25dc5f6b376539fe05bfc71168fdfbf7c5887"
+        },
+        "ROM.8": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/008.json",
+          "sha256": "94f3af01b4c8e085560ed48a0961efd1637069259533b518b8c4f6cc5a5176e5"
+        },
+        "ROM.9": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/009.json",
+          "sha256": "bbc156df145c31c6fee198c6b8f6cfaf675e52c77699aad744d4b607ab335836"
+        },
+        "ROM.10": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/010.json",
+          "sha256": "13b4ae76b9aea5f614bae0b16058ec0bd70e5533788ba5120bf38c80700fd7da"
+        },
+        "ROM.11": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/011.json",
+          "sha256": "d96206a3dfe9b8bb85354c03ab78cbffdac81af0983ecd0899be0f575b46a186"
+        },
+        "ROM.12": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/012.json",
+          "sha256": "0aa3944eb66710b99868de033344fd652025f17d5b2cdfb9cbc8db651ea4ff91"
+        },
+        "ROM.13": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/013.json",
+          "sha256": "9e8c3a794c1a19cfc320b38d7212f82e5ab6332f9a767bc172d1ccc8269bff60"
+        },
+        "ROM.14": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/014.json",
+          "sha256": "16f17a0a659216f4a60ac29f762a9e8ff534247df7a2a064734090e728af0efa"
+        },
+        "ROM.15": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/015.json",
+          "sha256": "00b4db8422c0f72113259989ef7ddef90ba8b3b8cd02b7f256b860fe2af77aa5"
+        },
+        "ROM.16": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/ROM/016.json",
+          "sha256": "036b8cdaa33f60d86a0bde22ad673ffdb57fba6307fdbf27aa2524dfc4d84939"
+        },
+        "1CO.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/001.json",
+          "sha256": "6620990704d4123a495e409492c1bf38d796bf46c25b6e92988eb8353fc29490"
+        },
+        "1CO.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/002.json",
+          "sha256": "4316c9d999403f63c3ca6d7629fafb53a67a5f54d49689756d4fec96aa41aa1b"
+        },
+        "1CO.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/003.json",
+          "sha256": "4d1b96e43580578bee598b6673a578f1fa450566de1cba6db8a05467e4088ec1"
+        },
+        "1CO.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/004.json",
+          "sha256": "453a30b731343530cf506081d94eae4a92d3902dd1bec7017201533ab30202dc"
+        },
+        "1CO.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/005.json",
+          "sha256": "60ef87beaf79ed677f81ba5fee1ffe6b5bf2a0597dd7a811f91dc6299384736b"
+        },
+        "1CO.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/006.json",
+          "sha256": "26bae91221eaecb1f6094f6a094d56434f4e77938b28c36357eaf6e075eb6c85"
+        },
+        "1CO.7": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/007.json",
+          "sha256": "1082b48b3f66cc2a9b5c6bc3ffc55ca9ebfbd0ea337019383762c0831f42dd68"
+        },
+        "1CO.8": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/008.json",
+          "sha256": "18abc390386a699ab81f406f679641619079d90e7654e30dd65d21ac5a049127"
+        },
+        "1CO.9": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/009.json",
+          "sha256": "ae00560c709f2c8c47393a22c2474b2dfd065c4c5e610442ab60af905b7970b3"
+        },
+        "1CO.10": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/010.json",
+          "sha256": "3ec58f7b43fbb02ed85923f52fdb8a1e56e9fbe0dd550da63e0906154137f2d7"
+        },
+        "1CO.11": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/011.json",
+          "sha256": "3bcf3c5a3c4d9c540855465ee027855d10efcc3d59cdd5cb523a439b17d7ab5f"
+        },
+        "1CO.12": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/012.json",
+          "sha256": "6bb3efba426c62cb75b2fb93e98c46a03fce647079c571ac317c72a354067ff0"
+        },
+        "1CO.13": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/013.json",
+          "sha256": "16233ff772a9bccc91fe861500f08bf9731d96a10f2c375d6db2d4d8d2c1e202"
+        },
+        "1CO.14": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/014.json",
+          "sha256": "15c679fafcfe0f8b5d86f465be78e2390f4c66d46f6c2ff0ea9196f2c5f054ea"
+        },
+        "1CO.15": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/015.json",
+          "sha256": "ecd6713e8bb75597548a44d82a47a91a73fcb3f0c28586f8d1c3315538b96822"
+        },
+        "1CO.16": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1CO/016.json",
+          "sha256": "6d4a30bf1846bfa6a684cb291daea9070a7d29b401f2c6b0822ee1ad16111143"
+        },
+        "2CO.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/001.json",
+          "sha256": "0b2e015ca5d9be048202f64016d98d1b9a8fc227e47b88581a97db9bbd3b7175"
+        },
+        "2CO.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/002.json",
+          "sha256": "cf2ba3eafc37a5f0ea495e849a52fea740ab1dea810e070bae0542ed4924131b"
+        },
+        "2CO.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/003.json",
+          "sha256": "ef9fed5248c23b010d623b27421543e61669e15950b3db74637cfe16e7b6ebd1"
+        },
+        "2CO.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/004.json",
+          "sha256": "1b2995251042c4b339763d3ca4ca3e307c7f667d631a29697c4874f125b108a0"
+        },
+        "2CO.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/005.json",
+          "sha256": "4e6cbf6072ac0d9338888509856d65caf17aaeb856ab64644994e2a03b1d1929"
+        },
+        "2CO.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/006.json",
+          "sha256": "44b343f4088cec9ffa1085a94f4afec25a62d7422a354a28136d3c4fd9a0e190"
+        },
+        "2CO.7": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/007.json",
+          "sha256": "2d69ffee25e529107270e96e180e98ed135033b1bce8db6d38e583f26aa3f0dc"
+        },
+        "2CO.8": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/008.json",
+          "sha256": "b00352d047e9101867fdfc67fcd1d93cdba80c43c9167e05ed9a622d2ae0ea2b"
+        },
+        "2CO.9": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/009.json",
+          "sha256": "8a7dd3a257dfc57f99b231d448f892c3b8a0b0fcfd3eb8a3f82b879a9ff950e9"
+        },
+        "2CO.10": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/010.json",
+          "sha256": "b0e7716ddd1b9497cb658818bf3542cdc3ca9be4a91120dd4da49bc6d22878c5"
+        },
+        "2CO.11": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/011.json",
+          "sha256": "07f9f819c218f1dc6c17c5a3fc6cdfdcfc6720e398fa3ee53049108a639032fd"
+        },
+        "2CO.12": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/012.json",
+          "sha256": "3634fc73e6534d09c22f2feea395728fd6f002add32019d89f9d5c49a3e9e76f"
+        },
+        "2CO.13": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2CO/013.json",
+          "sha256": "d1e370452e9a00cf153624b0eda13dd6639172bbdc579049e783741fe2c8c766"
+        },
+        "GAL.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/GAL/001.json",
+          "sha256": "0ae430d46583607432a1e78b320f6af60c85d34fc42a6111c86fdbfd292b04f5"
+        },
+        "GAL.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/GAL/002.json",
+          "sha256": "7035992a292e3b36f5d9c152591edc2bb6e458844cdb4460dd39ebaeeabd702a"
+        },
+        "GAL.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/GAL/003.json",
+          "sha256": "4112636d4ccc245e2065f8280e3446064088de8ba0b9221d8ff634c5e65126b8"
+        },
+        "GAL.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/GAL/004.json",
+          "sha256": "7dcf49c3668691b5e8a3b43b9767abc017db8ab58a50b9bc31d790a197f2b831"
+        },
+        "GAL.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/GAL/005.json",
+          "sha256": "812294cee09411c937c77e87500d9cde24d614f0955a4a4743f56fc1ce4bf532"
+        },
+        "GAL.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/GAL/006.json",
+          "sha256": "183d57fd6aaadc160cdf152b27840d4e96758f8b51f7d8467c7845e8336ea32d"
+        },
+        "EPH.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/EPH/001.json",
+          "sha256": "6c5bd37278ef99f4d07791a30434a289fc911d027a7cbfc86775fd10c05cfef0"
+        },
+        "EPH.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/EPH/002.json",
+          "sha256": "83d04300ba2c6cad40aedfc405dcc4f5f19a610bb1076805e1335cbe1c125ba2"
+        },
+        "EPH.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/EPH/003.json",
+          "sha256": "57d4ca7f8f47766b5221c1b733b867c2c3eac38320759df1b1db667195333b0a"
+        },
+        "EPH.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/EPH/004.json",
+          "sha256": "272159c8db7d01a638ac7526a69aaa98e257b6ea1b667724793e4b9bcecbdd98"
+        },
+        "EPH.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/EPH/005.json",
+          "sha256": "b11759e26ecc5f39a688c47be09f8d812c8082538258141c22900b0c466c0cb1"
+        },
+        "EPH.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/EPH/006.json",
+          "sha256": "1df2fab485797144dd4fe916efd09067abade095ce4ddf1adbb90a68be11e505"
+        },
+        "PHP.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/PHP/001.json",
+          "sha256": "7bf6a1369eb88d7ed60c00213ff73047b258245425ecc5bbd5fcad3c8bc81748"
+        },
+        "PHP.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/PHP/002.json",
+          "sha256": "34dcf0ddc14fa12b5be1305738bfd4c910c7a67c4df55235603245c01234ae67"
+        },
+        "PHP.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/PHP/003.json",
+          "sha256": "42e773d4167ef6c2eabecf9a78f3982cf67edc58a5159665e3c4b57e69989a74"
+        },
+        "PHP.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/PHP/004.json",
+          "sha256": "c2bd0be02e7ee1b5d3b075cf839bcfc5a712f488d8ed8e1dc20deeeaab264787"
+        },
+        "COL.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/COL/001.json",
+          "sha256": "324e0c207c3361d64067a8e77725f0663e5736113770aa2108043d707990f54e"
+        },
+        "COL.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/COL/002.json",
+          "sha256": "c7eefe02e250220c84cee9d771f61938ade9b41fc897ac3b4d2b30eebe9f8190"
+        },
+        "COL.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/COL/003.json",
+          "sha256": "9c80ef50b0cea15ff48d26a0d691328785b2ed2b08bd29aa85b012533ce753bf"
+        },
+        "COL.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/COL/004.json",
+          "sha256": "67d49136c0b7c0083d14b1c295b9b82d4c956b3d21192b01bec037932c6def80"
+        },
+        "1TH.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TH/001.json",
+          "sha256": "2240c8a5477b027f4aa0de799bebeb9a84ba1ac3d4e51fd7545d5787e33798be"
+        },
+        "1TH.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TH/002.json",
+          "sha256": "770d2f0e6c0f3f91572e39e772d00d1e5961c9c7dad938adaf944cf87e19bf73"
+        },
+        "1TH.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TH/003.json",
+          "sha256": "81091693dc911f61390c32754797bcdc81343d33df8f008ad501c4996464f540"
+        },
+        "1TH.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TH/004.json",
+          "sha256": "b00ad224ee454b82f0ac7a045514f188cc842d2e8f50b6b8535b5bb775b4387a"
+        },
+        "1TH.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TH/005.json",
+          "sha256": "5c8a82a243d2d358f675b2dea3117e1c88ce5efe6851618b14fc0cd377473f78"
+        },
+        "2TH.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2TH/001.json",
+          "sha256": "8beac5fb5964076e0c35707c9ca5386ec7f24ba4c9e1cdbcf366895bae5d9ef6"
+        },
+        "2TH.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2TH/002.json",
+          "sha256": "58f015c3086e1c57c54ee8927f2594355818a4a95fb88baa9ed993f6ad23f9e6"
+        },
+        "2TH.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2TH/003.json",
+          "sha256": "d1cdd0a01ee1ac2cd5b5bc4579f6ced66b6542006e60411f5fd2e95f706661cf"
+        },
+        "1TI.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TI/001.json",
+          "sha256": "eb929b56594c2345aa1e7f57d0db9a6c7a2c8bc48bef0449255810ec7fb3b67a"
+        },
+        "1TI.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TI/002.json",
+          "sha256": "772a43f60d0cf0385dbf261c637415e51daff1f3782f105c97162b045952138b"
+        },
+        "1TI.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TI/003.json",
+          "sha256": "68546e742c0ca0d44aa891f34167b82b267207ed54e5eb539fd51baeb68b9d7e"
+        },
+        "1TI.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TI/004.json",
+          "sha256": "da3350f83e9e7de23f3180333f717f45572d7f7ccc5b9795a6f8c111e024620b"
+        },
+        "1TI.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TI/005.json",
+          "sha256": "3b24a9538d1bd5d13a77f627f06225f64c3b93b67740ceea962ecb837c2e690d"
+        },
+        "1TI.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1TI/006.json",
+          "sha256": "9b11fccf3483dcbf025af3f81a22dc9bae790eefdaab5e749f52e9783af4dbe4"
+        },
+        "2TI.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2TI/001.json",
+          "sha256": "4d5ecb6a6bc11d580447a8032989d5e4a29c3e1c2ca11059cf2b37c080f543c1"
+        },
+        "2TI.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2TI/002.json",
+          "sha256": "b687e1e51d2334bf893fa47dd9628f4caa521c9403bdcdbb997ba2e286a4633b"
+        },
+        "2TI.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2TI/003.json",
+          "sha256": "f33adec71c79b8b1511aacd4276f3726ee835a09e8b63869c66f2e581e59a7b4"
+        },
+        "2TI.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2TI/004.json",
+          "sha256": "5d0db7ae7013a6065cdc7d7b3927c093335c658d671a5375fbeebb86ef3d134f"
+        },
+        "TIT.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/TIT/001.json",
+          "sha256": "258547045039347b47217faac5891bf22dbdb296e26aa09d350c1c14a10d86f4"
+        },
+        "TIT.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/TIT/002.json",
+          "sha256": "8671e04dd927b0858320626007a75911ebec0be1e1b2fe0bf7c77fa46d8743a0"
+        },
+        "TIT.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/TIT/003.json",
+          "sha256": "65fcd008d9075bea939a6e6b0810b0b0d4eeeebab2ebf8afc461c5f5ddc93406"
+        },
+        "PHM.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/PHM/001.json",
+          "sha256": "4dbe94d351341d228b2e182110b99394582e9d414dff53942de1cd1813a8269a"
+        },
+        "HEB.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/001.json",
+          "sha256": "dc7b72ee8e8aae0c251583a3b7f4ee3db9801f86f1bab7210617303bafb0b5b9"
+        },
+        "HEB.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/002.json",
+          "sha256": "80e14b11401987a96f6f27eb9eeecea8e67b563270a1a34bb910fea463ae63cc"
+        },
+        "HEB.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/003.json",
+          "sha256": "6429df01d5d5e3ff1d11059070918a38ad6430a17b82c9d0a461dfa973187e48"
+        },
+        "HEB.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/004.json",
+          "sha256": "90df3349a0c2a027350d640c4ffd2e072fbc595802f74d890524c6045f13e87d"
+        },
+        "HEB.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/005.json",
+          "sha256": "900a9a56524666da32345be9a5ff3169dfb37b8d2790bba9d3458f6aa51a7aa3"
+        },
+        "HEB.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/006.json",
+          "sha256": "8d6505a92c09695156be67b5784a013609cf6917d9627dbadd4f7d82f3d09a08"
+        },
+        "HEB.7": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/007.json",
+          "sha256": "f81668463ffbf9e13de00349bfb07ead6960b46050c804cd0449e9ed997f449a"
+        },
+        "HEB.8": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/008.json",
+          "sha256": "e3e47d8bb8f0ad1708a3eec23c02421cd0081ef6ff3a6f19bbacee751e7197ee"
+        },
+        "HEB.9": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/009.json",
+          "sha256": "feca5dd325946d02d86b8f9abe3409267262ef7ae49e733475a7c01947049c36"
+        },
+        "HEB.10": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/010.json",
+          "sha256": "35967829cee62e14cf7cfb30beedf9ed5884c2af53cab4511dea3296861d6b26"
+        },
+        "HEB.11": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/011.json",
+          "sha256": "f71a7e2860bf19b00edd218243a74d056d6e179f13f43893d64c5dc65cdc675c"
+        },
+        "HEB.12": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/012.json",
+          "sha256": "049ede46df5c52cba8aca074f3a84b6634ffb1e50211f2c19b70fed9070a931d"
+        },
+        "HEB.13": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/HEB/013.json",
+          "sha256": "1699803802d9da005a575d373a38006af86a85db243126c9d5031c0e2ebcc335"
+        },
+        "JAS.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JAS/001.json",
+          "sha256": "6e14feed7b4ed639f4a1214f643907cfcc920ea587e1088460a4179759799248"
+        },
+        "JAS.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JAS/002.json",
+          "sha256": "94221083b463bb2c61fe74bd0063440c6f3a09b1f2fe141cefe223f11a76df9f"
+        },
+        "JAS.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JAS/003.json",
+          "sha256": "38b1d4acd2e93ee8f844f226058ad0785209bfd38ef3c58b714aecb5115fc84c"
+        },
+        "JAS.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JAS/004.json",
+          "sha256": "257bbc588602a136982fafe4ec38c30e073693e08620aa49b4ca2fe5b4976549"
+        },
+        "JAS.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JAS/005.json",
+          "sha256": "aa429fd5446dbc8dad179e32872feab6c162ba275ff1f7bc157d94e0e92b6f20"
+        },
+        "1PE.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1PE/001.json",
+          "sha256": "566b51cf42d071b2e6aaf451462b09dbe93c659960807f659aa259dec07440e9"
+        },
+        "1PE.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1PE/002.json",
+          "sha256": "3bdc4b65b3d5cea5c23f888f5b52697fd419e3bf1ca7b5f40a38c7b5670c2094"
+        },
+        "1PE.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1PE/003.json",
+          "sha256": "5520a4d54446d0d43fc4947ba90f45023b3996c45cac86d6f042c84f1b626c10"
+        },
+        "1PE.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1PE/004.json",
+          "sha256": "0cf155540f9dccdfba771f3486917f82eddfa0470ade59c9d3881b9a10e922c1"
+        },
+        "1PE.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1PE/005.json",
+          "sha256": "0a50262e5b8ad70bee1c35faedfccc41eb69a09d46d105637b8edcafe8fb649e"
+        },
+        "2PE.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2PE/001.json",
+          "sha256": "ad8497012e13c6c45a441b1b8f9feab5e5a92d048206eaf7b993c83ec5a1a88c"
+        },
+        "2PE.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2PE/002.json",
+          "sha256": "ab8a8e78717bed1ab83a12d1052761bb13f862c056384a305344eb9da6cb4bfa"
+        },
+        "2PE.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2PE/003.json",
+          "sha256": "e90509f801e9013c1a7ac92bce23941431acce103ba28bf79caa7c02f56a232e"
+        },
+        "1JN.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1JN/001.json",
+          "sha256": "9a9900616035cefbe462d63b61a6c68caf12857d36ff0a02028badd25645c1fc"
+        },
+        "1JN.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1JN/002.json",
+          "sha256": "81e6ac59c608425bc3043388db69516e64d570fb6bccb9a9920c9ed0795d09d4"
+        },
+        "1JN.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1JN/003.json",
+          "sha256": "cf8aab236ed48094a0f4ed5807cab95e51bc54acd8531affb3203ff17381fa96"
+        },
+        "1JN.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1JN/004.json",
+          "sha256": "ee00b14ffa72aa9d73e833490a8a955ec9810d5196a436394e53d2245e559194"
+        },
+        "1JN.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/1JN/005.json",
+          "sha256": "6aaf7159752a67f8250f08ae1c60ef92a55265f4f53a2732589c4595d9d41ae6"
+        },
+        "2JN.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/2JN/001.json",
+          "sha256": "818efbf1678154f6ba8a6fdb6ab2e7da60336a85f0949a89955eb7d2945d13af"
+        },
+        "3JN.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/3JN/001.json",
+          "sha256": "7de08a3c656a6ffc7e0e86a0270e2a7e6cf7fc1d152a902823e79fa914e6b397"
+        },
+        "JUD.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/JUD/001.json",
+          "sha256": "382fd2ad57811302a5f0871aca95bcde80d432ae5c8fd122228b34eb08b88fe6"
+        },
+        "REV.1": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/001.json",
+          "sha256": "5434e9f010f2ed2ca6bc51befff16dd24bc9aaee324cc4539d839214b13a64de"
+        },
+        "REV.2": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/002.json",
+          "sha256": "47d64ee80d07adbf23f8dc4ff8a9a0a2b10503237f1a82a2011d047f4ccc7e50"
+        },
+        "REV.3": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/003.json",
+          "sha256": "adf848b72900ab62ef2c629f1727f1ac550d7f20343f7c37620e3212a276e435"
+        },
+        "REV.4": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/004.json",
+          "sha256": "787b28293fab5e0beca47381c426fb7fb8a722da5d12d50d5352fe8816b97c21"
+        },
+        "REV.5": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/005.json",
+          "sha256": "5ace7ef703df4ee57ac6a8a503d9e1b41c066f1e778c1f0429735754c9e6f951"
+        },
+        "REV.6": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/006.json",
+          "sha256": "9daf026e15809b7a0cb35f834ebb0e97ed5bcd5a6de821b06d9248f6db35f120"
+        },
+        "REV.7": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/007.json",
+          "sha256": "244f0f846b94e2c676021299f49250217cf107ad9e8da03c9066cb56f60373f5"
+        },
+        "REV.8": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/008.json",
+          "sha256": "2c9876a7b9f9e9712af02c2b23f9cf32a47fae6c0d767ed0614b27381e2d481b"
+        },
+        "REV.9": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/009.json",
+          "sha256": "5a60777ca0bdac4b605d2672d1e8eef328387616cb7c867318ee6a95099d14b1"
+        },
+        "REV.10": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/010.json",
+          "sha256": "c23a9789c34b23414b33f7fb385cf19c5c04ff770f897afc1daec9fe42c5d97f"
+        },
+        "REV.11": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/011.json",
+          "sha256": "cd3ec549039a1df7a62f8b33be4e4b9c70ce843ec4a67e2c064085c176e0b5c9"
+        },
+        "REV.12": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/012.json",
+          "sha256": "633b052aa9e8c9090823f72e4362c9f13e795bab8b8c66088b37692658b7ea91"
+        },
+        "REV.13": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/013.json",
+          "sha256": "603a84ca7482b1278baf92a9c86c06020928fa95e443e465a8ee756174aeb726"
+        },
+        "REV.14": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/014.json",
+          "sha256": "827ee6b57836bff93830fc5d039a1deacf5511009ea37094b9a14f5c15377542"
+        },
+        "REV.15": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/015.json",
+          "sha256": "e74fe145170fe4dd9cdc2eb3bad82450c0dc5ca7a7f53b7bf2cc065cfe1ac6bb"
+        },
+        "REV.16": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/016.json",
+          "sha256": "b3942e8e82c86e2b797161dfd5348c5b3fb1cd5732fc2280ef926a2ae43b7ee5"
+        },
+        "REV.17": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/017.json",
+          "sha256": "f3d962b4d3c224cf10f3ee6bb652949b3a3b08125537e28bf6fd95407f238af5"
+        },
+        "REV.18": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/018.json",
+          "sha256": "1c208e1fd9f52bd6e822b3d8f4558f2bc95868fbebad8fdff25995d5638a95bf"
+        },
+        "REV.19": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/019.json",
+          "sha256": "81d6979305bcf6e1a4d8a321fc8357e30e14fb6afb33c332a0b502867fcf5bcf"
+        },
+        "REV.20": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/020.json",
+          "sha256": "e188fc7ca1e19932b90e5e7298f6bb6d753e3ff3df5d742b026e55d5c5ed0bfa"
+        },
+        "REV.21": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/021.json",
+          "sha256": "9cdc96c23a8489e8262214fdbfe9b60635ba0c5ff95d4a0724b6ace560c4a251"
+        },
+        "REV.22": {
+          "path": "scripture/strongs/greek-study/v1/grctisch/REV/022.json",
+          "sha256": "aa35703d87ac4aa3ba05671a25c2a18dc83e58b6269dd31a17370f1fe8937941"
+        }
+      }
+    },
+    "grcmt": {
+      "edition": "grcmt",
+      "revision": "v1-8ecdf808cb4635213fecb394",
+      "source": {
+        "title": "Robinson–Pierpont Byzantine Greek New Testament",
+        "version": "2018",
+        "credits": [
+          "Maurice A. Robinson",
+          "William G. Pierpont",
+          "eBible.org"
+        ],
+        "source": "https://github.com/byztxt/byzantine-majority-text",
+        "notice": "https://ebible.org/grcmt/copyright.htm",
+        "annotationTerms": "https://github.com/byztxt/byzantine-majority-text#copyright",
+        "license": "Public domain (edition and editors’ parsing data)",
+        "archive": "tools/lit-import/data/raw/bible/grc/grcmt/grcmt_usfm.zip",
+        "sha256": "8ecdf808cb4635213fecb394782531b93d8424e6685df7783debd3bbd2e35763",
+        "wordCount": 140121
+      },
+      "nativeMorphology": true,
+      "verseCount": 7957,
+      "lemmaCount": 0,
+      "structureWordCount": 0,
+      "chapterCount": 260,
+      "chapters": {
+        "MAT.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/001.json",
+          "sha256": "c89c5e86ba81c0d5b7243dcfb15d1785efbbd9b619de398f163e847312c2ecab"
+        },
+        "MAT.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/002.json",
+          "sha256": "6e4d122d46ecebf1aefd6218815eea689f8962c65e88af49b2a4510ff46e669c"
+        },
+        "MAT.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/003.json",
+          "sha256": "c28f248f00f284ff44b86842b80880450f06c532c09679e07a7d21471fde91d7"
+        },
+        "MAT.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/004.json",
+          "sha256": "b9c5b8b082beda07962f7f0a72798ae7b5beb52ae727035e10e1bee9ece5f27a"
+        },
+        "MAT.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/005.json",
+          "sha256": "c8bd393d9cc9f95834b29ff4b70963d220236aadff12321ac5691ba5e532ad0e"
+        },
+        "MAT.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/006.json",
+          "sha256": "b046dc87ea529253d587c04bf50e034bda66284ecfa43cb27452b7550dd0f4e0"
+        },
+        "MAT.7": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/007.json",
+          "sha256": "8f308d744de722328c59b70660aa1e3a495ca79f145bf32b58a7a1611f41b803"
+        },
+        "MAT.8": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/008.json",
+          "sha256": "ecc10f864d8586fd1001cb217adaf610a6c2bd124410d568917be4c4fbcee668"
+        },
+        "MAT.9": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/009.json",
+          "sha256": "a090d9414a70da18c11863cbe3162109966df0a0b60061d8c578ee3c0e5abb9c"
+        },
+        "MAT.10": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/010.json",
+          "sha256": "2fe9d4c6edc79eda9731a8420bd65b158bc4df42093858a8510dddc5e2127d9f"
+        },
+        "MAT.11": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/011.json",
+          "sha256": "20a94aa4db5d777e08f2fc167e88a29c2ee1284d0667157d56981751fb763d1e"
+        },
+        "MAT.12": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/012.json",
+          "sha256": "f36e9c66788ef47d4c1316e553210183d40f73a059f606ddda48380b38e048b6"
+        },
+        "MAT.13": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/013.json",
+          "sha256": "3a652003e6d95b9abd7fe67b6bb3fa605bb744c2f29559ee0ed88fd8d708416d"
+        },
+        "MAT.14": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/014.json",
+          "sha256": "b6ff63d41ce796aac8f479589b20f5a80c2d4b47adf2c491bb79d60612068cbd"
+        },
+        "MAT.15": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/015.json",
+          "sha256": "bbc2899f07a8cfa0d987a5556458f89577ff5e0ad7bf84cd2f8a297ff14f3fe5"
+        },
+        "MAT.16": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/016.json",
+          "sha256": "efe54cf75804fa00dbb952a7d0c2724ef750ca8e23f5aa9f0fe7f30d8f932d30"
+        },
+        "MAT.17": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/017.json",
+          "sha256": "30b9bdcf0c7d463097e272f5d3b3a632b167e977b878f6207f8eb637a3d226aa"
+        },
+        "MAT.18": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/018.json",
+          "sha256": "35bbff7449ed36f7525fb326009d1bdfe0a5588f573578d23e3c1793626da1d0"
+        },
+        "MAT.19": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/019.json",
+          "sha256": "736c5ca24f74f45b4ca230f108fc96866d0d0b5b4295f34cc495f52478852e1f"
+        },
+        "MAT.20": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/020.json",
+          "sha256": "4a3f35532db81a34f05655ab1c5d2cdebeb7f692a9172f3db2799d9bebb9610e"
+        },
+        "MAT.21": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/021.json",
+          "sha256": "0ba312bcefcd1294f94f1cd2d15ee741ba9c17e5e8a8db1173bdee37a8661a5c"
+        },
+        "MAT.22": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/022.json",
+          "sha256": "d8da0577b4f7ae3329ce11dca37703c51b4b2d1cd9292d386ad4dffc1cec4a9a"
+        },
+        "MAT.23": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/023.json",
+          "sha256": "8a0752e90dbfd41db076312fbb6800a75ea8b6d58f8605dfb0758f9eb4a33306"
+        },
+        "MAT.24": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/024.json",
+          "sha256": "35606e0675c0e33cc7ebeb08b4e17591b9af0d837652930264ba15686620a691"
+        },
+        "MAT.25": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/025.json",
+          "sha256": "52089749b8c274fc5f50c1b45ffb442bf487a07253281d52800c101c5cd2d6e9"
+        },
+        "MAT.26": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/026.json",
+          "sha256": "a618faa583a4137564467c057b95110806acd3f9c208b0d36f701d1279b6a3ee"
+        },
+        "MAT.27": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/027.json",
+          "sha256": "c34878b358e543aacae5ee86fead53286b5e7a9b2195bdface259191b90ea4a3"
+        },
+        "MAT.28": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MAT/028.json",
+          "sha256": "f777e5cd03bb32a1ce14e1736d347389eacd10a291c14766560670fae59b23bc"
+        },
+        "MRK.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/001.json",
+          "sha256": "cf8231c98dbaa57c19b5b434b2e0b6973f78f0cb7fc70d26330dc096f5d4ab9e"
+        },
+        "MRK.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/002.json",
+          "sha256": "4728c5482d2c4689dbb86b0ae37d802a2102464ac0e3f6f40a7999becab724d2"
+        },
+        "MRK.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/003.json",
+          "sha256": "2b099ffb602b08ef1e71b7c12e330de7a5223360cef1d4b8d2241a81c7e0d0d3"
+        },
+        "MRK.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/004.json",
+          "sha256": "ea51abfbca314a0a57b30cb3bc4b5601813f98d681e1bf442beebfd99cd4a488"
+        },
+        "MRK.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/005.json",
+          "sha256": "e475d95cd7fffc9acfbb8e2f5b2d2bd0acb9cb1ba068b2804ac5fc22f243ff59"
+        },
+        "MRK.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/006.json",
+          "sha256": "f88e1a0c374c589e80cc98c18095427f9f08d9da582fdce7b5384fdbacf41a1c"
+        },
+        "MRK.7": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/007.json",
+          "sha256": "693b95c32ef3ff863d043c3565ea1c4181d6c124bddbff71076323d710f160d5"
+        },
+        "MRK.8": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/008.json",
+          "sha256": "e7a3ab1a66ff728b2c2a9a393b57f2b3a2a43ad28b1be39eddca2bfd59b850e1"
+        },
+        "MRK.9": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/009.json",
+          "sha256": "a2d58f722da6743dbec2562a05f457dc38c5648fd8bbf9624534d685d82e7973"
+        },
+        "MRK.10": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/010.json",
+          "sha256": "af6837ea0a2911d4f4bead73273dfa34a650a650d198851ddf5776ef5d694938"
+        },
+        "MRK.11": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/011.json",
+          "sha256": "bde51426b3c59fd03a550a6f5ad5082eb492fc72e356dca58a1d890b1a422896"
+        },
+        "MRK.12": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/012.json",
+          "sha256": "7c834909432d1e89a2e5093c31071e4b71d4b60a36cdf90eee0522946ad21eab"
+        },
+        "MRK.13": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/013.json",
+          "sha256": "20cdec438267e9c71388bd172830da3f01af9cf1f4fb85d40544542a6a1d7edd"
+        },
+        "MRK.14": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/014.json",
+          "sha256": "7dac92269fbf0a5b9a8359b660c4c2ceddce4248358d6fde3f11c52f45270c87"
+        },
+        "MRK.15": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/015.json",
+          "sha256": "d7c83a94753f24aee3ae264d3c9ba5e50bf72963b624232d985827aedb033ce4"
+        },
+        "MRK.16": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/MRK/016.json",
+          "sha256": "71a2c557eba472562f47f332453905993e4be9bbff17202293f1f3017d1c021a"
+        },
+        "LUK.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/001.json",
+          "sha256": "adc1b248b4ec3101c0ed28ec5b107b7c330bb856b5bfc200a2f7106809b660f3"
+        },
+        "LUK.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/002.json",
+          "sha256": "10c67919ee3524842e36e4619a2f1f1424d1a3df7f5b9a237d86ea46907addbf"
+        },
+        "LUK.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/003.json",
+          "sha256": "b5df2fad2b291132351c2a2e5008dc35e076ce6c862eda3f906f0f3fc3b11e34"
+        },
+        "LUK.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/004.json",
+          "sha256": "7e1fff3dc81701529cf8c499a67d7ca55544a7a12810e81fc90cbede0d2e8fdf"
+        },
+        "LUK.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/005.json",
+          "sha256": "87d32079784d69fc0a4a892ac2dbadb1071bf7172dd1ecd732a6cff5f98adba4"
+        },
+        "LUK.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/006.json",
+          "sha256": "9284372086d583cf3774388f7b1d06fa9d4cb494a88ac42e7f4b05397a481679"
+        },
+        "LUK.7": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/007.json",
+          "sha256": "3fc2a617e8b8ff13cc8fc1a1aafbb4ca71613bc4f1131b7f1b76daa06b0cc247"
+        },
+        "LUK.8": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/008.json",
+          "sha256": "05b3a2e86e59503acd434629cb7a0bd8e6fed63d2b203075c290743fe8e3c338"
+        },
+        "LUK.9": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/009.json",
+          "sha256": "62b082df3916fe4392b8b6dc3ef954d5e0afae368f6ba274b4eff66edd54a668"
+        },
+        "LUK.10": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/010.json",
+          "sha256": "2da85402016db7c4ce9f63de9ffabab1fd29c081f3846523ff43043609fd4714"
+        },
+        "LUK.11": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/011.json",
+          "sha256": "264b94ba0ab2b83edf7d1c961885c01d660d7a319580c73e31fd2cd76b5a2b8e"
+        },
+        "LUK.12": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/012.json",
+          "sha256": "edd228c567cd8cbaf76914b5d44bccfcb89690f955629e81b8c958c30b526bae"
+        },
+        "LUK.13": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/013.json",
+          "sha256": "5b70e4bad4d44f51632589305f7aaafeb4d97095346a31cc939e6c314e36d769"
+        },
+        "LUK.14": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/014.json",
+          "sha256": "f2ba36a4e4618114b9ed8088e921343cd440abaae0d1eff114f5fa3de33d6f7f"
+        },
+        "LUK.15": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/015.json",
+          "sha256": "1376bb42db44125ddb87c12972feb11440d713a1f8fc98821a22806e3a9bf2df"
+        },
+        "LUK.16": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/016.json",
+          "sha256": "d009cd6ad4c8b7f832d750e6038ae5597e3b3f5153e6d35999b6bd49e3c65846"
+        },
+        "LUK.17": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/017.json",
+          "sha256": "516a2e5f5fa50d8380f96ad63d8dac3048fbd5e5f88ff1711c18a06842998caf"
+        },
+        "LUK.18": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/018.json",
+          "sha256": "9b1c824bb96decbc2ec9a0a4c337e5b77e18414d1d254751dbc5ae006879435e"
+        },
+        "LUK.19": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/019.json",
+          "sha256": "9401d25989e58c93e78fe5112e6e4eb41275f73fc5ad70ea17aeb571fd9413b7"
+        },
+        "LUK.20": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/020.json",
+          "sha256": "cc8e70535e98d72ea2f554e9332e086600745cb93121d5bb2a680d4837a35d3d"
+        },
+        "LUK.21": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/021.json",
+          "sha256": "9695cad5767337b57d904a431d580a3b8b39102bc542e9cd352194fb07b743da"
+        },
+        "LUK.22": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/022.json",
+          "sha256": "71155b1baa4a081d1083e2eee9e4db11072aad390221d4ada6e689908dcc68e2"
+        },
+        "LUK.23": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/023.json",
+          "sha256": "716220a410aa69deae93838ff59e43d778c910af89fbb8ea8bf5692b90c1c56a"
+        },
+        "LUK.24": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/LUK/024.json",
+          "sha256": "58709c22d6b1e21f430c38ed097634da06c0244dec575b22bc1c170b3877a087"
+        },
+        "JHN.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/001.json",
+          "sha256": "45d81c001274e5a3dc7476f65ca9f3c83c2abedd1ecc252338bcf7c9143b4d29"
+        },
+        "JHN.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/002.json",
+          "sha256": "62cb28b0118e312820fb4f67faec985a160a6d9f2aa9ce9c961d871c805fb75f"
+        },
+        "JHN.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/003.json",
+          "sha256": "68a19feec73df95df9afcee74c16b7ba8b9d82729b525fe5b154e96cef3aebde"
+        },
+        "JHN.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/004.json",
+          "sha256": "7c1a5e147e9ab17822989d73eea706c3c4a1f9cd182cdb2e447c25b40401869c"
+        },
+        "JHN.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/005.json",
+          "sha256": "9c1ce0cbbb0fb23b0a538c944f758eb49e225fa28e14a00c3b6a394d4df05109"
+        },
+        "JHN.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/006.json",
+          "sha256": "b69a299f6bd548e8ccb4fd98450057142af2850f9bccf8f4439ed9ce3ae4e2d7"
+        },
+        "JHN.7": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/007.json",
+          "sha256": "0eaebe7e52a9a04a4844760a8d5c387994ad851112f94dec9892f95fc59dc321"
+        },
+        "JHN.8": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/008.json",
+          "sha256": "842b7b70df43c82df0fcbc9a1ee8bd3a1dec1bb803f4000a62841cccb0d36519"
+        },
+        "JHN.9": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/009.json",
+          "sha256": "79d3be660cf2afa35065908bd7a70ea670ecfd14e55d34ae30a9f4bb78510557"
+        },
+        "JHN.10": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/010.json",
+          "sha256": "19266a0084991c21551d8870c56e6050a90ed7951df84bbe1c54c7637d5c176d"
+        },
+        "JHN.11": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/011.json",
+          "sha256": "ee3f7188979774f78e29c39920e4e92b6c473474ba5c166077832b1859450071"
+        },
+        "JHN.12": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/012.json",
+          "sha256": "056a2123cf88ba779a9d7725654bf6a85d8842cb7e23197d41837f9e6648a955"
+        },
+        "JHN.13": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/013.json",
+          "sha256": "8c0c4a19e68476df774257580c933f8774ed829919cd8d72e26b54304347ce95"
+        },
+        "JHN.14": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/014.json",
+          "sha256": "bdd3e0ff8357d0d4f4444a623a90a5e18772803e6f0fa38912b23c3f9b24db38"
+        },
+        "JHN.15": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/015.json",
+          "sha256": "f3db8b574b17cfe1ab7d729ded2e789d1ec72142de95d3830f1c9aca1a016a9e"
+        },
+        "JHN.16": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/016.json",
+          "sha256": "fd0cad13e31582650e5a79b76720453e9e06c3408ce0a8c54c265f4ee3511764"
+        },
+        "JHN.17": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/017.json",
+          "sha256": "7c1806ed48df9f0c35134432aa18a2f7d039d0a9a6eac31a4d16f8b84b5feefa"
+        },
+        "JHN.18": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/018.json",
+          "sha256": "ab9c864062ed7b826e3dabf1de563b53cdcff37e646fb603adb42aa3e6f6519e"
+        },
+        "JHN.19": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/019.json",
+          "sha256": "80bc19258330cb3e5c3db554fac18e51131a1e2a15ade20593c33c685d8123de"
+        },
+        "JHN.20": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/020.json",
+          "sha256": "02bff3dbbc2422a5b500808a2e42cce4d15c9d57a01795742b902d787fc75ada"
+        },
+        "JHN.21": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JHN/021.json",
+          "sha256": "3c752e5b2fcf09b1c4d6c8749e7f804358ac581f6330a2fdbfd7686aa32100d4"
+        },
+        "ACT.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/001.json",
+          "sha256": "93e261582238bf47d4c326d1b9d4d25661864bd702501cfeaf104dcd374a6ce4"
+        },
+        "ACT.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/002.json",
+          "sha256": "970b41a145fe4b656faf4879f66c9af19dd01b7d781646949cf43829d54e2ac8"
+        },
+        "ACT.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/003.json",
+          "sha256": "001a149600ab453344acc79e4ce14ae3dd972466812d8f337271d85bf224e165"
+        },
+        "ACT.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/004.json",
+          "sha256": "2a9162a6d61be095ac1d08a0882dd1008e9751691b292f87f14888eb81648a0e"
+        },
+        "ACT.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/005.json",
+          "sha256": "6cea8d33b6eb30f07842f5900c6e6744671813a10b4fe9fda284fe9af9fb5490"
+        },
+        "ACT.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/006.json",
+          "sha256": "8367b2b22337953c5259251494bb25f186e39d5f916cbbbf40c38b57c960a9f6"
+        },
+        "ACT.7": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/007.json",
+          "sha256": "ed9c60ea88c3a881ac682223979bceb73cb5cb9a376c1d3eb9df245625d08675"
+        },
+        "ACT.8": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/008.json",
+          "sha256": "1d40a53d2a1fba28116b790ccc304500c199165e070eaba013eb8bf7a2a1dff9"
+        },
+        "ACT.9": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/009.json",
+          "sha256": "ce4de1c096b0a4f25b989991114a909cb80c9adc99331bad9d681920638b3a39"
+        },
+        "ACT.10": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/010.json",
+          "sha256": "5d44773d180f93dee0bd1b37cec42efc670fcccc66a0492869feb5231f2163b1"
+        },
+        "ACT.11": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/011.json",
+          "sha256": "04e17021766f31d00cd7859413c3968216ffb69fba5ca8f012090143c7bf516b"
+        },
+        "ACT.12": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/012.json",
+          "sha256": "0b54729452799ec6b12dc3d220f6ba707a523ed2e7ca60e9434c6d1ac5f941de"
+        },
+        "ACT.13": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/013.json",
+          "sha256": "c175636e74ca732708c73e53abab5e5a5c9077560abb927a2684d7218fb409b4"
+        },
+        "ACT.14": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/014.json",
+          "sha256": "a7f5d0fa22c49c0f0e7648e025da7c465da6af22349119cbc1f35dc432b748e6"
+        },
+        "ACT.15": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/015.json",
+          "sha256": "d96297919858dc474b64acdcde2df2ea8fa3ad63a6a2f412f32ddc8b158ea7fa"
+        },
+        "ACT.16": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/016.json",
+          "sha256": "382af32c2dc37acc1befaadfe10e171cc98884a3720f2bd07daa6acdbd5d738d"
+        },
+        "ACT.17": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/017.json",
+          "sha256": "3383fc858292153652ad76223b3988860bf919c5b77e0ce5414f2f11440963a6"
+        },
+        "ACT.18": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/018.json",
+          "sha256": "733d89e8651202258af3ee9e26cc50311fa13b267cd0c4e4b0bc86e825f05a04"
+        },
+        "ACT.19": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/019.json",
+          "sha256": "1e318bc4d3881d92f216b5729d2b68a5f773aed32d46154d9a9b8ba7f2571a5c"
+        },
+        "ACT.20": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/020.json",
+          "sha256": "0ec8e748726e5f9e267d5c1bc071c9879d8cc06e4fab7be2dd36d6dc0aa5e8ac"
+        },
+        "ACT.21": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/021.json",
+          "sha256": "1ec83f41b48c763aa0f421a02cd34c30c2a0065f25dd31d5ec30d3bb5bba75f9"
+        },
+        "ACT.22": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/022.json",
+          "sha256": "4148efe4ab71efc15615773dc4031fc667eda52c809a0c77b4731afbaf8d8b59"
+        },
+        "ACT.23": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/023.json",
+          "sha256": "d178096d1906e07d75b5cd113d4425d5cbcfdcc43db85086ee3340701fe0a1e0"
+        },
+        "ACT.24": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/024.json",
+          "sha256": "d79d9314cf937b003bd6ac995a60486eee8b0db42f8b8e879794c42811f74370"
+        },
+        "ACT.25": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/025.json",
+          "sha256": "2233d5f5d97bf318290192d8c3b3c8d35862333a43a57ec47069df2628b274a7"
+        },
+        "ACT.26": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/026.json",
+          "sha256": "790573f8c62d6462ce7555048486725afdec6af439d0b8bfab412747d46c94d4"
+        },
+        "ACT.27": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/027.json",
+          "sha256": "eb7d7f1142138c7dccbaedae6f599a319c53af208d4574119bc22203dadaf3ce"
+        },
+        "ACT.28": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ACT/028.json",
+          "sha256": "78bc5b9fa29fb2f502771f5cb2a08dcc900dc0ef5e04311ae0f2cc318d75302f"
+        },
+        "ROM.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/001.json",
+          "sha256": "a4b103abb6f795e68d80a31185045999c773e4e39394033a45b6c939cee14a5a"
+        },
+        "ROM.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/002.json",
+          "sha256": "d87a94baa6cecc4ba0a7151ad12407c4f2ac94a1ea69e10b0ca4fb62b95aba5a"
+        },
+        "ROM.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/003.json",
+          "sha256": "0bd643a4383f0bd590e1fca53364ea63aa2afc0ccd33cfc81761c89a21a67805"
+        },
+        "ROM.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/004.json",
+          "sha256": "a6b37c6d260955c1c6f8d05a00398a7f6d03bb5c9fa62922d28e9339adf6d0e4"
+        },
+        "ROM.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/005.json",
+          "sha256": "df28262cf16bece4bd2dfa632ecc52a37fe1d42c6085591efca5e5efea526711"
+        },
+        "ROM.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/006.json",
+          "sha256": "78e6d7fa06bb9e6882b08c43adc3738440ad86ee639b0faf2cbb85767eadde77"
+        },
+        "ROM.7": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/007.json",
+          "sha256": "be30089e7aac2036f0c38622ff250fd02cbb75dcf31f16ff29e0386664b6df78"
+        },
+        "ROM.8": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/008.json",
+          "sha256": "0e7553c1046b0b408415d5de36a01469deeb5445b804b2e27daac2c77b232dca"
+        },
+        "ROM.9": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/009.json",
+          "sha256": "e91ad0193c8a7cf4ac9a6559f70b82185238e7ef36c34a830812c5e42da3f419"
+        },
+        "ROM.10": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/010.json",
+          "sha256": "5448401c6742094832fd070864efff12d1fad31123874e6c5e7f6ab8230ee6d2"
+        },
+        "ROM.11": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/011.json",
+          "sha256": "43a2191bff1032f9d1d1e473446820b8d12cdf93f12949cba05cc21a9336b65a"
+        },
+        "ROM.12": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/012.json",
+          "sha256": "fbf783a82bb1f835feb8193814c747a783107965cf34a8537c5dfe7e5bad3bcf"
+        },
+        "ROM.13": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/013.json",
+          "sha256": "f2f5dba43416b461ac0a0045d33ed2ebdc18535f3dc49ce1c6c78b64060aeab5"
+        },
+        "ROM.14": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/014.json",
+          "sha256": "da9ac2922e7d3c559519299a390813ee6c82f4e8b2073692879001662a8e575c"
+        },
+        "ROM.15": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/015.json",
+          "sha256": "d43cb25145e21e13623cc6e719e5427df9c498b47c53c80369701df3d6f9123c"
+        },
+        "ROM.16": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/ROM/016.json",
+          "sha256": "174fa064d05cce79c5a3d6b74ccafb1a3e76ff5030fb76d0cb7c1818b7f2e8c2"
+        },
+        "1CO.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/001.json",
+          "sha256": "fd8a9d5b0242a3e83107b37651922ad9c0cbf7aa421c020c00a868eca73b436f"
+        },
+        "1CO.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/002.json",
+          "sha256": "5a2ebf6bb2617a01b47cae7a176e39080ddb84cf3a02e77c533af3c5e2a84bcb"
+        },
+        "1CO.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/003.json",
+          "sha256": "78a1f7daa8ba3f090646fdc127c166cb02c74a1d281639cedf8aacc40f2af46f"
+        },
+        "1CO.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/004.json",
+          "sha256": "3a421c30250faa2344fe1589dc0629feaa714ce43e1c103b0f54b19c007b14b4"
+        },
+        "1CO.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/005.json",
+          "sha256": "8c3df241aebf5bef8be6b7ebe3236b7327218662a4d222ba9fba6fcd814ed0f1"
+        },
+        "1CO.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/006.json",
+          "sha256": "ec47f4a725503716db8b4f135d1be7f6cf38f5a80e0b63b381f043bd334b35d8"
+        },
+        "1CO.7": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/007.json",
+          "sha256": "0e23fc4690562db9d0b82144dda778b8c1a4dd78f82d7b9f6b566b4635a36586"
+        },
+        "1CO.8": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/008.json",
+          "sha256": "be36f758e957d8b1445cdb43b107ae80cf5ea0ef25794bee8b5793c5c10ad323"
+        },
+        "1CO.9": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/009.json",
+          "sha256": "0da1781169ffde226b7137b746d853a806cf0fb0c88e5c939c19f446be9f8c1b"
+        },
+        "1CO.10": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/010.json",
+          "sha256": "b6e7e760e4045e42326dc8b9cb42809e10a57a6dea4048b5cfb39fa2b85d5e45"
+        },
+        "1CO.11": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/011.json",
+          "sha256": "d41f46fa8198c6221da7303a741187fd1baf0cf5295261b0ef8880986f97b817"
+        },
+        "1CO.12": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/012.json",
+          "sha256": "a0f6eea8c168e6867acb79863669ffb45b1c48a8066bfdda1b286729b4fde688"
+        },
+        "1CO.13": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/013.json",
+          "sha256": "c83a7833f55ab297b7399b2850fa72af5061ff06f45fe84584c70219317ff3a6"
+        },
+        "1CO.14": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/014.json",
+          "sha256": "e9737a8dd739fb2d455cf922c1e852a023cc3413072274c55c29baa12c5032aa"
+        },
+        "1CO.15": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/015.json",
+          "sha256": "ee3b395a643db0dba20292e41902058a8390885d4c602f3ddba3ca7e93301260"
+        },
+        "1CO.16": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1CO/016.json",
+          "sha256": "b2f9b3b8649c9faedd17b548d13efe63d4f1517eba1887280162b0972b6e1677"
+        },
+        "2CO.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/001.json",
+          "sha256": "9de08b6f9a16caabb22e0ef29add262dad04cf68fdd68a1b179f49b9f9f33f57"
+        },
+        "2CO.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/002.json",
+          "sha256": "d98bf4545a2000667bc5c6243b00df3fb23abacd1dd5bea3b67ea15bc39972b3"
+        },
+        "2CO.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/003.json",
+          "sha256": "a31854179c141a2e9e7bd2b9e650cb3f3ee74f6a1bef052f39609019f63dda67"
+        },
+        "2CO.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/004.json",
+          "sha256": "319e67e7af97ae85e17597222b6100fd4d3ac02c07308b8af8cbbf8b8805d412"
+        },
+        "2CO.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/005.json",
+          "sha256": "322d0a259bb28565c10b4fb3b19ac7524d669576782a3b08ffba40547e49638f"
+        },
+        "2CO.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/006.json",
+          "sha256": "d594c436cc8032f39f876f02167fc1423fe7ec273d8a95f93f7e1ceaba119eec"
+        },
+        "2CO.7": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/007.json",
+          "sha256": "f99e0582a1a9ff763b663efca3a155a88f1f158a0d5504c8e46b62d4b3252c30"
+        },
+        "2CO.8": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/008.json",
+          "sha256": "a48269c4fe25a417ce2ebacef0a77c6e6d3f0d0ed243d30e8fa35043c3fe6d13"
+        },
+        "2CO.9": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/009.json",
+          "sha256": "c5c20640036939dbf3a4165e3920589f6bb9fb4e0efaead854729f02b3b5e89d"
+        },
+        "2CO.10": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/010.json",
+          "sha256": "57e8e0005b6675c6a15abac5c3f73b50a9b22f23b9e89a39a1d1e179d028c65a"
+        },
+        "2CO.11": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/011.json",
+          "sha256": "4ce7ab7292850a7da4dd3f70634db9afc032c77dbe7c0bee7363357973197d61"
+        },
+        "2CO.12": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/012.json",
+          "sha256": "813d8a96f9f6a6609c5d789b87db02eb177c82084479355c746562c984122f42"
+        },
+        "2CO.13": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2CO/013.json",
+          "sha256": "5cf4a8a779a77c991670a393ddbcf52c4f3e97572840eb8c47ac546eb6c7f456"
+        },
+        "GAL.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/GAL/001.json",
+          "sha256": "09fcf904477013d873515ea1ec6b240c71444ba45311c3debb57c8172fde8696"
+        },
+        "GAL.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/GAL/002.json",
+          "sha256": "67b1c2eda674c448a3bb375f4f94e796fbc9a1a78da48b671406c903cca150c8"
+        },
+        "GAL.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/GAL/003.json",
+          "sha256": "a587e3ba3332b4eabd22e0250f0ff32ce127a6e511004f9a090d940b4d7f6243"
+        },
+        "GAL.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/GAL/004.json",
+          "sha256": "684bb66aec49bb6862bac8a3f42f36dd2b2c6965dd87624ac02901987887d315"
+        },
+        "GAL.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/GAL/005.json",
+          "sha256": "c04d0f7f0232fcb6ac1adac5f6f8877f20e44e52c1e4d6c3f9969253aa3b7d3f"
+        },
+        "GAL.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/GAL/006.json",
+          "sha256": "6c3e9617fb762c2970f09c634f82294f45657bdd8d7c4072e32cd9653ff99c86"
+        },
+        "EPH.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/EPH/001.json",
+          "sha256": "7f66fadc7f333e6f49ca4964d3ece717b63868653b2d0f6014340a73b0667078"
+        },
+        "EPH.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/EPH/002.json",
+          "sha256": "fdef57bd9c1fd3f1ec6b4c6bbca3f29245f5d63f8ee54b438c356f2cab590b15"
+        },
+        "EPH.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/EPH/003.json",
+          "sha256": "eb36d9793c9598bde20d5ef04d349de94e24bcfc2ec344111c38344ba43809cc"
+        },
+        "EPH.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/EPH/004.json",
+          "sha256": "45fe42b1cfd811e1005fa0f85f0751289b0cc28b72f52846fa256fc29f86a8c8"
+        },
+        "EPH.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/EPH/005.json",
+          "sha256": "308a50399466335a9ccfbf79a373952cd4d4b878d7cbbced5574138a5a848532"
+        },
+        "EPH.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/EPH/006.json",
+          "sha256": "a3f0cd27aa1b86c92aab679f6f978f5c9b1519f7593d38b5030d56583cd1511e"
+        },
+        "PHP.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/PHP/001.json",
+          "sha256": "d72e32326a9a88d017e29894f53f154deb0496c363a22c379fe32bc53549d166"
+        },
+        "PHP.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/PHP/002.json",
+          "sha256": "e4c8be96923297ef8a294e56c7b09a3d6580417feb996a9eabd4c7a22e08bbb9"
+        },
+        "PHP.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/PHP/003.json",
+          "sha256": "ea83fc8e3678d6908e0420aac8e8bc4d2e32a33154298bf1b31c3866e9f92d72"
+        },
+        "PHP.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/PHP/004.json",
+          "sha256": "e9a7a0fe07c4f2d16ecac2a4e612179028c9e91819316553d8cb73ee3662900e"
+        },
+        "COL.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/COL/001.json",
+          "sha256": "7ab9d6df2ae97cf9c73739c481872e149a78427b4a4291d279379a00b85bf061"
+        },
+        "COL.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/COL/002.json",
+          "sha256": "2eb20add0878cf1f2c390cb4b963b7ed4352d502b5d07fd7b2d41e58da02e4ea"
+        },
+        "COL.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/COL/003.json",
+          "sha256": "527932109d68fc9813946dc20ef7eff7a3ae484af844ef648e12a944f9c09ff0"
+        },
+        "COL.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/COL/004.json",
+          "sha256": "26dabd1b1cbad16b1cae65dc6cdde035ed2149910c0a4538ec07ef1735ec6743"
+        },
+        "1TH.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TH/001.json",
+          "sha256": "cefe06eb97b32224683a59b1aa3fe4ac250dbd3f36dd9d96c06c958931e14ec3"
+        },
+        "1TH.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TH/002.json",
+          "sha256": "333fdde727a807ab0af70ba36d25f6f0b248c4324866cb2953a9a29d376a328f"
+        },
+        "1TH.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TH/003.json",
+          "sha256": "680b82d7615c84153e7ee98671707077ed0b87fb695a4976abb17367d62a5622"
+        },
+        "1TH.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TH/004.json",
+          "sha256": "844110bed90a00a80514e9a52319eb7302849fbb37be8624515e5f2c04ae5a0d"
+        },
+        "1TH.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TH/005.json",
+          "sha256": "6742241de323a3e7a13ffbce5e5bbb69d585008ad13db49016588a1817884200"
+        },
+        "2TH.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2TH/001.json",
+          "sha256": "dbbc312606a788e8bd0a75fe5d8ce1a2a584601b33229b48ff2a462b568307ef"
+        },
+        "2TH.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2TH/002.json",
+          "sha256": "415fd5b4a2ef1d6c401c39e79ca0104528ae1820f77637ad40b0962012227c6f"
+        },
+        "2TH.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2TH/003.json",
+          "sha256": "b1476872fbab968fa93803afa2c8a839efde78f0b14a949ef4999c159841d4ce"
+        },
+        "1TI.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TI/001.json",
+          "sha256": "13a55ffa5c16c2df02dbb1011d20d8dd714571a22cd3352c8e0af0cb049b9563"
+        },
+        "1TI.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TI/002.json",
+          "sha256": "786c20fef843461117c005465f868b484d135fcfd6d52a81f01f58dbb1f6fe57"
+        },
+        "1TI.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TI/003.json",
+          "sha256": "457ee648cc9900ace529c6ef402779df93d1e26144243ef1bdacc52f9c3c31e5"
+        },
+        "1TI.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TI/004.json",
+          "sha256": "58c9f8362802ef10bc593bfce2087a85dbc56dbc1b939b635cbdaa5fa72e11f1"
+        },
+        "1TI.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TI/005.json",
+          "sha256": "c47581f06cf4d27ae4808b537e75e40e721a6d017f016a544afd2b0262d6a24c"
+        },
+        "1TI.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1TI/006.json",
+          "sha256": "3379976799ba6f78211fbc124cfaec81e3ba0f23c891426a1c28bf76404b33aa"
+        },
+        "2TI.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2TI/001.json",
+          "sha256": "cbf497aa35f6800e448f2af605a47ad1afa243307fc84c37ad2f6ada399bd1c5"
+        },
+        "2TI.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2TI/002.json",
+          "sha256": "a8958663a18ea5650e68b3bcd82230a0ceedc4495b63bd99fbfefa4c198eef40"
+        },
+        "2TI.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2TI/003.json",
+          "sha256": "89e3f513f6c137638ce97e518c40ea98ef4dfe55b3de1060f0939b6773131319"
+        },
+        "2TI.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2TI/004.json",
+          "sha256": "0ac71d89ebb185739d5e5c5a507df2cbdf76afd6dbe0591bc415af88b824fb2a"
+        },
+        "TIT.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/TIT/001.json",
+          "sha256": "c7080ca7f59d5050fef5ac930bae43b683e024a55ebff3af92986af38a391565"
+        },
+        "TIT.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/TIT/002.json",
+          "sha256": "4a84f62b16df6976250cacc409d75863e6f835e43b7ea0b7fc74fa874f004c7f"
+        },
+        "TIT.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/TIT/003.json",
+          "sha256": "4f7fba232ac3583db11606a22eb8165423f19d59b284697f99ecd1c8455935cf"
+        },
+        "PHM.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/PHM/001.json",
+          "sha256": "0a620dc1a21559edf8a4f1f5cf8a9d476778be4af617bb2292ccb21973d8d117"
+        },
+        "HEB.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/001.json",
+          "sha256": "d1b652fc42a4bef27fec8078ccc1df4082fd123f1942defef88194c10ddb0911"
+        },
+        "HEB.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/002.json",
+          "sha256": "94c8d1e1fe14e169fd0589e6731d2c73199c86266fd36659636f6c55ad0a0de3"
+        },
+        "HEB.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/003.json",
+          "sha256": "67ff488783177f1a2927054eafb0c5438b70bcb47d31ebf9fc25b063c72fd9a5"
+        },
+        "HEB.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/004.json",
+          "sha256": "eaa07d4b7543ff05ebdc9d0da39f4957a981b787006c4e6d3a7f42aca2bd94a2"
+        },
+        "HEB.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/005.json",
+          "sha256": "711c91339b8934355b2987be7e409827e34aff56b86abb4b15d3bbc26107ea7e"
+        },
+        "HEB.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/006.json",
+          "sha256": "026fe57b546de4b3db446406d121d454feafb1fb5e2355b32be5c3314eec581b"
+        },
+        "HEB.7": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/007.json",
+          "sha256": "9c02d7d29e8fdb0dc80d81ecbac99df7dfc1f550788688f1d44baef7a65aa2fa"
+        },
+        "HEB.8": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/008.json",
+          "sha256": "b726d02ca975d59cbf9bc115f911ae2bd430275a24a361d1e46dceba82d075ed"
+        },
+        "HEB.9": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/009.json",
+          "sha256": "7b3c61352617bdc0d49e7c4ae6508ffc86f370568e5245ffb98155c4aa648471"
+        },
+        "HEB.10": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/010.json",
+          "sha256": "a31ee99411cd7f6d3b71700ecc5c3aea9ea8fc03af167cdd8ad9bac1559f04e7"
+        },
+        "HEB.11": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/011.json",
+          "sha256": "75c2b07717a79056b42e8c7ac80c35c72a30c8713e43ac8a95f360d0b1eeba8c"
+        },
+        "HEB.12": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/012.json",
+          "sha256": "d70a7be6be075f07b4fc13c7e24970a07f79125a3c33ae0bf39d2ce22f54a525"
+        },
+        "HEB.13": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/HEB/013.json",
+          "sha256": "2c2fc21508cafe355aa38b6c45cbe99667e8cb56ad71d70b1b4d57574262bebc"
+        },
+        "JAS.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JAS/001.json",
+          "sha256": "5aaa76116030bf819d9a37bd5423c21e90ab41f28fc41e696e526ac6454c14da"
+        },
+        "JAS.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JAS/002.json",
+          "sha256": "08a5e20ad9cc8c817d024b9c33e40766b0c268873659e1a5adf0665471dcae1d"
+        },
+        "JAS.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JAS/003.json",
+          "sha256": "e48eb113dcbcbbf61c1e9e4a2b1bf1e2d285a0d8f9ca6bfcf8e598e9a10b5ca2"
+        },
+        "JAS.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JAS/004.json",
+          "sha256": "2ebd2eaed854bc56e7d4a7ceb34945634b8c4c85427a84b4169d3e1c29c13fd6"
+        },
+        "JAS.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JAS/005.json",
+          "sha256": "5fcfdbb1eb2541bdf2542a0a40cf19084584d15989d6bce67ecf4ad71433efb7"
+        },
+        "1PE.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1PE/001.json",
+          "sha256": "5586270c49c6195faabd650b6c9e5e8dea81247df451a963832ecaa5e0390acf"
+        },
+        "1PE.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1PE/002.json",
+          "sha256": "62656539c982c3752f343867c5a79e891f8d41914804c9f75e75574a67cbc695"
+        },
+        "1PE.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1PE/003.json",
+          "sha256": "7a7be574985de4eb97864c0665e2024c00b0d7665e084b035846f2a27ed458d5"
+        },
+        "1PE.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1PE/004.json",
+          "sha256": "f931b47a3187273a91238488a39a328489bc18f742bd3d8f21c46284122191ca"
+        },
+        "1PE.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1PE/005.json",
+          "sha256": "6db98594ebf383cd6f4dd28370d964bb00de9bfe9469966b69b9627b3d73097e"
+        },
+        "2PE.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2PE/001.json",
+          "sha256": "f78ebbb2f7f5fd639d279e7649e5dbfb20094a3ae86599fe9db1eb3f9632c3b2"
+        },
+        "2PE.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2PE/002.json",
+          "sha256": "34596332ba9f2fcbaae8bd3629686b82fe243d24b64ac31fbdd403abf369476b"
+        },
+        "2PE.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2PE/003.json",
+          "sha256": "e16f8f7016bcfe1a2d08b42e0a205ac0f33744cf49bb41464d2354a875d5fdb8"
+        },
+        "1JN.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1JN/001.json",
+          "sha256": "d2ebb7ae506557555ac3c2b340d4a692f783bca52e09674183ffbfbab51ffc26"
+        },
+        "1JN.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1JN/002.json",
+          "sha256": "b5188e07daa84b804df8a70219bb9b7fb60a5fcd11bb1f6a72f11baa4e5adf5b"
+        },
+        "1JN.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1JN/003.json",
+          "sha256": "b1408cb9c2c7e0f9bf44a45dde6696c842a1d981a11a0c005bbeb8c698206ca0"
+        },
+        "1JN.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1JN/004.json",
+          "sha256": "8e07184036c6f40d261f64642485d859fbde2cc811f2c6e0bd79a88058349cc6"
+        },
+        "1JN.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/1JN/005.json",
+          "sha256": "248f2d02d65cae2805cf6c43d7a7add6b79232fab1d4895b72bedd05a8deab8e"
+        },
+        "2JN.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/2JN/001.json",
+          "sha256": "2c8116e71f5f7989a0d910457c8c174b64e750684a8bc2cb74a5afd4febc3db3"
+        },
+        "3JN.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/3JN/001.json",
+          "sha256": "9695c5a1cd97c25bbc5c81cd1ee08127773259b8783d235ee47143a0d188f172"
+        },
+        "JUD.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/JUD/001.json",
+          "sha256": "12ad3452f04a97ac10a2c83303989a0d7178bb7f071e57485b02726c263255f6"
+        },
+        "REV.1": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/001.json",
+          "sha256": "2475bb2672fff1227ebae76175ac6cfb293e28c2091a951cabd1d82f8657ed5e"
+        },
+        "REV.2": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/002.json",
+          "sha256": "24c43f3c59df9d15d74330f484d9d13d0e8ec71a4e34ad26928dc8be99d8764d"
+        },
+        "REV.3": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/003.json",
+          "sha256": "77e27fa64c02a55c5f864df3237d484749877a45db0fc996165f14435db18e1e"
+        },
+        "REV.4": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/004.json",
+          "sha256": "b5da9db2119a0a7e87712cb053071abeb1abb2c170e88699ced4130bca37109c"
+        },
+        "REV.5": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/005.json",
+          "sha256": "700e26f6707bc7dd49e3dfd7db56957dda00fbba9a340e6fd0a5bc839600d388"
+        },
+        "REV.6": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/006.json",
+          "sha256": "0a94a8fa7c5744e71dc5bc7acb21541ea4857de23130956022a903ed5226b257"
+        },
+        "REV.7": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/007.json",
+          "sha256": "a0790f11bd746eb35b3d56d8d14089da05387abf4bdaf39f59ca62b6ef9268de"
+        },
+        "REV.8": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/008.json",
+          "sha256": "b3b3fdcee72818ea44c32c46a99f02328cc268de306c4fc0d19ce04e925e8571"
+        },
+        "REV.9": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/009.json",
+          "sha256": "e1056f80b089fd40212a1a74cbee826fc2a8999fb3fd32ea0afc61cc6da7cc02"
+        },
+        "REV.10": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/010.json",
+          "sha256": "b944085ec9e48aedc960156327f5f15d02b7de5b435e97028c274b6dc8d70372"
+        },
+        "REV.11": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/011.json",
+          "sha256": "24e8cda903af7bd6d62b391c613fd823ba47f2e57c9f6e2fb5f53358f107033b"
+        },
+        "REV.12": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/012.json",
+          "sha256": "f445ee2957a6462bf4030cbe4f466a6887163d16f132a00d3ee99a20c5e1272d"
+        },
+        "REV.13": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/013.json",
+          "sha256": "cff3949d049c17dfb56c6fc5c721c23e3b690b0b72f626ebcb8d585d67e8f5f0"
+        },
+        "REV.14": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/014.json",
+          "sha256": "c1f142457d8a34743775f04fe02e3642c6dd56d474cb847242a615acf240d8ab"
+        },
+        "REV.15": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/015.json",
+          "sha256": "3c2494507a88d3f66e50408c79594f433fd936157e625fb23b009b9c8d18e236"
+        },
+        "REV.16": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/016.json",
+          "sha256": "5903e21063001ed5943df4b93b0739f2e590f0cfe8a3d9f811fda8ceb662424d"
+        },
+        "REV.17": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/017.json",
+          "sha256": "e308e96869c965f903f97ca9bcb53f68eb4c7f761429a29ce2556167aed6b08e"
+        },
+        "REV.18": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/018.json",
+          "sha256": "c93e0d0b4fa5f08bbd764fc1131386bc1a98de81de1fd763a51b902a4e6617ef"
+        },
+        "REV.19": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/019.json",
+          "sha256": "01b10bbbad32f65f7d54fb969f6a92ad138099206ca6443877c2ac207f3e1784"
+        },
+        "REV.20": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/020.json",
+          "sha256": "a1194bb3b02eb75dd8bb0e68f0149702f90975c13e5bd877710ac6d65d2d4a78"
+        },
+        "REV.21": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/021.json",
+          "sha256": "a3837fd5923cefdcf00e0089d6d5c45e910b17584c7b48d40eec1de7a83ceb09"
+        },
+        "REV.22": {
+          "path": "scripture/strongs/greek-study/v1/grcmt/REV/022.json",
+          "sha256": "2f58152fada36a8c3fcb0bfce92b9e54fef25b9e86a2a003209a23f28651002b"
+        }
+      }
+    },
+    "grctr": {
+      "edition": "grctr",
+      "revision": "v1-86b727baa13602ef23ec7351",
+      "source": {
+        "title": "Greek Textus Receptus",
+        "credits": [
+          "Adam Boyd",
+          "eBible.org"
+        ],
+        "notice": "https://ebible.org/grctr/copyright.htm",
+        "license": "Public domain",
+        "archive": "tools/lit-import/data/raw/bible/grc/grctr/grctr_usfm.zip",
+        "sha256": "86b727baa13602ef23ec735154b3fa970a52f6c7b3da1a2ae383b272ca8cb852",
+        "wordCount": 138014,
+        "structureWordCount": 112
+      },
+      "nativeMorphology": false,
+      "verseCount": 7957,
+      "lemmaCount": 0,
+      "structureWordCount": 112,
+      "chapterCount": 260,
+      "chapters": {
+        "MAT.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/001.json",
+          "sha256": "1d19cdeffec1bdef9f5bc2d0ef92f2e09fe978a95cc2104b40ce2e1a6cb3f39d"
+        },
+        "MAT.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/002.json",
+          "sha256": "fa285f5f03a2f26b310cbf87a080b1ffa03c8ef997ea7b433e138bebd56d9928"
+        },
+        "MAT.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/003.json",
+          "sha256": "faea0d7326133244a6e626c31e6d7eeaca80bc324c61415eb2489e9bdf2d8a07"
+        },
+        "MAT.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/004.json",
+          "sha256": "33d4a4d555cef9f21d369f620669be773edda515f9403b2ed5f765e17ce50328"
+        },
+        "MAT.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/005.json",
+          "sha256": "e52c001f74e1cbe05cbd0a2b8d77b87d05c7d76747bd3ca4132703483912d4f0"
+        },
+        "MAT.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/006.json",
+          "sha256": "02c26b53bf48f371d77538228671846706b2937f2530c5dc00ecfe0d9db44379"
+        },
+        "MAT.7": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/007.json",
+          "sha256": "428e107a86a3cc990aa95b4587c3823e764485191885c80f303cd57011ebf640"
+        },
+        "MAT.8": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/008.json",
+          "sha256": "68ad5627fab4560ed2897d5bbf44162b0d389d64890e1631afd19f84dd35fe98"
+        },
+        "MAT.9": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/009.json",
+          "sha256": "49f9b80e6b185cf53e67cccd8c5a6f4ea8ef1a15569af59184921de12371fd8c"
+        },
+        "MAT.10": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/010.json",
+          "sha256": "b548aa363e3b85463f4a7bdfcaa4fe0b2095483e2b9fba77c10916a8444e556d"
+        },
+        "MAT.11": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/011.json",
+          "sha256": "f84a8c7736ea8b568f9de35979de967b0155a6a5cb44a4fa67fbb47eb547968e"
+        },
+        "MAT.12": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/012.json",
+          "sha256": "60211deca939e694b78789777e6ad6d567303d0161254315e01b9055d54a17d0"
+        },
+        "MAT.13": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/013.json",
+          "sha256": "038314cd49217ed9703f9922a62801f9ddd10d5e22ac0685bfb4827d1abcb563"
+        },
+        "MAT.14": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/014.json",
+          "sha256": "853a6461a614c4ed10b61b758b8ce1bf124a3ed8ae641905ab870e21adfae573"
+        },
+        "MAT.15": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/015.json",
+          "sha256": "19f91bf75acafd709aba39da6c99fe88f680979bebd1bc3ae6895f2cc1043d94"
+        },
+        "MAT.16": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/016.json",
+          "sha256": "74625578ec815c5afbd191b48974933540ae5420e31b4531c92ab47caf1b3506"
+        },
+        "MAT.17": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/017.json",
+          "sha256": "af6ee7352235c6aaf28c6cd6d6263ab9d1839e70bb6d91fc8f5738818663f7a7"
+        },
+        "MAT.18": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/018.json",
+          "sha256": "087145b90cc8c23fa8977eb10f43fcc5381cc8f47dcd69c977b3633827a2bd81"
+        },
+        "MAT.19": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/019.json",
+          "sha256": "ecfc10d7553258c44e2284a434cb7c04652f9075e332c13ef3d7e980205dd2db"
+        },
+        "MAT.20": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/020.json",
+          "sha256": "2f8b47c60661d8fbd0c7c57f3e43b5faf3b9bac471b897d7ef5a136232dd03c1"
+        },
+        "MAT.21": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/021.json",
+          "sha256": "fc6e0c9ddca91046f7d485f4daed7306fc13b81ee7fd9383bdd9ff6140f6b119"
+        },
+        "MAT.22": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/022.json",
+          "sha256": "001cf0091475931ae51bd3f740a10ed66178690e19f0e6cbe99301c865743738"
+        },
+        "MAT.23": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/023.json",
+          "sha256": "df334c52bf1ff6895c16e08cfef670c70c967d704c2445e1aecdb8d0a74f5a9f"
+        },
+        "MAT.24": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/024.json",
+          "sha256": "caf96ae12cc347b0eb8d7bd7afbdb211005325a3729c38d57b23b6b74ada87da"
+        },
+        "MAT.25": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/025.json",
+          "sha256": "34c8cbb20379bdf1b078a7fb172392b5de049735d17b70f2c3ff66368e568aaf"
+        },
+        "MAT.26": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/026.json",
+          "sha256": "b727619e144046fb0fe9f770e7e908aa17bbff507cee1e4f5e7f0684998b01c4"
+        },
+        "MAT.27": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/027.json",
+          "sha256": "7fd47c01a65a482cf749aaa55c0486cb382e4e052307164fbbe44115b7b4ffb9"
+        },
+        "MAT.28": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MAT/028.json",
+          "sha256": "f2b286984167fce64065ec80f45ecc3282c550ba8b29b0fe10a48f4de7c0ca7c"
+        },
+        "MRK.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/001.json",
+          "sha256": "ada2832a7c56fda5c04eeadae7508cd2bcf826d23a64fd8ad2b3e704f8556b46"
+        },
+        "MRK.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/002.json",
+          "sha256": "70291ff67aa02a18a3b0f83687f5d1d931ebbe035c0cf94dd6239d5c8855af06"
+        },
+        "MRK.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/003.json",
+          "sha256": "914327f4e47712f29b04030a5d50da89a503e0b6a823033d0e1ea89439205e61"
+        },
+        "MRK.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/004.json",
+          "sha256": "268e59a312c2f062311235020ed3bdcabb073024f2515457de36206138f10125"
+        },
+        "MRK.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/005.json",
+          "sha256": "26ad6bde609da24c2dad86c57f5c0d5df2ced7fafccdfac9cc56a285307e352c"
+        },
+        "MRK.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/006.json",
+          "sha256": "c44c4c94246097d7560b9a6493148d608fbed7b9a0a8287fa79c4d50e78dbe03"
+        },
+        "MRK.7": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/007.json",
+          "sha256": "f5e2a9e65dad7a3ae1cb79a89d3eef4de5295adab2903a82a02c6be0a02c7f9b"
+        },
+        "MRK.8": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/008.json",
+          "sha256": "5cb33d1fa6c11ad745e82bbfdd2a62d57b859df8324208d41b2f85d120054ea5"
+        },
+        "MRK.9": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/009.json",
+          "sha256": "92dc91bfdcd28bfee7b04d97379f11468597ff58d18b0284dca8d43820988aed"
+        },
+        "MRK.10": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/010.json",
+          "sha256": "e065a54e7e4f814a96c209f4c7f7b2f1e9c0543cebcedc983898993163ad735f"
+        },
+        "MRK.11": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/011.json",
+          "sha256": "9f4d26ed71bd314f87f0a580c05b70ae44ed2bf3a2c0629363763ddb5126d422"
+        },
+        "MRK.12": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/012.json",
+          "sha256": "620b7a0800409f1939f094c7ffe888cac85256c7c9a8035f558c169601c537e7"
+        },
+        "MRK.13": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/013.json",
+          "sha256": "f489bbdd408a5038f5da5632a30375c896ad96ff7f01ba62066b3b48fe6e8c31"
+        },
+        "MRK.14": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/014.json",
+          "sha256": "c92ae45127c2f351592247b1a15ef35f9e7ec6799552fe99dfe567f290331c70"
+        },
+        "MRK.15": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/015.json",
+          "sha256": "b5eeda0d70e6b53fcbaa5afc17d7a71d3a0c7090948eb3226e1de16ec8caade8"
+        },
+        "MRK.16": {
+          "path": "scripture/strongs/greek-study/v1/grctr/MRK/016.json",
+          "sha256": "50f544999f0d29535e8b63d3cefc82451f564ecd3fc0a45c73d5cc7fe24148df"
+        },
+        "LUK.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/001.json",
+          "sha256": "1c7fb06bf51c58bed1883ec2d12d8b352015d7d0e8d0facd47758386bbec84f0"
+        },
+        "LUK.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/002.json",
+          "sha256": "4a2377d9fe60d21da902efe5a44e22f47b848167d803b609069b010b7b7cda86"
+        },
+        "LUK.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/003.json",
+          "sha256": "c8dc000ddb523a54b97a5bf1fd1e69b5f6f847aa35c7aa12625648c686968873"
+        },
+        "LUK.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/004.json",
+          "sha256": "ca7e1cc8b0a429c6b319a406889a0bf385b53143c87b4f6de65b50addbe431e1"
+        },
+        "LUK.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/005.json",
+          "sha256": "aec0b860f3c81e6266504f358c896db8746d4913756130637acd35b59f0479c4"
+        },
+        "LUK.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/006.json",
+          "sha256": "b7d7615b16881595e5c20c7f1dc5311b0d9275d122dc550af47971b2d0846c2f"
+        },
+        "LUK.7": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/007.json",
+          "sha256": "2bb0e8457d3e5da6e37ac561f90bb3ce9c833afaa4abe466c9f67324693993fa"
+        },
+        "LUK.8": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/008.json",
+          "sha256": "de2b73d9b666c715e8086cae9a3675fd521915a935b259df8d485553c8b5bc8b"
+        },
+        "LUK.9": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/009.json",
+          "sha256": "dc4841f74ef17ed701f8425776baa704f46796db4bbea74d19880b4393a3f552"
+        },
+        "LUK.10": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/010.json",
+          "sha256": "d01fd629d884cf6a0438a95b018000af674b9354202fb6ef95c3afa523bb596d"
+        },
+        "LUK.11": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/011.json",
+          "sha256": "dffbbab989c390b873eb2bf629c1d1da688ac7c4deeabf8b3dbdb6097e97b9cb"
+        },
+        "LUK.12": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/012.json",
+          "sha256": "83791c5935178c4bd49582fb7142dca5abf79f82e8734498820d4255e1268f39"
+        },
+        "LUK.13": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/013.json",
+          "sha256": "dca06eea99e2ea1138203cc2868560a882714f618bad4b576508b6f1e5e3cd4d"
+        },
+        "LUK.14": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/014.json",
+          "sha256": "3a2b65a4dbc941dc563e68e5cf8b987be5998ec96f1b893e25c5fb72af245731"
+        },
+        "LUK.15": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/015.json",
+          "sha256": "59f77a695896d8f93df8464e58cc88ffc17dd91c381e3ba3ce2a4134fbd4a834"
+        },
+        "LUK.16": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/016.json",
+          "sha256": "0c10c0588f9887b209eface665f22cda822b113ff5fcbf27c4ac9a901fddaa3b"
+        },
+        "LUK.17": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/017.json",
+          "sha256": "4166e9c7d0f67423bb0b44d245b74132e2488283683022bc110f4d778d8c2124"
+        },
+        "LUK.18": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/018.json",
+          "sha256": "3c8f15321799ad71c99174e30d4d0248dc7b9e0c5e3e7ca85775d50ff31ba9f7"
+        },
+        "LUK.19": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/019.json",
+          "sha256": "2742d70262619d9779df58fba3d9c9b7920f17cb1123e897dc73844722022178"
+        },
+        "LUK.20": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/020.json",
+          "sha256": "e7e9b8019ed504a27f8a48e4f4deda1e4318291e939dfb4f569ba7b6b1debce5"
+        },
+        "LUK.21": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/021.json",
+          "sha256": "fa7d31fc5257e49cae3cfc2b304d9921c02f2b75d67864b7d3094392ba795bde"
+        },
+        "LUK.22": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/022.json",
+          "sha256": "898873fb7a3a4c17e37b22c87ec3a0e514d90076ce9a0d95a1d68ecad74e71aa"
+        },
+        "LUK.23": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/023.json",
+          "sha256": "61f1c7029b8bbf631a29798256c31e7db00163b1d840d652d6f7e1ed3c72b31c"
+        },
+        "LUK.24": {
+          "path": "scripture/strongs/greek-study/v1/grctr/LUK/024.json",
+          "sha256": "e842af54da48870a6703c1258aff647967da70bc06c9ed5ef6208eb4e4a0e277"
+        },
+        "JHN.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/001.json",
+          "sha256": "5d4aa881d2de31ca138277f133816225435c2a92dc123068cb877a8bf01ba053"
+        },
+        "JHN.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/002.json",
+          "sha256": "95443a677f4afb7ed3b2c2d944f739db6cdc05eb8a317856116d09768197105c"
+        },
+        "JHN.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/003.json",
+          "sha256": "c678f2c2056e36ff6e8246d39be7422f28f8b70f5e61798a8f444d1a92a5680a"
+        },
+        "JHN.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/004.json",
+          "sha256": "8650a460356d4446d991e638c24b3807cdefe7e42dc342497f041517646c0f50"
+        },
+        "JHN.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/005.json",
+          "sha256": "919d85e0203b118cdb847b3c42b4df855e46a4951bc48bf2c7af7f3c1882b7b7"
+        },
+        "JHN.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/006.json",
+          "sha256": "2d4c66d34f8a297f567fe98c3fd6373eb04b2638cbaae296315c2cdddc259b3c"
+        },
+        "JHN.7": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/007.json",
+          "sha256": "fbf346141ea79348682241d101b5ed6f095591a9d4a6682a8ed0c4026d1c2bd7"
+        },
+        "JHN.8": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/008.json",
+          "sha256": "060204413745df62dededda7c0be5a1cfd50d0c83a5d6c840808c4e937b74e5c"
+        },
+        "JHN.9": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/009.json",
+          "sha256": "33f4bebbab803832167235f6fb4ebab821db5dc9cf9e64afa75fa6396ba8675f"
+        },
+        "JHN.10": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/010.json",
+          "sha256": "4d4cd612e3cc619c58b2cbd9f3eaa5e7a9a56b7c3dc15f4007ad4e07e56ecbcc"
+        },
+        "JHN.11": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/011.json",
+          "sha256": "a04fa639fdf1e5a4759cc38251bdf1dd6558705a6de8258425e53e914076aaf1"
+        },
+        "JHN.12": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/012.json",
+          "sha256": "9058e157f56fd8ef2e10ef6bd6769abc11ce7ab1cc6e63e5998b064693bd9576"
+        },
+        "JHN.13": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/013.json",
+          "sha256": "461ac3387d983b1f5d23c90c47fead8cb678533c28d6f6a1114d60079974f881"
+        },
+        "JHN.14": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/014.json",
+          "sha256": "7a82db047aaf9b61c3ea534197284b03826de1e182c3b1fa487451615b744ba5"
+        },
+        "JHN.15": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/015.json",
+          "sha256": "d0dfaf2285f026fbd6d991690daf59f9b655460e55ea8d89e78941e02e0408a1"
+        },
+        "JHN.16": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/016.json",
+          "sha256": "936fe405a14f7887d49c86c2c35c0b14685d9ed73d37a4c70ca26d9a8941b889"
+        },
+        "JHN.17": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/017.json",
+          "sha256": "1ce8f838c66e41de9ec0ac77f0f0545bdd5e66abf58d5875c9c0d6eb351cd21e"
+        },
+        "JHN.18": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/018.json",
+          "sha256": "ac9d8ee4e8ccdf54c5c676da728493f2c9a90bbcec64fb8ef2b2a3d028a1ae37"
+        },
+        "JHN.19": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/019.json",
+          "sha256": "76ebe4b14036b3eb76f58bf7e884ffb103700973d6b5b883e12fa5f595695d65"
+        },
+        "JHN.20": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/020.json",
+          "sha256": "381d773e41502f4c177b70aeeeef796b8cefb7232ad371fdb98fbf3661f45c1b"
+        },
+        "JHN.21": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JHN/021.json",
+          "sha256": "22d4d2505dc42c9f3acbc5011594e0a0c184ba5f76b398cddeb2b7f6fa92d4c1"
+        },
+        "ACT.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/001.json",
+          "sha256": "aff7b0c28b3a23f9dceb209e8e0165f1ddfa29a9b8b739a94f80fbd276a7d52d"
+        },
+        "ACT.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/002.json",
+          "sha256": "39c83d35ec3651fdaec3616a51de88af2409a471e38a7dcbf572b74b20fdb4e2"
+        },
+        "ACT.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/003.json",
+          "sha256": "08ee745cdaffacaf6e4eee780494e1ef8488a01e0a5709d45c820f462041ded3"
+        },
+        "ACT.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/004.json",
+          "sha256": "215c89e84331197f5d7802c081a1b037aede53e7150ecb0b497fbf4f2fd7404c"
+        },
+        "ACT.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/005.json",
+          "sha256": "9a739f246b66d8434dea7a1d17ca2782d3c3da7ba4e6e76b29c4c8ef719de5f3"
+        },
+        "ACT.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/006.json",
+          "sha256": "7cfdbd6c6eafb224c354bb3d97b52c949ca5bbae84ea69c9eb72e293ac57ba6c"
+        },
+        "ACT.7": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/007.json",
+          "sha256": "42d525fd97a1d442f5593884ca8a3a8d4fc7e1f56301460a332acc8a3b3ebd6b"
+        },
+        "ACT.8": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/008.json",
+          "sha256": "7623a468643a6d769fc2dd68c3b4e1d225c2f32e213690d3d26f7a98c8dad614"
+        },
+        "ACT.9": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/009.json",
+          "sha256": "806c7af2d71fe851a964992918251e47f011515195d782c9410ade6112ad0ac8"
+        },
+        "ACT.10": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/010.json",
+          "sha256": "31004b95e874f3d9ed5f8c4a81d80833bff29619cb2f01257ba36bce7c005eec"
+        },
+        "ACT.11": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/011.json",
+          "sha256": "b27a037cabe626cf6ba2a681ba3510f16f624dc7dca82c7130c5d51f17e3cf43"
+        },
+        "ACT.12": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/012.json",
+          "sha256": "10a51cccafec04517fd4861f91620481056d38647819c57f41a2124986f63e08"
+        },
+        "ACT.13": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/013.json",
+          "sha256": "63489fa5bc4f7536f8d17c4cddab43e6776b1e7400c9d6a2f887a72b5ecf6d23"
+        },
+        "ACT.14": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/014.json",
+          "sha256": "f6d7fc01661183a14c7bdb33344c7e67ea112e83e36f3116a72eadaa9260a0da"
+        },
+        "ACT.15": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/015.json",
+          "sha256": "822d64cb7e87a3d727ccf72d833dcfc7f98ed5e29a901931fc492559ea4384f8"
+        },
+        "ACT.16": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/016.json",
+          "sha256": "67ebd85cbb5f830ac82a54ba7066be3cce7b87e5352539893c30f9f7479dd681"
+        },
+        "ACT.17": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/017.json",
+          "sha256": "2a93c0c3508d3553120b5c254a0a0be65065a50fdde7c8323ddf71d521d6c053"
+        },
+        "ACT.18": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/018.json",
+          "sha256": "f9daa9401fb029b5ec0ae21e01d93b8cdadb581493f92cd0545f72d0e0a45a57"
+        },
+        "ACT.19": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/019.json",
+          "sha256": "b6db8cb6261a0084f08cec157364a32532e5ff4b7c293dd092f8df0f2bcae3c2"
+        },
+        "ACT.20": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/020.json",
+          "sha256": "3914059c70767687b35683f87b3c0b474795cce69d3907e5408ff7ee6a00a455"
+        },
+        "ACT.21": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/021.json",
+          "sha256": "6d576168fe02f0072fe9793647f2db05d4ced73a6cdec6becfc368a665e3f66d"
+        },
+        "ACT.22": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/022.json",
+          "sha256": "07d668669cc2ae677983923a88c499ecc3cdd420eff3da0496c0ba81f0ed8625"
+        },
+        "ACT.23": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/023.json",
+          "sha256": "c0eeb90745f7e5209f148485ef81bc89dfebb764d5f06753de2094c67883bb4e"
+        },
+        "ACT.24": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/024.json",
+          "sha256": "486e60a52fff612d41e2bcf26dd01024043fc56cfdaff1d397a340903361f93a"
+        },
+        "ACT.25": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/025.json",
+          "sha256": "69c0c6f175058bc2d765ec6cf7c6f730fbbc77ac302ea419a3e9a10d64f446bb"
+        },
+        "ACT.26": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/026.json",
+          "sha256": "ad64f8d8ced822f8093121549f291a31cfeca98dba68a34b5e14a0f8183bb197"
+        },
+        "ACT.27": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/027.json",
+          "sha256": "8d6f2e743f4f764581794e34ed303c3632a407da311b79ba077207c750d15fab"
+        },
+        "ACT.28": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ACT/028.json",
+          "sha256": "80a920002af94acbc8a41432bf569f3f40f46941b0ad03a4299043f863d823d0"
+        },
+        "ROM.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/001.json",
+          "sha256": "cd959f5d3b1bd6030a68944c50befd314315d182bbdc5e42d5a5cfefbced202f"
+        },
+        "ROM.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/002.json",
+          "sha256": "c10094efeba16b6109dd0236480180ec6e10dabbec3d3d6b950548e0aae1f000"
+        },
+        "ROM.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/003.json",
+          "sha256": "45e0a63b7bfebeb974a28b9bc421401833b79668feda5879c4c12a47507ff21e"
+        },
+        "ROM.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/004.json",
+          "sha256": "08c13bdfbdb1b4a03c14ee5c1635ae457b68aea0240757e2d13ec92b2fbe3125"
+        },
+        "ROM.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/005.json",
+          "sha256": "223f9a4c664c41e5c57324badc108323e7bc34925f27e12cbf814ad30f448e68"
+        },
+        "ROM.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/006.json",
+          "sha256": "1d851a25d7aa71352dc404bccf01752f2af99669b230ce26df9429a48e3cd49c"
+        },
+        "ROM.7": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/007.json",
+          "sha256": "a5e111f16f0b2359fbf142187afe6676602b968b6886d39c626d39e1b6076e72"
+        },
+        "ROM.8": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/008.json",
+          "sha256": "6414b258e1d16864df9d21f4ab3bd98f14170a2f34e50990b58f4973c5bf1f7f"
+        },
+        "ROM.9": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/009.json",
+          "sha256": "1f03d2b7a3a3fe054b9c36f53c2c67ae8a4219678469bdb649c6dbf9c6267e23"
+        },
+        "ROM.10": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/010.json",
+          "sha256": "472fe70f8fbfc98b9a8489498d3332e1fc08a839e13f3ca9963de6363c7f8e82"
+        },
+        "ROM.11": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/011.json",
+          "sha256": "46609b7fa3dc3f3c36379bd15e0f58ab259297929eabf2ef0bec13df1a8f58a1"
+        },
+        "ROM.12": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/012.json",
+          "sha256": "32718c1d1305e40ef0ab63d328a3817d2e99a25b796ac51e244649360862d6f3"
+        },
+        "ROM.13": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/013.json",
+          "sha256": "52049faacfe2c2707e1b90a270c45d8a9d7cef40e577505788a096806434dd99"
+        },
+        "ROM.14": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/014.json",
+          "sha256": "4af67b3058b1d244b40300ee77cd257652430e5d429c36c4c6c535958a5f3c12"
+        },
+        "ROM.15": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/015.json",
+          "sha256": "2915d94dffad088da9ad6dd19bb68b8c7ec2c400da0f8f184541c5af72e986db"
+        },
+        "ROM.16": {
+          "path": "scripture/strongs/greek-study/v1/grctr/ROM/016.json",
+          "sha256": "53d707be1523f7e34f325fd635f6d09ababc792df2b927ca29852647c10fe9d2"
+        },
+        "1CO.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/001.json",
+          "sha256": "ee96e92f567c759fffbcc8de2895ca73ff700431ee0732ef96b151ea2fa0bc6d"
+        },
+        "1CO.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/002.json",
+          "sha256": "239da0b7c882e41f418b5f609dc20bc3a967fd4a88cb6bf7436eb864f5369227"
+        },
+        "1CO.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/003.json",
+          "sha256": "754965fda9d82aada1dd2696d75d8c742e8f9689febc95bfd75d429a881eb63c"
+        },
+        "1CO.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/004.json",
+          "sha256": "8877a96099e154703dcef04fe45c4e8494d9e0839b902b01812b4cd5b7db2cdc"
+        },
+        "1CO.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/005.json",
+          "sha256": "711e56d12bac21c2de2143cfd2206527d0e8195239a671171c71ad154708983f"
+        },
+        "1CO.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/006.json",
+          "sha256": "89fcc8c263dbcbcc1e03923366387f481d041093f5df20759d8b47ef572c66c5"
+        },
+        "1CO.7": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/007.json",
+          "sha256": "72056da4a0464254ba32a2ab6f3bbde9ba89b1cfbc5f281d2b8c98bbcc7ada20"
+        },
+        "1CO.8": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/008.json",
+          "sha256": "5ed31d4cf712dbe15686e5173a5cb756798468c0cd3a682eab97ee44c46de41d"
+        },
+        "1CO.9": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/009.json",
+          "sha256": "33ab7956fbdf19a41ea22e151992bb69025e60d1f54a0761f17832d29de0807d"
+        },
+        "1CO.10": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/010.json",
+          "sha256": "d6793df9933fbb2bf73033231036770aae53458b34f7ee20b7b728b3503b7750"
+        },
+        "1CO.11": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/011.json",
+          "sha256": "3cdd5a856cba1050153e8a4536dafbc9c08743d71f3f501d4fed3d7dc5858fe6"
+        },
+        "1CO.12": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/012.json",
+          "sha256": "275a603e6179e71788b5e0f92807f93ee18ef7f2b6e11808b4270cc894edc76a"
+        },
+        "1CO.13": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/013.json",
+          "sha256": "e29d68a06ba8624b8fb754ad50cb9697640f0eff30edc92e289aba7cc70dc83a"
+        },
+        "1CO.14": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/014.json",
+          "sha256": "fe5cc72c779c3f0db21501b12cce4ee42666fe70eb319fa1619896514d550c5a"
+        },
+        "1CO.15": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/015.json",
+          "sha256": "cc2e11df414e3f665f6dba32f9daf87a4926220a9b8d31182b245f93e05107b0"
+        },
+        "1CO.16": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1CO/016.json",
+          "sha256": "c0f4880b8b8bfbda5e876be36a82c19121bb4bd1cc1e83875ca8b30d034336aa"
+        },
+        "2CO.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/001.json",
+          "sha256": "78e1539789039f7a46a7564d9b431a3bd64c6e2fb5d9be33273403fc8db6bd7d"
+        },
+        "2CO.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/002.json",
+          "sha256": "a1eecb4ed93e560b4a234a47de1f6c579cbb7ef77aca0d7d9327f6676c73a107"
+        },
+        "2CO.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/003.json",
+          "sha256": "6fe52e8fbd9735a88b0dbc73ce2a4a8f798b7f75b80026d5852e265838df51a1"
+        },
+        "2CO.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/004.json",
+          "sha256": "0cd9dfbecfc9b6c57d970601cec11fbb2d1ee74bd6b030727ec034dabf620ba4"
+        },
+        "2CO.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/005.json",
+          "sha256": "33620001a4f21a4947f704036586a2ba85d6dcf85fada3665f059f1d9837ac84"
+        },
+        "2CO.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/006.json",
+          "sha256": "f1a04d1f41540a4cfffa0f3e8d6432f395d641004982a418abac9c8d18477ba0"
+        },
+        "2CO.7": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/007.json",
+          "sha256": "64395e8a6bce7da18b94a4befa86c52b46899167215126a4544a55af549145e1"
+        },
+        "2CO.8": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/008.json",
+          "sha256": "322dedc48bbc51a6ca419c9f10d6d326e44b0e4296d63768ed5efd6096485863"
+        },
+        "2CO.9": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/009.json",
+          "sha256": "6f4f774841236f83c1fdf6a5e9a83f1622d22b980a157aced065425e949e251b"
+        },
+        "2CO.10": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/010.json",
+          "sha256": "4295c171118c2f42e8ce59606dda714967c6608bb37e6a802d51a07e3381232e"
+        },
+        "2CO.11": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/011.json",
+          "sha256": "3bee75921bdbc8eaa2202e0e6f2d3e940a2e94463f98c86982d06534e8f0eb02"
+        },
+        "2CO.12": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/012.json",
+          "sha256": "f043c580a73677755eaad80dd0968107f89e2a6b8c9650d7e2b586c509654486"
+        },
+        "2CO.13": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2CO/013.json",
+          "sha256": "92d5c73c172776e511694445c69a78dcbd5bb1cec274a50992dc977f91e59884"
+        },
+        "GAL.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/GAL/001.json",
+          "sha256": "d9d5612d8cb93e93b6c7ec736e6eb91a7d43d238803df58ccb2d90c681d2626e"
+        },
+        "GAL.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/GAL/002.json",
+          "sha256": "8271cb4e0c51d10ccf8042a08a2c52900d98e3ec29c5193791e7f9aaf4b1c5d4"
+        },
+        "GAL.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/GAL/003.json",
+          "sha256": "f90931551c26bb4a6830bff731c47298726133a545367fd9de8fd96a1bc0d6bc"
+        },
+        "GAL.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/GAL/004.json",
+          "sha256": "8932511d3c9e400288a1647d4e580d5ab1005ca943f742040595f4555f9256f2"
+        },
+        "GAL.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/GAL/005.json",
+          "sha256": "9439e87fe8ce33625a35f02ec0e2f065a5f5de0f08216b7af5d81254f0532a07"
+        },
+        "GAL.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/GAL/006.json",
+          "sha256": "7e0f918ec2d0aebf376ec618548eddd84e377d7a59861820f336400d147a9b23"
+        },
+        "EPH.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/EPH/001.json",
+          "sha256": "70dbbb351f9dad954454ddf74ebe48e72cbf44a916e4b6ad0210904170ac209a"
+        },
+        "EPH.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/EPH/002.json",
+          "sha256": "d579f667e8e4b35309ae3e0a85a50e35a623ad007479fd48313f4fe42d085a8f"
+        },
+        "EPH.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/EPH/003.json",
+          "sha256": "02e46e600f7194fc7eae26ec6f51d5375c3645cc08747b18871646ce2fb7909e"
+        },
+        "EPH.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/EPH/004.json",
+          "sha256": "5a77e377e6b58e608436d191268575dbea4b21793bfe1bf761feba24f81c7b2b"
+        },
+        "EPH.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/EPH/005.json",
+          "sha256": "ce50f5ed3561a72080b370d9ec11aaf69442765703885123b162f05af6ef0073"
+        },
+        "EPH.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/EPH/006.json",
+          "sha256": "ec9f80a352ffb92b1bce602ffb0baaf10a381389b9b3c53cc1e0699f38c44869"
+        },
+        "PHP.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/PHP/001.json",
+          "sha256": "1e698990873841a7df4b3c9753f99f029cb5019e6f6e746f7965417d400552d3"
+        },
+        "PHP.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/PHP/002.json",
+          "sha256": "70b401a405c8da7ce93e5b8382c6b10432468e8310ee05686be0238e6fda81f7"
+        },
+        "PHP.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/PHP/003.json",
+          "sha256": "ef4972b559c9110f7efcb41066fa9c8bb190e5863826e95ff2e32bbd671e131f"
+        },
+        "PHP.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/PHP/004.json",
+          "sha256": "7ceb22c10d498d82a9a719ca652ebd9676ba0b14bacc0220aef40381dc1b9284"
+        },
+        "COL.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/COL/001.json",
+          "sha256": "4ec27c4319faa8af3fdd0385bd43ac55b244a06417fc23007fe4f6dfb76e728c"
+        },
+        "COL.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/COL/002.json",
+          "sha256": "941e6197aca622e32b6b5619e78614b5b4a4d2633d6938414d746ef67216c748"
+        },
+        "COL.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/COL/003.json",
+          "sha256": "0ed55eedb1865dffc351b5286c43e10f8c573c96aeba9f6105f4cfa1e81b7863"
+        },
+        "COL.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/COL/004.json",
+          "sha256": "868086e086733e7004363df791ad0489744ce5861dfaaa39f522d233d1dafc17"
+        },
+        "1TH.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TH/001.json",
+          "sha256": "ce75199511b3481ffec36d06f09513563e43fa0b8770348c82b159350ffc77ac"
+        },
+        "1TH.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TH/002.json",
+          "sha256": "e5d5bde230433640a12263024684efff9fdb17b545e0a9b2350baae37849ad01"
+        },
+        "1TH.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TH/003.json",
+          "sha256": "97099101ba1ed0509a1727b9b2fa374fa39ac6f003ca66f2568e75661e1a72df"
+        },
+        "1TH.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TH/004.json",
+          "sha256": "e73cea9e3d738e8712d50710ebc80f8964a4b5fb22b9679b79db4b2604c78d34"
+        },
+        "1TH.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TH/005.json",
+          "sha256": "aeda2bfeb7649b81d787e049afc8b19d991f16abfd36cc63174de199b770be93"
+        },
+        "2TH.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2TH/001.json",
+          "sha256": "8c7d22088586b147e5e06bee20551160669b8e1cbf754e03028bd93e385e6bb6"
+        },
+        "2TH.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2TH/002.json",
+          "sha256": "b4e58f661bdf84f21104a4ac84e79c28f829468d53d4b9396f99135fe75de342"
+        },
+        "2TH.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2TH/003.json",
+          "sha256": "40bfb7c3902900f8e24ca76c9429d2f205f8675c1d5ee41f31f28f18b71e53f7"
+        },
+        "1TI.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TI/001.json",
+          "sha256": "048cfd93c4ac1c406134f4030bd88de32e79ec6a8ac0c4f1e9a821aa22090520"
+        },
+        "1TI.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TI/002.json",
+          "sha256": "e92827ec97dfa4d1976a3923f078a7e3e62b1d81bc487ad83f7761513daa96f3"
+        },
+        "1TI.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TI/003.json",
+          "sha256": "f90dc27a1dec360702c6aa82190c23c225443c32561ffaf3aea430bdaf09246b"
+        },
+        "1TI.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TI/004.json",
+          "sha256": "1d1b2b6e781e67500dc104b31ee4256512b2b6f1fc77f14ec178301478da0890"
+        },
+        "1TI.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TI/005.json",
+          "sha256": "154ff03231a23c6ea0da0aa278f33b95e94491eaf4f5591fce8538e25caa312d"
+        },
+        "1TI.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1TI/006.json",
+          "sha256": "ac11c904ad7dd3565435fb9b116d440b7206eed22572184bb5cf4813cbd650ff"
+        },
+        "2TI.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2TI/001.json",
+          "sha256": "220135687d7e494cda84045a4eb5cd3cfa2bf7de049b9fe1fddc17b49fc14e53"
+        },
+        "2TI.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2TI/002.json",
+          "sha256": "9470e2b38a1ab7e841da2865e9f0b8958a04265c9383c5a28c0c4b4c9c01e90c"
+        },
+        "2TI.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2TI/003.json",
+          "sha256": "598bc55796118a421a61ec80d892e90ac3d246301b82d32889cb8a5e1910ca23"
+        },
+        "2TI.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2TI/004.json",
+          "sha256": "0e8d358a12029b7c7ec54400baa8d48d365063ecc2c5480279003b60b61df565"
+        },
+        "TIT.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/TIT/001.json",
+          "sha256": "c19d33ab58159c24f72d17cd483814ba98f2fbf9cde55bb0109888b7033fc90f"
+        },
+        "TIT.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/TIT/002.json",
+          "sha256": "24fcf2f5d4654d2ee539344618451936cdcc48b07749f63133489aca0ce373bd"
+        },
+        "TIT.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/TIT/003.json",
+          "sha256": "c08636659ebe9a02f9c02ecbea85041df327190671ce424baf9209cfb39c26d7"
+        },
+        "PHM.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/PHM/001.json",
+          "sha256": "e53a04f3b395ad660dd04869804d3208921a5d2fac3ee18e716a7fa5ac261aa7"
+        },
+        "HEB.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/001.json",
+          "sha256": "c16c0ac6b18e3b14a08dd08b412000fe6be60facc2876b46af7689b2741e536c"
+        },
+        "HEB.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/002.json",
+          "sha256": "318f3a502928c3f3ac3d88e3d4e6f525c9456569654fbb870b9d2ee80b76060a"
+        },
+        "HEB.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/003.json",
+          "sha256": "061ad53464068254f5aead4c47343314046b55eca648ea73f92843456e1dcded"
+        },
+        "HEB.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/004.json",
+          "sha256": "ab9df0fcb1dffdc81eef465cfb2d9b4519439f3e7ebe53768ff595e151db0e05"
+        },
+        "HEB.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/005.json",
+          "sha256": "e487510ce0cf3c8a20dbb2638d023aa54d21ba97de833c21f9d8aabeaf2a0468"
+        },
+        "HEB.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/006.json",
+          "sha256": "ef3f86110deaf846b23b5c65b5bd1ccfeece57cbba2eeab31f848431aeed9160"
+        },
+        "HEB.7": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/007.json",
+          "sha256": "4f5f71ef59f3d0a307bb2a18b5812b9e8d931936a3ae3d79d6af9a078c543214"
+        },
+        "HEB.8": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/008.json",
+          "sha256": "cf735c75c85f44b533181d546af0c93c978951d004755bb81e1a0bc74351b247"
+        },
+        "HEB.9": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/009.json",
+          "sha256": "838c7ea10c0c727c1521594b146a3c72bbfaa03c4dd8ceb775dcef320621ed3e"
+        },
+        "HEB.10": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/010.json",
+          "sha256": "21da0085fbb4388ce61e1e0703e3e4a56205b2661932f03f7fa60732e6a80dbc"
+        },
+        "HEB.11": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/011.json",
+          "sha256": "703b83b9d938f6b98d39472c9f5e093830073b2c147d42febdf40a0fada1ad4d"
+        },
+        "HEB.12": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/012.json",
+          "sha256": "acc339cfac7196021da043b5c849333a1319f4c6d617dec954470528426a26f4"
+        },
+        "HEB.13": {
+          "path": "scripture/strongs/greek-study/v1/grctr/HEB/013.json",
+          "sha256": "c339731c4be950d694a728731f9645a0796f9bd95ec83b37ee9f5df6e53f4fa1"
+        },
+        "JAS.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JAS/001.json",
+          "sha256": "6d0b415456977e4e3a13292d11894ce2e18da64307207c29880c8a5447358a96"
+        },
+        "JAS.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JAS/002.json",
+          "sha256": "5638860ac757c5348881d4e79adc646e5750327034149d8bf3830d09f99cdceb"
+        },
+        "JAS.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JAS/003.json",
+          "sha256": "cd1f7ec3e99a10b1b2be0e97a1cd69bac6043443babf986d55c9249e4d596404"
+        },
+        "JAS.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JAS/004.json",
+          "sha256": "57a8440e643a93a7df0848deb816d9179ab1ed6cf74a02b62136839d4b63b51b"
+        },
+        "JAS.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JAS/005.json",
+          "sha256": "bf9cf3851233b84aee30b23d63e610d466a8a647f4c53590b684053fd2f962f1"
+        },
+        "1PE.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1PE/001.json",
+          "sha256": "5fd8fcb8bb05036dd8d6f02347cba5f7b543d58fd44f5588e623a31812f3fe5a"
+        },
+        "1PE.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1PE/002.json",
+          "sha256": "501cdd7101a2bff5598bdc226ab4ec60a66150e6df8c0d6a0b2519c3a05549f8"
+        },
+        "1PE.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1PE/003.json",
+          "sha256": "ebf0e22ae9fbdecc769d30f105cb8b1dd81c62dbf3b049b721b06014a4b6bbdb"
+        },
+        "1PE.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1PE/004.json",
+          "sha256": "01acab653dc6820a0e55e40618021919775a7db0e52f755d2d0b73c5761e8151"
+        },
+        "1PE.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1PE/005.json",
+          "sha256": "5689acb1022c2664c6f0783e8f3b265c5032eddadc6b5bcced4354db2b9590a5"
+        },
+        "2PE.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2PE/001.json",
+          "sha256": "cfb78ea413888788ebd32cf4efe60eb929079d7bb82deab1206721a692fafb66"
+        },
+        "2PE.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2PE/002.json",
+          "sha256": "fe67dcf031fe44f37a690e2efafcc14371493da010c6a2519da3f27555db80bd"
+        },
+        "2PE.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2PE/003.json",
+          "sha256": "c4d72e4a5c84e799229a11deff89c1487028b92018fe6bd783990295d4cb4323"
+        },
+        "1JN.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1JN/001.json",
+          "sha256": "ea298776d68ca9c1b9d30c626978a954d4fbabae4b4df45c49a365ead3511663"
+        },
+        "1JN.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1JN/002.json",
+          "sha256": "bb18aebc21e5a67397ba858631d1386997c9644923b097ff375c28912242c084"
+        },
+        "1JN.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1JN/003.json",
+          "sha256": "205a8d257e9a5c92ab0d1da98dc13d39ab1964cb300371c6de1a801fefb4fc66"
+        },
+        "1JN.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1JN/004.json",
+          "sha256": "e92202cc3cc0941708c52eb0deae250c2dbfbfee21053f6d2dc818086a22a940"
+        },
+        "1JN.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/1JN/005.json",
+          "sha256": "0fc46166801f8313bbbbb0cc3608d36f78f0d7137b5a4d532a21a6c5d8469957"
+        },
+        "2JN.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/2JN/001.json",
+          "sha256": "cf2e9b63835344a22e0b94531526337d0c46dd3f134d334123876291a9fd07c1"
+        },
+        "3JN.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/3JN/001.json",
+          "sha256": "528d2000143b97c07c6c1a161ffaadb8fb3b5b2e019dbd22fee1da4ceed64724"
+        },
+        "JUD.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/JUD/001.json",
+          "sha256": "769d9c24e5e8e907fcf61e0bd1c15b57f4ea44f9d2fab1156f37b0b237edbef0"
+        },
+        "REV.1": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/001.json",
+          "sha256": "6d5689f35cc19a3bca9164a8c2a757854acc0acbed0c0ca9268e14ccdeea0532"
+        },
+        "REV.2": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/002.json",
+          "sha256": "2237ee68b6c352fc0be3cf40859d0ce9ac3a11c7091cdb6184f8519cc3140e5f"
+        },
+        "REV.3": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/003.json",
+          "sha256": "a9b64b2986f088e62f072b69e8bbe8a1276c045cb418a1bc8f648172e71c9201"
+        },
+        "REV.4": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/004.json",
+          "sha256": "9574b4bc9ab98cb1f31497a752a4fe8e5c9b266a497de4974614bef7f6366f59"
+        },
+        "REV.5": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/005.json",
+          "sha256": "cb09799d62e0d314910c0444b78d10306fd3a738f11ff40c95ce48e356dd6628"
+        },
+        "REV.6": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/006.json",
+          "sha256": "6380b6d5a2e5bb2e94478014fcaf3136f99e9ffac233fb8755dbbce52487c660"
+        },
+        "REV.7": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/007.json",
+          "sha256": "c98755d2a941cdb96cdaa57eecd9f7f14240991ed30b59cc3682ef269128c1d6"
+        },
+        "REV.8": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/008.json",
+          "sha256": "bdbbef10535fe069177a8572b6ee3bdff3523f5558725281949d7d9567ad362d"
+        },
+        "REV.9": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/009.json",
+          "sha256": "41c8ee0e8ef299e6828f887ec4a05108a06c3e365dced0e97d52883896347e4f"
+        },
+        "REV.10": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/010.json",
+          "sha256": "3487f1f0a50eee3d5aa65ba5b8b941f2b89744f233b817d700624c99c04b3898"
+        },
+        "REV.11": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/011.json",
+          "sha256": "0f1715513582687f0218e6119a4b6495e62f142d54677967d46f1e30af8766ff"
+        },
+        "REV.12": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/012.json",
+          "sha256": "260dd09f0f39f843e4258582cfe5af8fe4cb72f5f7a64779317957db3ef741eb"
+        },
+        "REV.13": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/013.json",
+          "sha256": "8dedf7e840b839a71bf562518b8958fb6dab547987131d4376295e6f9a597792"
+        },
+        "REV.14": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/014.json",
+          "sha256": "3d1bd4df654d8ddf81473f5d5711bcca2c67619db45297da9f2e8ea0dd441c22"
+        },
+        "REV.15": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/015.json",
+          "sha256": "b870e477e81b9bc8d12a74defdfe1276d1e2ddcbb11eb8cc64ad1b6fb93ef49d"
+        },
+        "REV.16": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/016.json",
+          "sha256": "e819f8713f26c9bef5e05775eabc1e32d03556e5371edb53b9a8812343393dd5"
+        },
+        "REV.17": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/017.json",
+          "sha256": "9d961e24d0371ad67d3c7d7f2981f7aac928f8440604cc7d9fc31909a9adf259"
+        },
+        "REV.18": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/018.json",
+          "sha256": "c17bcef97948748a5a83e90feb71eb30a3e48e0d6a9f55f6a6895077cb8fff40"
+        },
+        "REV.19": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/019.json",
+          "sha256": "a6f536da812bc40dd45a13d8c75243f398f7247942849e5597502866488a7b6b"
+        },
+        "REV.20": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/020.json",
+          "sha256": "3a35971885eaa66d283a80588f5db490d9459f5a30f3c9e559414e59a4c787b5"
+        },
+        "REV.21": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/021.json",
+          "sha256": "f74bf6169e8bf3459511b8b50250c6dbba8e2ee85816315ce19af9ce574d2cfd"
+        },
+        "REV.22": {
+          "path": "scripture/strongs/greek-study/v1/grctr/REV/022.json",
+          "sha256": "564c8b27dc47632b2a2590f8afb61d20ccd6c55195a649706d5498a30e107913"
+        }
+      }
+    }
+  }
+}

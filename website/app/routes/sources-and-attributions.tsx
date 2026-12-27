@@ -31,6 +31,12 @@ export default function SourcesAndAttributions() {
           <section id="strongs-greek" aria-labelledby="strongs-greek-title">
             <h3 id="strongs-greek-title">Greek Strong’s Dictionary</h3>
             <p>Greek definitions prepared by {greek.source.author} and distributed through MorphGNT.</p>
+            <p>Greek dictionary part-of-speech labels adapted from the Translators Brief lexicon of Extended Strong’s for Greek by <a href={greek.source.partsOfSpeech.creditUrl}>{greek.source.partsOfSpeech.credit}</a>.</p>
+            <p>Greek word tags come from Ulrik Sandborg-Petersen’s <a href="https://ebible.org/grc-tisch/copyright.htm">Tischendorf edition</a>, the <a href="https://ebible.org/grcmt/copyright.htm">Robinson–Pierpont edition</a>, and the <a href="https://ebible.org/grctr/copyright.htm">Textus Receptus</a>. Each edition retains its own word positions.</p>
+            <ul>
+              <li><a href={greek.source.partsOfSpeech.url}>Part-of-speech source</a></li>
+              <li><a href={greek.source.partsOfSpeech.licenseUrl}>Part-of-speech license (CC BY 4.0)</a></li>
+            </ul>
             <ul>
               <li><a href={greek.source.url}>Dictionary source</a></li>
               <li><a href={greek.source.licenseUrl}>CC0 1.0 public domain dedication</a></li>

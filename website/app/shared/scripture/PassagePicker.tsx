@@ -275,7 +275,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
         <p><Link to={sourcesUrl + "#" + editionId} onClick={onClose}>
           Sources and Attributions
         </Link></p>
-        <StrongsPreview language="greek" creditsUrl={sourcesUrl + "#strongs-greek"} onClose={onClose} />
+        <StrongsPreview language="greek" creditsUrl={sourcesUrl + "#strongs-greek"} onClose={onClose} openVerse={openKjvVerse} />
         <StrongsPreview language="hebrew" creditsUrl={sourcesUrl + "#strongs-hebrew"} onClose={onClose} openVerse={openKjvVerse} />
         <section ref={reading} tabIndex={-1} className="passage-picker__reading" aria-label="Passage" aria-live="polite">
           {passage?.status === "loading" && <p>Loading passage…</p>}

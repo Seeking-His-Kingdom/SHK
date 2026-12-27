@@ -8,7 +8,8 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { actualRoutes } from "./site-map/routes.mjs";
 import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
-import { buildHebrewConcordance } from "./hebrew-concordance.mjs";
+import { buildKjvConcordance } from "./kjv-concordance.mjs";
+import { addGreekStudyAssets } from "./verify-greek-study.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
 import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, verifyArtifact } from "./deploy-policy.mjs";
 
@@ -149,7 +150,7 @@ async function stagingScriptureAssets(files) {
     assert.equal(chapterCount, edition.chapterCount);
   }
   assert.equal(checksums.size, 9354, "Expected 9343 chapters, nine manifests, selections and the release index");
-  const greek = await addStrongsDictionary(article, checksums, { language: "greek", prefix: "G", count: 5624, license: "CC0-1.0" });
+  const greek = await addStrongsDictionary(article, checksums, { language: "greek", prefix: "G", count: 5624, license: "CC0-1.0", revision: 2 });
   const hebrew = await addStrongsDictionary(article, checksums, { language: "hebrew", prefix: "H", count: 8674, license: "CC BY 4.0", revision: 2 });
   assert.equal(hebrew.source.author, "Open Scriptures Hebrew Bible Project");
   assert.equal(hebrew.source.title, "Open Scriptures Hebrew Lexicon");
@@ -171,9 +172,11 @@ async function stagingScriptureAssets(files) {
   assert.equal(values.length, labels.entries);
   assert.equal(values.filter(labelList => labelList.length > 1).length, 168);
   assert.equal(labels.multipleLabels, 168);
-  await addKjvWordLinks(article, index.editions[0], greek.entries, checksums, { language: "greek", chapters: 260, spans: 122112 });
+  const greekLinks = await addKjvWordLinks(article, index.editions[0], greek.entries, checksums, { language: "greek", chapters: 260, spans: 122112 });
+  await addKjvConcordance(article, checksums, "greek", greekLinks, [5473, 122112, 104734, 57]);
+  await addGreekStudyAssets(website, article, checksums, greek, index.editions.find(edition => edition.id === "grctr"));
   const hebrewLinks = await addKjvWordLinks(article, index.editions[0], hebrew.entries, checksums, { language: "hebrew", chapters: 929, spans: 226772, ids: 8574 });
-  await addHebrewConcordance(article, checksums, hebrewLinks);
+  await addKjvConcordance(article, checksums, "hebrew", hebrewLinks, [8574, 226772, 205342, 87]);
   return checksums;
 }
 
@@ -259,15 +262,15 @@ async function addKjvWordLinks(article, edition, dictionary, checksums, { langua
   return { layer, sha256: pin.sha256, annotations };
 }
 
-async function addHebrewConcordance(article, checksums, { layer, sha256: linksSha256, annotations }) {
-  const expected = buildHebrewConcordance(layer, linksSha256, annotations);
+async function addKjvConcordance(article, checksums, language, { layer, sha256: linksSha256, annotations }, expectedCounts) {
+  const expected = buildKjvConcordance(language, layer, linksSha256, annotations);
   const pin = await json(join(website, "staging-assets", expected.pinName));
-  assert.deepEqual(pin, expected.pin, "Hebrew concordance does not match the accepted KJV links");
-  assert.deepEqual([pin.terms, pin.occurrences, pin.verseLinks, pin.shardCount], [8574, 226772, 205342, 87]);
+  assert.deepEqual(pin, expected.pin, language + " concordance does not match the accepted KJV links");
+  assert.deepEqual([pin.terms, pin.occurrences, pin.verseLinks, pin.shardCount], expectedCounts);
   for (const [path, expectedContents] of expected.files) {
     const asset = article(path);
     assert(asset && !checksums.has(path), "Missing or duplicated concordance asset: " + path);
-    assert.equal(asset.sha256, sha256(expectedContents), "Unexpected Hebrew concordance file: " + path);
+    assert.equal(asset.sha256, sha256(expectedContents), "Unexpected " + language + " concordance file: " + path);
     checksums.set(path, asset.sha256);
   }
 }

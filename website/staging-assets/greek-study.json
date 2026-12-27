@@ -1,0 +1,12 @@
+{
+  "path": "scripture/strongs/greek-study/v1/index.json",
+  "sha256": "26d6737bb1fa979ace4f42ef456a29a733cce04360b6c9b966f5f98f0fb72bc8",
+  "labeledEntries": 5523,
+  "reservedNumbers": 101,
+  "multipleLabels": 28,
+  "editions": {
+    "grctisch": 260,
+    "grcmt": 260,
+    "grctr": 260
+  }
+}

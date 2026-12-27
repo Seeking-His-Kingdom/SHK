@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
-import { HebrewConcordance } from "./HebrewConcordance";
+import { StrongsConcordance } from "./StrongsConcordance";
 import type { PassageReference } from "./preview-references";
 import { getStrongsEntry } from "./preview";
 import type { StrongsEntry, StrongsLanguage } from "./preview";
@@ -76,7 +76,7 @@ export function StrongsDefinition({ entry, heading: Heading = "h3", openVerse }:
       )}
       {entry.definition && <p>{entry.definition}</p>}
       {entry.kjv_def && <p><strong>KJV renderings</strong> {entry.kjv_def}</p>}
-      {!greek && openVerse && <HebrewConcordance key={entry.id} id={entry.id} openVerse={openVerse} />}
+      {openVerse && <StrongsConcordance key={entry.id} id={entry.id} language={greek ? "greek" : "hebrew"} openVerse={openVerse} />}
     </>
   );
 }

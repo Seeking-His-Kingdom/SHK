@@ -1,0 +1,11 @@
+{
+  "path": "scripture/strongs/kjv-greek-concordance/v1/index.json",
+  "sha256": "8e32c7df07a9a158d7b0ee726d0b6ca0dfb9faeae2f401d23719451284445f65",
+  "edition": "kjv",
+  "revision": "v1-c3fb44a9f76fde4c5000297e",
+  "wordLinksSha256": "ccfca65b88cb77775f62e7266f664f50337e4c7562a3a27c1900c086189c1c55",
+  "terms": 5473,
+  "occurrences": 122112,
+  "verseLinks": 104734,
+  "shardCount": 57
+}

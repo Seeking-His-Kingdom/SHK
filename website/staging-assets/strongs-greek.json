@@ -1,6 +1,6 @@
 {
-  "path": "scripture/strongs/greek.v1.json",
-  "sha256": "910ff7b5b6aa1cf95f7ef3be21c7ec2c1dcfb3eaea0c280b1af0fb18ae5fd1ee",
+  "path": "scripture/strongs/greek.v2.json",
+  "sha256": "6f5f4270a847cea3c7c457aa9a47f1abbae943c21417b5220cbaf9f64633a3df",
   "entryCount": 5624,
   "source": {
     "title": "Strong's Greek Dictionary in XML with real Greek (Ulrik Sandborg-Petersen)",
@@ -10,6 +10,20 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "legacyCommit": "edea985a24579a83a653c79b929478d743ed7626",
     "archiveSha256": "91474213b208a4e487d35f85c10e5c90737acc69082dad15dec5431406003545",
-    "lexiconSha256": "d9563f76fb49c2ccb08e244efc0b928631408bd7bcd84f78832911bea3b3af7f"
+    "lexiconSha256": "d9563f76fb49c2ccb08e244efc0b928631408bd7bcd84f78832911bea3b3af7f",
+    "licenseNote": "Original dictionary fields are CC0. The partsOfSpeech field is adapted from STEP Bible under CC BY 4.0.",
+    "partsOfSpeech": {
+      "title": "Translators Brief lexicon of Extended Strong’s for Greek (TBESG)",
+      "credit": "STEP Bible",
+      "creditUrl": "https://www.STEPBible.org",
+      "url": "https://github.com/STEPBible/STEPBible-Data/blob/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Lexicons/TBESG%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Greek%20-%20STEPBible.org%20CC%20BY.txt",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "734a5b64a1152f67604bf09d32f15c0ba537151961752fcf168087b41b4d93ea",
+      "changes": "Extracted part-of-speech codes for original Strong’s numbers and mapped codes to broad English labels.",
+      "entries": 5523,
+      "reservedNumbers": 101,
+      "studyIndexSha256": "26d6737bb1fa979ace4f42ef456a29a733cce04360b6c9b966f5f98f0fb72bc8"
+    }
   }
 }
