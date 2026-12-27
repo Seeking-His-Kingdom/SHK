@@ -1,3 +1,4 @@
+import { PageHeading } from "./PageHeading";
 import { Link, useNavigate } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
 import { currentSiteMap } from "./site-map/current";
@@ -26,7 +27,7 @@ export function NotFoundPage() {
       <title>Page not found</title>
       <div className="not-found__panel">
         <span className="not-found__code">404</span>
-        <h1>Lost, but not forgotten.</h1>
+        <PageHeading>Lost, but not forgotten.</PageHeading>
         <p>It looks like you've wandered off the path.</p>
         <p>Let's get you back to Seeking His Kingdom.</p>
         <form className="not-found__actions" action="/" method="get" onSubmit={(event) => {

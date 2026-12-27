@@ -56,7 +56,7 @@ const publicFiles = new Set([
   "icons/arrow-right.svg", "icons/church.svg", "icons/community.svg",
   "icons/compass.svg", "icons/grow.svg", "icons/people.svg",
 ]);
-const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|ConfirmedHub|ContactActions|MissionIndex|NavigationIcon|PlatformLinks|biblical-languages|build|christian-basics|community|contact-feedback|current|daily|daily-games|destination-placeholder|entry\.client|find|find-church|free-bibles|games|group-games|groups|grow|heavenly-father|help|historical-writings|home|HubPage|immersive-bible|involvement|jsx-runtime|legal|lib|literature|manifest|ministries|misc-games|mission|navigation|online-resources|pps|preview-disabled|quiz-games|random-verse|resources|root|salvation|sources-and-attributions|shk-social|start-here|strongs|strongs-greek|strongs-hebrew|study-groups|team|testimony-wall|tools|translations|website-help|word-games)-[A-Za-z0-9_-]+\.js$|^assets\/root-[A-Za-z0-9_-]+\.css$|^assets\/(?:cinzel-600-latin|inter-latin)-[A-Za-z0-9_-]+\.woff2$/u;
+const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|ConfirmedHub|ContactActions|MissionIndex|NavigationIcon|PlatformLinks|biblical-languages|build|christian-basics|community|contact-feedback|current|daily|daily-games|destination-placeholder|entry\.client|find|find-church|free-bibles|games|group-games|groups|grow|heavenly-father|help|historical-writings|home|HubPage|PageHeading|immersive-bible|involvement|jsx-runtime|legal|lib|literature|manifest|ministries|misc-games|mission|navigation|online-resources|pps|preview-disabled|quiz-games|random-verse|resources|root|salvation|sources-and-attributions|shk-social|start-here|strongs|strongs-greek|strongs-hebrew|study-groups|team|testimony-wall|tools|translations|website-help|word-games)-[A-Za-z0-9_-]+\.js$|^assets\/root-[A-Za-z0-9_-]+\.css$|^assets\/(?:cinzel-600-latin|inter-latin)-[A-Za-z0-9_-]+\.woff2$/u;
 const workerAsset = /^bundle\/assets\/(?:fog-of-war|rolldown-runtime|server-build)-[A-Za-z0-9_-]+\.js$|^bundle\/assets\/server-build-[A-Za-z0-9_-]+\.css$/u;
 
 async function artifactPaths(directory, prefix = "") {
@@ -159,6 +159,8 @@ async function stagingScriptureAssets(files) {
   assert(["staging", "production"].includes(metadata.deploymentTarget), "Invalid curated export target");
   assert(referenceIds.length > 0 && new Set(referenceIds).size === referenceIds.length);
   assert.equal(references.length, referenceIds.length);
+  const gameKeys = await json(join(website, "app/data/key-scripture.v1.json"));
+  assert.deepEqual(gameKeys.references, [...referenceIds].sort(), "Games and Website Key Scripture snapshots differ");
   assert(Object.values(versesByDate).every(({ id }) => referenceIds.includes(id)), "Unapproved Daily Verse ID");
 
   for (const name of ["subjects", "trivia"]) {
@@ -331,7 +333,10 @@ async function artifactIdentity(commit) {
         assert.equal(file.sha256, scripture.get(asset), `Changed Scripture asset: ${asset}`);
         scripture.delete(asset);
       } else {
-        const stagingScriptureModule = target === "staging" && /^assets\/(?:preview|bible-translation-preference)-[A-Za-z0-9_-]+\.js$/u.test(asset);
+        const stagingScriptureModule = target === "staging" && (
+          /^assets\/(?:preview|bible-translation-preference)-[A-Za-z0-9_-]+\.js$/u.test(asset) ||
+          /^assets\/TranslationPicker-[A-Za-z0-9_-]+\.(?:js|css)$/u.test(asset)
+        );
         assert(browserAsset.test(asset) || stagingScriptureModule || stagingGameAsset(target, name), `Unapproved browser asset: ${asset}`);
         browserAssets++;
       }

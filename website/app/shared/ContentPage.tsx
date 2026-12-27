@@ -1,3 +1,4 @@
+import { PageHeading } from "./PageHeading";
 import type { ReactElement, ReactNode } from "react";
 
 type ContentPageProps = {
@@ -17,7 +18,7 @@ export function ContentPage({ heading, intro, sections = [], jumpLabel, related 
   return (
     <article className="content-page" data-content-width="narrow">
       <title>{heading + " | Seeking His Kingdom"}</title>
-      <h1>{heading}</h1>
+      <PageHeading>{heading}</PageHeading>
       {intro}
       {jumpLabel && sections.length > 1 && (
         <nav aria-label={jumpLabel}>

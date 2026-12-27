@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
+import { PageBackLink } from "../shared/PageHeading";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { useFullScreen } from "./useFullScreen";
 import "./game-page.css";
@@ -64,9 +65,7 @@ export function GamePage({
       data-expanded={expanded || undefined} data-day={(expanded && day) || undefined}>
       <title>{title + " | Seeking His Kingdom"}</title>
       <div className="game-page__heading">
-        <Link className="game-page__back" to={parent.to} aria-label={parent.title} title={parent.title}>
-          <NavigationIcon name="chevron" />
-        </Link>
+        <PageBackLink {...parent} />
         <h1 tabIndex={-1}>{title}</h1>
       </div>
       <div className="game-page__guides" role="group" aria-label="Game controls">

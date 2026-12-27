@@ -4,6 +4,7 @@ import { aiQuestions } from "./triviaAI";
 import { humanQuestions } from "./triviaHuman";
 import { templateQuestions } from "./triviaTemplates";
 import { correct, dailySet, findChoices, localDay, select, playable, type Question, type Mode } from "./triviaRound";
+import { SeeScripture } from "../shared/SeeScripture";
 import "./trivia.css";
 
 const formats = ["All formats", "Multiple choice", "True or false", "Select multiple", "Search"];
@@ -46,7 +47,7 @@ function AnswerReview({ item, selected }: { item: Question; selected: string[] }
       </div>
     </div>
     <p>{item.explanation}</p>
-    <p className="trivia-source">{item.source} · {item.edition}</p>
+    <SeeScripture source={item.source} edition={item.edition} />
   </div>;
 }
 

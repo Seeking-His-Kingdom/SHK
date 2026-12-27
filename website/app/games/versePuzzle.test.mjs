@@ -1,4 +1,5 @@
 import test from "node:test";
+import { mapSelection, projectReferences } from "../../scripts/verse-key-maps.mjs";
 import assert from "node:assert/strict";
 import { matches, moveTile, reference, shuffledIds, tokens } from "./versePuzzle.ts";
 
@@ -28,18 +29,130 @@ test("reference hints advance from hidden through book, chapter and verse",()=>{
   const p={book:"Test Book",chapter:3,verse:17};
   assert.deepEqual([0,1,2,3].map(n=>reference(p,n)),["","Test Book","Test Book 3","Test Book 3:17"]);
 });
-test("all six local KJV selections shuffle and solve with every repeated copy reversed",async()=>{
-  const {passages} = await import("./verseSelections.ts");
-  assert.equal(passages.length,6);
-  for(const {text} of passages){
-    const words=tokens(text);
-    const ids=shuffledIds(words);
-    assert.equal(matches(words,ids),false);
-    const remaining=[...ids].sort((a,b)=>a-b);
-    const solution=words.map(word=>{
-      const index=remaining.findLastIndex(id=>words[id].toLowerCase()===word.toLowerCase());
-      return remaining.splice(index,1)[0];
-    });
-    assert.equal(matches(words,solution),true);
+
+import { translations, selections, address, createDeck, revision, defaultEdition, supportsKeys } from "./verseSelections.ts";
+import keys from "../data/key-scripture.v1.json" with {type:"json"};
+import { createHash } from "node:crypto";
+
+test("snapshot contains only eligible public fields, unique addresses and a release identity",()=>{
+  assert.deepEqual(Object.keys(keys).sort(),["format","references","referencesSha256","releaseTag","sourceDate","target"]);
+  assert.equal(keys.format,1);
+  assert.equal(keys.releaseTag??keys.target,keys.target);
+  assert.match(keys.target,/^v\d+\.\d+\.\d+$/);
+  assert.equal(createHash("sha256").update(JSON.stringify(keys.references)).digest("hex"),keys.referencesSha256);
+  assert.equal(new Set(keys.references).size,keys.references.length);
+  for (const id of keys.references) assert.match(id,/^[A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?$/);
+});
+
+test("puzzle counts use the chosen translation, preserve complete ranges and respect every band",()=>{
+  for (const edition of Object.keys(translations)) {
+    assert.match(revision(edition),/^v1-[a-f0-9]{24}$/);
+    for (const source of ["Key Verses","All Verses"]) {
+      const all=selections(edition,source,"All");
+      if (source==="Key Verses" && !supportsKeys(edition)) {
+        assert.equal(all.length,0);
+        continue;
+      }
+      assert.ok(all.length>(source==="Key Verses"?0:5000));
+      assert.equal(new Set(all.map(s=>s.id)).size,all.length);
+      if (source==="All Verses") assert.ok(all.every(s=>!s.id.includes("-")));
+      else assert.ok(all.length<=keys.references.length);
+      const groups=[["Easy",3,10],["Medium",11,20],["Hard",21,35]].map(([level,min,max])=>{
+        const rows=selections(edition,source,level);
+        assert.ok(rows.every(s=>s.count>=min&&s.count<=max));
+        return rows;
+      });
+      assert.deepEqual(new Set(groups.flat().map(s=>s.id)),new Set(all.map(s=>s.id)));
+    }
   }
+  assert.equal(defaultEdition(null),"kjv");
+  assert.equal(defaultEdition("bbe"),"bbe");
+  assert.equal(defaultEdition("wlc"),"wlc");
+  assert.equal(defaultEdition("toString"),"kjv");
+  assert.equal(reference({...address("PSA.23.1-2"),book:"Psalms",text:""},3),"Psalms 23:1–2");
+});
+
+test("tile handling strips punctuation without damaging words",()=>{
+  assert.deepEqual(tokens("¶ “Behold,” — the LORD’s well-known name!"),["Behold","the","LORD’s","well-known","name"]);
+});
+test("draw each puzzle once per cycle, avoiding a repeat between cycles",()=>{
+  for (const size of [1,2,3,37]) {
+    for (const r of [0,.49,.999999]) {
+      const pool=Array.from({length:size},(_,i)=>({id:String(i),count:5}));
+      const draw=createDeck(pool,()=>r);
+      let last;
+      for(let pass=0;pass<6;pass++) {
+        const round=pool.map(()=>draw().id);
+        assert.equal(new Set(round).size,size);
+        if (size>1) assert.notEqual(round[0],last);
+        last=round.at(-1);
+      }
+    }
+  }
+});
+
+test("repeat copies work even in a fully shuffled puzzle with quotes",()=>{
+  const words=tokens("¶ Open, my eyes. Open my eyes!");
+  const remaining=shuffledIds(words).sort((a,b)=>a-b);
+  const solution=words.map(word=>{
+    const i=remaining.findLastIndex(id=>words[id].toLowerCase()===word.toLowerCase());
+    return remaining.splice(i,1)[0];
+  });
+  assert.ok(matches(words,solution));
+});
+
+test("grouped editions never borrow an unverified address",()=>{
+  assert.equal(Object.keys(translations).length,9);
+  assert.equal(supportsKeys("wlc"),true);
+  assert.equal(supportsKeys("grctr"),true);
+  assert.equal(supportsKeys("grclxx"),false);
+  assert.equal(supportsKeys("lxx2012"),false);
+  for (const id of ["grclxx","lxx2012"]) assert.deepEqual(selections(id,"Key Verses","All"),[]);
+  const hebrew=selections("wlc","Key Verses","All").map(item=>item.id);
+  assert.ok(hebrew.includes("PSA.55.23"));
+  assert.ok(!hebrew.includes("PSA.55.22"));
+  assert.ok(hebrew.every(id=>!id.startsWith("JHN.")));
+  assert.ok(selections("grctr","Key Verses","All").every(x=>!x.id.startsWith("PSA.")));
+});
+
+test("Hebrew pointing and Greek accents are preserved on tiles",()=>{
+  assert.deepEqual(tokens("בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים׃"),["בְּרֵאשִׁ֖ית","בָּרָ֣א","אֱלֹהִ֑ים"]);
+  assert.deepEqual(tokens("Βίβλος γενέσεως Ἰησοῦ."),["Βίβλος","γενέσεως","Ἰησοῦ"]);
+});
+
+test("incomplete and disjoint mapped ranges cannot silently become different puzzles",()=>{
+  const targets={"PSA.62.1":["PSA.62.2"],"PSA.62.2":["PSA.62.3"]};
+  assert.equal(mapSelection("PSA.62.1-2",id=>targets[id]),"PSA.62.2-3");
+  assert.equal(mapSelection("PSA.62.1-3",id=>targets[id]),null);
+  assert.equal(mapSelection("PSA.62.1",()=>["PSA.62.1","PSA.62.3"]),null);
+});
+
+test("unavailable verses exclude their whole selection, including a gap inside a range",()=>{
+  const refs=["ACT.8.36","ACT.8.37","ACT.8.38","ACT.8.36-38","ACT.8.36-37","ACT.8.37-38"];
+  for (const reason of ["missing-verse","marker-only","note-only"]) {
+    const profile={books:["ACT"],anchorToNative:{},unavailable:{[reason]:["ACT.8.37"]}};
+    assert.deepEqual(projectReferences(refs,profile),["ACT.8.36","ACT.8.38"]);
+    assert.deepEqual(projectReferences(refs,{...profile,unavailable:{}}),refs);
+  }
+});
+
+test("a shared Hebrew record needs all of its source verses in one selection",()=>{
+  const profile={
+    unavailable:{"NEH.7.68":{reason:"missing-correspondence"}},
+    reviewedMappings:{"ISA.64.1":{targets:["ISA.63.19"]}},
+    sharedNativeRecords:{
+      "PSA.13.6":["PSA.13.5","PSA.13.6"],
+      "ISA.63.19":["ISA.63.19","ISA.64.1"]
+    }
+  };
+  const hebrew={sameAddress:["ISA.63.19"],mapped:{
+    "PSA.13.4":["PSA.13.5"],"PSA.13.5":["PSA.13.6"],"PSA.13.6":["PSA.13.6"],
+    "NEH.7.69":["NEH.7.68"]
+  }};
+  const project=(...refs)=>projectReferences(refs,profile,hebrew);
+  assert.deepEqual(project("PSA.13.5","PSA.13.6","PSA.13.4-5"),[]);
+  assert.deepEqual(project("PSA.13.5-6","PSA.13.4-6"),["PSA.13.6","PSA.13.5-6"]);
+  assert.deepEqual(project("ISA.63.19","ISA.64.1"),[]);
+  assert.deepEqual(project("NEH.7.68","NEH.7.68-69"),[]);
+  assert.deepEqual(project("NEH.7.69"),["NEH.7.68"]);
 });

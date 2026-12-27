@@ -21,7 +21,6 @@
   content: "";
   flex: 0 1 2.75rem;
 }
-.game-page .game-page__back { flex: 0 0 2.75rem; }
 .game-page:not([data-expanded]) h1 {
   flex: none;
   max-inline-size: calc(100% - 2.75rem);
@@ -34,7 +33,7 @@
   margin: 0;
 }
 
-.game-page__back, .game-page__guides button, .game-page__related a {
+.game-page__guides button, .game-page__related a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -43,9 +42,6 @@
   font: inherit;
 }
 
-.game-page__back { border-radius: 50%; font-size: 1.3rem; }
-.game-page__back:hover { background: var(--color-surface-group); }
-.game-page__back svg { transform: rotate(180deg); }
 .game-page svg:not(.city-card, :where(.kids-scenery *)) { inline-size: 1.15em; block-size: 1.15em; }
 .game-page__guides {
   display: flex;
@@ -122,7 +118,7 @@ html:has(.game-page[data-expanded]) {
   overscroll-behavior: none;
 }
 .site-frame:has(.game-page[data-expanded]) > :not(main),
-.game-page[data-expanded] :is(.game-page__related, .game-page__back) { display: none; }
+.game-page[data-expanded] :is(.game-page__related, .page-back) { display: none; }
 .game-page[data-expanded] {
   --play-bg: #0a1829;
   --play-panel: #152e45;

@@ -253,8 +253,41 @@ button[aria-pressed="true"] {
   color: var(--color-text-on-action);
 }
 
-.hub > h1 {
+.page-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block-end: var(--space-3);
+}
+
+.page-heading h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 8vw, var(--font-size-heading));
+  min-inline-size: 0;
   overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* One small chevron with the same tap target as the game controls. */
+.page-back {
+  display: inline-flex;
+  flex: 0 0 2.75rem;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  font-size: 1.3rem;
+}
+
+.page-back:is(:hover, :focus-visible) {
+  background: var(--color-surface-group);
+}
+
+.page-back svg {
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  transform: rotate(180deg);
 }
 
 .hub__intro-divider {
@@ -296,6 +329,28 @@ button[aria-pressed="true"] {
   line-height: 1.35;
   overflow-wrap: anywhere;
   text-decoration: none;
+}
+
+.hub__group ul:has(.hub__artwork) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, 30%)), 1fr));
+}
+
+/* Match the regular row's 3rem content and 1rem padding on both sides. */
+.hub__group a:has(> .hub__artwork) {
+  --picture-size: 5rem;
+  grid-template-columns: var(--picture-size) minmax(0, 1fr) 1rem;
+  min-block-size: var(--picture-size);
+  padding: 0 var(--space-4) 0 0;
+  overflow: hidden;
+}
+
+.hub__artwork {
+  display: block;
+  aspect-ratio: 1;
+}
+
+.hub__artwork svg {
+  display: block;
 }
 
 .hub__group .hub__inactive-card {
@@ -644,8 +699,9 @@ button[aria-pressed="true"] {
   border-block-start: 1px solid currentColor;
 }
 
+.not-found .page-heading { margin-block-start: var(--space-3); }
+.not-found .page-back { color: var(--on-dark-metallic); }
 .not-found h1 {
-  margin-block-start: var(--space-3);
   font-size: clamp(1.75rem, 4vw, 2.5rem);
   text-wrap: balance;
 }
@@ -663,7 +719,7 @@ button[aria-pressed="true"] {
   margin-block-start: var(--space-6);
 }
 
-.not-found :is(a, button) {
+.not-found__actions :is(a, button) {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -680,16 +736,16 @@ button[aria-pressed="true"] {
   outline-color: white;
 }
 
-.not-found a {
+.not-found__actions a {
   background: var(--color-action);
   color: #242422;
 }
 
 .not-found .cross-icon { block-size: 1.25rem; }
-.not-found :is(a, button):is(:hover, :focus-visible, :active) { text-decoration: underline; }
+.not-found__actions :is(a, button):is(:hover, :focus-visible, :active) { text-decoration: underline; }
 
 @media (max-width: 28rem) {
-  .not-found :is(a, button) { inline-size: 100%; }
+  .not-found__actions :is(a, button) { inline-size: 100%; }
 }
 
 .home {
@@ -1341,7 +1397,7 @@ button[aria-pressed="true"] {
   background: transparent;
   font: inherit;
   font-weight: 600;
-  opacity: 0.65;
+  color: var(--color-text-muted);
   cursor: default;
 }
 

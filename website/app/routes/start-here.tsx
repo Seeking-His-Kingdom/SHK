@@ -1,3 +1,4 @@
+import { PageHeading } from "../shared/PageHeading";
 import { Link } from "react-router";
 import { missionObjectives, missionStatement } from "../shared/mission";
 import { destinations } from "../shared/navigation";
@@ -8,7 +9,7 @@ export default function StartHere() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Start Here | Seeking His Kingdom</title>
-      <h1>Start Here</h1>
+      <PageHeading>Start Here</PageHeading>
       <div className="content-page__panel">
         <h2>What is Seeking His Kingdom?</h2>
         <p>{missionStatement}</p>

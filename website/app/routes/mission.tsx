@@ -1,26 +1,10 @@
+import { PageHeading } from "../shared/PageHeading";
+import { missionObjectives, missionStatement } from "../shared/mission";
 import { Link } from "react-router";
 import { destinationIcon, destinations } from "../shared/navigation";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { currentSiteMap } from "../shared/site-map/current";
 import { requireDestinationUrl } from "../shared/site-map/projection";
-
-const objectives = [
-  {
-    id: "find",
-    label: "Find",
-    description: "Provide guidance and direction when the Kingdom feels far.",
-  },
-  {
-    id: "grow",
-    label: "Grow",
-    description: "Create resources to deepen your relationship with Jesus.",
-  },
-  {
-    id: "build",
-    label: "Build",
-    description: "Show opportunities to serve the LORD and the body of Christ.",
-  },
-] as const;
 
 const actsVerses = [
   {
@@ -84,17 +68,14 @@ export default function Mission() {
   return (
     <article className="content-page mission-page" data-content-width="standard">
       <title>Mission &amp; Vision | Seeking His Kingdom</title>
-      <h1>Mission &amp; Vision</h1>
+      <PageHeading>Mission &amp; Vision</PageHeading>
 
       <div className="mission-page__statements">
         <section aria-labelledby="our-mission">
           <h2 id="our-mission">Our Mission</h2>
-          <p className="mission-page__mission-statement">
-            Seeking His Kingdom exists to support each other in finding, growing in, and actively
-            building the Kingdom of God.
-          </p>
+          <p className="mission-page__mission-statement">{missionStatement}</p>
           <ul className="mission-page__objectives" role="list">
-            {objectives.map(({ id, label, description }) => (
+            {missionObjectives.map(({ id, label, description }) => (
               <li key={id}>
                 <Link
                   to={requireDestinationUrl(currentSiteMap, id)}

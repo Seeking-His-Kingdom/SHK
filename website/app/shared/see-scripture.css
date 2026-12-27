@@ -1,0 +1,130 @@
+/* Shared reader and triggers must be usable without game or page-specific CSS. */
+button.see-scripture[data-variant="card"], .scripture-reading button {
+  box-sizing: border-box;
+  background: #16334a;
+  border: 1px solid #8fa9b8;
+  border-radius: .65rem;
+  color: #fff4dc;
+  font: inherit;
+  padding: .55rem;
+  min-width: 0;
+  min-height: 44px;
+  cursor: pointer;
+  text-wrap: balance;
+}
+button.see-scripture[data-variant="card"]:hover, .scripture-reading button:hover { background: #28566d; }
+button.see-scripture[data-variant="compact"] {
+  display: inline;
+  color: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+  min-height: auto;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  cursor: pointer;
+}
+button.see-scripture:focus-visible, .scripture-reading button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+button.see-scripture[data-variant="card"] {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 1rem;
+  row-gap: .25rem;
+  border-color: #b59558;
+  line-height: 1.35;
+}
+.see-scripture[data-variant="card"] span {
+  display: inline-flex;
+  gap: .45rem;
+  align-items: center;
+  font-weight: 600;
+}
+.see-scripture[data-variant="card"] svg { height: 1.2rem; width: 1.2rem; }
+.see-scripture[data-variant="card"] strong { color: #ffda8a; font-size: .94rem; }
+
+.scripture-reading {
+  font: 1rem/1.5 var(--font-family-body, system-ui, sans-serif);
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  position: fixed;
+  margin: auto;
+  width: min(38rem, 100vw - 1.5rem);
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 1px solid #c2a065;
+  border-radius: 1rem;
+  color: #fff4dc;
+  background: #10243a;
+  text-align: left;
+  overflow: hidden;
+  box-shadow: 0 1rem 3rem #0006;
+}
+.scripture-reading[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.scripture-reading::backdrop { background: #020911bd; }
+.scripture-reading__head, .scripture-reading__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .8rem 1rem;
+}
+.scripture-reading__head small {
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #ffda8a;
+}
+.scripture-reading__head h3 {
+  margin: .2rem 0 0;
+  font: bold clamp(1.25rem,4vw,1.55rem)/1.2 Georgia, serif;
+  color: inherit;
+}
+.scripture-reading .scripture-reading__head button {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+}
+.scripture-reading__body {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .75rem clamp(.55rem, 3vw, 1.5rem);
+  background: #fff9eb;
+  color: #162a3a;
+  font: 1.13rem/1.6 Georgia, serif;
+  scrollbar-color: #a18d64 #fff9eb;
+}
+.scripture-reading .scripture-reading__body:focus-visible { outline: 2px solid #a37522; outline-offset: -3px; }
+.scripture-reading .scripture-reading__body p {
+  margin: 0;
+  padding: .34rem .65rem;
+  text-wrap: wrap;
+  border-left: 3px solid transparent;
+}
+.scripture-reading__body sup {
+  color: #82551c;
+  font: bold .76rem/1 system-ui, sans-serif;
+  padding-right: .15rem;
+}
+.scripture-reading .scripture-reading__body p[data-cited] {
+  background: #ffebb6;
+  border-left-color: #ac741f;
+}
+.scripture-reading__actions button:first-child { flex: 1; border-color: #c2a065; }
+.scripture-reading__actions button:last-child { padding-inline: 1rem; }
+@media (max-height: 29rem) {
+  .scripture-reading__head, .scripture-reading__actions { padding: .35rem .7rem; }
+  .scripture-reading__head h3 { display: inline; margin-right: .5rem; font-size: 1.15rem; }
+  .scripture-reading__head small { display: block; font-size: .65rem; }
+  .scripture-reading__body { padding-block: .35rem; }
+}

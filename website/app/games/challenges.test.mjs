@@ -1,12 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { books, sections, scopes, prompts, startChallenge, answer } from "./bookOrder.ts";
+import { books, sections, scopes, practiceSets, prompts, startChallenge, answer } from "./bookOrder.ts";
 
 for (const mode of Object.keys(prompts)) {
   test(mode + " generates valid questions and scores each first try once", () => {
-    for (const source of Object.values(scopes)) {
-      if (mode === "Testament Sprint" && source.length !== 66) continue;
-      if (mode === "Book Groups" && source.length < 27) continue;
+    for (const scope of practiceSets(mode)) {
+      const source = scopes[scope];
       for (const variant of [false,true]) {
         let r = startChallenge(mode, source, 24, variant);
         for (const [i,q] of r.deck.entries()) {

@@ -2,7 +2,7 @@ const storageKey = "shk.bible-translation";
 const preferenceChange = "shk:bible-translation-change";
 
 export const developmentBibleTranslations = [
-  { id: "kjv", label: "King James Version (KJV)" },
+  { id: "kjv", language: "en", label: "King James Version (KJV)" },
 ] as const;
 
 type BibleTranslationId = (typeof developmentBibleTranslations)[number]["id"];

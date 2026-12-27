@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { usePreviewLocation } from "../shared/site-map/current";
+import { gameCards } from "./GameArt";
 import { HubPage } from "../shared/HubPage";
 import { previews } from "./previews";
 import { Scriptle } from "./Scriptle";
@@ -19,5 +20,5 @@ export default function DailyGamesPreview() {
   }, [playing]);
 
   return playing ? <Scriptle key={key} dailyEntry /> :
-    <HubPage heading="Daily Games" groups={[{ id: "daily-games", items: [game] }]} />;
+    <HubPage heading="Daily Games" groups={[{ id: "daily-games", items: gameCards([game]) }]} />;
 }

@@ -1,3 +1,4 @@
+import { PageHeading } from "../shared/PageHeading";
 import { Link } from "react-router";
 import attributions from "../data/scripture-attributions.v1.json";
 import greek from "../../staging-assets/strongs-greek.json";
@@ -9,7 +10,7 @@ export default function SourcesAndAttributions() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Sources and Attributions | Seeking His Kingdom</title>
-      <h1>Sources and Attributions</h1>
+      <PageHeading>Sources and Attributions</PageHeading>
       <div className="content-page__panel">
         <p>Sources, credits, and rights notices for material used on Seeking His Kingdom.</p>
         <section aria-labelledby="bible-editions">

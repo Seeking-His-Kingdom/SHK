@@ -1,3 +1,4 @@
+import { PageHeading } from "../shared/PageHeading";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import bibleInAYear from "../data/bible-in-a-year.v1.json";
 import kjvChapterLengths from "../data/kjv-chapter-lengths.v1.json";
@@ -140,7 +141,7 @@ export default function Daily() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Daily | Seeking His Kingdom</title>
-      <h1>Daily</h1>
+      <PageHeading>Daily</PageHeading>
       <div className="content-page__panel">
         <h2>Daily Verse</h2>
         {dateKey && (

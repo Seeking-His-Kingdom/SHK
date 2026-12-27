@@ -1,3 +1,4 @@
+import { PageHeading } from "../shared/PageHeading";
 import { Link } from "react-router";
 import { contactEmail } from "../shared/navigation";
 import { currentSiteMap } from "../shared/site-map/current";
@@ -7,7 +8,7 @@ export default function Team() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Team | Seeking His Kingdom</title>
-      <h1>Team</h1>
+      <PageHeading>Team</PageHeading>
       <div className="content-page__panel">
         <p>Team members keep their identities private.</p>
         <p>

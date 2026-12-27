@@ -1,3 +1,4 @@
+import { PageHeading } from "../shared/PageHeading";
 import type { ComponentProps } from "react";
 import { ContactEmailLink, FeedbackFormLink, FormLink } from "../shared/ContactActions";
 import { NavigationIcon } from "../shared/NavigationIcon";
@@ -17,7 +18,7 @@ export default function GetInvolved() {
   return (
     <article className="content-page involvement-page" data-content-width="narrow">
       <title>Get Involved | Seeking His Kingdom</title>
-      <h1>Get Involved</h1>
+      <PageHeading>Get Involved</PageHeading>
       <div className="content-page__panel">
         <section id="alpha-testing" aria-labelledby="alpha-testing-heading">
           <h2 id="alpha-testing-heading">Alpha testing</h2>

@@ -60,11 +60,12 @@ export function checkText(target, name, text) {
 // staging only. Keep the file types and the two output roots explicit.
 const gameCode = /^(?:ChildrenPreview|DailyGamesPreview|GroupGamesPreview|QuizGamesPreview|WordGamesPreview|GamePage|Scriptle|bookOrder|twenty|SoundToggle|useTimerSound)-[A-Za-z0-9_-]+\.js$/u;
 const gameStyle = /^(?:ChildrenPreview|GroupGamesPreview|QuizGamesPreview|WordGamesPreview|GamePage|Scriptle|useTimerSound)-[A-Za-z0-9_-]+\.css$/u;
+const bookCatalog = /^book-catalog-[A-Za-z0-9_-]{8}\.js$/u;
 const browserSupport = /^(?:navigation|preload-helper|react-dom)-[A-Za-z0-9_-]+\.js$/u;
 export function stagingGameAsset(target, name) {
   if (target !== "staging") return false;
   const match = /^(assets|bundle)\/assets\/([^/]+)$/u.exec(name);
   if (!match) return false;
   const [, root, file] = match;
-  return gameCode.test(file) || gameStyle.test(file) || (root === "assets" && browserSupport.test(file));
+  return gameCode.test(file) || gameStyle.test(file) || (root === "assets" && (browserSupport.test(file) || bookCatalog.test(file)));
 }

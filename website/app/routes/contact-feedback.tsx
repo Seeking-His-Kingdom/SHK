@@ -1,10 +1,11 @@
+import { PageHeading } from "../shared/PageHeading";
 import { ContactEmailLink, FeedbackFormLink } from "../shared/ContactActions";
 
 export default function ContactAndFeedback() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Contact &amp; Feedback | Seeking His Kingdom</title>
-      <h1>Contact &amp; Feedback</h1>
+      <PageHeading>Contact &amp; Feedback</PageHeading>
       <div className="content-page__panel">
         <h2>Contact</h2>
         <p>For general questions about Seeking His Kingdom, email:</p>

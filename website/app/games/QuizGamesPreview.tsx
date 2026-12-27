@@ -1,10 +1,11 @@
 import { useTimerSound } from "./useTimerSound";
 import { useEffect, useRef, useState } from "react";
 import { usePreviewLocation } from "../shared/site-map/current";
+import { gameCards } from "./GameArt";
 import { HubPage } from "../shared/HubPage";
 import { previews } from "./previews";
 import { GamePage } from "./GamePage";
-import { books, choose, unplace, startRound, prompts, answer, startChallenge, scopes, allBooks, type Challenge, type Mode, type Round } from "./bookOrder";
+import { books, choose, unplace, startRound, prompts, answer, startChallenge, scopes, practiceSets, allBooks, type Challenge, type Mode, type Round } from "./bookOrder";
 import "./book-order.css";
 import { MostMentioned } from "./MostMentioned";
 import { Scriptle } from "./Scriptle";
@@ -34,13 +35,13 @@ export default function QuizGamesPreview() {
     document.querySelector<HTMLElement>("#main-content " + target)?.focus();
   }, [playing]);
 
-  if (!playing) return <HubPage heading={parent.title} groups={[{ id: "quiz-games", items: games }]} />;
+  if (!playing) return <HubPage heading={parent.title} groups={[{ id: "quiz-games", items: gameCards(games) }]} />;
   if (playing === previews.mentioned) return <MostMentioned key={key} />;
   if (playing === previews.scriptle) return <Scriptle key={key} />;
   if (playing === previews.trivia) return <GamePage key={key} parent={parent} title={playing.name}
     related={[preview, previews.scriptle, previews.mentioned].map(g => ({ title: g.name, to: g.url, playable: true }))}
     help={<>
-      <p>Templates use KJV wording. Turn on AI-generated questions to include draft questions that haven’t had human review. Each answer shows a Scripture reference. Daily uses your device’s date.</p>
+      <p>Templates use KJV wording. Turn on AI-generated questions to include draft questions that haven’t had human review. After checking your answer, tap See Scripture to read the passage or its entire chapter without leaving the round. Daily uses your device’s date.</p>
       <p>Search names adapted from <a href="https://doi.org/10.5281/zenodo.19539956">BibleData 1.0</a> by Brady Stephenson, with Dan Raby and Fernando Falci, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. SHK shortened labels for the pilot.</p>
     </>}
     instructions={<p>Select an answer and tap Check answer. For two answers, select both in either order. In Search, choose a result from the list. Each correct submission earns one point.</p>}>
@@ -114,7 +115,7 @@ function Quiz() {
       <div className="order-modes">
         {modes.map(name => <button key={name} aria-pressed={mode === name} onClick={() => {
           setMode(name);
-          if (name === "Testament Sprint" || (name === "Book Groups" && source.length < 27)) setScope("Whole Bible");
+          if (!practiceSets(name).includes(scope)) setScope("Whole Bible");
         }}>{name}</button>)}
       </div>
       <p aria-live="polite">{descriptions[mode]}</p>
@@ -136,7 +137,7 @@ function Quiz() {
       <div className="order-settings">
         {mode !== "Testament Sprint" && <label>Practice set
           <select value={scope} onChange={e => setScope(e.target.value)}>
-            {Object.keys(scopes).filter(k => mode !== "Book Groups" || scopes[k]!.length >= 27)
+            {practiceSets(mode)
               .map(name => <option key={name}>{name}</option>)}
           </select>
         </label>}

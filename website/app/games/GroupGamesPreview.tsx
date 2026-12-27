@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { usePreviewLocation } from "../shared/site-map/current";
+import { gameCards } from "./GameArt";
 import { HubPage } from "../shared/HubPage";
 import { previews } from "./previews";
 import { GamePage } from "./GamePage";
@@ -28,7 +29,7 @@ export default function GroupGamesPreview() {
   }, [playing]);
 
   if (!playing) {
-    return <HubPage heading={parent.title} groups={[{ id: "group-games", items: games }]} />;
+    return <HubPage heading={parent.title} groups={[{ id: "group-games", items: gameCards(games) }]} />;
   }
 
   if (playing === passphrase) return (

@@ -24,6 +24,21 @@ export function requireDestinationUrl(entries: readonly PortableEntry[], id: str
   return url;
 }
 
+// Use the site's hierarchy even on a direct visit. Some parents (e.g. Help
+// for Salvation) aren't path prefixes. Skip structural groups without pages.
+export function pageParent(entries: readonly PortableEntry[], pathname: string) {
+  const path = pathname.replace(/\/+$/, "").toLowerCase();
+  if (!path) return null;
+
+  let page = entries.find(entry => entry.url?.toLowerCase() === path);
+  while (page?.parent_id) {
+    const id = page.parent_id;
+    page = entries.find(entry => entry.id === id);
+    if (page?.url) return { to: page.url, title: page.name };
+  }
+  return { to: "/", title: "Home" };
+}
+
 export function projectNavigation(entries: readonly PortableEntry[]): NavigationNode[] {
   const byParent = new Map<string | undefined, PortableEntry[]>();
   for (const entry of entries) {

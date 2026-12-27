@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 26, 2026";
+export const updated = "Dec 27, 2026";
 
 export interface Candidate {
   letter: string;
@@ -170,7 +170,7 @@ export const targets: Target[] = [
     ],
   },
   {
-    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Supporting Bible data review",
+    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Curated snapshots and shared Scripture for Games",
     phases: [
       { id: "P1", title: "Preparation", state: "Complete", from: "A",
         children: [
@@ -326,6 +326,32 @@ export const targets: Target[] = [
               { id: "WP5", title: "Children’s Bible story pilot data", state: "Complete", from: "E" },
             ],
           },
+          { id: "S5", title: "Supporting Bible data", state: "Complete", from: "I",
+            children: [
+              { id: "WP1", title: "Shared book catalog and aliases", state: "Complete", from: "A" },
+              { id: "WP2", title: "Human-readable Scripture references", state: "Complete", from: "B" },
+              { id: "WP3", title: "Embedded Scripture cross-references", state: "Complete", from: "C" },
+              { id: "WP4", title: "Public-domain Greek Strong’s dictionary", state: "Complete", from: "D" },
+              { id: "WP5", title: "KJV Greek Strong’s word links", state: "Complete", from: "E" },
+              { id: "WP6", title: "Hebrew Strong’s dictionary and attribution", state: "Complete", from: "F" },
+              { id: "WP7", title: "KJV Hebrew Strong’s word links", state: "Complete", from: "G" },
+              { id: "WP8", title: "KJV Hebrew Strong’s concordance", state: "Complete", from: "H" },
+              { id: "WP9", title: "Hebrew Strong’s part-of-speech labels", state: "Complete", from: "I" },
+              { id: "WP10", title: "Greek Strong’s study data and tagging", state: "Complete", from: "J" },
+              { id: "WP11", title: "Septuagint book aliases and reader data review", state: "Complete", from: "K" },
+              { id: "WP12", title: "Investigate cross-edition verse maps", state: "Complete", from: "L" },
+              { id: "WP13", title: "Build and validate cross-edition verse map candidates", state: "Complete", from: "M" },
+              { id: "WP14", title: "Finish the English and Textus Receptus verse map", state: "Complete", from: "N" },
+              { id: "WP15", title: "Resolve the 27 Hebrew verse map exceptions", state: "Complete", from: "O" },
+              { id: "WP16", title: "Review Greek Brenton and English LXX2012 verse mappings", state: "Complete", from: "P" },
+              { id: "WP17", title: "Prepare the Gospel parallels index", state: "Complete", from: "Q" },
+            ],
+          },
+          { id: "S6", title: "Curated collections and website snapshots", state: "In progress", from: "E",
+            children: [
+              { id: "WP1", title: "Refresh the four private collection snapshots", state: "Complete" },
+            ],
+          },
         ],
         history: [
           { letter: "B", title: "Convert the Tools experiences" },
@@ -367,6 +393,31 @@ export const targets: Target[] = [
         step(20, "V", "Story Shuffle", [wp(1, "A", "Illustrated sequence playtest")]),
         step(22, "X", "Letters on the Move", [wp(1, "A", "Illustrated letter delivery")]),
         step(23, "Y", "Mend the Net", [wp(1, "A", "Shape patch playtest")]),
+        step(24, "Z", "Games on protected staging", [wp(1, "A", "Integrate the 19 accepted game previews")]),
+        step(25, "AA", "Mobile game layout and full-screen play", [
+          wp(1, "A", "Pilot Passphrase and Mend the Net"), wp(2, "B", "Roll out full-screen play across the remaining games"),
+          wp(3, "C", "Protected staging and phone review"),
+        ]),
+        step(26, "AB", "Responsive full-screen layouts for six children’s games", [
+          wp(1, "A", "Adapt two reading games and four illustrated scenes"), wp(2, "B", "Protected staging and phone review"),
+        ]),
+        { id: "S27", from: "AC", title: "Page navigation and game cards", state: "In progress",
+          children: [
+            { id: "WP1", from: "A", title: "Shared back arrow for Games and other pages", state: "In progress" },
+            { id: "WP2", from: "B", title: "Illustrated cards for regular games", state: "In progress" },
+          ],
+        },
+        { id: "S28", from: "AD", title: "Shared Scripture for regular games", state: "In progress",
+          children: [
+            wp(1, "A", "Verse Unscramble and the Key Scripture snapshot"),
+            wp(2, "B", "Nine editions, grouped translation controls and progressive hints"),
+            wp(3, "C", "Read Trivia citations after answering"),
+            wp(4, "D", "Shared See Scripture utility"),
+            wp(5, "E", "Keep Key Scripture passages complete across editions"),
+            wp(6, "F", "Book Order Quiz and the shared 66-book catalog"),
+            { id: "WP7", from: "G", title: "Twenty Questions and the SHK subject catalog", state: "Planned" },
+          ],
+        },
       ],
       history: [
         idea("D", "Verse Telephone", "Deferred"),

@@ -1,3 +1,4 @@
+import { PageHeading } from "../shared/PageHeading";
 import { useEffect, useState } from "react";
 import {
   getScripturePreview, readingFrom, scripturePreviewEnabled, usePreviewEdition,
@@ -73,7 +74,7 @@ export default function RandomVerse() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Random Verse | Seeking His Kingdom</title>
-      <h1>Random Verse</h1>
+      <PageHeading>Random Verse</PageHeading>
       <div className="content-page__panel">
         <div className="random-verse__controls" role="group" aria-label="Verse source">
           <button type="button" aria-pressed={mode === "whole-bible"} onClick={() => selectMode("whole-bible")}>

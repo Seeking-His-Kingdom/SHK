@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { usePreviewLocation } from "../shared/site-map/current";
+import { gameCards } from "./GameArt";
 import { HubPage } from "../shared/HubPage";
 import { previews } from "./previews";
 import { GamePage } from "./GamePage";
@@ -9,7 +10,6 @@ import { catalog, subjects } from "./twenty";
 import { alphabet, board, draw, guess, limit, normalize, valid, wordPool } from "./hangman";
 import "./hangman.css";
 import { VerseUnscramble } from "./VerseUnscramble";
-import { edition, passages } from "./verseSelections";
 
 const parent = { title: "Word Games", to: "/games/word" };
 const games = [previews.hangman, previews.verse];
@@ -28,12 +28,12 @@ export default function WordGamesPreview() {
     const target = playing ? ".game-page h1" : 'a[href="' + from?.url + '"]';
     document.querySelector<HTMLElement>("#main-content " + target)?.focus();
   }, [playing]);
-  if (!playing) return <HubPage heading={parent.title} groups={[{ id: "word-games", items: games }]} />;
+  if (!playing) return <HubPage heading={parent.title} groups={[{ id: "word-games", items: gameCards(games) }]} />;
   if (playing === previews.verse) return <GamePage key={key} title={playing.name} parent={parent}
-    help={<p>Reveal the book, then the chapter, then the verse number if you need a hint. Repeated words are interchangeable. You’ll see the original KJV punctuation when you finish.</p>}
+    help={<><p>Key Verses draws from SHK’s selections, including short passages. All Verses draws individual verses from the books in your chosen edition. Difficulty uses the word count in your chosen translation. Only puzzles with 3–35 words are included.</p><p>Try without hints, or reveal the book, chapter and verse in three steps. The finish screen shows how many hints you used. Repeated words are interchangeable. You’ll see the original punctuation when you finish.</p><p>Key Verse numbering adapts the <a href="https://github.com/nida-institute/versification">Copenhagen Alliance and Nida Institute maps</a> and <a href="https://www.STEPBible.org">STEP Bible</a> verse data for these editions. The adapted reference table is available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></>}
     instructions={<p>Tap a word to place it. Tap it again to return it. Choose Reorder, select a word and use the arrows to move it. You can also drag words. The puzzle checks your answer automatically.</p>}
     related={[{title:previews.hangman.name,to:previews.hangman.url,playable:true}]}>
-    <VerseUnscramble passages={passages} edition={edition} />
+    <VerseUnscramble />
   </GamePage>;
   return <GamePage key={key} title="Hangman" parent={parent}
     help={<>

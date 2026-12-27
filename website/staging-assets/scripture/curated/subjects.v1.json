@@ -1,18 +1,31 @@
 {
   "metadata": {
     "targetVersion": "v0.3.0",
-    "buildVersion": "v0.3.0-dev.3.6.1",
+    "buildVersion": "v0.3.0-dev.3.6.2",
     "deploymentTarget": "staging",
-    "exportedAt": "2026-12-27T20:56:40.101Z",
+    "exportedAt": "2026-12-27T21:16:58.196Z",
     "releaseTag": null,
     "sources": {
       "gameSubjects": {
-        "date": "2026-12-21",
-        "sha256": "1db1875acd65a92b73884bcb07476944be7965acaf31f850ee85de50a717a731"
+        "date": "2026-12-27",
+        "sha256": "8993957c66a1eadda41423ddd5bd4a83492745e99aeda85f7d473fbd4a614354"
       }
     }
   },
   "status": "pilot",
+  "attribution": {
+    "BibleData": {
+      "credit": "Brady Stephenson, BibleData 1.0, © 2021–2026 Brady Stephenson. Contributor credits include Dan Raby and Fernando Falci.",
+      "doi": "https://doi.org/10.5281/zenodo.19539956",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "people": "https://github.com/BradyStephenson/bible-data/blob/720a8da6d220ff676e424c468069c7d67be2ca49/BibleData-Person.csv",
+      "labels": "https://github.com/BradyStephenson/bible-data/blob/720a8da6d220ff676e424c468069c7d67be2ca49/BibleData-PersonLabel.csv",
+      "personVerses": "https://github.com/BradyStephenson/bible-data/blob/720a8da6d220ff676e424c468069c7d67be2ca49/BibleData-PersonVerse.csv",
+      "personVersesSha256": "7eab00f8f6d7f5a769febe65d5ce69671464e03a393f5015b160d17f508e9177",
+      "adaptation": "Selected identities and name links. SHK assigns local IDs, display forms, qualifiers, evidence and game uses. The source indexes Paul under Saul_2. SHK counts distinct source reference IDs linked to each mapped person. Alternate names and titles count once per verse."
+    }
+  },
   "subjects": [
     {
       "id": "shk-person-0001",
@@ -39,7 +52,28 @@
             "ACT.13.9"
           ]
         }
-      ]
+      ],
+      "gender": {
+        "value": "male",
+        "references": [
+          "ACT.21.39"
+        ]
+      },
+      "roles": [
+        {
+          "value": "apostle",
+          "references": [
+            "ACT.14.14"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 178,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Saul_2"
+      }
     },
     {
       "id": "shk-person-0002",
@@ -60,7 +94,29 @@
             "1SA.18.6"
           ]
         }
-      ]
+      ],
+      "gender": {
+        "value": "male",
+        "references": [
+          "1SA.9.1-2"
+        ]
+      },
+      "roles": [
+        {
+          "value": "king",
+          "references": [
+            "1SA.11.15",
+            "2SA.5.1-2"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 336,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Saul_1"
+      }
     },
     {
       "id": "shk-person-0003",
@@ -80,7 +136,29 @@
           ],
           "edition": "KJV"
         }
-      ]
+      ],
+      "gender": {
+        "value": "male",
+        "references": [
+          "GEN.30.22-25"
+        ]
+      },
+      "roles": [
+        {
+          "value": "governor",
+          "references": [
+            "GEN.41.41",
+            "GEN.42.6"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 189,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Joseph_1"
+      }
     },
     {
       "id": "shk-person-0004",
@@ -93,7 +171,19 @@
         "MAT.1.19-20",
         "MAT.1.24"
       ],
-      "aliases": []
+      "aliases": [],
+      "gender": {
+        "value": "male",
+        "references": [
+          "MAT.1.16"
+        ]
+      },
+      "verseFrequency": {
+        "count": 16,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Joseph_6"
+      }
     },
     {
       "id": "shk-person-0005",
@@ -112,7 +202,35 @@
             "2SA.3.31"
           ]
         }
-      ]
+      ],
+      "gender": {
+        "value": "male",
+        "references": [
+          "1SA.17.12"
+        ]
+      },
+      "roles": [
+        {
+          "value": "shepherd",
+          "references": [
+            "1SA.17.15",
+            "1SA.17.34"
+          ]
+        },
+        {
+          "value": "king",
+          "references": [
+            "2SA.5.3"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 954,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "David_1"
+      }
     },
     {
       "id": "shk-person-0006",
@@ -124,7 +242,28 @@
         "GEN.5.28-29",
         "GEN.6.9"
       ],
-      "aliases": []
+      "aliases": [],
+      "gender": {
+        "value": "male",
+        "references": [
+          "GEN.5.28-29"
+        ]
+      },
+      "roles": [
+        {
+          "value": "farmer",
+          "references": [
+            "GEN.9.20"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 47,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Noah_1"
+      }
     },
     {
       "id": "shk-person-0007",
@@ -144,7 +283,29 @@
             "GEN.17.5"
           ]
         }
-      ]
+      ],
+      "gender": {
+        "value": "male",
+        "references": [
+          "GEN.17.4-5"
+        ]
+      },
+      "roles": [
+        {
+          "value": "prophet",
+          "references": [
+            "GEN.20.2-3",
+            "GEN.20.7"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 259,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Abram_1"
+      }
     },
     {
       "id": "shk-person-0008",
@@ -163,7 +324,19 @@
             "GEN.17.15"
           ]
         }
-      ]
+      ],
+      "gender": {
+        "value": "female",
+        "references": [
+          "GEN.17.15"
+        ]
+      },
+      "verseFrequency": {
+        "count": 48,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Sarai_1"
+      }
     },
     {
       "id": "shk-person-0009",
@@ -175,7 +348,28 @@
         "EXO.2.10",
         "NUM.26.59"
       ],
-      "aliases": []
+      "aliases": [],
+      "gender": {
+        "value": "male",
+        "references": [
+          "EXO.2.10"
+        ]
+      },
+      "roles": [
+        {
+          "value": "prophet",
+          "references": [
+            "DEU.34.10"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 786,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Moses_1"
+      }
     },
     {
       "id": "shk-person-0010",
@@ -187,7 +381,28 @@
         "EXO.15.20",
         "NUM.26.59"
       ],
-      "aliases": []
+      "aliases": [],
+      "gender": {
+        "value": "female",
+        "references": [
+          "EXO.15.20"
+        ]
+      },
+      "roles": [
+        {
+          "value": "prophetess",
+          "references": [
+            "EXO.15.20"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 12,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Miriam_1"
+      }
     },
     {
       "id": "shk-person-0011",
@@ -198,7 +413,19 @@
       "references": [
         "RUT.1.22"
       ],
-      "aliases": []
+      "aliases": [],
+      "gender": {
+        "value": "female",
+        "references": [
+          "RUT.1.22"
+        ]
+      },
+      "verseFrequency": {
+        "count": 13,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Ruth_1"
+      }
     },
     {
       "id": "shk-person-0012",
@@ -224,7 +451,28 @@
             "EST.2.22"
           ]
         }
-      ]
+      ],
+      "gender": {
+        "value": "female",
+        "references": [
+          "EST.2.7"
+        ]
+      },
+      "roles": [
+        {
+          "value": "queen",
+          "references": [
+            "EST.2.17"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 45,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Hadassah_1"
+      }
     },
     {
       "id": "shk-person-0013",
@@ -243,7 +491,34 @@
             "DAN.1.7"
           ]
         }
-      ]
+      ],
+      "gender": {
+        "value": "male",
+        "references": [
+          "DAN.10.11"
+        ]
+      },
+      "roles": [
+        {
+          "value": "administrator",
+          "references": [
+            "DAN.6.1-3"
+          ],
+          "primary": true
+        },
+        {
+          "value": "prophet",
+          "references": [
+            "MAT.24.15"
+          ]
+        }
+      ],
+      "verseFrequency": {
+        "count": 72,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Daniel_2"
+      }
     },
     {
       "id": "shk-person-0014",
@@ -255,7 +530,28 @@
         "JON.1.1",
         "2KI.14.25"
       ],
-      "aliases": []
+      "aliases": [],
+      "gender": {
+        "value": "male",
+        "references": [
+          "JON.1.1"
+        ]
+      },
+      "roles": [
+        {
+          "value": "prophet",
+          "references": [
+            "2KI.14.25"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 24,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Jonah_1"
+      }
     },
     {
       "id": "shk-person-0015",
@@ -275,7 +571,35 @@
             "MAT.3.4"
           ]
         }
-      ]
+      ],
+      "gender": {
+        "value": "male",
+        "references": [
+          "LUK.3.2-3"
+        ]
+      },
+      "roles": [
+        {
+          "value": "prophet",
+          "references": [
+            "MAT.11.7",
+            "MAT.11.9-11"
+          ],
+          "primary": true
+        },
+        {
+          "value": "preacher",
+          "references": [
+            "MAT.3.1"
+          ]
+        }
+      ],
+      "verseFrequency": {
+        "count": 94,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "John_1"
+      }
     },
     {
       "id": "shk-person-0016",
@@ -306,7 +630,34 @@
             "JHN.1.40-42"
           ]
         }
-      ]
+      ],
+      "gender": {
+        "value": "male",
+        "references": [
+          "MAT.4.18"
+        ]
+      },
+      "roles": [
+        {
+          "value": "fisherman",
+          "references": [
+            "MAT.4.18"
+          ]
+        },
+        {
+          "value": "apostle",
+          "references": [
+            "MAT.10.2"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 176,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Simon_1"
+      }
     },
     {
       "id": "shk-person-0017",
@@ -318,7 +669,19 @@
         "MAT.1.18",
         "MAT.1.16"
       ],
-      "aliases": []
+      "aliases": [],
+      "gender": {
+        "value": "female",
+        "references": [
+          "MAT.1.18"
+        ]
+      },
+      "verseFrequency": {
+        "count": 29,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Mary_1"
+      }
     },
     {
       "id": "shk-person-0018",
@@ -338,7 +701,28 @@
             "LUK.8.2"
           ]
         }
-      ]
+      ],
+      "gender": {
+        "value": "female",
+        "references": [
+          "LUK.8.2"
+        ]
+      },
+      "roles": [
+        {
+          "value": "follower of Jesus",
+          "references": [
+            "MAT.27.55-56"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 14,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Mary_2"
+      }
     },
     {
       "id": "shk-person-0019",
@@ -352,7 +736,19 @@
         "JHN.11.19",
         "JHN.11.21"
       ],
-      "aliases": []
+      "aliases": [],
+      "gender": {
+        "value": "female",
+        "references": [
+          "LUK.10.38"
+        ]
+      },
+      "verseFrequency": {
+        "count": 12,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Martha_1"
+      }
     },
     {
       "id": "shk-person-0020",
@@ -363,7 +759,28 @@
       "references": [
         "ACT.16.14"
       ],
-      "aliases": []
+      "aliases": [],
+      "gender": {
+        "value": "female",
+        "references": [
+          "ACT.16.14"
+        ]
+      },
+      "roles": [
+        {
+          "value": "seller of purple",
+          "references": [
+            "ACT.16.14"
+          ],
+          "primary": true
+        }
+      ],
+      "verseFrequency": {
+        "count": 2,
+        "metric": "distinct-verse-references",
+        "source": "BibleData",
+        "sourcePersonId": "Lydia_1"
+      }
     },
     {
       "id": "shk-place-0001",

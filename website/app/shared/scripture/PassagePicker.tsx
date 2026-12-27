@@ -1,3 +1,4 @@
+import { TranslationPicker } from "../TranslationPicker";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
@@ -213,16 +214,14 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
       </header>
       <div className="passage-picker__body">
         <form onSubmit={submit}>
-          <label>Edition
-            <select value={editionId} onChange={(event) => {
+          <TranslationPicker label="Edition" value={editionId} editions={previewEditions}
+            onChange={id => {
               clearReading();
               setEdition(null);
-              setEditionId(event.currentTarget.value);
+              setEditionId(id);
               setVerse("");
-            }}>
-              {previewEditions.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-            </select>
-          </label>
+            }}
+          />
           {catalog ? (
             <>
               <label>Book

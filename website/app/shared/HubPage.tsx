@@ -1,3 +1,5 @@
+import type { ReactElement } from "react";
+import { PageHeading } from "./PageHeading";
 import { Link } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
 import { destinationIcon } from "./navigation";
@@ -12,7 +14,10 @@ export function SiteMapHub({ id }: { id: string }) {
   return <HubPage heading={hub.name} groups={[{ id, items: hub.children }]} />;
 }
 
-type HubItem = Pick<NavigationNode, "id" | "name" | "url"> & { inactive?: true };
+type HubItem = Pick<NavigationNode, "id" | "name" | "url"> & {
+  inactive?: true;
+  artwork?: ReactElement;
+};
 
 type HubGroup = {
   id: string;
@@ -24,7 +29,7 @@ export function HubPage({ heading, description, groups }: { heading: string; des
   return (
     <div className="hub" data-content-width="standard">
       <title>{heading + " | Seeking His Kingdom"}</title>
-      <h1>{heading}</h1>
+      <PageHeading>{heading}</PageHeading>
       {description && (
         <>
           <p>{description}</p>
@@ -36,7 +41,11 @@ export function HubPage({ heading, description, groups }: { heading: string; des
           if (!node.url && !node.inactive) return [];
           const label = (
             <>
-              <NavigationIcon name={destinationIcon(node)} />
+              {node.artwork ? (
+                <span className="hub__artwork" aria-hidden="true">{node.artwork}</span>
+              ) : (
+                <NavigationIcon name={destinationIcon(node)} />
+              )}
               <span>{node.name}</span>
             </>
           );

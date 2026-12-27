@@ -65,5 +65,67 @@
   .game-page[data-expanded] .verse-line { grid-area: 2 / 1; align-self: stretch; }
   .game-page[data-expanded] .verse-tools { grid-area: 3 / 1; }
   .game-page[data-expanded] .verse-bank { grid-area: 2 / 2; }
-  .game-page[data-expanded] .verse-game:has(.verse-line) > button { grid-area: 3 / 2; }
+  .game-page[data-expanded] .verse-game:has(.verse-line) > .verse-actions { grid-area: 3 / 2; }
+}
+
+.verse-setup fieldset { padding: 0; border: 0; }
+.verse-setup legend, .verse-setup label { font-weight: 600; text-align: left; padding: 0; }
+.verse-setup legend { margin-bottom: .4rem; }
+.verse-choices, .verse-actions { display: flex; gap: .45rem; }
+.verse-choices button, .verse-actions button { flex: 1 1 0; min-width: 0; padding-inline: .15rem; }
+.verse-actions { flex-wrap: wrap; }
+.verse-actions button { flex-basis: 6rem; }
+.verse-coverage { display: block; margin-top: .5rem; line-height: 1.4; }
+.verse-progress { min-width: 0; text-align: start; flex: 1 1 8rem; }
+.verse-game .verse-progress h2 { font-size: 1.22rem; margin: 0; overflow-wrap: anywhere; }
+.verse-progress small, .verse-hint-summary { color: #ffe0a7; }
+.verse-meter { display: flex; gap: .22rem; margin: .42rem 0 .16rem; }
+.verse-meter i { display: block; height: 4px; width: 1.45rem; border-radius: 4px; background: #698095; }
+.verse-meter i[data-revealed=true] { background: #ffce78; }
+.verse-game button.verse-hint {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: .45rem;
+  line-height: 1.35;
+  background: #0e263c;
+  border-color: #dcb263;
+}
+.verse-hint svg, .verse-revealed { color: #ffda89; }
+.verse-hint small { display: block; font-size: .8rem; font-weight: 700; }
+.verse-revealed { font-size: .85rem; }
+.verse-game .verse-hint:hover { background: #24516b; }
+.verse-game [lang="he"] button { font-size: 1.32rem; line-height: 1.65; }
+.verse-game blockquote[lang="he"] { font-size: 1.55rem; line-height: 1.85; text-align: right; }
+.verse-game [lang="grc"] button { font-size: 1.12rem; line-height: 1.45; }
+.verse-game [lang="he"] button, .verse-game [lang="grc"] button { font-family: Georgia, "Times New Roman", serif; }
+.verse-choices button[aria-pressed=true], .game-page[data-day] .verse-choices button[aria-pressed=true] {
+  color: #112d43;
+  background: #fff3d7;
+  border-color: #ffcf78;
+  box-shadow: inset 0 0 0 1px #ffcf78;
+  font-weight: 700;
+}
+.verse-choices button small, .game-page[data-day] .verse-choices button small {
+  display: block;
+  color: inherit;
+  font-size: .8rem;
+}
+.verse-setup p { font-size: .95rem; text-align: center; }
+.verse-difficulty .verse-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.verse-tray button { overflow-wrap: anywhere; max-width: 100%; }
+@container play (min-width: 25rem) {
+  .verse-difficulty .verse-choices { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@container play (min-width: 34rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .game-page__play > .verse-setup {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    padding: .8rem 1rem;
+    gap: .55rem 1rem;
+    align-items: end;
+    margin: auto;
+    max-width: 52rem;
+  }
+  .game-page[data-expanded] .verse-setup :is(h2,.verse-difficulty) { grid-column: 1 / -1; }
+  .game-page[data-expanded] .verse-setup p { align-self: center; }
 }

@@ -1,6 +1,7 @@
 import { KidsSounds, SoundButton } from "./KidsSounds";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { PageBackLink } from "../shared/PageHeading";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { MendTheNet } from "./MendTheNet";
 import { MendCover } from "./MendArt";
@@ -113,9 +114,7 @@ function Collection({ page }: { page: string }) {
   return <div className="kids-collection" data-content-width="standard">
     <title>Children’s Games | Seeking His Kingdom</title>
     <div className="game-page__heading">
-      <Link className="game-page__back" to="/games" aria-label="Back to Games">
-        <NavigationIcon name="chevron" />
-      </Link>
+      <PageBackLink to="/games" title="Games" />
       <h1>{previews.children.name}</h1>
     </div>
     <div className="kids-parents">

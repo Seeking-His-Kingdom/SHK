@@ -6,7 +6,7 @@ import { planningFiles } from "./planning.mjs";
 import { parse, stringify } from "yaml";
 import { generate, renderReading } from "./master.mjs";
 import { encode, validateSnapshot } from "./model.mjs";
-import { projectNavigation, requireDestinationUrl } from "../../app/shared/site-map/projection.ts";
+import { pageParent, projectNavigation, requireDestinationUrl } from "../../app/shared/site-map/projection.ts";
 
 test("shortcuts follow Site Map IDs independently of URL, label and menu visibility", () => {
   const daily = { id: "daily", name: "Daily", type: "page", navigation_visibility: "hidden", url: "/daily" };
@@ -65,6 +65,22 @@ const run = (data = entries, paths = routes, fields = {}) => generate(
   syntheticSchema,
   paths,
 );
+
+test("page arrows follow the nearest parent with a page, even on direct visits", () => {
+  const entries = [
+    page("home", undefined, { url: "/", name: "Home" }),
+    page("games", undefined, { name: "Games" }),
+    page("quiz-games", "games", { url: "/games/quiz" }),
+    page("help", undefined, { name: "Help" }),
+    page("topics", "help", { type: "group", url: undefined }),
+    page("salvation", "topics"),
+  ];
+  assert.equal(pageParent(entries, "/"), null);
+  assert.deepEqual(pageParent(entries, "/games"), { to: "/", title: "Home" });
+  assert.deepEqual(pageParent(entries, "/Games/Quiz/"), { to: "/games", title: "Games" });
+  assert.deepEqual(pageParent(entries, "/salvation"), { to: "/help", title: "Help" });
+  assert.deepEqual(pageParent(entries, "/missing"), { to: "/", title: "Home" });
+});
 
 test("projects link-only, link with children, expansion-only and omitted groups in source order", () => {
   const { snapshot } = run();

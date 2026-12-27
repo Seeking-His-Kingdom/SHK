@@ -1,18 +1,18 @@
-// SHK Game Ideas, #33. The Games checkout has no dependency on a translation.
-export const sections = [
-  { name: "Torah (Pentateuch)", books: ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy"] },
-  { name: "Historical Books", books: ["Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther"] },
-  { name: "Poetry and Wisdom", books: ["Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon"] },
-  { name: "Major Prophets", books: ["Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel"] },
-  { name: "Minor Prophets", books: ["Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi"] },
-  { name: "Gospels", books: ["Matthew", "Mark", "Luke", "John"] },
-  { name: "Acts", books: ["Acts"] },
-  { name: "Pauline Epistles", books: ["Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon"] },
-  { name: "Hebrews and the General Epistles", books: ["Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude"] },
-  { name: "Revelation", books: ["Revelation"] },
-];
+import { bibleBookSections } from "../shared/scripture/book-catalog.ts";
 
-export const books = sections.flatMap(section => section.books);
+// SHK Game Ideas, #33. Quiz order stays fixed when the reader changes editions.
+const catalog = bibleBookSections.flatMap(section => section.books.map(book => ({
+  name: book.name,
+  group: section.name,
+  testament: section.testament,
+})));
+
+export const books: string[] = catalog.map(book => book.name);
+export const sections = bibleBookSections.map(section => ({
+  name: section.name,
+  books: section.books.map(book => book.name),
+}));
+
 export type Mode = "Build the Line" | "Unscramble";
 const ascending = (a: number, b: number) => a - b;
 
@@ -65,13 +65,22 @@ export const prompts = {
   "Testament Sprint": "Sort each book into the Old or New Testament.",
 };
 export type Challenge = keyof typeof prompts;
-export const scopes = {
+const broadScopes = {
   "Whole Bible": allBooks,
-  "Old Testament": allBooks.slice(0, 39),
-  "New Testament": allBooks.slice(39),
+  "Old Testament": allBooks.filter(id => catalog[id]!.testament === "old"),
+  "New Testament": allBooks.filter(id => catalog[id]!.testament === "new"),
+};
+export const scopes: Record<string, number[]> = {
+  ...broadScopes,
   ...Object.fromEntries(sections.filter(s => s.books.length >= 4)
-    .map(s => [s.name, s.books.map(name => books.indexOf(name))])),
-} as Record<string, number[]>;
+    .map(s => [s.name, allBooks.filter(id => catalog[id]!.group === s.name)])),
+};
+
+export function practiceSets(mode: Mode | Challenge) {
+  if (mode === "Testament Sprint") return ["Whole Bible"];
+  // Book Groups needs more than one possible group.
+  return Object.keys(mode === "Book Groups" ? broadScopes : scopes);
+}
 
 type Question = { prompt: string; choices: string[]; correct: number[] };
 const nameOf = (id: number) => books[id]!;
@@ -85,6 +94,7 @@ export function questions(mode: Challenge, source: number[], count: number, hard
   const first = source[0]!;
   const last = source.at(-1)!;
   const names = source.map(nameOf);
+  const groups = [...new Set(source.map(id => catalog[id]!.group))];
   const anchors = mode === "Mind the Gap" && !harder ? source.slice(1,-1) : source;
   let deck: number[] = [];
   function make(id: number): Question {
@@ -94,13 +104,10 @@ export function questions(mode: Challenge, source: number[], count: number, hard
         const other = shuffle(source.filter(n => n !== id && (!harder || Math.abs(n-id) <= 2)))[0]!;
         return single(mode, nameOf(Math.min(id, other)), [nameOf(Math.max(id, other))]);
       }
-      case "Book Groups": {
-        const group = sections.find(s => s.books.includes(name))!;
-        return single("Which section includes " + name + "?", group.name,
-          sections.filter(s => s.books.some(book => names.includes(book))).map(s => s.name));
-      }
+      case "Book Groups":
+        return single("Which section includes " + name + "?", catalog[id]!.group, groups);
       case "Testament Sprint":
-        return { prompt: name, choices: ["Old Testament", "New Testament"], correct: [Number(id >= 39)] };
+        return { prompt: name, choices: ["Old Testament", "New Testament"], correct: [Number(catalog[id]!.testament === "new")] };
       case "Name the Neighbors": {
         const after = id === first || (id !== last && Math.random() < .5);
         return single("What comes right " + (after ? "after " : "before ") + name + "?",

@@ -1,5 +1,6 @@
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { Link } from "react-router";
+import { missionStatement } from "../shared/mission";
 import { destinationIcon, destinations } from "../shared/navigation";
 
 const paths = [
@@ -51,10 +52,7 @@ export default function Home() {
       <section className="home-welcome">
         <h1>Welcome to the Kingdom</h1>
         <h2>SHK Mission Statement</h2>
-        <p>
-          Seeking His Kingdom exists to support each other in finding, growing in, and actively
-          building the Kingdom of God.
-        </p>
+        <p>{missionStatement}</p>
         <div className="home-paths">
           {paths.map(({ to, title, caption, id }) => (
             <Link key={to} to={to}>

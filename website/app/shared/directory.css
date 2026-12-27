@@ -3,7 +3,7 @@
   overflow-wrap: anywhere;
 }
 
-.directory h1 { margin-block-end: var(--space-6); }
+.directory .page-heading { margin-block-end: var(--space-6); }
 
 .directory__filter {
   display: flex;

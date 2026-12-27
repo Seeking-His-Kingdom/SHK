@@ -1,3 +1,4 @@
+import { PageHeading } from "./PageHeading";
 import { useRef, type ComponentProps, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Feedback } from "./Feedback";
@@ -76,7 +77,7 @@ export function DirectoryPage({ heading, width = "standard", controls, groups, f
   return (
     <div className="directory" data-content-width={width}>
       <title>{heading + " | Seeking His Kingdom"}</title>
-      <h1>{heading}</h1>
+      <PageHeading>{heading}</PageHeading>
       <div className="directory__layout">
         {controls && <div className="directory__controls">{controls}</div>}
         <div className="directory__results">

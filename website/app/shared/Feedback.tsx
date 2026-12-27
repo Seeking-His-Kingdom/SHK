@@ -1,3 +1,4 @@
+import { PageHeading } from "./PageHeading";
 import type { ReactNode } from "react";
 
 // Vector adaptation of the woven crown in SHK lettermark concept B.
@@ -89,7 +90,7 @@ export function UnavailablePage({ heading, children }: { heading: string; childr
   return (
     <section>
       <title>{heading}</title>
-      <h1>{heading}</h1>
+      <PageHeading>{heading}</PageHeading>
       {children}
     </section>
   );

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 import test from "node:test";
-import { createScriptureLookup } from "../../app/shared/scripture/lookup.ts";
+import { createScriptureLookup, resolveTranslationSwitch } from "../../app/shared/scripture/lookup.ts";
 
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const verse = (label, text, covers = [label]) => ({ label, text, covers });
@@ -222,4 +222,83 @@ test("validates the manifest and retains a pinned copy of each asset entry", asy
   manifest.books.GEN.chapters[0].path = "../wrong.json";
   assert.throws(() => createScriptureLookup(manifest, reader), /Invalid Scripture edition manifest/);
   assert.equal(value(await lookup.getChapter("GEN.1")).chapter, 1);
+});
+
+test("keeps a native chapter fallback distinct from an equivalent passage", async () => {
+  const source = fixture().lookup;
+  const target = fixture({ edition: "second-edition" }).lookup;
+  const request = { kind: "verse", reference: "GEN.1.3a" };
+
+  assert.deepEqual(value(await resolveTranslationSwitch(source, source, request)), { kind: "equivalent", request });
+  assert.deepEqual(value(await resolveTranslationSwitch(source, target, request)), {
+    kind: "chapter-only", reference: "GEN.1", reason: "unverified",
+  });
+  const difference = {
+    source: { edition: source.edition, revision: source.revision, request },
+    target: { edition: target.edition, revision: target.revision },
+    kind: "different",
+  };
+  assert.deepEqual(value(await resolveTranslationSwitch(source, target, request, difference)), {
+    kind: "chapter-only", reference: "GEN.1", reason: "known-difference",
+  });
+});
+
+test("accepts an exact revision-bound alignment and ignores stale or different selections", async () => {
+  const source = fixture().lookup;
+  const target = fixture({ edition: "second-edition" }).lookup;
+  const request = { kind: "range", start: "GEN.1.1", end: "GEN.1.2" };
+  const destination = { kind: "verse", reference: "GEN.2.1" };
+  const alignment = {
+    source: { edition: source.edition, revision: source.revision, request },
+    target: { edition: target.edition, revision: target.revision },
+    kind: "equivalent", request: destination,
+  };
+
+  assert.deepEqual(value(await resolveTranslationSwitch(source, target, request, alignment)), {
+    kind: "equivalent", request: destination,
+  });
+  for (const stale of [
+    { ...alignment, source: { ...alignment.source, revision: "stale" } },
+    { ...alignment, target: { ...alignment.target, revision: "stale" } },
+    { ...alignment, source: { ...alignment.source, request: { ...request, end: "GEN.1.3a" } } },
+  ]) {
+    assert.deepEqual(value(await resolveTranslationSwitch(source, target, request, stale)), {
+      kind: "chapter-only", reference: "GEN.1", reason: "unverified",
+    });
+  }
+});
+
+test("does not treat a cut through a joined verse as a full passage equivalence", async () => {
+  const source = fixture().lookup;
+  const target = fixture({ edition: "second-edition" }).lookup;
+  const whole = { kind: "verse", reference: "GEN.1.3a" };
+  const fragment = { kind: "range", start: "GEN.1.2", end: "GEN.1.3a" };
+  for (const [request, mapped] of [[whole, fragment], [fragment, whole]]) {
+    const alignment = {
+      source: { edition: source.edition, revision: source.revision, request },
+      target: { edition: target.edition, revision: target.revision },
+      kind: "equivalent", request: mapped,
+    };
+    assert.deepEqual(value(await resolveTranslationSwitch(source, target, request, alignment)), {
+      kind: "chapter-only", reference: "GEN.1", reason: "partial-reading",
+    });
+  }
+});
+
+test("rejects missing or unverifiable destinations instead of guessing", async () => {
+  const source = fixture().lookup;
+  const { manifest, reader } = fixture({ edition: "second-edition" });
+  manifest.books.GEN.chapters.shift();
+  const target = createScriptureLookup(manifest, reader);
+  const request = { kind: "verse", reference: "GEN.1.3a" };
+  const alignment = {
+    source: { edition: source.edition, revision: source.revision, request },
+    target: { edition: target.edition, revision: target.revision },
+    kind: "equivalent", request: { kind: "verse", reference: "GEN.2.9" },
+  };
+
+  rejectsWith(await resolveTranslationSwitch(source, target, request), "outside-coverage");
+  rejectsWith(await resolveTranslationSwitch(source, target, request, alignment), "unavailable-text", "missing-verse");
+  const damaged = fixture({ edition: "second-edition", badChapterChecksum: true }).lookup;
+  rejectsWith(await resolveTranslationSwitch(source, damaged, request), "data-mismatch");
 });

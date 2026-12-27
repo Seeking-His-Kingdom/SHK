@@ -59,8 +59,27 @@ type Failure =
 export type ScriptureResult<T> = { readonly ok: true; readonly value: T } | Failure;
 
 export type PassageRequest =
-  | { readonly kind: "chapter" | "verse"; readonly reference: string }
+  | { readonly kind: "chapter"; readonly reference: string }
+  | { readonly kind: "verse"; readonly reference: string }
   | { readonly kind: "range"; readonly start: string; readonly end: string };
+
+type PassageReading = ScriptureChapter | LocatedVerse | readonly LocatedVerse[];
+
+export type VerifiedPassageAlignment = {
+  readonly source: Identity & { readonly request: PassageRequest };
+  readonly target: Identity;
+} & (
+  | { readonly kind: "equivalent"; readonly request: PassageRequest }
+  | { readonly kind: "different" }
+);
+
+export type TranslationSwitch =
+  | { readonly kind: "equivalent"; readonly request: PassageRequest }
+  | {
+      readonly kind: "chapter-only";
+      readonly reference: string;
+      readonly reason: "unverified" | "known-difference" | "partial-reading";
+    };
 
 type Asset = { readonly path: string; readonly sha256: string };
 export type ChapterAnnotationAssets = Readonly<Record<string, (Asset & { readonly chapterSha256: string }) | undefined>>;
@@ -365,14 +384,16 @@ export function createScriptureLookup(
         chapter === endChapter ? endIndex + 1 : undefined).map((verse) => locate(chapter, verse))));
   }
 
+  function getPassage(request: PassageRequest): Promise<ScriptureResult<PassageReading>> {
+    switch (request.kind) {
+      case "chapter": return getChapter(request.reference);
+      case "verse": return getVerse(request.reference);
+      case "range": return getRange(request.start, request.end);
+    }
+  }
+
   function getPassages(requests: readonly PassageRequest[]) {
-    return Promise.all(requests.map((request) => {
-      switch (request.kind) {
-        case "chapter": return getChapter(request.reference);
-        case "verse": return getVerse(request.reference);
-        case "range": return getRange(request.start, request.end);
-      }
-    }));
+    return Promise.all(requests.map(getPassage));
   }
 
   async function getRandomVerse(draw = Math.random()): Promise<ScriptureResult<LocatedVerse>> {
@@ -403,5 +424,65 @@ export function createScriptureLookup(
     });
   }
 
-  return { edition, revision, label, getChapter, getVerse, getRange, getPassages, getRandomVerse, getStrongs };
+  return { edition, revision, label, getChapter, getVerse, getRange, getPassage, getPassages, getRandomVerse, getStrongs };
+}
+
+type ScriptureLookup = ReturnType<typeof createScriptureLookup>;
+
+function sameEdition(left: Identity, right: Identity): boolean {
+  return left.edition === right.edition && left.revision === right.revision;
+}
+
+function samePassage(left: PassageRequest, right: PassageRequest): boolean {
+  if (left.kind === "range") return right.kind === "range" && left.start === right.start && left.end === right.end;
+  return right.kind !== "range" && left.kind === right.kind && left.reference === right.reference;
+}
+
+function coversWholeRecords(request: PassageRequest, reading: PassageReading): boolean {
+  if (request.kind === "chapter") return true;
+  if (request.kind === "verse") {
+    return "verse" in reading && reading.verse.label === parseReference(request.reference)?.verse;
+  }
+  if (!("length" in reading)) return false;
+  const first = reading[0]?.verse;
+  const last = reading.at(-1)?.verse;
+  const start = parseReference(request.start)?.verse;
+  const end = parseReference(request.end)?.verse;
+  return !!first && !!last && !!start && !!end
+    && (start === first.label || start === first.covers[0])
+    && (end === last.label || end === last.covers.at(-1));
+}
+
+/** Only use alignment evidence approved for this exact pair of edition revisions and selection. */
+export async function resolveTranslationSwitch(
+  source: ScriptureLookup,
+  target: ScriptureLookup,
+  request: PassageRequest,
+  alignment?: VerifiedPassageAlignment,
+): Promise<ScriptureResult<TranslationSwitch>> {
+  const current = await source.getPassage(request);
+  if (!current.ok) return current;
+  if (sameEdition(source, target)) return ok({ kind: "equivalent", request });
+
+  const applicable = alignment && sameEdition(source, alignment.source) && sameEdition(target, alignment.target)
+    && samePassage(request, alignment.source.request) ? alignment : undefined;
+
+  let reason: Extract<TranslationSwitch, { kind: "chapter-only" }>["reason"] =
+    applicable?.kind === "different" ? "known-difference" : "unverified";
+  if (applicable?.kind === "equivalent") {
+    const destination = applicable.request;
+    if ((request.kind === "chapter") !== (destination.kind === "chapter")) return failure("data-mismatch");
+    const reading = await target.getPassage(destination);
+    if (!reading.ok) return reading;
+    if (coversWholeRecords(request, current.value) && coversWholeRecords(destination, reading.value)) {
+      return ok({ kind: "equivalent", request: destination });
+    }
+    reason = "partial-reading";
+  }
+
+  const address = parseReference(request.kind === "range" ? request.start : request.reference);
+  if (!address) return failure("invalid-reference");
+  const reference = address.book + "." + address.chapter;
+  const chapter = await target.getChapter(reference);
+  return chapter.ok ? ok({ kind: "chapter-only", reference, reason }) : chapter;
 }

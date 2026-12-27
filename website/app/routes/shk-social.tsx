@@ -1,3 +1,4 @@
+import { PageHeading } from "../shared/PageHeading";
 import { CommunityGroups, PlatformList } from "../shared/PlatformLinks";
 
 const profiles = ["youtube", "instagram", "x", "tiktok"] as const;
@@ -6,7 +7,7 @@ export default function SHKSocialMedia() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>SHK Social Media | Seeking His Kingdom</title>
-      <h1>SHK Social Media</h1>
+      <PageHeading>SHK Social Media</PageHeading>
       <div className="content-page__panel">
         <CommunityGroups />
         <section className="social-platform-section" aria-labelledby="social-platforms-heading">

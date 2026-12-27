@@ -75,22 +75,66 @@ const selections = {
   versesByDate, referenceIds, references: referenceIds.map(id => catalog.get(id).reference),
 };
 const subjectId = reference => reference.replace(" ", ".").replace(":", ".");
-const roster = subjects.data.subjects.map(({ id, name, category, qualifier, playable_spelling, aliases, identity_refs }) => ({
+const roster = subjects.data.subjects.map(({
+  id, name, category, qualifier, playable_spelling, aliases, identity_refs, gender, roles, verse_frequency, bibledata,
+}) => ({
   id, name, category, ...(qualifier ? { qualifier } : {}), playableSpelling: playable_spelling,
   references: identity_refs.map(subjectId),
   aliases: aliases.map(({ value, refs, edition }) => ({
     value, references: refs.map(subjectId), ...(edition ? { edition } : {}),
   })),
+  ...(gender ? { gender: { value: gender.value, references: gender.refs.map(subjectId) } } : {}),
+  ...(roles?.length ? {
+    roles: roles.map(({ value, refs, primary }) => ({
+      value, references: refs.map(subjectId), ...(primary === true ? { primary: true } : {}),
+    })),
+  } : {}),
+  ...(verse_frequency ? {
+    verseFrequency: {
+      count: verse_frequency.count, metric: verse_frequency.metric, source: verse_frequency.source,
+      ...(bibledata?.person_id ? { sourcePersonId: bibledata.person_id } : {}),
+    },
+  } : {}),
 }));
 assert(roster.length && new Set(roster.map(row => row.id)).size === roster.length, "Duplicate or empty subject roster");
 for (const row of roster) {
   assert([row.id, row.name, row.category, row.playableSpelling].every(value => typeof value === "string" && value.trim()),
     "Invalid subject label");
   assert(row.aliases.every(alias => typeof alias.value === "string" && alias.value.trim()), "Invalid subject alias");
+  if (row.gender) assert(["male", "female"].includes(row.gender.value), "Invalid gender for " + row.id);
+  if (row.roles) {
+    assert(row.roles.every(role => role.value?.trim() && role.references.length), "Missing role label or evidence for " + row.id);
+    assert(row.roles.filter(role => role.primary).length <= 1, "Multiple primary roles for " + row.id);
+  }
+  if (row.verseFrequency) {
+    const { count, metric, source, sourcePersonId } = row.verseFrequency;
+    assert(Number.isSafeInteger(count) && count > 0, "Invalid verse count for " + row.id);
+    assert.equal(metric, "distinct-verse-references");
+    assert.equal(source, "BibleData");
+    assert(sourcePersonId, "Missing BibleData identity for " + row.id);
+  }
 }
-const subjectReferences = [...new Set(roster.flatMap(row => [...row.references, ...row.aliases.flatMap(alias => alias.references)]))];
+const subjectReferences = [...new Set(roster.flatMap(row => [
+  ...row.references,
+  ...row.aliases.flatMap(alias => alias.references),
+  ...(row.gender?.references ?? []),
+  ...(row.roles ?? []).flatMap(role => role.references),
+]))];
 await Promise.all(subjectReferences.map(selection));
-const subjectExport = { metadata: metadata({ gameSubjects: subjects.source }), status: "pilot", subjects: roster };
+const bibleData = subjects.data.sources.BibleData;
+const subjectExport = {
+  metadata: metadata({ gameSubjects: subjects.source }),
+  status: "pilot",
+  attribution: {
+    BibleData: {
+      credit: bibleData.credit, doi: bibleData.doi, license: bibleData.license,
+      licenseUrl: bibleData.license_url, people: bibleData.people, labels: bibleData.labels,
+      personVerses: bibleData.person_verses, personVersesSha256: bibleData.person_verses_sha256,
+      adaptation: bibleData.adaptation,
+    },
+  },
+  subjects: roster,
+};
 
 const recipes = trivia.data.templates;
 const title = row => row.blank ?? row.source.replace(/ \d+:\d+$/, "");

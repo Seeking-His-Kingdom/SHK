@@ -1,14 +1,16 @@
-export type Passage = { book: string; chapter: number; verse: number; text: string };
+export type Passage = { book: string; chapter: number; verse: number; endVerse?: number; text: string };
 
 export function reference(passage: Passage, level: number) {
   if (level < 1) return "";
   const { book, chapter, verse } = passage;
-  return book + (level >= 2 ? " " + chapter : "") + (level >= 3 ? ":" + verse : "");
+  return book + (level >= 2 ? " " + chapter : "") + (level >= 3 ? ":" + verse + (passage.endVerse ? "–" + passage.endVerse : "") : "");
 }
 
 // One ID per occurrence. Only the word matters when checking a placement.
 export function tokens(text: string) {
-  return text.split(/\s+/).map(word => word.replace(/[.,;:!?]+$/,""));
+  // Keep apostrophes and hyphens inside words. Only the tile loses display punctuation.
+  return text.split(/\s+/u).map(word => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, ""))
+    .filter(Boolean);
 }
 
 export function matches(words: string[], ids: number[]) {

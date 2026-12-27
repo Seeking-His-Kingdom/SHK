@@ -1,3 +1,4 @@
+import { TranslationPicker } from "./TranslationPicker";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { destinations, feedbackFormUrl } from "./navigation";
@@ -68,21 +69,16 @@ function BibleTranslationPicker() {
 
   return (
     <div className="viewport-translation">
-      <label htmlFor="viewport-bible-translation">Default Bible Translation</label>
-      <select
-        id="viewport-bible-translation"
-        value={preference ?? ""}
-        onChange={(event) => {
-          const choice = developmentBibleTranslations.find(({ id }) => id === event.currentTarget.value);
-          const nextPreference = choice?.id ?? null;
+      <TranslationPicker id="viewport-bible-translation" label="Default Bible Translation"
+        value={preference ?? ""} defaultLabel="Use development default (KJV)"
+        editions={developmentBibleTranslations}
+        onChange={id => {
+          const nextPreference = developmentBibleTranslations.find(item => item.id === id)?.id ?? null;
           const persisted = setBibleTranslationPreference(nextPreference);
           if (persisted) setPreference(nextPreference);
           setSaved(persisted);
         }}
-      >
-        <option value="">Use development default (KJV)</option>
-        {developmentBibleTranslations.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-      </select>
+      />
       {!saved && <small role="status">Browser storage is unavailable. The translation preference could not be saved.</small>}
     </div>
   );

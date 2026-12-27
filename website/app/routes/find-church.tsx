@@ -1,8 +1,10 @@
+import { PageHeading } from "../shared/PageHeading";
+
 export default function FindAChurch() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Find a Church | Seeking His Kingdom</title>
-      <h1>Find a Church</h1>
+      <PageHeading>Find a Church</PageHeading>
       <div className="content-page__panel">
         <p>
           Being rooted in a local church community is extremely important for your life and walk

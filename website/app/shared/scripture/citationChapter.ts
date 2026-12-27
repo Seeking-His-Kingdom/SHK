@@ -1,0 +1,14 @@
+import { getPreviewEdition, scripturePreviewEnabled } from "./preview";
+import type { Citation, ReadingVerse } from "./citation";
+
+export const citationReaderEnabled = scripturePreviewEnabled;
+
+// Resolve the printed name against this edition's own manifest.
+export async function readKjvChapter({book, chapter}: Citation): Promise<readonly ReadingVerse[]> {
+  const { lookup, bookNames } = await getPreviewEdition("kjv");
+  const code = Array.from(bookNames).find(([, name]) => name === book)?.[0];
+  if (!code) throw new Error("Unknown book");
+  const result = await lookup.getChapter(code + "." + chapter);
+  if (!result.ok) throw new Error("Chapter unavailable");
+  return result.value.verses;
+}
