@@ -7,6 +7,7 @@ import type { ScriptureVerse } from "./lookup";
 import { parsePassageReference } from "./preview-references";
 import type { PassageReference } from "./preview-references";
 import { sourceNoteParts } from "./source-notes";
+import { GreekStrongsPreview } from "./GreekStrongsPreview";
 import { getPreviewEdition, previewEditions } from "./preview";
 
 type EditionData = Awaited<ReturnType<typeof getPreviewEdition>>;
@@ -259,6 +260,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
         <p><Link to={requireDestinationUrl(currentSiteMap, "sources-and-attributions") + "#" + editionId} onClick={onClose}>
           Sources and Attributions
         </Link></p>
+        <GreekStrongsPreview />
         <section ref={reading} tabIndex={-1} className="passage-picker__reading" aria-label="Passage" aria-live="polite">
           {passage?.status === "loading" && <p>Loading passage…</p>}
           {passage && passage.status !== "loading" && <h3>{passage.reference}</h3>}

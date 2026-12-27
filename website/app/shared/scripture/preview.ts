@@ -4,6 +4,7 @@ import { createScriptureLookup } from "./lookup";
 import type { ScriptureResult } from "./lookup";
 import { bookNamesFromManifest, keyVerseSelections } from "./preview-references";
 import index from "../../../staging-assets/scripture/index.json";
+import greek from "../../../staging-assets/strongs-greek.json";
 
 declare const __SHK_STAGING__: boolean;
 
@@ -53,6 +54,31 @@ async function readPinnedJson(path: string, expected: string): Promise<unknown> 
   const sha256 = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
   if (sha256 !== expected) throw new Error("Scripture files could not be verified");
   return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+export type GreekStrongsEntry = {
+  readonly id: string;
+  readonly lemma_unicode: string | null;
+  readonly lemma_translit: string | null;
+  readonly definition: string | null;
+  readonly kjv_def: string | null;
+};
+
+let greekDictionary: Promise<Readonly<Record<string, GreekStrongsEntry | undefined>>> | undefined;
+
+export async function getGreekStrongsEntry(value: string) {
+  const match = /^g?0*([1-9]\d{0,3})$/i.exec(value.trim());
+  if (!match?.[1]) return null;
+  if (!scripturePreviewEnabled) throw new Error("Scripture preview is unavailable");
+
+  greekDictionary ??= readPinnedJson(greek.path, greek.sha256).then(payload => {
+    const { entries } = payload as { entries: Readonly<Record<string, GreekStrongsEntry | undefined>> };
+    return entries;
+  }).catch((error: unknown) => {
+    greekDictionary = undefined;
+    throw error;
+  });
+  return (await greekDictionary)["G" + match[1].padStart(4, "0")] ?? null;
 }
 
 async function loadEdition(id: string) {

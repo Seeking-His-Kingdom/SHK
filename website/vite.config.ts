@@ -9,6 +9,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { Plugin } from "vite";
 import index from "./staging-assets/scripture/index.json" with { type: "json" };
+import greek from "./staging-assets/strongs-greek.json" with { type: "json" };
 
 const prefix = "/__shk-scripture-preview/";
 const stagingAssets = fileURLToPath(new URL("./staging-assets/", import.meta.url));
@@ -30,7 +31,7 @@ function send(response: ServerResponse, status: number, body: string | Buffer) {
 
 async function loadLocalAssets() {
   const root = await realpath(stagingAssets);
-  const paths = new Set([index.selections.path]);
+  const paths = new Set([index.selections.path, greek.path]);
   for (const edition of index.editions) {
     const name = "scripture/" + edition.id + "/" + edition.revision + "/manifest.json";
     const file = await realpath(resolve(root, name));

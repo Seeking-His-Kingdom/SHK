@@ -1,0 +1,15 @@
+{
+  "path": "scripture/strongs/greek.v1.json",
+  "sha256": "910ff7b5b6aa1cf95f7ef3be21c7ec2c1dcfb3eaea0c280b1af0fb18ae5fd1ee",
+  "entryCount": 5624,
+  "source": {
+    "title": "Strong's Greek Dictionary in XML with real Greek (Ulrik Sandborg-Petersen)",
+    "author": "Ulrik Sandborg-Petersen",
+    "url": "https://github.com/morphgnt/strongs-dictionary-xml",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "legacyCommit": "edea985a24579a83a653c79b929478d743ed7626",
+    "archiveSha256": "91474213b208a4e487d35f85c10e5c90737acc69082dad15dec5431406003545",
+    "lexiconSha256": "d9563f76fb49c2ccb08e244efc0b928631408bd7bcd84f78832911bea3b3af7f"
+  }
+}

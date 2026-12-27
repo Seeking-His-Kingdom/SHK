@@ -147,6 +147,20 @@ async function stagingScriptureAssets(files) {
     assert.equal(chapterCount, edition.chapterCount);
   }
   assert.equal(checksums.size, 9354, "Expected 9343 chapters, nine manifests, selections and the release index");
+  const greek = await json(join(website, "staging-assets", "strongs-greek.json"));
+  assert.equal(greek.path, "scripture/strongs/greek.v1.json");
+  assert.match(greek.sha256, /^[0-9a-f]{64}$/u, "Invalid Greek dictionary checksum");
+  const dictionary = article(greek.path);
+  assert.equal(dictionary?.sha256, greek.sha256, "Missing or changed Greek dictionary");
+  const lexicon = JSON.parse(dictionary.bytes.toString("utf8"));
+  assert.equal(lexicon.format, 1, "Unexpected Greek dictionary format");
+  assert.deepEqual(lexicon.source, greek.source, "Greek dictionary source mismatch");
+  assert.equal(greek.source.license, "CC0-1.0", "Only the CC0 Greek dictionary is authorized");
+  assert.equal(greek.entryCount, 5624, "Unexpected Greek dictionary size");
+  assert.deepEqual(Object.keys(lexicon.entries), Array.from({ length: greek.entryCount }, (_, index) =>
+    "G" + String(index + 1).padStart(4, "0")));
+  for (const [id, entry] of Object.entries(lexicon.entries)) assert.equal(entry.id, id);
+  checksums.set(greek.path, greek.sha256);
   return checksums;
 }
 

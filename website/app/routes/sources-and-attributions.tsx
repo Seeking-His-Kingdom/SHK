@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import attributions from "../data/scripture-attributions.v1.json";
+import greek from "../../staging-assets/strongs-greek.json";
 import { currentSiteMap } from "../shared/site-map/current";
 import { requireDestinationUrl } from "../shared/site-map/projection";
 
@@ -23,6 +24,17 @@ export default function SourcesAndAttributions() {
               </ul>
             </section>
           ))}
+        </section>
+        <section aria-labelledby="bible-study-sources">
+          <h2 id="bible-study-sources">Bible Study Data</h2>
+          <section id="strongs-greek" aria-labelledby="strongs-greek-title">
+            <h3 id="strongs-greek-title">Greek Strong’s Dictionary</h3>
+            <p>Greek definitions prepared by {greek.source.author} and distributed through MorphGNT.</p>
+            <ul>
+              <li><a href={greek.source.url}>Dictionary source</a></li>
+              <li><a href={greek.source.licenseUrl}>CC0 1.0 public domain dedication</a></li>
+            </ul>
+          </section>
         </section>
         <p><Link to={requireDestinationUrl(currentSiteMap, "legal")}>Back to Legal &amp; Policies</Link></p>
       </div>
