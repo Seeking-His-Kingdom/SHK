@@ -66,11 +66,15 @@ export type StrongsEntry = {
   readonly lemma_translit: string | null;
   readonly definition: string | null;
   readonly kjv_def: string | null;
+  readonly partsOfSpeech?: readonly string[];
 };
 
 const strongsDictionaries = { greek, hebrew };
 export type StrongsLanguage = keyof typeof strongsDictionaries;
-type StrongsDictionary = Readonly<Record<string, StrongsEntry | undefined>>;
+type StrongsDictionary = {
+  readonly entries: Readonly<Record<string, StrongsEntry | undefined>>;
+  readonly partsOfSpeech?: Readonly<Record<string, readonly string[] | undefined>>;
+};
 const dictionaries = new Map<StrongsLanguage, Promise<StrongsDictionary>>();
 
 export async function getStrongsEntry(language: StrongsLanguage, value: string) {
@@ -82,14 +86,18 @@ export async function getStrongsEntry(language: StrongsLanguage, value: string) 
 
   let dictionary = dictionaries.get(language);
   if (!dictionary) {
-    dictionary = readPinnedJson(asset.path, asset.sha256).then(payload => (payload as { entries: StrongsDictionary }).entries)
+    dictionary = readPinnedJson(asset.path, asset.sha256).then(payload => payload as StrongsDictionary)
       .catch((error: unknown) => {
         dictionaries.delete(language);
         throw error;
       });
     dictionaries.set(language, dictionary);
   }
-  return (await dictionary)[prefix + match[2].padStart(4, "0")] ?? null;
+  const id = prefix + match[2].padStart(4, "0");
+  const data = await dictionary;
+  const entry = data.entries[id];
+  const partsOfSpeech = data.partsOfSpeech?.[id];
+  return entry && partsOfSpeech ? { ...entry, partsOfSpeech } : entry ?? null;
 }
 
 export type HebrewConcordanceEntry = {

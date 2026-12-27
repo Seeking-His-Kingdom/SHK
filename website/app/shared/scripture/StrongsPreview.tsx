@@ -70,6 +70,10 @@ export function StrongsDefinition({ entry, heading: Heading = "h3", openVerse }:
     <>
       <Heading>{entry.id} <bdi lang={greek ? "grc" : undefined} dir={greek ? "ltr" : "rtl"}>{entry.lemma_unicode}</bdi>
         {entry.lemma_translit && <> · {entry.lemma_translit}</>}</Heading>
+      {!!entry.partsOfSpeech?.length && (
+        <p><strong>{entry.partsOfSpeech.length === 1 ? "Part of speech" : "Parts of speech"}</strong>{" "}
+          {entry.partsOfSpeech.join(", ")}</p>
+      )}
       {entry.definition && <p>{entry.definition}</p>}
       {entry.kjv_def && <p><strong>KJV renderings</strong> {entry.kjv_def}</p>}
       {!greek && openVerse && <HebrewConcordance key={entry.id} id={entry.id} openVerse={openVerse} />}

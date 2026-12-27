@@ -40,6 +40,7 @@ export default function SourcesAndAttributions() {
             <h3 id="strongs-hebrew-title">{hebrew.source.author}</h3>
             <h4>{hebrew.source.title}</h4>
             <p>{hebrew.source.changes}</p>
+            <p>Dictionary part-of-speech labels from the same Open Scriptures Hebrew Lexicon, matched by Strong’s number.</p>
             <ul>
               <li><a href={hebrew.source.url}>Hebrew dictionary source</a></li>
               <li><a href={hebrew.source.licenseUrl}>{hebrew.source.license}</a></li>

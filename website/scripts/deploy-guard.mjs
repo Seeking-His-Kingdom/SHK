@@ -150,21 +150,36 @@ async function stagingScriptureAssets(files) {
   }
   assert.equal(checksums.size, 9354, "Expected 9343 chapters, nine manifests, selections and the release index");
   const greek = await addStrongsDictionary(article, checksums, { language: "greek", prefix: "G", count: 5624, license: "CC0-1.0" });
-  const hebrew = await addStrongsDictionary(article, checksums, { language: "hebrew", prefix: "H", count: 8674, license: "CC BY 4.0" });
+  const hebrew = await addStrongsDictionary(article, checksums, { language: "hebrew", prefix: "H", count: 8674, license: "CC BY 4.0", revision: 2 });
   assert.equal(hebrew.source.author, "Open Scriptures Hebrew Bible Project");
   assert.equal(hebrew.source.title, "Open Scriptures Hebrew Lexicon");
   assert.equal(hebrew.source.url, "https://github.com/openscriptures/HebrewLexicon");
   assert.equal(hebrew.source.licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
   assert.match(hebrew.source.changes, /XML to JSONL.*JSON keyed by Strong/);
+  const labels = hebrew.source.partsOfSpeech;
+  assert.equal(labels.title, "Open Scriptures Hebrew Lexicon part-of-speech catalogs");
+  assert.equal(labels.archivePath, "docs/data/v1/lit/strongs/he/pos/pos.jsonl");
+  assert.equal(labels.archiveSha256, "6af7c4c08974f44e40a834c20bdc033fc8aa0a795f479d93d1e5d1ae23416427");
+  assert.deepEqual(Object.keys(labels.catalogSha256), ["BDBPartsOfSpeech.xml", "PartsOfSpeech.xml"]);
+  for (const checksum of Object.values(labels.catalogSha256)) assert.match(checksum, /^[0-9a-f]{64}$/u);
+  assert.deepEqual(Object.keys(hebrew.partsOfSpeech), Object.keys(hebrew.entries));
+  const values = Object.values(hebrew.partsOfSpeech);
+  for (const labelList of values) {
+    assert(Array.isArray(labelList) && labelList.length && labelList.every(label => typeof label === "string" && label.trim()));
+  }
+  assert.equal(values.length, 8674);
+  assert.equal(values.length, labels.entries);
+  assert.equal(values.filter(labelList => labelList.length > 1).length, 168);
+  assert.equal(labels.multipleLabels, 168);
   await addKjvWordLinks(article, index.editions[0], greek.entries, checksums, { language: "greek", chapters: 260, spans: 122112 });
   const hebrewLinks = await addKjvWordLinks(article, index.editions[0], hebrew.entries, checksums, { language: "hebrew", chapters: 929, spans: 226772, ids: 8574 });
   await addHebrewConcordance(article, checksums, hebrewLinks);
   return checksums;
 }
 
-async function addStrongsDictionary(article, checksums, { language, prefix, count, license }) {
+async function addStrongsDictionary(article, checksums, { language, prefix, count, license, revision = 1 }) {
   const pin = await json(join(website, "staging-assets", "strongs-" + language + ".json"));
-  assert.equal(pin.path, "scripture/strongs/" + language + ".v1.json");
+  assert.equal(pin.path, "scripture/strongs/" + language + ".v" + revision + ".json");
   assert.match(pin.sha256, /^[0-9a-f]{64}$/u, "Invalid " + language + " dictionary checksum");
   const file = article(pin.path);
   assert.equal(file?.sha256, pin.sha256, "Missing or changed " + language + " dictionary");
