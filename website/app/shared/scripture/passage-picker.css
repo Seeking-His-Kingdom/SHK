@@ -80,7 +80,8 @@ html:has(.passage-picker[open]) { overflow: hidden; }
   .passage-picker__address { gap: 0.5rem; }
 }
 
-.passage-picker .passage-picker__cross-reference {
+.passage-picker .passage-picker__cross-reference,
+.passage-picker .passage-picker__linked-word {
   min-block-size: 0;
   border: 0;
   padding: 0;
@@ -91,3 +92,10 @@ html:has(.passage-picker[open]) { overflow: hidden; }
   cursor: pointer;
   white-space: pre-wrap;
 }
+
+.passage-picker .passage-picker__linked-word { white-space: normal; }
+.passage-picker .passage-picker__linked-word[aria-expanded="true"] { background: var(--color-surface-group); }
+.passage-picker .passage-picker__word-toggle { display: flex; align-items: center; gap: 0.5rem; }
+.passage-picker .passage-picker__word-toggle input { min-block-size: 0; inline-size: 1.125rem; block-size: 1.125rem; }
+.passage-picker__word-definitions { padding-inline: 0.75rem; border-inline-start: 2px solid var(--color-control-outline); }
+.passage-picker__word-definitions h4 { margin-block: 0.5rem 0; }

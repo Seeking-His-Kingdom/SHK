@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { readBibleTranslationPreference, subscribeBibleTranslationPreference } from "../bible-translation-preference";
 import { createScriptureLookup } from "./lookup";
-import type { ScriptureResult } from "./lookup";
+import type { ChapterAnnotationAssets, ScriptureResult } from "./lookup";
 import { bookNamesFromManifest, keyVerseSelections } from "./preview-references";
 import index from "../../../staging-assets/scripture/index.json";
 import greek from "../../../staging-assets/strongs-greek.json";
+import kjvGreek from "../../../staging-assets/kjv-greek-strongs.json";
 
 declare const __SHK_STAGING__: boolean;
 
@@ -81,6 +82,28 @@ export async function getGreekStrongsEntry(value: string) {
   return (await greekDictionary)["G" + match[1].padStart(4, "0")] ?? null;
 }
 
+let annotatedKjv: Promise<ReturnType<typeof createScriptureLookup>> | undefined;
+
+function loadGreekWordLinks(manifest: unknown, manifestSha256: string, reference: string) {
+  annotatedKjv ??= readPinnedJson(kjvGreek.path, kjvGreek.sha256).then(payload => {
+    const layer = payload as {
+      edition: string;
+      revision: string;
+      readingManifestSha256: string;
+      chapters: ChapterAnnotationAssets;
+    };
+    if (layer.edition !== kjvGreek.edition || layer.revision !== kjvGreek.revision
+      || layer.readingManifestSha256 !== manifestSha256) {
+      throw new Error("Greek word links do not match the KJV text");
+    }
+    return createScriptureLookup(manifest, read, layer.chapters);
+  }).catch((error: unknown) => {
+    annotatedKjv = undefined;
+    throw error;
+  });
+  return annotatedKjv.then(lookup => lookup.getStrongs(reference));
+}
+
 async function loadEdition(id: string) {
   if (!scripturePreviewEnabled) throw new Error("Scripture preview is unavailable");
   const edition = previewEditions.find(item => item.id === id);
@@ -93,7 +116,12 @@ async function loadEdition(id: string) {
 
   // The shared reader validates the manifest before the picker uses its coverage.
   const { books, bookOrder } = payload as PreviewManifest;
-  return { lookup, bookNames: bookNamesFromManifest(payload), books, bookOrder };
+  return {
+    lookup, bookNames: bookNamesFromManifest(payload), books, bookOrder,
+    getGreekWordLinks: id === kjvGreek.edition && edition.revision === kjvGreek.revision
+      ? (reference: string) => loadGreekWordLinks(payload, edition.manifestSha256, reference)
+      : undefined,
+  };
 }
 
 const editions = new Map<string, ReturnType<typeof loadEdition>>();

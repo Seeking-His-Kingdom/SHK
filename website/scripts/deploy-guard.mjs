@@ -7,6 +7,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { actualRoutes } from "./site-map/routes.mjs";
+import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
 import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, verifyArtifact } from "./deploy-policy.mjs";
 
@@ -161,7 +162,59 @@ async function stagingScriptureAssets(files) {
     "G" + String(index + 1).padStart(4, "0")));
   for (const [id, entry] of Object.entries(lexicon.entries)) assert.equal(entry.id, id);
   checksums.set(greek.path, greek.sha256);
+  await addKjvGreekWordLinks(article, index.editions[0], lexicon.entries, checksums);
   return checksums;
+}
+
+async function addKjvGreekWordLinks(article, edition, dictionary, checksums) {
+  const pin = await json(join(website, "staging-assets", "kjv-greek-strongs.json"));
+  const folder = "scripture/strongs/kjv-greek/v1/";
+  assert.equal(pin.path, folder + "index.json");
+  assert.equal(pin.edition, edition.id);
+  assert.equal(pin.revision, edition.revision);
+  assert.equal(pin.chapterCount, 260);
+  assert.equal(pin.spanCount, 122112);
+  assert.match(pin.sha256, /^[0-9a-f]{64}$/u);
+  const index = article(pin.path);
+  assert.equal(index?.sha256, pin.sha256, "Missing or changed KJV Greek word links index");
+  const layer = JSON.parse(index.bytes.toString("utf8"));
+  assert.equal(layer.format, 1);
+  assert.equal(layer.edition, pin.edition);
+  assert.equal(layer.revision, pin.revision);
+  assert.equal(layer.readingManifestSha256, edition.manifestSha256);
+
+  const manifest = JSON.parse(article("scripture/kjv/" + pin.revision + "/manifest.json").bytes.toString("utf8"));
+  const { annotationRevision, annotationManifestSha256, ...source } = layer.source;
+  assert.match(annotationRevision, /^v1-[0-9a-f]{24}$/u);
+  assert.match(annotationManifestSha256, /^[0-9a-f]{64}$/u);
+  assert.deepEqual(source, { ...manifest.metadata.source, notices: manifest.metadata.notices });
+  assert.equal(manifest.bookOrder.indexOf("MAT"), 39);
+  const expected = manifest.bookOrder.slice(39).flatMap(book => manifest.books[book].chapters.map(chapter => ({ book, chapter })));
+  assert.equal(expected.length, pin.chapterCount);
+  assert.deepEqual(Object.keys(layer.chapters), expected.map(({ book, chapter }) => book + "." + chapter.number));
+
+  const lookup = createScriptureLookup(manifest, async path => article(path).bytes, layer.chapters);
+  checksums.set(pin.path, pin.sha256);
+  let wordSpans = 0;
+  for (const { book, chapter } of expected) {
+    const ref = book + "." + chapter.number;
+    const asset = layer.chapters[ref];
+    assert.equal(asset.path, folder + book + "/" + String(chapter.number).padStart(3, "0") + ".json");
+    assert(!checksums.has(asset.path), "Duplicate KJV Greek chapter link asset");
+    const result = await lookup.getStrongs(ref);
+    assert(result.ok, "Invalid KJV Greek word links at " + ref);
+    assert.deepEqual(result.value.structure, {});
+    for (const spans of Object.values(result.value.verses)) {
+      let previous = 0;
+      for (const span of spans) {
+        assert(span.start >= previous && span.ids.every(id => Object.hasOwn(dictionary, id)), "Invalid Greek word span at " + ref);
+        previous = span.end;
+        wordSpans++;
+      }
+    }
+    checksums.set(asset.path, asset.sha256);
+  }
+  assert.equal(wordSpans, pin.spanCount);
 }
 
 async function artifactIdentity(commit) {

@@ -39,15 +39,22 @@ export function GreekStrongsPreview() {
         {result?.status === "loading" && <p>Loading Greek dictionary…</p>}
         {result?.status === "missing" && <p>No Greek entry found. Enter a number from G1 to G5624.</p>}
         {result?.status === "error" && <p>The Greek dictionary could not be loaded. Try again.</p>}
-        {result?.status === "ready" && (
-          <>
-            <h3>{result.entry.id} <span lang="grc">{result.entry.lemma_unicode}</span>
-              {result.entry.lemma_translit && <> · {result.entry.lemma_translit}</>}</h3>
-            {result.entry.definition && <p>{result.entry.definition}</p>}
-            {result.entry.kjv_def && <p><strong>KJV renderings</strong> {result.entry.kjv_def}</p>}
-          </>
-        )}
+        {result?.status === "ready" && <GreekStrongsDefinition entry={result.entry} />}
       </div>
     </details>
+  );
+}
+
+export function GreekStrongsDefinition({ entry, heading: Heading = "h3" }: {
+  entry: GreekStrongsEntry;
+  heading?: "h3" | "h4";
+}) {
+  return (
+    <>
+      <Heading>{entry.id} <span lang="grc">{entry.lemma_unicode}</span>
+        {entry.lemma_translit && <> · {entry.lemma_translit}</>}</Heading>
+      {entry.definition && <p>{entry.definition}</p>}
+      {entry.kjv_def && <p><strong>KJV renderings</strong> {entry.kjv_def}</p>}
+    </>
   );
 }

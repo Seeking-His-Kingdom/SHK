@@ -201,6 +201,22 @@ test("loads Strong’s separately, checks its binding and retains a valid chapte
   }
 });
 
+test("loads pinned supplemental word links without changing or eagerly loading the reading", async () => {
+  const { manifest, reader, reads, first } = fixture();
+  const supplemental = { ...first.strongs, chapterSha256: first.sha256 };
+  assert.throws(() => createScriptureLookup(manifest, reader, { "GEN.1": supplemental }), /do not match/);
+  manifest.books.GEN.chapters[0] = { ...first, strongs: undefined };
+  assert.throws(() => createScriptureLookup(manifest, reader, {
+    "GEN.1": { ...supplemental, chapterSha256: "0".repeat(64) },
+  }), /do not match/);
+  const lookup = createScriptureLookup(manifest, reader, { "GEN.1": supplemental });
+  assert.equal(value(await lookup.getVerse("GEN.1.2")).verse.text, "Joined reading");
+  assert.deepEqual(reads, [first.path]);
+  assert.equal(value(await lookup.getStrongs("GEN.1")).verses["1-2"][0].ids[0], "H0001");
+  assert.deepEqual(reads, [first.path, supplemental.path]);
+  rejectsWith(await lookup.getStrongs("GEN.2"), "annotations-unavailable");
+});
+
 test("validates the manifest and retains a pinned copy of each asset entry", async () => {
   const { lookup, manifest, reader } = fixture();
   manifest.books.GEN.chapters[0].path = "../wrong.json";

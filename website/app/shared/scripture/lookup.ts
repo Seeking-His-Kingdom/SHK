@@ -63,6 +63,7 @@ export type PassageRequest =
   | { readonly kind: "range"; readonly start: string; readonly end: string };
 
 type Asset = { readonly path: string; readonly sha256: string };
+export type ChapterAnnotationAssets = Readonly<Record<string, (Asset & { readonly chapterSha256: string }) | undefined>>;
 type ChapterAsset = Asset & {
   readonly number: number;
   readonly readableRecords: number;
@@ -262,7 +263,11 @@ function readCached<T>(
 }
 
 /** One lookup pins an edition revision and shares its own chapter and annotation caches. */
-export function createScriptureLookup(manifest: unknown, readData: ScriptureDataReader) {
+export function createScriptureLookup(
+  manifest: unknown,
+  readData: ScriptureDataReader,
+  annotationAssets?: ChapterAnnotationAssets,
+) {
   if (!isManifest(manifest)) throw new TypeError("Invalid Scripture edition manifest");
 
   const { edition, revision, label } = manifest;
@@ -273,7 +278,12 @@ export function createScriptureLookup(manifest: unknown, readData: ScriptureData
     const chapters = new Map<number, ChapterAsset>();
     for (const entry of manifest.books[book]?.chapters ?? []) {
       // Keep cache and random-count entries pinned even if the caller reuses its manifest object.
-      const pinned = { ...entry, strongs: entry.strongs && { ...entry.strongs } };
+      const extra = annotationAssets?.[book + "." + entry.number];
+      if (extra && (!isAsset(extra) || extra.chapterSha256 !== entry.sha256 || entry.strongs)) {
+        throw new TypeError("Supplemental annotations do not match the Scripture chapter");
+      }
+      const strongs = entry.strongs ?? extra;
+      const pinned = { ...entry, strongs: strongs && { ...strongs } };
       chapters.set(entry.number, pinned);
       if (entry.readableRecords > 0) {
         totalReadable += entry.readableRecords;

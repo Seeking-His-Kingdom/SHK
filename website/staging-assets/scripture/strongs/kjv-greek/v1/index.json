@@ -1,0 +1,1321 @@
+{
+  "format": 1,
+  "edition": "kjv",
+  "revision": "v1-c3fb44a9f76fde4c5000297e",
+  "readingManifestSha256": "d454d92d9c57c10e476ad6d60911a94b5731eb64dc8a79ff9428360ba7f244be",
+  "source": {
+    "title": "King James Version (Authorized Version)",
+    "edition": "Standardized 1769 text",
+    "provider": "eBible.org",
+    "providerEdition": "eng-kjv",
+    "editionNotice": "https://ebible.org/eng-kjv/copyright.htm",
+    "credits": [
+      "CrossWire Bible Society",
+      "eBible.org"
+    ],
+    "annotationRevision": "v1-fe56511047367be14c2335f2",
+    "annotationManifestSha256": "1c240249cf66d6b65289144d8ffab752e21bcade1c1c5eed42e0d5986af64d6e"
+  },
+  "chapters": {
+    "MAT.1": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/001.json",
+      "sha256": "9e5a6e73780bac4b8f7959b1709b0c9c662b686e80f5e22bb437bf724fd3b0a7",
+      "chapterSha256": "5fa2a853fd486e09dd3be1e9565547b3cbf7a7849b6ce28f495d9bf4229a29af"
+    },
+    "MAT.2": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/002.json",
+      "sha256": "630758cde1b1b26b8816d91ff3f1ffa86f2be8804262b859e03fc0a8ce9a1bd4",
+      "chapterSha256": "73a2c1382e2cddfef498aaf5e2d74b828df04be44c350766ed447fe011b5fcab"
+    },
+    "MAT.3": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/003.json",
+      "sha256": "46846c5de84c07542cb4b7ebeab7bbed6d94f5c0aafc01ee00511d0f9b2e7f9d",
+      "chapterSha256": "42ac1abc339f45e6070ca84d0a28e711bbca6fd4dec7103fee6d409e4f265eba"
+    },
+    "MAT.4": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/004.json",
+      "sha256": "378ff5966a24e9d3e32f052f8b2f2f334783761477675d28175e6ba1f99f9964",
+      "chapterSha256": "9a28370ddc7f4f9b7eeffcfe41fe0f6349e912dab704614bdc65597c678b7227"
+    },
+    "MAT.5": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/005.json",
+      "sha256": "791486ca44efaf3e56fe3f328d25df15a1cb0b0b6deae8a86064ce239e7c5f70",
+      "chapterSha256": "5944536f265fdf91ee12b5f421f95bd01db6a005a7e0410418430bf750b85830"
+    },
+    "MAT.6": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/006.json",
+      "sha256": "3c1c243d7db3914b3cd463d1a4417acad80544c0c36de04f9ff5953b774cbf1e",
+      "chapterSha256": "c41b5a7d928a273d4b917082999650f8006ca3a600d52bcbd231bd0b7e160848"
+    },
+    "MAT.7": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/007.json",
+      "sha256": "c3af5ee920ffafad60ce1e0c4dad8f812549013c79b3e645d9a6bc3ad3a81a67",
+      "chapterSha256": "a38b62a515af06660bce096183a3585db75a01b31a19295da897e6b7a4889708"
+    },
+    "MAT.8": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/008.json",
+      "sha256": "aaa6ee943fba2c8b7da627f9ace6b9aa8da2446ed7d68a4ebcd48638829d23c8",
+      "chapterSha256": "66341f4bf260f1f7ab6eedebaced8ea645c32e4f93b1bd3851754bfec24e82d5"
+    },
+    "MAT.9": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/009.json",
+      "sha256": "ebe7729e6179e82677a83a604f61b471b615d2ebde4a2fdfcb6a0c35cd64f363",
+      "chapterSha256": "94bdc0a200db716b70a7103c546d85a2787bbcdc94e380e2e35bcd7981241363"
+    },
+    "MAT.10": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/010.json",
+      "sha256": "ec40b34a4f4f5d5e989d62bfa75b11f3641972329bb733e81b17e0be074576b9",
+      "chapterSha256": "433c10a072ab46a3b7d1a9a4c8652bfd499c52475c46cbd7bcbf6f699954185c"
+    },
+    "MAT.11": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/011.json",
+      "sha256": "eef993cda5192df63e42996142b935aa2909d2595e8ba8bfa5f5ca2fa9fdebe1",
+      "chapterSha256": "b7c1bb19ad0af522bf9f3d68ee7ae3a52ce181906f64fd4aea49a32cb4c408a7"
+    },
+    "MAT.12": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/012.json",
+      "sha256": "261bb96d641a383397a400ff7bfd6ed0438c98b8af6d00ed4538b8d9d18262ad",
+      "chapterSha256": "714fbc0777355dd016d1aea7734e309d4d133b15b30200c86c31e9cc2a11e527"
+    },
+    "MAT.13": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/013.json",
+      "sha256": "34b73c51d58b28a6bd1db2c871e9dc21b166e5b1a851cdf3df6eaf7909d61937",
+      "chapterSha256": "faae52b05b33c40203c358ab1e8060554a3167df464bbb18e7af34d7fcb56f44"
+    },
+    "MAT.14": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/014.json",
+      "sha256": "c768c03ed9a3e1c9728455865656dd00ebb8e63f3f557fd3fdd619312aa582e4",
+      "chapterSha256": "8eff945c159a04a4d1e3efca5a80742bce11597aa0e0b3bd9bec0ad0d89e0c54"
+    },
+    "MAT.15": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/015.json",
+      "sha256": "a93e03ababf3f2da164c34db75a7750431e2bfb132bf773daa2ff585d44f0e43",
+      "chapterSha256": "4c472dd0a0cf8995b031167afa011ded5bfd78729be626d749adaf7097da343d"
+    },
+    "MAT.16": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/016.json",
+      "sha256": "7552dc3b0f2eff1de526c93d080fec07eb762e30031c1a901ac56c981959d74d",
+      "chapterSha256": "5cd42e3448407c363e9bb610244593b73bef7030b96dc4d6c2c689871092d342"
+    },
+    "MAT.17": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/017.json",
+      "sha256": "79af6f97a51711819f26bef347feafbbaa49a0c770d95db2265a5229ee760e41",
+      "chapterSha256": "aa0acaaa43b32a215946cfb61cd140834960134ccefb807bba8fca39cacb6491"
+    },
+    "MAT.18": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/018.json",
+      "sha256": "865f01556b23df114dafa4839e98331aa09106c136e40b628eb371bceecd38ac",
+      "chapterSha256": "ee642ccccd50512879c785a7475a7f13240ff43074b7b493b82b5a2ec7c878ef"
+    },
+    "MAT.19": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/019.json",
+      "sha256": "ad8a3edd529b2936ea7a06586843d9dab311dbfcefaf208952d7130be6d038c0",
+      "chapterSha256": "7295bae6d41dbf39128b0ff0328b0fb06665621acc8e37dec2c42f86bd62202e"
+    },
+    "MAT.20": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/020.json",
+      "sha256": "968b5dbf1b916ef5bbe20cdc1f85929a0edd8c4bc56807f99e0b4a816288f049",
+      "chapterSha256": "b93f731711b8693dd195fdaa739d6284e50e5990e4b9b612ceca35306d4a520a"
+    },
+    "MAT.21": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/021.json",
+      "sha256": "eacdf683689700dba0d6e9270f78addf90cb1253b15f11a438a915a88906ab7e",
+      "chapterSha256": "bff36227e775f59e8b355638f6d54c4464aa3029fa151c18f8c34ce1e73e3c30"
+    },
+    "MAT.22": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/022.json",
+      "sha256": "d00980b1660d611980a8e1626554b9adfb2ba2cfea9429dea4d282e212993984",
+      "chapterSha256": "709daac9ebd3f204ecfb0b3c630f33e1539aef0c00ba161a8816f08db64f3722"
+    },
+    "MAT.23": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/023.json",
+      "sha256": "8a11e97446d84f4e66845901a37be608bfb4600152510dc4334d88d6f3c8514c",
+      "chapterSha256": "cd31948b13bc173c004ad8033e4170e970e6e9dfbdea6023a82df0d831be81ae"
+    },
+    "MAT.24": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/024.json",
+      "sha256": "bc9e480d644a65794dfbeb97a9bfc1d5f74b48b60399e825af12ecf13ae7b804",
+      "chapterSha256": "1fd293ce02d0e0fdfb5760770a85a0b53c0bda210b8ad453349396029120ac01"
+    },
+    "MAT.25": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/025.json",
+      "sha256": "1b02564ec97fc06dac4417d15245dcba1715bc370117ba7185ec42ba35bfc6dc",
+      "chapterSha256": "862819556e29742802627d55047c1990f84ec7fb5bceb58709e6e91ae1ccca1f"
+    },
+    "MAT.26": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/026.json",
+      "sha256": "ffde2a089f421b17e7132e662dfadba4c9a90e2b4249ab7e7253f6828e5ff589",
+      "chapterSha256": "9670ef28b50f0b79cad927964e77e62e85430d9974497ee518a2ace28acd1f55"
+    },
+    "MAT.27": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/027.json",
+      "sha256": "f84f5740e1b0dcd11bec7358b397a148e808dabc7da89653d156cc14bfef4889",
+      "chapterSha256": "89371c7616bee7445ca3996bc66ee5a84ad379ea6f91db778ab1810d8de775f7"
+    },
+    "MAT.28": {
+      "path": "scripture/strongs/kjv-greek/v1/MAT/028.json",
+      "sha256": "f713db83baf33a3437148971d08a00eb05f5fe85a2b93c9c12d9549324565287",
+      "chapterSha256": "ac5d8eaf07cda8ceb8415f8d095de08626979a8805585df73d9162c6cf97f433"
+    },
+    "MRK.1": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/001.json",
+      "sha256": "8f504d0f0822bc3a47823b38734bdd6f1c2c898f9b19b771f23f6593ff22415e",
+      "chapterSha256": "eca48170a42be878ef07a8f65aa8297f58edd0a94ff79778f212d9f1667a4096"
+    },
+    "MRK.2": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/002.json",
+      "sha256": "72d2990fa01897a44359041af4f5520f37d2ded26e43622b3a5869bd52895ba4",
+      "chapterSha256": "23ed66ca0c93f00ad65da8792ee3be1de814c0b04e5241e65866f714184907c4"
+    },
+    "MRK.3": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/003.json",
+      "sha256": "5132bd0ad6718089d32559b7f0f5b01bffcae8d34e56dc7fd4fb4dab9ee0ecb7",
+      "chapterSha256": "74e9296679d88c15f5564ba7bd59f07a025ddb57fee9809423fc4e701eb4143f"
+    },
+    "MRK.4": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/004.json",
+      "sha256": "e5acc8d96f881a4c670cf6654d378c4946f62176e595c63f006252714ca5ca65",
+      "chapterSha256": "880d505a3d5f80a7ff9a8883138a8e2d94286646145dcf773a04ed907aa3901c"
+    },
+    "MRK.5": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/005.json",
+      "sha256": "34492b69aac66ea36c54c82c835b111c49a8298ddd8eeaf9a89a0fab3c970ca8",
+      "chapterSha256": "0f2dee0bc7005b7e89d37f15dda1dd2979947d6e42e3fd8f8132c001455f9789"
+    },
+    "MRK.6": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/006.json",
+      "sha256": "07082dc146710990fe6e23e475c49e7410ce86fcba8b36533801689714b59846",
+      "chapterSha256": "87d86f98482a82dd4052f26917e155cb0779ad99a4228c07ff0f583586faf6de"
+    },
+    "MRK.7": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/007.json",
+      "sha256": "351253090e4189571168d310d43c895d0f873db1cacfb3fe02267ad7196a87f5",
+      "chapterSha256": "1f719b9118cc619cbf4bbef17cdfb782d6bd0eac991d2681d9d08403f9117212"
+    },
+    "MRK.8": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/008.json",
+      "sha256": "d80021b4f23e5199247365365fd2187f99e71d2d6a6b9e6470cd01edae79386a",
+      "chapterSha256": "c742340175944a0b9ba9470ec7d90e425756289c48e4a6dfd3901f27d565c71e"
+    },
+    "MRK.9": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/009.json",
+      "sha256": "529d381f73b90c0923f742838d0929062c88ade29aa4e9e2ab4fbad3ce6c0ca4",
+      "chapterSha256": "41eab455b4b0cdd2640baec387e50052cf21fd436bc3a3ca1227a3e05b809ab8"
+    },
+    "MRK.10": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/010.json",
+      "sha256": "ed41893951d3054c64056331333f63ed032792e0b0fddeb087e4655848c1f8a7",
+      "chapterSha256": "f749b8d22c5f7c21f4b16b11b4f9177ef3b2896f52c1f052f85852b12e2ea107"
+    },
+    "MRK.11": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/011.json",
+      "sha256": "3f6d6c83c161422e3fac0fbf0945947091232eb492729172505f0d644fd6cb07",
+      "chapterSha256": "63ca72f8495ced991a093c673dc063b240bf11d960c69f03f3df3f136110088c"
+    },
+    "MRK.12": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/012.json",
+      "sha256": "60786b3d888e5e473d84cc9d3bc59de1e518a2dc4238af50f6249db0d91483c7",
+      "chapterSha256": "b3c4d55ad312d558a836dd0514d3a614745c4600e813c10d7fbb5115e2330101"
+    },
+    "MRK.13": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/013.json",
+      "sha256": "26b173ef8fb711c11d2db20ead4daec7f45375df6967d1217d177ed5fada050c",
+      "chapterSha256": "64532c49cecead8c65c32bcf7f6a09ad3a91c60f05b9518c0523bb3ac8612ec3"
+    },
+    "MRK.14": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/014.json",
+      "sha256": "6c6a6ee15fdc941dda6410b560df07f5bddf8a2988a9128f456e93e1a92d8702",
+      "chapterSha256": "66a4887f104222257d7fc3d01b68b09fde7808d9c3a7c8b604d4ce6004d2ba1a"
+    },
+    "MRK.15": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/015.json",
+      "sha256": "23e4a28a29c96814bf1ca91573215e6f78c8d27865ce4dd2f4407be5370c1a06",
+      "chapterSha256": "f22288dc8635e7331331d5fccc3483d7b13a9b2123491a83b53f9a46475c5b8d"
+    },
+    "MRK.16": {
+      "path": "scripture/strongs/kjv-greek/v1/MRK/016.json",
+      "sha256": "413db0ae49f23e41998c8b0e6efeb771f45e5250d86337b9ee6f6d06d1c405d3",
+      "chapterSha256": "cfe336ec21f365d401788e4b822e371ed13e66cac16af3ff8876e63375660ea0"
+    },
+    "LUK.1": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/001.json",
+      "sha256": "74f399bc891ca5609e4d80f101bb28698badf3cb224623e4c5dd38fbe7fea5f0",
+      "chapterSha256": "72e6711475b1fc7dc6785ae987669f40da791af6be936e193346356b8d16679c"
+    },
+    "LUK.2": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/002.json",
+      "sha256": "22398d01760d8c1a0c29b5008c5664c8b45682b0ff8c7700ced578fb04a4a6c8",
+      "chapterSha256": "20312397bc3049c718e7b424908ff509899b9b5c8a3aaaeded1a603738fffc9a"
+    },
+    "LUK.3": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/003.json",
+      "sha256": "2b8c758516231984e0da2d42e3d1ac5796c111505523e9b35af8996cd2599f03",
+      "chapterSha256": "cf894b269288c80baa9e17a93f7256262b9bd7cb8085e2a87ca6f471b2fd7172"
+    },
+    "LUK.4": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/004.json",
+      "sha256": "0a9731c1162fa6bfa8bc8bca5efaf430ea31961c0fbdb45986afac7ff7fb5cd2",
+      "chapterSha256": "9d932c371b21d6d0b170861c69934f6e324b90d545c6f87ae37ca652bd39672e"
+    },
+    "LUK.5": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/005.json",
+      "sha256": "1fb970c982b6fb808fa8f1ee978790d307f09e921434c5dcb8bf4ac57da02375",
+      "chapterSha256": "e7bf9268fb9a138a9cdfd067592f8a1b3b4244647b1a57f4cbcf55d4815c8961"
+    },
+    "LUK.6": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/006.json",
+      "sha256": "c74b6772a3b8b39ec51bf6a1a5ea619842be6e65344f74ba502486986210fdd3",
+      "chapterSha256": "070d0225df92dd311ceb82db542824f091d06a6d90879f6a830b4c6facc5e0a4"
+    },
+    "LUK.7": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/007.json",
+      "sha256": "e090e068649395884cbf18936cae01a6f47882ec6af8b13f2502eb5564612ca1",
+      "chapterSha256": "9463a0fcbd40035f7aac98c1c89f27c5b26f6921c67d9356c5b9a414354390f6"
+    },
+    "LUK.8": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/008.json",
+      "sha256": "edf654f6cf0403469ae11311b5e94e8759be03bf7aa2770d2d3abb1347b513c0",
+      "chapterSha256": "527920a9c8869fe9e9d3f89c56b2d97f38269e3cc8845a483bdaa0aa71d73a6c"
+    },
+    "LUK.9": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/009.json",
+      "sha256": "9213e8d81fa5e440a1b6707d0ae017e7ceb0c0388b39e4290c091bd8e2ff524c",
+      "chapterSha256": "e2022bcf9bb0da02ef390b4c5af87738d58e91a5204235e75604cdb357597219"
+    },
+    "LUK.10": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/010.json",
+      "sha256": "763b9dadc6a69b43c79e149487e803d407a36c4da5277fc1314d72c4f367a2c0",
+      "chapterSha256": "ca7b2877d3e01c27eca3a518357bbab4938b4046eb48d609acf4861964045764"
+    },
+    "LUK.11": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/011.json",
+      "sha256": "261bc33104e8b4a7c2354f78863f5d96bbfde3003868a0191ef3b1a3918bc7c3",
+      "chapterSha256": "2c3fc5d6cf9c4d5f52483af1cbe5bba6743f1b3f76d4dabc55bcdc30efc1910d"
+    },
+    "LUK.12": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/012.json",
+      "sha256": "4333bbf2aec4eb0ffe927e43f6ecb70c325c9f2aead45d237ecf0ac7d0534966",
+      "chapterSha256": "631e4d849cc8c0aa2c7f10fb915712575a03a87d627ddbf23cac604e36a2f3dc"
+    },
+    "LUK.13": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/013.json",
+      "sha256": "8de1743f174d9c49c38dbb545a78c6b1273de926375eaec4026f776ca6349bee",
+      "chapterSha256": "8a077d88f8b0ddc0ab4635091d5e8cf1f1bd2856cc4b8510aa18fbe5e10075bb"
+    },
+    "LUK.14": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/014.json",
+      "sha256": "6969225299a9264eaaa42d22719a5b0de8fea1bfdf42b8c16801a4a7d18fd00d",
+      "chapterSha256": "0ccf1283c59ce099a974b43bfba9d76bc72c453bd5d4dcabe6d512818c92ad2c"
+    },
+    "LUK.15": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/015.json",
+      "sha256": "4109ba2630105c24e655b84052e792e92167ef442415e0d453bd0d33a5bb1b43",
+      "chapterSha256": "285a79cb0b8cc011f5cc1a76c65905a4f42b5923f04685d9d93b598cb149ea6f"
+    },
+    "LUK.16": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/016.json",
+      "sha256": "e817e78b59f805dd968aa043a4e99bc4a684bb3f2a648dc57dec89866f8a6c64",
+      "chapterSha256": "a91b37b8822fde109012ae5412f1caf099b731d1e8ac170c6f87c73802118297"
+    },
+    "LUK.17": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/017.json",
+      "sha256": "0a051042b3279c0f6d5ebe7740edff788a8c853a2bd9f0744f03d8f15dfc3fe4",
+      "chapterSha256": "6bd6c2dead675c2648aea3c8e246decca5c4a537b79128e3d18e2cd3b666dc86"
+    },
+    "LUK.18": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/018.json",
+      "sha256": "5ffc08912d32143a7a0e3ba73622f658725458e31ebdf23ec169e5a2867943f7",
+      "chapterSha256": "3df072ec8487f704ac726de51624c9bc6f91338b5e996c39b87c86ea7cd2fa30"
+    },
+    "LUK.19": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/019.json",
+      "sha256": "2280da95e5fc2185c6d14339d1ddf6313666a67b10c88477a6a4b48d8724cfc2",
+      "chapterSha256": "37f812f07c40ad2ae4bbf88ec6fa3e3e45eb00c9f16dfb05e83f75c877ccc786"
+    },
+    "LUK.20": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/020.json",
+      "sha256": "fa91da2a3e330e6cb2d989150c7563d9c59bdc3438c2e40635be819008f62355",
+      "chapterSha256": "c170a050af40b29c3acb3b06c4c92261f8ba1a3bf5f62f6889f4d66031a770a3"
+    },
+    "LUK.21": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/021.json",
+      "sha256": "889617cfeb67f9d5c78e95c25b033801a16ec4852b84deb1f633f45305411583",
+      "chapterSha256": "da3ae36cf6c834f9eb08a6dca05a364c9c5ad47e280cabdd2d18bb54e0940c46"
+    },
+    "LUK.22": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/022.json",
+      "sha256": "9bfcee1077f325ed3cbd5ee9cf6537b324aa97dbad4b8def0bdb2b8247ee3b5f",
+      "chapterSha256": "28bb25bb8178a3b6c3797904b35872bd954b01d22753a25ee13ad136c33582ec"
+    },
+    "LUK.23": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/023.json",
+      "sha256": "c3cc345dd1ff8bf184bd0e7a7e4c3c7a57bbec593ceb1e5e1fe44a5f81632f8b",
+      "chapterSha256": "50d364f91215b31597f3346972a7dcc8160d5187f99ad98791ec4e8cc4aa5156"
+    },
+    "LUK.24": {
+      "path": "scripture/strongs/kjv-greek/v1/LUK/024.json",
+      "sha256": "7316f511142c60d7e716cac2f665062d4b48a2aabccf617ad796fe39897211c7",
+      "chapterSha256": "301d7fd7cc4ec548288b6c4294299e4bbac00471a620ebb5674addc30793e080"
+    },
+    "JHN.1": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/001.json",
+      "sha256": "fcea080e95f5ace05260956cefa7013b06d30a3faef6fcd63cae9ff30c82d498",
+      "chapterSha256": "bad2e49358c385d5093eaf0cfb81dd33ea7c71966d13885d528ca7ee6d95f878"
+    },
+    "JHN.2": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/002.json",
+      "sha256": "deebee99e16d5c05c803917cb8ae2db88e6a2d9f6c79ebb8a87a4a1a5d83d053",
+      "chapterSha256": "6784bc1efac0e3a9baf6a9f918b37f5b7cf7cc052c388227808707fee0f55dc2"
+    },
+    "JHN.3": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/003.json",
+      "sha256": "dfe13e532eb572187955203c7608cecf5f35957fd18ac15d0ebe4957b77a96cf",
+      "chapterSha256": "a926d8341b50f1e5639302da509e0447a862c5e678a775f59fc85ae29437b6f8"
+    },
+    "JHN.4": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/004.json",
+      "sha256": "1c89bc56cc4aa4fff58a37638c9dbcb31134f96f8f6502ab3e765de6f079ceb9",
+      "chapterSha256": "9ba21082f836799f22229e3ce1435e72e8a9daf34865db86c08e38158fec06a2"
+    },
+    "JHN.5": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/005.json",
+      "sha256": "311f598dca28163f3e9c5a7c86ba8ad57ef780feed16e22ee78bb9432510f2ed",
+      "chapterSha256": "2235aa7d081a0f90a541b8ab0e32521fff73072420d6086c860a5922dc2fc6bc"
+    },
+    "JHN.6": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/006.json",
+      "sha256": "33c3cdb1a9256f1635f70ea340359f836d67131edb9e9bc52f6f7ee8cc3d581c",
+      "chapterSha256": "6170aeeabf3b55fd7df473b7e510f05afb4dcbf86b33a05bf784dc81f8ad1acc"
+    },
+    "JHN.7": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/007.json",
+      "sha256": "0c69266b49c6812d7c07b8ad51efd4f35b8b5ff5954ef019fe298017e136a4e6",
+      "chapterSha256": "2dd62819bd229296f64414359ee5d5ca8ee761ed91fe3de9ec82418c6fd772e9"
+    },
+    "JHN.8": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/008.json",
+      "sha256": "ac49f16138e658fa2dbab1aee4bb409fb99bfd274c48d50c963f971db34072bc",
+      "chapterSha256": "14558c85d11d7dc6af792388e3a018b3bc13e10aa038792f7b16e5fd6a9fec96"
+    },
+    "JHN.9": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/009.json",
+      "sha256": "b0bbb89191bff8a52957f55f19f223279da832a13e4ea693ce2db61e3e292ef3",
+      "chapterSha256": "51c823beedab42c3f35c9e8e9ff7c5031dd94c434866c2b7a02bf43ab63e8660"
+    },
+    "JHN.10": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/010.json",
+      "sha256": "50792dafb12bd6b0563da4bd66466ff3eab7a2b8d04764aabf97a95aca924726",
+      "chapterSha256": "729061e502dd716fb9ff194e524cd3e53d08685cf59b26886ab3270002771e4b"
+    },
+    "JHN.11": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/011.json",
+      "sha256": "ee1f2d89e549d7c6d0217f365665401dca007a6064cf4aaefa5d27b38086e7c9",
+      "chapterSha256": "6e8e9b1083b146b6a427e82a8847954d198d1143ffbe377a8fb3225df4a3e306"
+    },
+    "JHN.12": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/012.json",
+      "sha256": "69b14206c510a120d6e08c5cc99d43364e6d72740c59d9c636dda8112b27e6b8",
+      "chapterSha256": "7116fc152894ce7d56632ef1127436cdd114175ed6082dbed4b4cede3373321a"
+    },
+    "JHN.13": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/013.json",
+      "sha256": "df2dcc6fe7ca595c949b18471aaa43d092c664f3e9d76853f6c67c866d04a8e3",
+      "chapterSha256": "621fff778a55b5a25754c457b417415a55ea0e1d1c66e5542838349e255d3798"
+    },
+    "JHN.14": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/014.json",
+      "sha256": "aa54a59de685cd3f4273a3d38f8a471bea0798e61b4e87778995c001a77fe597",
+      "chapterSha256": "91b2b27686f36464dd8e8471411e74e9680bae209901ed6ec9258ad76c224b61"
+    },
+    "JHN.15": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/015.json",
+      "sha256": "5b0cbefac695b62fd8c7ac9d72c057698c33d0f2f328a8a47bc8df9f75e40548",
+      "chapterSha256": "e322dd82500f81a6de0a392d8621870ce2d118acfcd68cc7f45e397a1c035731"
+    },
+    "JHN.16": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/016.json",
+      "sha256": "c5bfca0827660a96f50d2af1e28c8a8b461c40bbaa080bbff4318eb5523e50c2",
+      "chapterSha256": "9fe72e0e979d2e9146d42fa21e9b133ab6262eccec880cce8927b0d16197dfba"
+    },
+    "JHN.17": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/017.json",
+      "sha256": "1a36ff6f965d1973e70c2409257efeee417ff01baf646e27758644984f64a654",
+      "chapterSha256": "dc162f199f3190b12bbe1e67867b4e0649f45b64fc4b4fbf24d3096580997848"
+    },
+    "JHN.18": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/018.json",
+      "sha256": "cc0ab72602f21d7039ced6083875743f7c8f5e5932a9480087f5c2759c8554d8",
+      "chapterSha256": "82f14c129e6358065dacbb8b06f6291bdeee883105125816094e406164483d4a"
+    },
+    "JHN.19": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/019.json",
+      "sha256": "a57d93199e32b68fc29d2de60bf4c4580c9f3863e0a28167c536286580671874",
+      "chapterSha256": "e08ccf7a4c5ae9f58e70589ee092094f2f296a6da0547383e73a6d92a67c0ea8"
+    },
+    "JHN.20": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/020.json",
+      "sha256": "a779f4fcc932d53daa77385c1369131761c1babcb27b438bc7630d3bfa81decf",
+      "chapterSha256": "a24be95ed9e672bb6a6345e86d487ae2afaf7968f80f82b818b60e43b7de40a0"
+    },
+    "JHN.21": {
+      "path": "scripture/strongs/kjv-greek/v1/JHN/021.json",
+      "sha256": "5202d370210a83c3435e90d7542c9394fd336f0f29812f95d022d4db94fa2bdb",
+      "chapterSha256": "91cdc32640a88c361b37cd7237c83e30f91f82e39bc288a680a3a11b58e7330d"
+    },
+    "ACT.1": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/001.json",
+      "sha256": "4f8fd3885d806a3679afb5ca367c8bf20a829d0451ffd182b7a61c1c4e451835",
+      "chapterSha256": "05e4ad130271dfd10d85387c8d4471c40dc2422cabf9a0637bef505080002f6a"
+    },
+    "ACT.2": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/002.json",
+      "sha256": "f978d605311853708bdad24b4a2223271072441b37a089b8cd987f00e5ad25bd",
+      "chapterSha256": "5f6a6419eb6828d64518dc4242235e7c9903044eab3f371c28e0f542853025ce"
+    },
+    "ACT.3": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/003.json",
+      "sha256": "2fafd912b3729e25ac71942dc0d5a8035c35a32a0624e8c664e1acf3b0cdd09e",
+      "chapterSha256": "b3812c78a929ea7e657b81a0a59119d4bab637d2a8f84ecfc34e4874f1252d30"
+    },
+    "ACT.4": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/004.json",
+      "sha256": "d6021cae25064e6a1a0eb0cc0fe53ed0af6a8328d0515644e608911e0676ae72",
+      "chapterSha256": "baf6a64846812f43209487cee608e781b3b1b3bfa5ec7aabefd88760a46c44f4"
+    },
+    "ACT.5": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/005.json",
+      "sha256": "ef03f8ebd99b1b15562401bf15e2bbc4a3c3bab6936baf6dbd10e2d1e8eafebf",
+      "chapterSha256": "79f1ec48179b98d1571fe76911145759b8b1230b58872b561037f1c2e72b97e2"
+    },
+    "ACT.6": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/006.json",
+      "sha256": "a5672676c9be04a922040adc95a7bf8f5d1d8525570c1dece741f3a0ac9bc07f",
+      "chapterSha256": "ec516d39aaa4bb0ee9bb372ddb178ec7cdc8abe376a3d743f5ac4ff70903f36d"
+    },
+    "ACT.7": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/007.json",
+      "sha256": "e72936e9ff827fed4abe5cd00916fb60510722e2755c3260551d600c1a8cd03b",
+      "chapterSha256": "5ec577f9282c53bbb4c3a23bf179217db1a150c02d3196e6edafcb324185c64c"
+    },
+    "ACT.8": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/008.json",
+      "sha256": "a3db013a9fe19cf8e0ad65ee4852b87367b60284c96e7a170c830aa212bb2dfd",
+      "chapterSha256": "43cf8923679772f93a197fd663c4fa48fd355d1fada731291ec98b8298d86678"
+    },
+    "ACT.9": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/009.json",
+      "sha256": "443ad236a26c5fdad447815673c00c9fed09e76fb183cab53142bb197153ddd1",
+      "chapterSha256": "082d6c23a201dbdfdd89e7f5fdb8d334e555967329deee73592938a96c74291e"
+    },
+    "ACT.10": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/010.json",
+      "sha256": "c958d431d1bcced81560f86a468d9b090935f01ceb69afb961c30c012ac7510b",
+      "chapterSha256": "7665720926dc90eb1a8b519960265c6a91a622cfee6b141d9592675251321508"
+    },
+    "ACT.11": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/011.json",
+      "sha256": "ae9fee96428038f98bbabe8c8499b7cd27cceb5ee27e7efe850eeae8158e8908",
+      "chapterSha256": "8d7b10060ff1693f972cae5f21ccfc0915c432f034af99623bdd18aa5a549695"
+    },
+    "ACT.12": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/012.json",
+      "sha256": "bf4cd1d51b832c9243e53db78efc4845985e3f6419cf8a9dfa9817b8a56ba12b",
+      "chapterSha256": "5f2327695d5044fd1ce39f71da53daa3d7a0eb90e5ce3bfffeef3ae2b1365d52"
+    },
+    "ACT.13": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/013.json",
+      "sha256": "c6ce469b88e4900a5e99553fc8d4a75a1dbdf8be9e124b05abf085d5d8427dfc",
+      "chapterSha256": "8d2bb944d89a21434ef3dd270aa0a1e973389e0141379aa2d5f6d0744c9bc923"
+    },
+    "ACT.14": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/014.json",
+      "sha256": "93d7f405b9430912c14e33588e74727dd376f439146198879a712d6d31af0da6",
+      "chapterSha256": "03d0a3cfa5f438f2362321154c1a273222cdbd213ccc379f94e13645dde9c170"
+    },
+    "ACT.15": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/015.json",
+      "sha256": "a2e2e93f33a017abecf68ab60e5ce36e1fda986f01bf395620baa7b44b1a053e",
+      "chapterSha256": "4946ca41d321f90900931e9508537b7acf4a6f4647377307ca280f8bfd649c35"
+    },
+    "ACT.16": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/016.json",
+      "sha256": "3cf54e752e158f902850a6f6cacced5c1b53e64cee8b436b1cbba4d6fec7a8e4",
+      "chapterSha256": "fed23bab387fabc6a488a3f9a641986fdb17e7102330262dbf2db16ac617c839"
+    },
+    "ACT.17": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/017.json",
+      "sha256": "f6986bf8fbbad5b0e6d9f77b304630f09a98e5fb610c7668fceed1713b2df3eb",
+      "chapterSha256": "9b7d1915d32a48d3db16a46c8e5f600dfe2ccc7236110c9253ef078ebb2ede4b"
+    },
+    "ACT.18": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/018.json",
+      "sha256": "bca8f611d4ce4c55d7d94bb463b7454920377cf8b4617a1159f21327c71615e3",
+      "chapterSha256": "fe4dc8e7eb679edffb75f6a5db425649f8fb79ef3dfc38a61f9e37424ed75bb6"
+    },
+    "ACT.19": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/019.json",
+      "sha256": "38d300910ad9346303d13b31035c5de95e5cde656b1836c8a8272dde62396438",
+      "chapterSha256": "0798ca60e2f53f9f06bf600f46766c236922149e2e7a393fb8d707a7e3003068"
+    },
+    "ACT.20": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/020.json",
+      "sha256": "7df2b1f0e641153e0ef14bcc071a499972a5d4b20ec60b4d3baad6ade1df9284",
+      "chapterSha256": "bebc8ea0d7cf0f2030ecd541273b45c9fe6c31ee4fe388fb22ce5baf51ee68ab"
+    },
+    "ACT.21": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/021.json",
+      "sha256": "294fb980cdcd15507d4ac627e1ef5768cdf11ae3940718ff3924d7b281768eff",
+      "chapterSha256": "6e4f618a050cff45985570f2be6c3ede6b54b6aabc76fb756c87695d103f0139"
+    },
+    "ACT.22": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/022.json",
+      "sha256": "a6b411bd732d02d3d2083781c1f354396a0e88bfa69ae6f05a08ba92f7cd05f2",
+      "chapterSha256": "c0683b8616ebf5b41956a3b0a5981adc066aa32ecf2adea065946bd2e9174f85"
+    },
+    "ACT.23": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/023.json",
+      "sha256": "596ea1d972c38f335055ba4fbe0dd6445f40b054552dfca42e81f0c3b314e0b3",
+      "chapterSha256": "22cc6c7f784e0a10af049f902acc9a0d931bff41276381cc97b43dad7047a58e"
+    },
+    "ACT.24": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/024.json",
+      "sha256": "8e7b0525913d8146301065955f1bcfa0d4d578f406793da2da99d55f6cd338f0",
+      "chapterSha256": "2eb2bcf8fdd7aa056b6213bf584e936b6472a63c20a922f64869b6b795fb0b31"
+    },
+    "ACT.25": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/025.json",
+      "sha256": "0ad40c0b974885d34f8236271493272554553a7557962a5571c7a3f3529782de",
+      "chapterSha256": "54a6dcaf918f7c103ed3687980ec45e8786a6297c697b43ff6fc96e43c43aa63"
+    },
+    "ACT.26": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/026.json",
+      "sha256": "35ba5c705ae53bc85470ccba513ab42f18416af7d45c369682670a9a9f0cb616",
+      "chapterSha256": "c8504ee339705ec928fae84231a2b139d924ca519633abcf82ce1da8c3cebdc1"
+    },
+    "ACT.27": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/027.json",
+      "sha256": "758a90f9d0e1ffe1ad51deeb92f21763cb34ba3bbd5bb67ad75e95885c312f85",
+      "chapterSha256": "4add284cde72050a6be123d3b8b561cf6ea45f1d5dd9a200c2c7702555a91db8"
+    },
+    "ACT.28": {
+      "path": "scripture/strongs/kjv-greek/v1/ACT/028.json",
+      "sha256": "93b702671c0b4f8e3ece7eeb1eb1c4b63473051f310f5f4a60bcd0f01e1553a7",
+      "chapterSha256": "e67583166fecf3e10ec4ce1d27004b3c06e4a28648ce769ee06b00a2a0f0fc0a"
+    },
+    "ROM.1": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/001.json",
+      "sha256": "36f3939b6e3372173ed21e4b9d2a637bd32648ee6d065bcead77cf5515af5f78",
+      "chapterSha256": "7d751cf121bd17c3488466c75ab543c687c727b80c9e5129f584ec6e137fbeb2"
+    },
+    "ROM.2": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/002.json",
+      "sha256": "175cd81f6b4ed5df2628f40ef450cc56472d11cd4221e4022252c309828b62d8",
+      "chapterSha256": "498c44a695ecc5be91a2653ff31e56923560f763e1682e950b235c41675df4cd"
+    },
+    "ROM.3": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/003.json",
+      "sha256": "02d526fb9164ff1c83167c7eda013203a4146d0ae7ec2b18f10356eb9decc74f",
+      "chapterSha256": "19fc80215f60856c81ac60aeb25ad6b71e4d49c4e514255f0fd9d7316ed80c7e"
+    },
+    "ROM.4": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/004.json",
+      "sha256": "0cd1101c84580d8ed146aa9a92867c0e72b06ead988d5f66ff77f4bd8d15700a",
+      "chapterSha256": "5ee6c7f87628dc5922d92131ace4293f99b9efee5e1a6f817512e3e8df1e539f"
+    },
+    "ROM.5": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/005.json",
+      "sha256": "acbe7b64a2d8b6b30a2a8b7852c337326895542afda69101eb3c40a3da7b6671",
+      "chapterSha256": "2842e1ae56614ac64d6a2945507b352d68f81846c583f8dfb1f800f0c8a79a66"
+    },
+    "ROM.6": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/006.json",
+      "sha256": "d92266caa9b36e22b96c2ee730904005b7305984c7db20e37783593ae2a93f7a",
+      "chapterSha256": "b10de6dc6567aeae13f98d8ce4b175eb1405619bcb1b0beaba941e98e7490e47"
+    },
+    "ROM.7": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/007.json",
+      "sha256": "e707ded79708c87704bc92ecb82912c05a336fe9fbeba42f3bc943441adbbfb2",
+      "chapterSha256": "71fed676ae14a26b946c33c266a61d80adbc962950892759599fbe5e95b430a3"
+    },
+    "ROM.8": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/008.json",
+      "sha256": "7f7051fc8fabe42ecb4a9c7f0f89dce39db42a28db2a6cadf1a559979ae9068b",
+      "chapterSha256": "8fcfc6ca058e13dedb981f107383d340a07104d7030ca2e7f6b2e7b569a07e3b"
+    },
+    "ROM.9": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/009.json",
+      "sha256": "7b663f8fd71013401aff01beb94659e325ab860cf4c9dfc782f6b62b251bc18c",
+      "chapterSha256": "18da0d0a08d252d36a3d9cb33afd66b43ae4ab0aaa8b1aebcb9633274e4ec2dd"
+    },
+    "ROM.10": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/010.json",
+      "sha256": "d4ad7a6e8fc1cac3e82ff50bc7af8f3238a86a4eb84d757292120d14f5321e61",
+      "chapterSha256": "99aa0b4d5bce212b18a37bfe92cfc3703c96806376ce4c7c0063448ac0155e83"
+    },
+    "ROM.11": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/011.json",
+      "sha256": "6f31e6c67bb328a851a5fd92e37e9e313f951c4543f519aa3fd3b46b465d46b3",
+      "chapterSha256": "2c467956db023915618b61d5e9276ad0670455c27e3aae419f4ab71a0c2e7405"
+    },
+    "ROM.12": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/012.json",
+      "sha256": "d8f54da888147e7f044d084ed7faba6d6b7259dd1e8ba13119ed84abcb332781",
+      "chapterSha256": "341f4e60b77668840440840f565ceca7cab1872d21dcb7128866f1d112332d7a"
+    },
+    "ROM.13": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/013.json",
+      "sha256": "456f468ba26c0c0942e4a9fab6bc1056cc976d35c73715f095fa1bc883d995c0",
+      "chapterSha256": "422b29bf7d73f48e072eb523b819d184655c695dc96c873b6b82b7c1c9fc9944"
+    },
+    "ROM.14": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/014.json",
+      "sha256": "27ee571a460406e01f3553aa16de0267db071a334ffbf41edb303015dd3ba930",
+      "chapterSha256": "c91729fa9b2c5e354a168ad5a625242bd04cc3c44be5ff7171212a62e0c5ad29"
+    },
+    "ROM.15": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/015.json",
+      "sha256": "8bfedd141cbb665afcb3aba12f35e8c78a26cdb46c666ce51291c31eb0e55bbf",
+      "chapterSha256": "d7882f87455465788ad8e4959ab48667446e63a2edc13b3f5fbaa6797625ca4c"
+    },
+    "ROM.16": {
+      "path": "scripture/strongs/kjv-greek/v1/ROM/016.json",
+      "sha256": "1696cc2906b98fba7bd3139694f497bda02ca3bf0b121cc75e681647bb6837fd",
+      "chapterSha256": "b3b8d1457fa444416e1324570e38f0a4e05b44a3938d861afe964f2c4e1db5a2"
+    },
+    "1CO.1": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/001.json",
+      "sha256": "8b148a643bf1cdcf22b2e267212fc0aeeed25e3fc57d5331544ff04d788a9cd4",
+      "chapterSha256": "17c7b59c36afec433abd717f06d4a9ec090d04fb9ae7521f86f5ba2c324313b1"
+    },
+    "1CO.2": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/002.json",
+      "sha256": "22774d5016cd5b288621b42ab2a9d1f80243baefe29206fd9a79f1c75127c747",
+      "chapterSha256": "978ed9532276358c8a50ac872b63f612802b8274168bbc1cfa3b3332205fcda5"
+    },
+    "1CO.3": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/003.json",
+      "sha256": "0a58c6fc0afedb6b749e898bed6c23e022d048f2f31eb528bf8e875fb033fd51",
+      "chapterSha256": "be9fcfdc0b4229afd1c6b151f73dcb4c7786c9352cbf12bb448c1206ca60971a"
+    },
+    "1CO.4": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/004.json",
+      "sha256": "a1c7b8be4449bc514d840c131c917bb5092183b61b70a9e94fbe0cc3dfb6fbd6",
+      "chapterSha256": "137030bca21e6e702b70af7b9b9c72494e45fed0da1971c7008998cbe03880b5"
+    },
+    "1CO.5": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/005.json",
+      "sha256": "57a1c22ba0bca8b88111f362c83655cdc8daeed75f56aa80715fb400db6978d2",
+      "chapterSha256": "5dc643ec77cca93b31c433e619bcf0728a70e03ee59a15b1f24441a761ea73d1"
+    },
+    "1CO.6": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/006.json",
+      "sha256": "dadfe9845c423645dddc4ae6c4314ed9a3520cc5f22fd5430a82c4aa06ea10bf",
+      "chapterSha256": "1a3828ca06271fe91d7041b4c537ea7b9015a626ec09c269704d426990c4f1bd"
+    },
+    "1CO.7": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/007.json",
+      "sha256": "87f53d85bce6c48fce659676ea3a7bd7149f949dac8892c6c257531361e38eba",
+      "chapterSha256": "88aa4a3ded24e7aa140d5fd0b7f713e79f8c352beef27c64d8c58e44e599ef25"
+    },
+    "1CO.8": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/008.json",
+      "sha256": "aa3f5fd989baffe7bb6237dc76afcd72b75ff8888327aae9a8aa5f8cc4514906",
+      "chapterSha256": "00440e9530c8bf6b4f42e297726d94119114cce633d10a5b89ed6d079769a8ec"
+    },
+    "1CO.9": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/009.json",
+      "sha256": "9a20625408c10fd51b3aa0a7600b4b31a96c62c02ca84346ed11cfb953e5b573",
+      "chapterSha256": "7431521356f3b705014046a7ee1c121bbf67c1f20e5232152d29404ab338af06"
+    },
+    "1CO.10": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/010.json",
+      "sha256": "60e7c6e0b6245c44d5d361bf45d7c108c5a9556141cc7d2f0efce3d08d35abfd",
+      "chapterSha256": "7171312ae92d0e60ca354d3daf77c36e3f9496d44bc4f2da83fda5d71ef16ce8"
+    },
+    "1CO.11": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/011.json",
+      "sha256": "3da04a2a020c571037e0f264550f447e862f9f437b0d947e1e5bb0828025dcac",
+      "chapterSha256": "a59f1c3651f0ca82a23d6b4ebfdd574b5069f1bb8a1350a77c85ba85756db238"
+    },
+    "1CO.12": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/012.json",
+      "sha256": "9b8d71b44f2cbaa33bc3ad9f05725e4d569934a8d7bd322bc49914c761dac839",
+      "chapterSha256": "af076ac23c3d1cbc2610110d09173178481e5f630e897bb264faba468ec6dcff"
+    },
+    "1CO.13": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/013.json",
+      "sha256": "08db744f2c143969f01121cf59265c66a2cc170f4682b815c51b41ccee41573e",
+      "chapterSha256": "05217569747f418398f0e23e9c10fdda16520c0c8ba17ed98deaba39b5222ff4"
+    },
+    "1CO.14": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/014.json",
+      "sha256": "67a4955d36a9ee7f6c7b5f97760e323b14216c3c5e045f098cf51b09f07d21d8",
+      "chapterSha256": "22a03b5f8f15684c73b155c6d056d7ef4b0817cb8a9106b6ec432e427dec9e36"
+    },
+    "1CO.15": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/015.json",
+      "sha256": "48baeaa876687bfaa14f65cae17c86e0a243942f3236489b2ccdb5cec406065a",
+      "chapterSha256": "d7ab94483a132cdfee83c465810837d082e24b6126b0ec2e5e7a9cc15da8bf9a"
+    },
+    "1CO.16": {
+      "path": "scripture/strongs/kjv-greek/v1/1CO/016.json",
+      "sha256": "5fd6937886f8beb460c8ada0e5305375eb052f51896f8361e21816d9d1a7e629",
+      "chapterSha256": "9c2fcd444fc08993cdcb1f99d27e92d58a0453a3a8e7d83c3b4906f1f0cf8a2d"
+    },
+    "2CO.1": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/001.json",
+      "sha256": "30259d3d35e02a5c4ec902da9be107f35015f7cfde94c7c9dc7c7371a1cd4267",
+      "chapterSha256": "c9ddd700c89af9059f8a61890c91cf1ad47ca6571637191020760d50d0c89d65"
+    },
+    "2CO.2": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/002.json",
+      "sha256": "880cb057d0130490cb80200e994ef220468fd1eeb36d9248f56d073316a118c0",
+      "chapterSha256": "90458f20507b2a154916fff7c1272cb0033533d8045fcca4bba99be0ab47eab2"
+    },
+    "2CO.3": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/003.json",
+      "sha256": "737ed016e549caff3b9d6c8323531ffa58292b09ffdc089fe4d7a8d175c8ecfa",
+      "chapterSha256": "05ef667ce327a03afaf37193427bc09e2a3690600d9e2776568d1962f35c98d2"
+    },
+    "2CO.4": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/004.json",
+      "sha256": "a4e389f5eb4ed9770b45e56ea10cde71b256e04b1e2e886bcec4cb4f5d648ab0",
+      "chapterSha256": "ab7bdbcec1b78d00c728fd7e9dfbe2648264685d00fcd70a9197282bd7872580"
+    },
+    "2CO.5": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/005.json",
+      "sha256": "bcd8640e937b3cc8cb9f4e120eb631023fcc859126528e5ac11d99dfc7acbcf7",
+      "chapterSha256": "956f3b9167cc6f41193baec1f58757b102b7e4727165d27d5eb6864f282264a0"
+    },
+    "2CO.6": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/006.json",
+      "sha256": "2d7ad70fb54e415f81fc46ebac39faaad96e9d0f533b309e796b880eca40a22a",
+      "chapterSha256": "06cde199004ffaec302bd2524b002601349c78f9a4a7e8b2197e1df4ca374c77"
+    },
+    "2CO.7": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/007.json",
+      "sha256": "e6d0193ae389e95c44d98f41d8119ff8e92645885ff6941803283b7f4151765a",
+      "chapterSha256": "570681629b6e4211bd393677527448c0412e1e74a54985a511f0dbcabba34056"
+    },
+    "2CO.8": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/008.json",
+      "sha256": "cfd01d2b736d0e633f39772b4e2ed45e4c6c061eaf962f7469de5e9f9353146d",
+      "chapterSha256": "b3808201b850acc5a464fa385adf24c2a03e4839104ed714f9d551836ebc1fdd"
+    },
+    "2CO.9": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/009.json",
+      "sha256": "518c85f63caca50da5efc0814b1940c48dd152ad6217f775107b4d5df4e58442",
+      "chapterSha256": "c397ca110527e052c091e4d7b257ecdc70b86cd518c575c06b70b109a3205933"
+    },
+    "2CO.10": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/010.json",
+      "sha256": "ce452841b96331e34abb48ef454f7bacbb4392358bd1eb1871143e37b3881be9",
+      "chapterSha256": "514d1e30585b4ad19d5b6b599eeec28ac30e515ad6c927cd39e8d9cb03ab35c4"
+    },
+    "2CO.11": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/011.json",
+      "sha256": "f6853bcc98aa9e3ea399dea4513d9dfaebd05a502ea701f176b4d9fce9c36281",
+      "chapterSha256": "9cd89b150c375e43a3489f5fc0923ff25fb43ff8248ff1d6ba35766a93eb17f2"
+    },
+    "2CO.12": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/012.json",
+      "sha256": "43d9bb500532cc909a88d264ce7b0a26e9f6cece4b95e8a1cc0b18f854fff3e8",
+      "chapterSha256": "e5114f3ceb656c585a4de0cd836410d7be5ef04e1f1dbec716d29b79888aaa61"
+    },
+    "2CO.13": {
+      "path": "scripture/strongs/kjv-greek/v1/2CO/013.json",
+      "sha256": "ebbd88de5bdc5498d530770899f7d4b62a05a218d411160fbba82a3039d2d51d",
+      "chapterSha256": "965da36cf39aa155b840a05dd9b9d6e24bdd02ad1579a37e61dfa351c0e3afda"
+    },
+    "GAL.1": {
+      "path": "scripture/strongs/kjv-greek/v1/GAL/001.json",
+      "sha256": "58030d025322889c67f3f87560d16c5b563974eff3c49ccd8444366c8e6c421a",
+      "chapterSha256": "6261f190c3b9c44b435c72cd01db7a5d24dab8eda01444535cb666655e92ffc6"
+    },
+    "GAL.2": {
+      "path": "scripture/strongs/kjv-greek/v1/GAL/002.json",
+      "sha256": "96f2eddcdf8f2a87cb35491425522089ddeb101c84dfd0010018d9ac7608203d",
+      "chapterSha256": "9662f3aeb226f53c34907e0b7226041d58a93059e8bc527a3b2e46bfc8a1b3de"
+    },
+    "GAL.3": {
+      "path": "scripture/strongs/kjv-greek/v1/GAL/003.json",
+      "sha256": "127799f3760ba53d8028dad964cbed16c0a478a94efe52026ebd627ebc403698",
+      "chapterSha256": "94641fbd2b99e99eb594f56b9340fd9004bb987b6c94a879427865553cd91188"
+    },
+    "GAL.4": {
+      "path": "scripture/strongs/kjv-greek/v1/GAL/004.json",
+      "sha256": "ec72e452c706566bf5827a2fbfdffe5d7374f379d64424ccaecadfd67cbd8895",
+      "chapterSha256": "5815e9530e05ddd8bc066c6a8746f67190906e14bc75d7fa0ba54f3c133a012d"
+    },
+    "GAL.5": {
+      "path": "scripture/strongs/kjv-greek/v1/GAL/005.json",
+      "sha256": "ed046f9924486f404ba3233e4fbf141ebdbfc35edd42fde038cccd012e13a3d9",
+      "chapterSha256": "46626f59c9c80543dc2bedca7e175db2cdba906c265122ab72039f112d9e881c"
+    },
+    "GAL.6": {
+      "path": "scripture/strongs/kjv-greek/v1/GAL/006.json",
+      "sha256": "779008f682d0ed46eede23a29f9ca3257ca0bb12c8f452ce15318a55647da24e",
+      "chapterSha256": "c0db2f8b060e09bc2155d0bb34ce56c7a4511b793f30f634e72f78d6cd9c5ae2"
+    },
+    "EPH.1": {
+      "path": "scripture/strongs/kjv-greek/v1/EPH/001.json",
+      "sha256": "386bd546c8754f3de20aeef43ad09ecf71a4f43e66158aada38f4890063385e1",
+      "chapterSha256": "32f8d2c20ea4f467c79e45cfdc30ace6cf01540f451d4b4760a1321f5f044b2d"
+    },
+    "EPH.2": {
+      "path": "scripture/strongs/kjv-greek/v1/EPH/002.json",
+      "sha256": "e6a3feae2b3d633c88cb24a098f127b7caa68fea742c7623cbfd7fe46ec1b7e2",
+      "chapterSha256": "719f33f68aa6e66587033d4058bf1756ea2c8202d3cc3806f01106f83355117b"
+    },
+    "EPH.3": {
+      "path": "scripture/strongs/kjv-greek/v1/EPH/003.json",
+      "sha256": "e01047d28c2800090b90b4bcfd68663488d0d073c002a33289d64ca9749c235d",
+      "chapterSha256": "7d75747882df1c6c7f6464708c912594f92cce0f4909ae7e83220d4df979c182"
+    },
+    "EPH.4": {
+      "path": "scripture/strongs/kjv-greek/v1/EPH/004.json",
+      "sha256": "7a2a81989532fbda9204b4501ca939b86b5402bb098278fbdfc118b207c235d1",
+      "chapterSha256": "fb90f8ef7026a89bbe008fca6fae380e718b47def1f1bb488fd1f9089e66cc5b"
+    },
+    "EPH.5": {
+      "path": "scripture/strongs/kjv-greek/v1/EPH/005.json",
+      "sha256": "8f886c392b320ae8980e392d08b2b4496b649e2e41a4ddbad01ceefd340f1197",
+      "chapterSha256": "771fe9c352920d3071f5cc83be1973ac794341da0e68c2d1bcd3c1108bd346b7"
+    },
+    "EPH.6": {
+      "path": "scripture/strongs/kjv-greek/v1/EPH/006.json",
+      "sha256": "5fca5645a005058d0d9e6c72943b37b3bcb46ba031432ee1d698b2ee78b051c2",
+      "chapterSha256": "01e8035f197648452cc5f9f45b51196ee4e831b515a5757e2dbd443e6be5b2db"
+    },
+    "PHP.1": {
+      "path": "scripture/strongs/kjv-greek/v1/PHP/001.json",
+      "sha256": "3cf8bc1acda8c9d14caa749acff4ff5fe1c246e6393382e67e39bc79bce19226",
+      "chapterSha256": "6070193f06f4b4fa7bd5b864ea4227f19f8f085e117de0f688411f4d4fab27d5"
+    },
+    "PHP.2": {
+      "path": "scripture/strongs/kjv-greek/v1/PHP/002.json",
+      "sha256": "56691c82f6d2f448feed6ba3f987f0e1ca3b34b259226eef12225bb0a629422a",
+      "chapterSha256": "d900fee124b3e84d481e6999b543d6083a5663ffaa8edf50e0668db7647c3d2f"
+    },
+    "PHP.3": {
+      "path": "scripture/strongs/kjv-greek/v1/PHP/003.json",
+      "sha256": "ad61532cc4532189a2e9dbaffb2d496feb1c74791cc1670cad1e8cb19ada169e",
+      "chapterSha256": "72e49fbe072392b13b14d3578ec7c73a3ce18a77e17b2594180c73cefd7f32e0"
+    },
+    "PHP.4": {
+      "path": "scripture/strongs/kjv-greek/v1/PHP/004.json",
+      "sha256": "cca7c510bf4b9af20474f86f592a6efb08af107b0757a81fcf11394093428783",
+      "chapterSha256": "9c94013ea90cd841d60980b3f9d3f58e81ce1a6bda598b44339adf1ffc67c014"
+    },
+    "COL.1": {
+      "path": "scripture/strongs/kjv-greek/v1/COL/001.json",
+      "sha256": "16bc1b8a60bbbd1850b87f30f2646264bcb5e283c6b05a5ff461ec3cbfe150f4",
+      "chapterSha256": "d2f67db2068636e95fcd68cdd2471eaaaba1d9720d58f71ff0fac46e3589a5ba"
+    },
+    "COL.2": {
+      "path": "scripture/strongs/kjv-greek/v1/COL/002.json",
+      "sha256": "80e81689ab3d696cc215a831f7f4c86c1b84bf4599751cf614907a2ec6f05c48",
+      "chapterSha256": "01b51160d2d9e590b9a4cbbface7ebd1cbe86f6e003ccd7ff0942cb9cf9c12fe"
+    },
+    "COL.3": {
+      "path": "scripture/strongs/kjv-greek/v1/COL/003.json",
+      "sha256": "f9e30a63093cb757de480735314b826aa1e42ca5a2a80a5540d589e998702f47",
+      "chapterSha256": "1aa0983a9467f9a60d35e40c699d06cc0bccb9181f8548b87951f32e8cf479d7"
+    },
+    "COL.4": {
+      "path": "scripture/strongs/kjv-greek/v1/COL/004.json",
+      "sha256": "9fc17af09034251f1c45462b42b548344dc768f29e35628f94cb6f4cbb00e193",
+      "chapterSha256": "27bd4f09a039aaaff6a4a4c4b78800e67974120b6ecef968761afb9629c3bc69"
+    },
+    "1TH.1": {
+      "path": "scripture/strongs/kjv-greek/v1/1TH/001.json",
+      "sha256": "2a2dcd6a28e6fb780d1daf4cb0a192783630e7620ba7f86512c18c04a7911ce3",
+      "chapterSha256": "e90be33e1842ada4511f679d216b2ecb2803c51088052a5767746d325c68584f"
+    },
+    "1TH.2": {
+      "path": "scripture/strongs/kjv-greek/v1/1TH/002.json",
+      "sha256": "ff80b12d93179ae20d7dd819742e630fb7eb90ead4425e28786af37246dcedb4",
+      "chapterSha256": "52ea4d5ad8c9d83b1cc32e9832504e4fa285c6b723e03a97e5ed37b850d6334b"
+    },
+    "1TH.3": {
+      "path": "scripture/strongs/kjv-greek/v1/1TH/003.json",
+      "sha256": "bc7448609ded525b85b49ebb71e938e4a614b8e9bc945fac68a07bb9875768f4",
+      "chapterSha256": "8df4c2061dfe63425befa35db6a14c5a6147dff26cda5f346e3974de5a1fd742"
+    },
+    "1TH.4": {
+      "path": "scripture/strongs/kjv-greek/v1/1TH/004.json",
+      "sha256": "633ddfeb3ca05dc8cfdb387895cc072497c5e132953a22e1bfaf11adfabb2760",
+      "chapterSha256": "225df642275d3691c7d1320839a5dbb43ebb4b79d87c2b3727833cfe1c3e4db5"
+    },
+    "1TH.5": {
+      "path": "scripture/strongs/kjv-greek/v1/1TH/005.json",
+      "sha256": "977973ee695ac493ef00939065c6d23edee273e2db1cd648afd2b5c5ccdf5cd4",
+      "chapterSha256": "2423525620dbff77a4decacd1f2c308106869b0d032d4228ebf724f53d391d30"
+    },
+    "2TH.1": {
+      "path": "scripture/strongs/kjv-greek/v1/2TH/001.json",
+      "sha256": "c368eff3eded8c9c281f9555d54c8e90d0265dcd39cebb4ec5d0d2b54849b99f",
+      "chapterSha256": "87f263a79eb53dac04d1939a5b5e19effbd60851188e924ac08399ec3b4b8022"
+    },
+    "2TH.2": {
+      "path": "scripture/strongs/kjv-greek/v1/2TH/002.json",
+      "sha256": "ae0160b8bfe1283b3c4afcec9c5204591d1e6915049b726d8b1f1e6ffefa4a6c",
+      "chapterSha256": "e94dd3a11fc27040ec227caf85d29ca88f24b88b3bd20a999aeb2bdb0d469391"
+    },
+    "2TH.3": {
+      "path": "scripture/strongs/kjv-greek/v1/2TH/003.json",
+      "sha256": "67fbbcc90ad9ef9d18a56c5cc1dc4c05ab7133b76cd5fb297db58f9294eef32c",
+      "chapterSha256": "a3c2ddc971835c007ee10fdabda6f120bcbf77ec3b7a4b5360bcdb297fa59126"
+    },
+    "1TI.1": {
+      "path": "scripture/strongs/kjv-greek/v1/1TI/001.json",
+      "sha256": "a19e102a2fd836d2e1c882d96b2921f51b1a29244b20cfd2df721d38d668cf96",
+      "chapterSha256": "d189fb66379b0879ef8e1cf4400dde8c403b5ee0049880bb365344d44c29e2b3"
+    },
+    "1TI.2": {
+      "path": "scripture/strongs/kjv-greek/v1/1TI/002.json",
+      "sha256": "8863da9076ac6c2308a07b2d43700112674b10e5fb2af0c5851a0d73c9a72e00",
+      "chapterSha256": "be7c5637be6a69b43023e080e6050c119c889c47f5c39aa6483d4fdfed720c30"
+    },
+    "1TI.3": {
+      "path": "scripture/strongs/kjv-greek/v1/1TI/003.json",
+      "sha256": "f77cc328db8ce55db2392d4c6b9a859e77ae32e479a6cefc02a0a16bf8fce0fb",
+      "chapterSha256": "3385c8ca73c788d6c2e77bb249a3018aec114325bd6e3d0ecf894b2fa65f3f1e"
+    },
+    "1TI.4": {
+      "path": "scripture/strongs/kjv-greek/v1/1TI/004.json",
+      "sha256": "142385b08cc992f406f9d9e666e6d19be1676f1363cf14647f91a66179325938",
+      "chapterSha256": "accc67b1b8379b23a28d7aa20d0757de4719386bbc609d7a38a3bd44fe107c88"
+    },
+    "1TI.5": {
+      "path": "scripture/strongs/kjv-greek/v1/1TI/005.json",
+      "sha256": "7f1b5a0eb7197fcc3234a56f80522be5e87194356479b378250be5a197be36eb",
+      "chapterSha256": "2ccf2ead851ef9cbeb898075a1ff8f5ac153bce747901cf94f281f10c23e602c"
+    },
+    "1TI.6": {
+      "path": "scripture/strongs/kjv-greek/v1/1TI/006.json",
+      "sha256": "e66581b814d4da0683fc93b276d4385f0a12b31875c7fbf5c2c40b628c2cb776",
+      "chapterSha256": "f77de19c994837de740a0569ddbeb3d6d6ed25dcb8f3dc9f25d80ac11aec7dc4"
+    },
+    "2TI.1": {
+      "path": "scripture/strongs/kjv-greek/v1/2TI/001.json",
+      "sha256": "17660e0c8681411ac322e453a55950936002ede70834d445b48a6d1dcbac2652",
+      "chapterSha256": "f39279f67026d05bc3af7ff9d98611570ee77160700a468abbe7f6c25812339b"
+    },
+    "2TI.2": {
+      "path": "scripture/strongs/kjv-greek/v1/2TI/002.json",
+      "sha256": "ef0017c0961ba3554ac9562f0d9dead55dac92464610d337f9a96587d709d658",
+      "chapterSha256": "0fd9f85e07032de8ce2fc1849534b1a7bdc7f245de319f9b446e71b79008c701"
+    },
+    "2TI.3": {
+      "path": "scripture/strongs/kjv-greek/v1/2TI/003.json",
+      "sha256": "9318319d637c4c0d5758b4798b57c3afb2fb73b9946aed96ef22176b442db9a1",
+      "chapterSha256": "a0b2bf3974879ee780d60eb1ec5b1ce65f7b329b2361704a8b628875d0982155"
+    },
+    "2TI.4": {
+      "path": "scripture/strongs/kjv-greek/v1/2TI/004.json",
+      "sha256": "a6a58e63c57c90be99b88bbc33ccba991816ffcc9f1e15a6e4c85a038dcd4980",
+      "chapterSha256": "2d9ada43cebd314c82c54472ff6d7f556ecdfc21db240c7d69899a9a37d1dc23"
+    },
+    "TIT.1": {
+      "path": "scripture/strongs/kjv-greek/v1/TIT/001.json",
+      "sha256": "528769aef9729b6b8a45750f79bc2728a7a9225632ec9aecd98f7985727e4a32",
+      "chapterSha256": "97a05f25f635d3cafd852b71adf18829b5d784fb4f74312b56af8cec43b366e1"
+    },
+    "TIT.2": {
+      "path": "scripture/strongs/kjv-greek/v1/TIT/002.json",
+      "sha256": "3b3b5ff42c6adb6e1c1ac166d91cc368729d0313819d112fefdbe2cae25d00ef",
+      "chapterSha256": "62e7f866877fc8b6f54d2075282aedff5d7076428f4be3906a6205a780d6f3fe"
+    },
+    "TIT.3": {
+      "path": "scripture/strongs/kjv-greek/v1/TIT/003.json",
+      "sha256": "3892e14eb510438834e3b1b58179825033bc850d17ec1a14fb51f04c23643a65",
+      "chapterSha256": "739e8200eafb24aabe375a5a2e640649e20bb8b9670a82322bbd2cf35747fb88"
+    },
+    "PHM.1": {
+      "path": "scripture/strongs/kjv-greek/v1/PHM/001.json",
+      "sha256": "6e357f87e4669fbf98d7240ecf5735f21805086c65d25a861d66b72efb8178e4",
+      "chapterSha256": "0ff49659e5b129e0fd64d8683d7bffb32223c14cad14cdf6797a48a05add90f3"
+    },
+    "HEB.1": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/001.json",
+      "sha256": "78028d8265627c534e031b869f06719bb44026eeab25977ff5b585c33db458d1",
+      "chapterSha256": "4fb0c76c62cc938235eb67a5a638c14165d05e96f0b52c1f41d26901a0c485d5"
+    },
+    "HEB.2": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/002.json",
+      "sha256": "b672714e958586052f0ae289019bc154969a4bd31b1da108aff7d3d2e966794e",
+      "chapterSha256": "b9edd7314a38786c809e4ac85202df10fdab04caea369a263156d0dce64fa34e"
+    },
+    "HEB.3": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/003.json",
+      "sha256": "a8f93aa115d7bc1035f366e89fd865b45a776d6d4306852098d2cfca0255d73a",
+      "chapterSha256": "f6c1a16340219025d3f27498ed79ddc253b0a26543b8904b875ccfcf355b6a98"
+    },
+    "HEB.4": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/004.json",
+      "sha256": "e060052f739ac5c8264a68fa81415f75219e838f0672eccd61c8e8734ade19cb",
+      "chapterSha256": "c5dc37681ad0d611b419ba8828c86ba796a36291b23ab1f6b681c2155ab59c6c"
+    },
+    "HEB.5": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/005.json",
+      "sha256": "9f02e697028e209da643792ee16040e4aeaf1ef40924cef7bbd26f71c52d6393",
+      "chapterSha256": "d424484af64799781d0d03aa06286cf36917213c5050cb69070e0755d1f4063a"
+    },
+    "HEB.6": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/006.json",
+      "sha256": "78e8a228493f885f4af9031347eef47673e2146976793d66d4ed53eb7a85ea79",
+      "chapterSha256": "92c893b20791a2159336457077f5ae26d1875b79bcabe60c62ea9de71cfdd809"
+    },
+    "HEB.7": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/007.json",
+      "sha256": "3e2352c905bcdd24af5da8628c0670c0b95b034725ff03e99dff4f797d99f832",
+      "chapterSha256": "0ef8db43122d07b4b64a66925cb7479c7d3948a8c23151d38b838a7818955568"
+    },
+    "HEB.8": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/008.json",
+      "sha256": "7e3486854005d005e2e9a7d45427954a3b48e82de5f77d0e74c8a3d7372014ad",
+      "chapterSha256": "1abacb803545945c8896ede21276f2a7a36063ff6901c73c4f229dc409862ffe"
+    },
+    "HEB.9": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/009.json",
+      "sha256": "571238279b8e895dbda611383dbaee46f07a428c006ab78b1643dee70cf07fbc",
+      "chapterSha256": "97e48da56bc935209f08915733ea985c6f0e3889d7c9533778f0bb7b59ab3927"
+    },
+    "HEB.10": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/010.json",
+      "sha256": "fade3a1f0d7be742f86d6fd730a9d42e723bc240c3e603822a690018f0dfcf11",
+      "chapterSha256": "1f34f067940bc91d00005e39fc6c36d2baf4542391108bdce8331ccd6d01c6d8"
+    },
+    "HEB.11": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/011.json",
+      "sha256": "eecfc44f10fe74b6a894b928340accf8835dab78e91d91fa6d0814cca9bdab15",
+      "chapterSha256": "59e79e818fbc14fe3b0b99e6b1656c7f9aff350e19f2096fd1c84889f80d8051"
+    },
+    "HEB.12": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/012.json",
+      "sha256": "226d88a9297ad5c49c5089f22ca75780276e9656b3c3eaf3c86d91eb4fd1cc87",
+      "chapterSha256": "99de3379a0c4c5eb8ec02d0457f4d3e4fddcaffbef0d10b542045695b152d361"
+    },
+    "HEB.13": {
+      "path": "scripture/strongs/kjv-greek/v1/HEB/013.json",
+      "sha256": "b77462f7f01a21cefc933079e3b849b96375efbb8edc21d34cd2b795eb76a195",
+      "chapterSha256": "fcc07b7fdbbcbcd07049048e75ed021ec85186fbcec2db00d86bb925c55e9219"
+    },
+    "JAS.1": {
+      "path": "scripture/strongs/kjv-greek/v1/JAS/001.json",
+      "sha256": "daabd8869e3095af8f4bfbd0d06b9926bde18bd1ac5412dd3f5bfa6b949974c5",
+      "chapterSha256": "65c116beaf349488f38085b018bd575ce1d3a2283f70dee1ce35186e5779ba66"
+    },
+    "JAS.2": {
+      "path": "scripture/strongs/kjv-greek/v1/JAS/002.json",
+      "sha256": "55bd5f428894d0655ac18e54590d32b8631a169fdf91146dddb44c3bafd147ef",
+      "chapterSha256": "c0201dd41e2e43ab89d3e33d60f9c18b987eb2a80a2ba25e53bbc6da0dded30e"
+    },
+    "JAS.3": {
+      "path": "scripture/strongs/kjv-greek/v1/JAS/003.json",
+      "sha256": "a51e60b4a3af5370de64d5260acffe1383ee3f8e694ac9ac6a7b3a7b076aa8f4",
+      "chapterSha256": "d3e01df07e6ff1da12e9cbffcbb8cd7c35aace22adac7aadcc39ba1799212b33"
+    },
+    "JAS.4": {
+      "path": "scripture/strongs/kjv-greek/v1/JAS/004.json",
+      "sha256": "34987fdd1dc6dad9afc39df271b500e91b212a75063fef6e50499ae64c40def7",
+      "chapterSha256": "ad9bf1f25b68a2893ffa90cbf15cbf582e8e838eb09f74a288298703c7b66fe1"
+    },
+    "JAS.5": {
+      "path": "scripture/strongs/kjv-greek/v1/JAS/005.json",
+      "sha256": "04d7f1f1efabe65de5ceb47e62dda8a570a1a1051692aacc508e8c6f33fabf30",
+      "chapterSha256": "094d14945c977a94adcc7ca966b1b8efd3e2b59c3cd7ad26a879fb4dab1459fa"
+    },
+    "1PE.1": {
+      "path": "scripture/strongs/kjv-greek/v1/1PE/001.json",
+      "sha256": "2393700d406a398d192dc9a7dcbe66cc74579a850f5c9a21eecc55ba0fece950",
+      "chapterSha256": "e932bb5fdf35ca82e06688f417242bb9140b3762895f62c2ffa58cb89f44b988"
+    },
+    "1PE.2": {
+      "path": "scripture/strongs/kjv-greek/v1/1PE/002.json",
+      "sha256": "a032cc70b340bcf82070672d42267308cbb0666aee34d0c22a874e5c7372f9de",
+      "chapterSha256": "0265c0541482bb7119bf5ab281ab6f2c5343ec01d22ca1de9e5c2fc91d41e388"
+    },
+    "1PE.3": {
+      "path": "scripture/strongs/kjv-greek/v1/1PE/003.json",
+      "sha256": "b64dce49ee74a6c76c335efc9365362a37bf445d01707f199b45a52fbd49983c",
+      "chapterSha256": "0eaa20f2583a94fa751dbeb8b96cbb4d9a578ed230b606937a5b93e2349ea1c9"
+    },
+    "1PE.4": {
+      "path": "scripture/strongs/kjv-greek/v1/1PE/004.json",
+      "sha256": "3d061e4db7e0430c2161122fd6dde147390546ae2a8d7b5bddc377cd2326a7e2",
+      "chapterSha256": "3a110dd5d3a7dfa97f5211fce3b7af10e66dd7f0d1b40c1436eb3435b3033920"
+    },
+    "1PE.5": {
+      "path": "scripture/strongs/kjv-greek/v1/1PE/005.json",
+      "sha256": "fd62049df62227636c3041831bdc0a0c846e030eeefa54e12d83226d0c818704",
+      "chapterSha256": "77e26a236f3badc5d47b5c15bbc3855a514716823485fbb8372a405b39ca4b30"
+    },
+    "2PE.1": {
+      "path": "scripture/strongs/kjv-greek/v1/2PE/001.json",
+      "sha256": "d7b22870fcc19d16846f88bb2f0b7c745ecafd8c2c0e4de0ab2cb393c789ea94",
+      "chapterSha256": "37ee1eb3ce1abc08221d822e0d3c9bca417ab4571a6cfe551210ba930e65c182"
+    },
+    "2PE.2": {
+      "path": "scripture/strongs/kjv-greek/v1/2PE/002.json",
+      "sha256": "e5aeb7ed0c071dff6dec40e1e7c4a4e2a3cacdb9df3bbcc45d7a775d8faee9ed",
+      "chapterSha256": "32bac6030f9d1c27a81ba6d471c6b05f33a84d28d56527052976b2274c6408cb"
+    },
+    "2PE.3": {
+      "path": "scripture/strongs/kjv-greek/v1/2PE/003.json",
+      "sha256": "e71bc42d3116a33cc92cdf5b4deb9a46568cba41438cb93560279d818efe9e02",
+      "chapterSha256": "6956c93eeec44d4a0d87900a0f03009fa1adc53da376f09ac60d724dc1b74464"
+    },
+    "1JN.1": {
+      "path": "scripture/strongs/kjv-greek/v1/1JN/001.json",
+      "sha256": "6ab28d551312bfe6105eb941c3231c10f9b15d1bbe2c70edd2a639adcdc46b8d",
+      "chapterSha256": "58a4bd2e1816648518999bda76e89671d17a1481153e0a119cbedd4d0c823e0c"
+    },
+    "1JN.2": {
+      "path": "scripture/strongs/kjv-greek/v1/1JN/002.json",
+      "sha256": "a63c78fa738bbd3850e291d6ccffb9d606693e4bb5e77db056d1ec194d350d01",
+      "chapterSha256": "d8fe9b193a6c7308661021bec004e6af169bd6819556e894cc6f0df935a471c2"
+    },
+    "1JN.3": {
+      "path": "scripture/strongs/kjv-greek/v1/1JN/003.json",
+      "sha256": "751e9534cb73eae37f4015d4b393716d7190df9d268b1ecd42d081adff045c0d",
+      "chapterSha256": "739e259291cd05320f36f58cfbe23837b0abc27c6abfc47fc18aca85b3b7a789"
+    },
+    "1JN.4": {
+      "path": "scripture/strongs/kjv-greek/v1/1JN/004.json",
+      "sha256": "4b85238578b148ff4e047ede21896b0c08460068285d45d0e4e46ba99b7adbaf",
+      "chapterSha256": "593571e174113cdebd8f7fd819b0b3cd442774cf267d2b9f544f5c23049bc3de"
+    },
+    "1JN.5": {
+      "path": "scripture/strongs/kjv-greek/v1/1JN/005.json",
+      "sha256": "35a3c763f63da396e2c82685084dff224b8cd90f7d5b76a98833c2dd3f1514bf",
+      "chapterSha256": "968074c3a511ab369292e7a98c43384a64f9ddf22ae855f0920d1e63601b79c6"
+    },
+    "2JN.1": {
+      "path": "scripture/strongs/kjv-greek/v1/2JN/001.json",
+      "sha256": "534c1c5f17d92de095d0288795484714a3cfc4a4baa4d46ebee6f42cfe794567",
+      "chapterSha256": "513a9627d47e9eec55082e6587b245f8d40f0b778c56bca782d05fa8919bd91b"
+    },
+    "3JN.1": {
+      "path": "scripture/strongs/kjv-greek/v1/3JN/001.json",
+      "sha256": "d789a2de3c4976a23b55d0f3cdce1e95f8e087c0fa05058a2a667b275ae30ee0",
+      "chapterSha256": "4318540af8ce8fb56444d3ba0d9a48c2442b9a03d0e357042a0e07a48c31d6dd"
+    },
+    "JUD.1": {
+      "path": "scripture/strongs/kjv-greek/v1/JUD/001.json",
+      "sha256": "34f57dab97144090e6dae392f5de96dd2c8f82528b29d4936bafc3afdeddd8fa",
+      "chapterSha256": "8708ac59dca6ea779a45ddc58400f0170e4fe1251f740ca9cc9e2228cc2e7af9"
+    },
+    "REV.1": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/001.json",
+      "sha256": "41ed2885cffaa0678435abb06ff04e77c9bb74935c68ddeb841c467de12ec731",
+      "chapterSha256": "07d624bb31e29916cb1e8e9f591e1e4eb705f6906e54c945f85037f5b5b507c6"
+    },
+    "REV.2": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/002.json",
+      "sha256": "c70824f4a73ba4e4c409dfe024cf8ed64dac3dca32ed82948a8a28f21e09e62a",
+      "chapterSha256": "fb78d551262bef689954f050ad6f2e25616acbba522b5bc702df11e6da2b1155"
+    },
+    "REV.3": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/003.json",
+      "sha256": "aad1b2897ebb6d83cbc3c628370258b88e166be59a33c73fc54f1eb2c22faa0d",
+      "chapterSha256": "ad6ac120c3804254d90e8a740765528d30f5d2fdba03b104b7e72e982c8314f8"
+    },
+    "REV.4": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/004.json",
+      "sha256": "cd675ee292f1828ebae2da1981f6957a0594141cf1d60e403d7127ffd6475a55",
+      "chapterSha256": "7447b31b6903b8f0e74fe250148bd3db3a16e4063eddadbe7bd41d34def3d1b2"
+    },
+    "REV.5": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/005.json",
+      "sha256": "418077883989095e312d67c9514aa9fc4a315b3f649fd41469e29215c4576fcb",
+      "chapterSha256": "1c4db8c8e1ab39ecbc99fffa8e082eb39a066256a46558e1f751a8a664bc0bf4"
+    },
+    "REV.6": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/006.json",
+      "sha256": "a0f1096ff5a6c4f6f59f584bd899a02addc929f274d8b8d946ac31d4b70e1053",
+      "chapterSha256": "568749531229458170a651d915b6a4eadc416cd1a4ee08c198bacbf72f9227db"
+    },
+    "REV.7": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/007.json",
+      "sha256": "c3d38bae5b0229fcd337fe2cfceae8d0538567fedd8b2c96d5e95d6542c11069",
+      "chapterSha256": "398608a25b109380d120f3215447336a77e886f7bacb8bfd65ef3eff0865c4ea"
+    },
+    "REV.8": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/008.json",
+      "sha256": "41b2e684532372196be07881d89212c7762d4e235ffa1c01e2629726e3614bff",
+      "chapterSha256": "03a2f2c8b8a49e0874ce1203059dc32151ad89d4e2ccd10c3da7383192696606"
+    },
+    "REV.9": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/009.json",
+      "sha256": "68f35b05de9c5d7b3c6a606f1c8f29d19d5fa3a30553a6b76e334aea21bbdb65",
+      "chapterSha256": "887628385be6e4a0369c29076f65676bf99de19a329c3a322209b93943da2905"
+    },
+    "REV.10": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/010.json",
+      "sha256": "8279ff53bc335a5f2dcf1f7a30c6ef066a2cc6a644fb8a75e6330a76ccad6e01",
+      "chapterSha256": "50d275bf5c1477ae0dd53ee128d1e06320b4afb2787db92de2c33f91c1fd83e9"
+    },
+    "REV.11": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/011.json",
+      "sha256": "2e9994491f60fce51e8d79f5a9426545aeefe5db8d29a19d6d12192cd5aed981",
+      "chapterSha256": "f1e7bafa904855299b1807cce31819801d7d10092e161799edfb36781df084e4"
+    },
+    "REV.12": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/012.json",
+      "sha256": "1bae7000fc43a0aebcc2e07e5436d166f3eb9ff4665f83c919cf9e19203c0232",
+      "chapterSha256": "3f9a8304e12e9e77494b0c4af9c31c903b6ebe606b498a3e04b00011cd820a39"
+    },
+    "REV.13": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/013.json",
+      "sha256": "b15f7c525a0cb535c1edde2b6754e174c3b97112f483b83ea2eefe1dc8caf55c",
+      "chapterSha256": "804761e350567ae339bce11d948ebff97595f3c9dace6e68b5851a236bf12afc"
+    },
+    "REV.14": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/014.json",
+      "sha256": "00b7261e9b6c895ea876785cb6ddfb5e8e1363c202001efc9133197cdf2b6645",
+      "chapterSha256": "f6df4d28f1c1322edf80a39bb0964d2a184d1db6f9670a4548cc34d045b34dd5"
+    },
+    "REV.15": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/015.json",
+      "sha256": "915439f84f947b509e8be664ab913e537960e75d9c3534d96e86f3be956148d4",
+      "chapterSha256": "03bf0e19174b128cfbe5ae095ef980715d8a68d5f8694d2685752651986cb28d"
+    },
+    "REV.16": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/016.json",
+      "sha256": "c2d429ce06ef7a02abe10aa1d61a9fef4c6ec5c840c7baa2d1c428bf912b4082",
+      "chapterSha256": "9109a87b70df79c98e5b14962e1d9b5ce19585984a65f298ab095d5434836b0a"
+    },
+    "REV.17": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/017.json",
+      "sha256": "95f5594c6710703b46fecc14c8a641ddd48ac462e1f743f3d52b5da6ac9c6f8a",
+      "chapterSha256": "9ba9b3bf43a49b7c832947ef604aae4f6550f43460fd44bb0517819f8b2232b4"
+    },
+    "REV.18": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/018.json",
+      "sha256": "1d43774f01211df41e80d2cf465c5022d03d054a57a8097daca5aff4e5bb0a97",
+      "chapterSha256": "5f73e0cfaf838e2bcba9a6b2b61dcdde0a290eba87814c62986f80461f9fe1ce"
+    },
+    "REV.19": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/019.json",
+      "sha256": "a0e63eedde226d584496f2961cb479b120bfa19667675dc5127122fbaa33404f",
+      "chapterSha256": "72e20abad781622669fc4a138d86813327239e51f0fb804169c29fc65e12f3c7"
+    },
+    "REV.20": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/020.json",
+      "sha256": "139190f4a24125b0b086cd5c174e1553bcb7c8b7555a4d34cdb8869ac82143a4",
+      "chapterSha256": "5d688fc55cc3326955b41bdc10c11bccdc9f03fe38e5a3bcf2283c478325655b"
+    },
+    "REV.21": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/021.json",
+      "sha256": "28c3a4c55a832fb17a382bd5ea1f763b5b7e508fa8bba8fed3de049461741647",
+      "chapterSha256": "d69b02720cc9fa04a4373e8caa5d51f84a79c16baf3104293ccb6e8d6475c988"
+    },
+    "REV.22": {
+      "path": "scripture/strongs/kjv-greek/v1/REV/022.json",
+      "sha256": "20e2e1204598d2bebc9ce41ed8e03131a660ea38ff731bed7ab431c3f23bdfa5",
+      "chapterSha256": "0ce2b7c54966a75103fcd0716d0f6ff3e5194255e88d0f462a4f74d8704e4269"
+    }
+  }
+}

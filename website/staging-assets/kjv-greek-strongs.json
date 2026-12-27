@@ -1,0 +1,8 @@
+{
+  "path": "scripture/strongs/kjv-greek/v1/index.json",
+  "sha256": "e3926d1824f00eca095e7a631a1bf9dae8d9ba284c58bcf84be67d5bb9cc7a7e",
+  "edition": "kjv",
+  "revision": "v1-c3fb44a9f76fde4c5000297e",
+  "chapterCount": 260,
+  "spanCount": 122112
+}

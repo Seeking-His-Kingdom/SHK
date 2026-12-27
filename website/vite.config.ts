@@ -10,6 +10,7 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { Plugin } from "vite";
 import index from "./staging-assets/scripture/index.json" with { type: "json" };
 import greek from "./staging-assets/strongs-greek.json" with { type: "json" };
+import kjvGreek from "./staging-assets/kjv-greek-strongs.json" with { type: "json" };
 
 const prefix = "/__shk-scripture-preview/";
 const stagingAssets = fileURLToPath(new URL("./staging-assets/", import.meta.url));
@@ -48,6 +49,15 @@ async function loadLocalAssets() {
       for (const { path } of chapters) paths.add(path);
     }
   }
+  const layerFile = await realpath(resolve(root, kjvGreek.path));
+  if (!inside(root, layerFile)) throw new Error("Unexpected Greek word links location");
+  const layerBytes = await readFile(layerFile);
+  if (createHash("sha256").update(layerBytes).digest("hex") !== kjvGreek.sha256) {
+    throw new Error("Local Greek word links differ from the reviewed export");
+  }
+  const layer = JSON.parse(layerBytes.toString("utf8")) as { chapters: Record<string, { path: string }> };
+  paths.add(kjvGreek.path);
+  for (const chapter of Object.values(layer.chapters)) paths.add(chapter.path);
   return { root, paths };
 }
 

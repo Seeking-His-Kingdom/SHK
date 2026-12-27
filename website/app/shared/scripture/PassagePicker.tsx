@@ -3,11 +3,11 @@ import type { FormEvent } from "react";
 import { Link } from "react-router";
 import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
-import type { ScriptureVerse } from "./lookup";
 import { parsePassageReference } from "./preview-references";
 import type { PassageReference } from "./preview-references";
-import { sourceNoteParts } from "./source-notes";
 import { GreekStrongsPreview } from "./GreekStrongsPreview";
+import { PassageVerses } from "./PassageVerses";
+import type { PassageVerse } from "./PassageVerses";
 import { getPreviewEdition, previewEditions } from "./preview";
 
 type EditionData = Awaited<ReturnType<typeof getPreviewEdition>>;
@@ -15,7 +15,7 @@ type EditionState = { id: string; data: EditionData | null };
 type Passage =
   | { status: "loading" }
   | { status: "message"; reference: string; message: string }
-  | { status: "ready"; reference: string; verses: readonly ScriptureVerse[] };
+  | { status: "ready"; reference: string; verses: readonly PassageVerse[] };
 
 const extraNames: ReadonlyMap<string, string> = new Map([
   ["TOB", "Tobit"], ["JDT", "Judith"], ["WIS", "Wisdom"], ["SIR", "Sirach"],
@@ -53,43 +53,33 @@ function BookOptions({ catalog }: { catalog: EditionData }) {
   );
 }
 
-function verseText({ text, styles = [] }: ScriptureVerse) {
-  const italic = styles.filter(span => span.marker === "add" || span.marker === "it");
-  if (italic.length === 0) return text;
-  const positions = [...new Set([0, text.length, ...italic.flatMap(({ start, end }) => [start, end])])].sort((a, b) => a - b);
-  return positions.slice(0, -1).map((start, index) => {
-    const end = positions[index + 1] ?? text.length;
-    const value = text.slice(start, end);
-    return italic.some(span => span.start <= start && span.end >= end)
-      ? <em key={start}>{value}</em>
-      : value;
-  });
-}
-
 async function readPassage(catalog: EditionData, selection: PassageReference, heading: string): Promise<Passage> {
   const { book, chapter, verse, endChapter, endVerse } = selection;
   const endLabel = endVerse ? "–" + (endChapter && endChapter !== chapter ? endChapter + ":" : "") + endVerse : "";
   const reference = bookName(book, catalog) + " " + chapter + (verse ? ":" + verse + endLabel : "") + " · " + heading;
   const message = (text: string): Passage => ({ status: "message", reference, message: text });
-  const ready = (verses: readonly ScriptureVerse[]): Passage => ({ status: "ready", reference, verses });
+  const ready = (verses: readonly PassageVerse[]): Passage => ({ status: "ready", reference, verses });
   const address = book + "." + chapter;
   if (!verse) {
     const result = await catalog.lookup.getChapter(address);
     if (!result.ok) return message(result.status === "outside-coverage" ? "This chapter is outside this edition’s coverage." : "This chapter could not be loaded.");
-    return result.value.verses.length ? ready(result.value.verses) : message("The source has no verse text for this chapter.");
+    const location = { book: result.value.book, chapter: result.value.chapter };
+    return result.value.verses.length
+      ? ready(result.value.verses.map(verse => ({ ...location, verse })))
+      : message("The source has no verse text for this chapter.");
   }
 
   const start = address + "." + verse;
   const result = endVerse
     ? await catalog.lookup.getRange(start, book + "." + (endChapter ?? chapter) + "." + endVerse)
     : await catalog.lookup.getVerse(start);
-  if (result.ok) return ready("verse" in result.value ? [result.value.verse] : result.value.map(value => value.verse));
+  if (result.ok) return ready("verse" in result.value ? [result.value] : result.value);
 
   if (result.status === "unavailable-text" && result.reason === "note-only") {
     const data = await catalog.lookup.getChapter(address);
     const note = data.ok && data.value.verses.find(row => !row.text && row.covers.includes(verse)
       && (!endVerse || ((!endChapter || endChapter === chapter) && row.covers.includes(endVerse))));
-    if (note) return ready([note]);
+    if (note) return ready([{ book, chapter: Number(chapter), verse: note }]);
     return message("This selection includes a note-only verse. Open the chapter or choose the note-only range to see its note.");
   }
   if (result.status === "outside-coverage") return message("This passage is outside this edition’s coverage.");
@@ -265,24 +255,17 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
           {passage?.status === "loading" && <p>Loading passage…</p>}
           {passage && passage.status !== "loading" && <h3>{passage.reference}</h3>}
           {passage?.status === "message" && <p>{passage.message}</p>}
-          {passage?.status === "ready" && passage.verses.map(row => (
-            <div key={row.label} className="passage-picker__verse">
-              {row.text ? (
-                <p lang={active?.language} dir={active?.direction === "rtl" ? "rtl" : "ltr"}><bdi>{row.label}</bdi> {verseText(row)}</p>
-              ) : <p>Verses {row.label} contain a source note only.</p>}
-              {!!row.notes?.length && (
-                <details open={!row.text}>
-                  <summary>{row.notes.length === 1 ? "Source note" : "Source notes"}</summary>
-                  {catalog && row.notes.map((note, index) => (
-                    <p key={index}>{sourceNoteParts(note.usfm, catalog.bookNames).map(({ text, target }, position) => target ? (
-                      <button key={position} type="button" className="passage-picker__cross-reference"
-                        onClick={() => followCrossReference(target, text.trim())}>{text}</button>
-                    ) : text)}</p>
-                  ))}
-                </details>
-              )}
-            </div>
-          ))}
+          {passage?.status === "ready" && catalog && (
+            <PassageVerses
+              key={passage.reference}
+              verses={passage.verses}
+              bookNames={catalog.bookNames}
+              language={active?.language}
+              direction={active?.direction === "rtl" ? "rtl" : "ltr"}
+              loadGreekWordLinks={catalog.getGreekWordLinks}
+              followCrossReference={followCrossReference}
+            />
+          )}
         </section>
       </div>
     </dialog>
