@@ -1,0 +1,11 @@
+{
+  "path": "scripture/strongs/kjv-hebrew-concordance/v1/index.json",
+  "sha256": "ac9c2cd2ffaa2f49b962c2ada1ca501fe1a0145076b569d4b30f8a1270f17d2c",
+  "edition": "kjv",
+  "revision": "v1-c3fb44a9f76fde4c5000297e",
+  "wordLinksSha256": "fe71585ff4a8025e520dad18f7645915cbd7f450a16689c7473ccf47049b8099",
+  "terms": 8574,
+  "occurrences": 226772,
+  "verseLinks": 205342,
+  "shardCount": 87
+}

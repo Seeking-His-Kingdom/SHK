@@ -91,6 +91,7 @@ async function readPassage(catalog: EditionData, selection: PassageReference, he
 export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const reading = useRef<HTMLElement>(null);
+  const kjvJump = useRef<{ selection: PassageReference; label: string } | null>(null);
   const request = useRef(0);
   const cancelPending = useCallback(() => { request.current++; }, []);
   const [editionId, setEditionId] = useState("kjv");
@@ -116,38 +117,49 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
     };
   }, [cancelPending, trigger]);
 
-  useEffect(() => {
-    let current = true;
-    void getPreviewEdition(editionId).then(
-      data => {
-        if (!current) return;
-        setEdition({ id: editionId, data });
-        const first = data.bookOrder[0] ?? "";
-        setBook(first);
-        setChapter(String(data.books[first]?.chapters[0]?.number ?? 1));
-      },
-      () => { if (current) setEdition({ id: editionId, data: null }); },
-    );
-    return () => { current = false; };
-  }, [editionId, retry]);
-
-  function clearReading() {
-    cancelPending();
-    setPassage(null);
-  }
-
-  async function showPassage(selection: PassageReference, input: string) {
-    if (!catalog || !active) return;
+  const showLoadedPassage = useCallback(async (data: EditionData, editionLabel: string, selection: PassageReference, input: string) => {
     const id = ++request.current;
     setPassage({ status: "loading" });
     try {
-      const result = await readPassage(catalog, selection, active.label);
+      const result = await readPassage(data, selection, editionLabel);
       if (id === request.current) setPassage(result);
     } catch {
       if (id === request.current) setPassage({
         status: "message", reference: input, message: "This passage could not be loaded.",
       });
     }
+  }, []);
+
+  useEffect(() => {
+    let current = true;
+    void getPreviewEdition(editionId).then(
+      data => {
+        if (!current) return;
+        setEdition({ id: editionId, data });
+        const jump = editionId === "kjv" ? kjvJump.current : null;
+        const first = jump?.selection.book ?? data.bookOrder[0] ?? "";
+        setBook(first);
+        setChapter(jump?.selection.chapter ?? String(data.books[first]?.chapters[0]?.number ?? 1));
+        if (jump) {
+          kjvJump.current = null;
+          setVerse(jump.selection.verse ?? "");
+          setTypedReference("");
+          void showLoadedPassage(data, active?.label ?? "King James Version (KJV)", jump.selection, jump.label);
+        }
+      },
+      () => { if (current) setEdition({ id: editionId, data: null }); },
+    );
+    return () => { current = false; };
+  }, [editionId, retry, active?.label, showLoadedPassage]);
+
+  function clearReading() {
+    kjvJump.current = null;
+    cancelPending();
+    setPassage(null);
+  }
+
+  function showPassage(selection: PassageReference, input: string) {
+    if (catalog && active) void showLoadedPassage(catalog, active.label, selection, input);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -179,6 +191,18 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
     setTypedReference("");
     reading.current?.focus({ preventScroll: true });
     void showPassage(selection, label);
+  }
+
+  function openKjvVerse(selection: PassageReference, label: string) {
+    if (editionId === "kjv") {
+      followCrossReference(selection, label);
+    } else {
+      clearReading();
+      kjvJump.current = { selection, label };
+      setEdition(null);
+      setEditionId("kjv");
+    }
+    reading.current?.scrollIntoView({ block: "nearest" });
   }
 
   return (
@@ -252,7 +276,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
           Sources and Attributions
         </Link></p>
         <StrongsPreview language="greek" creditsUrl={sourcesUrl + "#strongs-greek"} onClose={onClose} />
-        <StrongsPreview language="hebrew" creditsUrl={sourcesUrl + "#strongs-hebrew"} onClose={onClose} />
+        <StrongsPreview language="hebrew" creditsUrl={sourcesUrl + "#strongs-hebrew"} onClose={onClose} openVerse={openKjvVerse} />
         <section ref={reading} tabIndex={-1} className="passage-picker__reading" aria-label="Passage" aria-live="polite">
           {passage?.status === "loading" && <p>Loading passage…</p>}
           {passage && passage.status !== "loading" && <h3>{passage.reference}</h3>}
@@ -266,6 +290,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
               direction={active?.direction === "rtl" ? "rtl" : "ltr"}
               loadWordLinks={catalog.getWordLinks}
               followCrossReference={followCrossReference}
+              openKjvVerse={openKjvVerse}
             />
           )}
         </section>

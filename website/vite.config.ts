@@ -13,6 +13,7 @@ import greek from "./staging-assets/strongs-greek.json" with { type: "json" };
 import hebrew from "./staging-assets/strongs-hebrew.json" with { type: "json" };
 import kjvGreek from "./staging-assets/kjv-greek-strongs.json" with { type: "json" };
 import kjvHebrew from "./staging-assets/kjv-hebrew-strongs.json" with { type: "json" };
+import hebrewConcordance from "./staging-assets/kjv-hebrew-concordance.json" with { type: "json" };
 
 const prefix = "/__shk-scripture-preview/";
 const stagingAssets = fileURLToPath(new URL("./staging-assets/", import.meta.url));
@@ -62,6 +63,15 @@ async function loadLocalAssets() {
     paths.add(pin.path);
     for (const chapter of Object.values(layer.chapters)) paths.add(chapter.path);
   }
+  const concordancePath = await realpath(resolve(root, hebrewConcordance.path));
+  if (!inside(root, concordancePath)) throw new Error("Unexpected Hebrew concordance location");
+  const concordanceBytes = await readFile(concordancePath);
+  if (createHash("sha256").update(concordanceBytes).digest("hex") !== hebrewConcordance.sha256) {
+    throw new Error("Local Hebrew concordance differs from the reviewed export");
+  }
+  const concordance = JSON.parse(concordanceBytes.toString("utf8")) as { shards: Record<string, { path: string }> };
+  paths.add(hebrewConcordance.path);
+  for (const shard of Object.values(concordance.shards)) paths.add(shard.path);
   return { root, paths };
 }
 

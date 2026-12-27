@@ -30,7 +30,11 @@ function verseText({ text, styles = [] }: ScriptureVerse, from = 0, to = text.le
 type SelectedWord = { verseKey: string; span: StrongsSpan; text: string };
 type WordDefinitions = { word: SelectedWord; entries: (StrongsEntry | null)[] | null };
 
-function LinkedWordDefinitions({ word, language }: { word: SelectedWord; language: StrongsLanguage }) {
+function LinkedWordDefinitions({ word, language, openKjvVerse }: {
+  word: SelectedWord;
+  language: StrongsLanguage;
+  openKjvVerse: (selection: PassageReference, label: string) => void;
+}) {
   const name = language === "hebrew" ? "Hebrew" : "Greek";
   const [result, setResult] = useState<WordDefinitions | null>(null);
 
@@ -50,7 +54,7 @@ function LinkedWordDefinitions({ word, language }: { word: SelectedWord; languag
       {entries === undefined && <p>Loading {name} definition…</p>}
       {entries === null && <p>The definition could not be loaded.</p>}
       {entries?.map((entry, index) => entry
-        ? <StrongsDefinition key={entry.id} entry={entry} heading="h4" />
+        ? <StrongsDefinition key={entry.id} entry={entry} heading="h4" openVerse={openKjvVerse} />
         : <p key={word.span.ids[index]}>{word.span.ids[index]} is unavailable in the {name} dictionary.</p>)}
     </div>
   );
@@ -63,11 +67,12 @@ type PassageVersesProps = {
   direction: "ltr" | "rtl";
   loadWordLinks?: (language: StrongsLanguage, reference: string) => Promise<ScriptureResult<StrongsChapter>>;
   followCrossReference: (selection: PassageReference, label: string) => void;
+  openKjvVerse: (selection: PassageReference, label: string) => void;
 };
 
 type LinkedChapters = { status: "ready"; chapters: ReadonlyMap<string, StrongsChapter> } | { status: "error" };
 
-export function PassageVerses({ verses, bookNames, language, direction, loadWordLinks, followCrossReference }: PassageVersesProps) {
+export function PassageVerses({ verses, bookNames, language, direction, loadWordLinks, followCrossReference, openKjvVerse }: PassageVersesProps) {
   const [showLinks, setShowLinks] = useState(false);
   const [links, setLinks] = useState<LinkedChapters | null>(null);
   const [selectedWord, setSelectedWord] = useState<SelectedWord | null>(null);
@@ -126,7 +131,7 @@ export function PassageVerses({ verses, bookNames, language, direction, loadWord
                 {verseText(row, spans.at(-1)?.end ?? 0)}
               </p>
             ) : <p>Verses {row.label} contain a source note only.</p>}
-            {selected && wordLinkLanguage && <LinkedWordDefinitions word={selected} language={wordLinkLanguage} />}
+            {selected && wordLinkLanguage && <LinkedWordDefinitions word={selected} language={wordLinkLanguage} openKjvVerse={openKjvVerse} />}
             {!!row.notes?.length && (
               <details open={!row.text}>
                 <summary>{row.notes.length === 1 ? "Source note" : "Source notes"}</summary>

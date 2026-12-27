@@ -8,6 +8,7 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { actualRoutes } from "./site-map/routes.mjs";
 import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
+import { buildHebrewConcordance } from "./hebrew-concordance.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
 import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, verifyArtifact } from "./deploy-policy.mjs";
 
@@ -156,7 +157,8 @@ async function stagingScriptureAssets(files) {
   assert.equal(hebrew.source.licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
   assert.match(hebrew.source.changes, /XML to JSONL.*JSON keyed by Strong/);
   await addKjvWordLinks(article, index.editions[0], greek.entries, checksums, { language: "greek", chapters: 260, spans: 122112 });
-  await addKjvWordLinks(article, index.editions[0], hebrew.entries, checksums, { language: "hebrew", chapters: 929, spans: 226772, ids: 8574 });
+  const hebrewLinks = await addKjvWordLinks(article, index.editions[0], hebrew.entries, checksums, { language: "hebrew", chapters: 929, spans: 226772, ids: 8574 });
+  await addHebrewConcordance(article, checksums, hebrewLinks);
   return checksums;
 }
 
@@ -216,6 +218,7 @@ async function addKjvWordLinks(article, edition, dictionary, checksums, { langua
   checksums.set(pin.path, pin.sha256);
   let wordSpans = 0;
   const linkedIds = new Set();
+  const annotations = [];
   for (const { book, chapter } of expected) {
     const ref = book + "." + chapter.number;
     const asset = layer.chapters[ref];
@@ -224,6 +227,7 @@ async function addKjvWordLinks(article, edition, dictionary, checksums, { langua
     const result = await lookup.getStrongs(ref);
     assert(result.ok, "Invalid KJV " + language + " word links at " + ref);
     assert.deepEqual(result.value.structure, {});
+    annotations.push(result.value);
     for (const spans of Object.values(result.value.verses)) {
       let previous = 0;
       for (const span of spans) {
@@ -237,6 +241,20 @@ async function addKjvWordLinks(article, edition, dictionary, checksums, { langua
   }
   assert.equal(wordSpans, pin.spanCount);
   if (ids !== undefined) assert.equal(linkedIds.size, ids);
+  return { layer, sha256: pin.sha256, annotations };
+}
+
+async function addHebrewConcordance(article, checksums, { layer, sha256: linksSha256, annotations }) {
+  const expected = buildHebrewConcordance(layer, linksSha256, annotations);
+  const pin = await json(join(website, "staging-assets", expected.pinName));
+  assert.deepEqual(pin, expected.pin, "Hebrew concordance does not match the accepted KJV links");
+  assert.deepEqual([pin.terms, pin.occurrences, pin.verseLinks, pin.shardCount], [8574, 226772, 205342, 87]);
+  for (const [path, expectedContents] of expected.files) {
+    const asset = article(path);
+    assert(asset && !checksums.has(path), "Missing or duplicated concordance asset: " + path);
+    assert.equal(asset.sha256, sha256(expectedContents), "Unexpected Hebrew concordance file: " + path);
+    checksums.set(path, asset.sha256);
+  }
 }
 
 async function artifactIdentity(commit) {

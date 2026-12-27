@@ -1,0 +1,380 @@
+{
+  "format": 1,
+  "edition": "kjv",
+  "revision": "v1-c3fb44a9f76fde4c5000297e",
+  "readingManifestSha256": "d454d92d9c57c10e476ad6d60911a94b5731eb64dc8a79ff9428360ba7f244be",
+  "wordLinksSha256": "fe71585ff4a8025e520dad18f7645915cbd7f450a16689c7473ccf47049b8099",
+  "source": {
+    "title": "King James Version (Authorized Version)",
+    "edition": "Standardized 1769 text",
+    "provider": "eBible.org",
+    "providerEdition": "eng-kjv",
+    "editionNotice": "https://ebible.org/eng-kjv/copyright.htm",
+    "credits": [
+      "CrossWire Bible Society",
+      "eBible.org"
+    ],
+    "annotationRevision": "v1-fe56511047367be14c2335f2",
+    "annotationManifestSha256": "1c240249cf66d6b65289144d8ffab752e21bcade1c1c5eed42e0d5986af64d6e",
+    "rights": {
+      "US": "The King James Version text is in the public domain in the United States.",
+      "GB": "Cambridge University Press administers UK Crown rights in the Authorized Version. Check applicable permissions before reuse in the United Kingdom.",
+      "UKPermissions": "https://www.cambridge.org/us/rights-and-permissions/permissions"
+    },
+    "annotationEditionNotice": "https://ebible.org/eng-kjv2006/copyright.htm",
+    "changes": "Verified UTF-16 verse spans against the staged KJV reading text and rebound them to the current chapter checksums. Hebrew links in verse text are included."
+  },
+  "terms": 8574,
+  "occurrences": 226772,
+  "verseLinks": 205342,
+  "shards": {
+    "10": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/10.json",
+      "sha256": "00a86edb95693d01f76ca1f4b540864f3a82431bfcc1bec8010b34def1c89e6d"
+    },
+    "11": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/11.json",
+      "sha256": "9cc2a7848547535982e591c93bc8dbd758aad9cf35bccabbaceb282d003f66fc"
+    },
+    "12": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/12.json",
+      "sha256": "8e7e996534522868c81d5aba264d8a3fb2ccd87c515c476b6e16e98fa1624517"
+    },
+    "13": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/13.json",
+      "sha256": "a207f404152084ca05072a912d1262314744f66bba2fbfdf1f57551f95611e72"
+    },
+    "14": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/14.json",
+      "sha256": "6c2d31b577459cfd53cf9629130cfe0cce102dba6b1c7af7288b45f1a3c7b6da"
+    },
+    "15": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/15.json",
+      "sha256": "25788bf9449647ab40d50090645f04d9573cea801467ca07906e7e58eb4e0510"
+    },
+    "16": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/16.json",
+      "sha256": "9c9ade4f67bdb1166440b2291c7d013d561e0717484c754fe7f06e4168896233"
+    },
+    "17": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/17.json",
+      "sha256": "559cd64154bf714ad194c574d0063135231628f7449accce034a090dc17f841f"
+    },
+    "18": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/18.json",
+      "sha256": "2a16cbb5780df3b651f68169a5686213e3641c523461ad976a9c0e9a304ff6ca"
+    },
+    "19": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/19.json",
+      "sha256": "5227f3f34e46732501e79fde7d658b8d0b33c64d534ca30875d51a7db32b88ed"
+    },
+    "20": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/20.json",
+      "sha256": "52f799234a1e2a7fc96af967bfe857278007a15fd8be3c0abbdde41fef199fc4"
+    },
+    "21": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/21.json",
+      "sha256": "c3ecd085693f4a1e0d1f08562fa2a1b16d9f2f04243102df99c9e0fb0ed14045"
+    },
+    "22": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/22.json",
+      "sha256": "501333573e2a2903ad63759a2293a5b01d15a6040109027c42370934bab1b7e0"
+    },
+    "23": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/23.json",
+      "sha256": "646a42f3922081c5784e81999af7da742cb0f96b35cc8b241848e93d56947b43"
+    },
+    "24": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/24.json",
+      "sha256": "44321766f080573175ff0e36181449a2108f1fef90d466c3fa3b0a40b5826f75"
+    },
+    "25": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/25.json",
+      "sha256": "147bad116e47cc154e82debbcbbdbc27ca683d3be642b4f56bc92bd4ee369a17"
+    },
+    "26": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/26.json",
+      "sha256": "dd003c432297aaa6a3b6ee96fb6093282a9ce03f16c51fa81f81c7e7f844383a"
+    },
+    "27": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/27.json",
+      "sha256": "83cb4aa38296542eaedb390f84ff2f940e793b6cb38f7a66a8d3ba1b6e0fc790"
+    },
+    "28": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/28.json",
+      "sha256": "82882f806429f52481cdb321a547e8e6f236705008f3e0a24c6d6f50eeebf641"
+    },
+    "29": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/29.json",
+      "sha256": "2131e1573b4047d1a1fb6816337d75974eb6828b96f95bf797d016a05c184d20"
+    },
+    "30": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/30.json",
+      "sha256": "ced80f4a7324fad85f8e426469bc585e9c5c2075ef1fadb62e3ecb4e69b6106f"
+    },
+    "31": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/31.json",
+      "sha256": "e114f3d343cdea5d9ee4bd9a21b02584620944dc2553c4b26039e7cde95dfe0d"
+    },
+    "32": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/32.json",
+      "sha256": "3dd1f6436924a8d02e4b2762a192e43fa7ed345eace6be27bd8d705d9f8152f3"
+    },
+    "33": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/33.json",
+      "sha256": "0146b677652b22b74799438a3c03feba4e476b00dca0007e84c5e385600d7f20"
+    },
+    "34": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/34.json",
+      "sha256": "aed179b60023aa6d72319ea88649b4832653fd6a0144614deb59569a7fe641c2"
+    },
+    "35": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/35.json",
+      "sha256": "e318367d6fcb864d5c51bf48c547963aa3dd25271ce95bf3175918b743398f5a"
+    },
+    "36": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/36.json",
+      "sha256": "484d4eec0d5a302b08e9ce5870c63bee2f4ef98f4567c4c6b51f725ad0cb7a58"
+    },
+    "37": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/37.json",
+      "sha256": "580422471a671eb449d30204804739b1b3891099fdafa5f0aff6bc57d7563c35"
+    },
+    "38": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/38.json",
+      "sha256": "d518dbbbb06d5ae064f16e960037093749775fdc19b5c371256f207ea242e78e"
+    },
+    "39": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/39.json",
+      "sha256": "3f14986e76055237a904a49321e5cf977bdc4c361f0ab1a84f18365eaa088f2d"
+    },
+    "40": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/40.json",
+      "sha256": "6a860ba59ad7fe924ec88ddc66ea9ff35296d497f112cf64fc4d7684ac4f918c"
+    },
+    "41": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/41.json",
+      "sha256": "e7bd704ef9bb26314f00a8d396e37a81a0943144df9ee78cf28c4a49caa234a3"
+    },
+    "42": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/42.json",
+      "sha256": "fd635b81294e7dfcb7a5c6f604aa9dc65eeae3e2a1b01f8f53351516f69b7430"
+    },
+    "43": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/43.json",
+      "sha256": "b4fd1582373dd96101614008597674e697768f15f8c2b02971b84a9a0ae86085"
+    },
+    "44": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/44.json",
+      "sha256": "0b99b3f0c82be2e70dd1f035011474af02f213d537d7ac37958172ef556e1bb8"
+    },
+    "45": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/45.json",
+      "sha256": "0d222c1c32110eafd38975e2a2b178ce620dd88ebc5f8a139df80921675e4427"
+    },
+    "46": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/46.json",
+      "sha256": "7f50073eba6803e8d9d5334d6c67db6be6dc7c8755d168f8051573392cb41be7"
+    },
+    "47": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/47.json",
+      "sha256": "560b50929a835312d136f30371dcc33bc402313f275880a806e99c7d5be4a403"
+    },
+    "48": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/48.json",
+      "sha256": "b7248795f283c2e23bf3868e01f22b5af59f501cef1f7cda525e1a3649e5fa72"
+    },
+    "49": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/49.json",
+      "sha256": "b6aa086a1335f4efc448196bc98e0771b74b856e3181638a5fe69219f5aca51e"
+    },
+    "50": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/50.json",
+      "sha256": "93df81994ee65a7f20644357b482eeb8d06356ceebdeb676fc5dd346843a6569"
+    },
+    "51": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/51.json",
+      "sha256": "fc98010009b05b4f7360286625b4865b25c539885ee2cc92821d623fc8eb40e2"
+    },
+    "52": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/52.json",
+      "sha256": "66da41809c2459f403a509b06bbe97eeae111b57e50dfafbce5e4bd4e0c014b5"
+    },
+    "53": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/53.json",
+      "sha256": "abf05e7160d32cb52bb1978e6d131f08bb344921f847a5a8fd2dc2d1b9d12187"
+    },
+    "54": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/54.json",
+      "sha256": "079671b55c65ab9ac4f5196936a569c0269830fa8bd2d283e0fed6b1593cd9ae"
+    },
+    "55": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/55.json",
+      "sha256": "e0541fb98f20937f9ac1649902b4467dbf149d0ef327dea472aba656a00d932e"
+    },
+    "56": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/56.json",
+      "sha256": "585d1221b9ebdb23590b133eff1ec79141acdd22ea9b9d9e9e19b4a85de6a416"
+    },
+    "57": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/57.json",
+      "sha256": "212dff560bb62452614c8224e1c029cc6f8099ae01ed6aa37575526fdcc70a0c"
+    },
+    "58": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/58.json",
+      "sha256": "c20d4094f9f7d106f2a4dae590e33bac9547261de5ad05e988c1593c451efdc1"
+    },
+    "59": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/59.json",
+      "sha256": "a41501220fe5ac5fdcac91edef29dec47c175086d7df957459492b6e15466f2a"
+    },
+    "60": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/60.json",
+      "sha256": "6f03c0ed8e6d3b7ceea76e5e31468cd4c90de32059258624900111468ab66e68"
+    },
+    "61": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/61.json",
+      "sha256": "27222fe01a6097f621a1eba9782b6111c519072b5e2f1740e0603fd1b92c4d91"
+    },
+    "62": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/62.json",
+      "sha256": "a1035e8bfaf918b07ab0aaef4a8ebe38927474d829e35f55f20b6fc4747bc436"
+    },
+    "63": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/63.json",
+      "sha256": "d13b7f439eb432a0e63fe27cda661c89bd55d5ca43c782a9345f0e0c729949b9"
+    },
+    "64": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/64.json",
+      "sha256": "64f2630243e9ef477ef2a3182869e084a13c2e847412c1ef546a7d164d77cd94"
+    },
+    "65": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/65.json",
+      "sha256": "f94fbd42a70a93bb31dec2f6ed332477d1a3da8a00d88a4c5c8784a04163a49e"
+    },
+    "66": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/66.json",
+      "sha256": "ddae039869fb9766687539f8a5f64ce602bc5cbaa2f0152b7a813974cd6f5449"
+    },
+    "67": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/67.json",
+      "sha256": "09eb21ad4eae01b8bed351d078c153bbd027d205917b08272d986688137c7c8d"
+    },
+    "68": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/68.json",
+      "sha256": "b21325a89297d862ff0d6a13e9677663ca24f7b82eab0433b9b683d481042a6e"
+    },
+    "69": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/69.json",
+      "sha256": "a10b50d6ed422326e9b8fe44c14ed6c8038acecb163dfb546e72b8a6581a6e79"
+    },
+    "70": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/70.json",
+      "sha256": "69b9961147babce3b392f7bafeb108ef4a3e1ee50d629b5f4ecce296c6c6fc6c"
+    },
+    "71": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/71.json",
+      "sha256": "7c370410bd6effb0c1d9bb75df07256679f71a59c063ec0899d20a81bc9c49ff"
+    },
+    "72": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/72.json",
+      "sha256": "00f1be395d48dc9c70eea631823a4002972319e5c7ba95bf2f75db3a91061cb4"
+    },
+    "73": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/73.json",
+      "sha256": "593006ce97303fb0f895f241f8d7d5d1c6d00e4b4f07ebd7331cf1f6651c39f7"
+    },
+    "74": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/74.json",
+      "sha256": "d39774050633cc69536e0f2ced0315287d0b814bd5e2faf106cdce827acb4b7a"
+    },
+    "75": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/75.json",
+      "sha256": "e3591d426b4dc1af5e3059310d2481aa72f8351108e5161b188d83411be3441d"
+    },
+    "76": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/76.json",
+      "sha256": "f7b3edab2c7d1fb4cf8694f6d01e9e0798b9c54d8af357a4ff7a1feda4a4622c"
+    },
+    "77": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/77.json",
+      "sha256": "a992e7a867085142c666926efbaa50a27cdabd24d4b7c8f1b5dc78cbadc9ada0"
+    },
+    "78": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/78.json",
+      "sha256": "3cc63ca23959e74241643dd03467399d150693e03f79d2c7b5c0506313402a4d"
+    },
+    "79": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/79.json",
+      "sha256": "f7d097236b7a1046a7c1c0993aeaf3faec9015ce67332011a81e6b0c51bc98dd"
+    },
+    "80": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/80.json",
+      "sha256": "9b4f900286adf4b1a2c2bf583ef7916cb9bcd61f0a93db4bc7687b3f8f4b8d72"
+    },
+    "81": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/81.json",
+      "sha256": "d51c84c3b0b9ba9996cba59635644457636d140bb796c019a911050af87ee642"
+    },
+    "82": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/82.json",
+      "sha256": "6f5164e71d8f1b619e93982aa61fa6fd1ab12d136e5546731b7912aac76bf662"
+    },
+    "83": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/83.json",
+      "sha256": "3e9dcfec463e9df28432fba3da5c1e9fd4e3d5e9128d0f9d4f164cac090cf0f6"
+    },
+    "84": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/84.json",
+      "sha256": "49f2e089a4b0eb5b62f2f5b677b139695b0cc941ff1f3ff2392b9636d174262e"
+    },
+    "85": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/85.json",
+      "sha256": "c2cd213b99c303a720d969dd8f19a030997b1acec9fd08d08c75da3e5aa127d3"
+    },
+    "86": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/86.json",
+      "sha256": "93f730103d4dafec80910dc533192fcce4a88798d95a429d488ca3249f8e3b05"
+    },
+    "00": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/00.json",
+      "sha256": "f6b09058ab9a2ce1a71fb5c6efae28c280de41be22f10d12e374bd732b8a95b6"
+    },
+    "01": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/01.json",
+      "sha256": "1660ab46db19180a57e3ac9c27325c6c3d4aab640104fedaa4517a1279e7ea06"
+    },
+    "02": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/02.json",
+      "sha256": "6518b55faece28dc311b5a31f51befa96bb5a82df9fd7f7a835908ff490e734e"
+    },
+    "03": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/03.json",
+      "sha256": "e50b8eb79d9ec44b90572a96b1a5198a6afdc4fb020a298a7854d97b3f31525c"
+    },
+    "04": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/04.json",
+      "sha256": "22da4a4c2c4cf183e6d45a8afa25238cb02270957a2b3705ffbeb3a3b9957223"
+    },
+    "05": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/05.json",
+      "sha256": "9231cd7d17da57e13e00b00ecef08d5371d38508d534bdbe992962704f288465"
+    },
+    "06": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/06.json",
+      "sha256": "a07aa045ea6117c51da49ae6a986b43325619ed844a0b75d046b353d528c0052"
+    },
+    "07": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/07.json",
+      "sha256": "e898df5ffdfb26927d5f942a27cb1fd68cd9b543711ae8af52d5f0cae1455a45"
+    },
+    "08": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/08.json",
+      "sha256": "04c67f6d927c3d46380e96da054636fb592ad93c5912a6ae13ebb8718fe1c3a2"
+    },
+    "09": {
+      "path": "scripture/strongs/kjv-hebrew-concordance/v1/09.json",
+      "sha256": "22a97c34f64a82679ed80146e64bcea93f3b17616776dee5e63fcb2db167a707"
+    }
+  }
+}

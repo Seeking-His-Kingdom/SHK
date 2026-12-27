@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
+import { HebrewConcordance } from "./HebrewConcordance";
+import type { PassageReference } from "./preview-references";
 import { getStrongsEntry } from "./preview";
 import type { StrongsEntry, StrongsLanguage } from "./preview";
 
@@ -11,10 +13,11 @@ const lookupLabels = {
   hebrew: { name: "Hebrew", example: "H0430" },
 };
 
-export function StrongsPreview({ language, creditsUrl, onClose }: {
+export function StrongsPreview({ language, creditsUrl, onClose, openVerse }: {
   language: StrongsLanguage;
   creditsUrl: string;
   onClose: () => void;
+  openVerse?: (selection: PassageReference, label: string) => void;
 }) {
   const { name, example } = lookupLabels[language];
   const [value, setValue] = useState("");
@@ -50,16 +53,17 @@ export function StrongsPreview({ language, creditsUrl, onClose }: {
         {result?.status === "loading" && <p>Loading {name} dictionary…</p>}
         {result?.status === "missing" && <p>No {name} entry found. Try {example}.</p>}
         {result?.status === "error" && <p>The {name} dictionary could not be loaded. Try again.</p>}
-        {result?.status === "ready" && <StrongsDefinition entry={result.entry} />}
+        {result?.status === "ready" && <StrongsDefinition entry={result.entry} openVerse={openVerse} />}
       </div>
       <p><Link to={creditsUrl} onClick={onClose}>Dictionary source and license</Link></p>
     </details>
   );
 }
 
-export function StrongsDefinition({ entry, heading: Heading = "h3" }: {
+export function StrongsDefinition({ entry, heading: Heading = "h3", openVerse }: {
   entry: StrongsEntry;
   heading?: "h3" | "h4";
+  openVerse?: (selection: PassageReference, label: string) => void;
 }) {
   const greek = entry.id.startsWith("G");
   return (
@@ -68,6 +72,7 @@ export function StrongsDefinition({ entry, heading: Heading = "h3" }: {
         {entry.lemma_translit && <> · {entry.lemma_translit}</>}</Heading>
       {entry.definition && <p>{entry.definition}</p>}
       {entry.kjv_def && <p><strong>KJV renderings</strong> {entry.kjv_def}</p>}
+      {!greek && openVerse && <HebrewConcordance key={entry.id} id={entry.id} openVerse={openVerse} />}
     </>
   );
 }
