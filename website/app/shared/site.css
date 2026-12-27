@@ -624,12 +624,38 @@ button[aria-pressed="true"] {
   line-height: 1.75;
 }
 
-.mission-page__verses blockquote {
+.mission-page__verses blockquote,
+.content-page__scripture {
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-family-serif);
   font-style: italic;
   font-weight: var(--font-weight-regular);
+}
+
+.daily-reader-options {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.daily-reader-options summary {
+  cursor: pointer;
+}
+
+.random-verse__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.random-verse__controls button {
+  min-block-size: 2.75rem;
+}
+
+.random-verse__result {
+  margin-block: var(--space-6);
 }
 
 .mission-page__goals {
