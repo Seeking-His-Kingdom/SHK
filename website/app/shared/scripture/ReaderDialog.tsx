@@ -1,0 +1,170 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { TranslationPicker } from "../TranslationPicker";
+import { bookName, BookOptions, type PassageCatalog } from "./PassageBookOptions";
+import { resolveTranslationSwitch } from "./lookup";
+import { getPreviewEdition, previewEditions } from "./preview";
+import { parsePassageReference, type PassageReference } from "./preview-references";
+import { chapterAddress, parseReaderLocation, passageRequest, readerError, readReaderChapter, requestLocation } from "./reader-location";
+
+export type ReaderControl = { kind: "chapter" | "edition" } | { kind: "search"; input?: string };
+
+const titles = { chapter: "Choose a passage", edition: "Bible edition", search: "Search by reference" };
+
+export function ReaderDialog({ control, catalog, passage, edition, onClose, onOpen }: {
+  control: ReaderControl;
+  catalog: PassageCatalog;
+  passage: PassageReference;
+  edition: string;
+  onClose: () => void;
+  onOpen: (edition: string, passages: readonly PassageReference[]) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const pending = useRef<AbortController | null>(null);
+  const headingId = useId();
+  const [book, setBook] = useState(passage.book);
+  const [chapter, setChapter] = useState(passage.chapter);
+  const [chosenEdition, setChosenEdition] = useState(edition);
+  const [reference, setReference] = useState(control.kind === "search" ? control.input ?? "" : "");
+  const [message, setMessage] = useState("");
+  const [offer, setOffer] = useState<PassageReference | null>(null);
+  const [busy, setBusy] = useState(false);
+  const example = catalog.books.GEN ? "Genesis 1:1; Gen 1:3–5"
+    : catalog.books.JHN ? "John 1:1; Jn 1:3–5" : `${bookName(passage.book, catalog)} ${passage.chapter}`;
+  const hintId = `${headingId}-reference-hint`;
+
+  useEffect(() => {
+    const dialog = ref.current;
+    const trigger = document.activeElement;
+    dialog?.showModal();
+    return () => {
+      pending.current?.abort();
+      dialog?.close();
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+    };
+  }, []);
+
+  async function openSelection(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending.current) return;
+    if (control.kind === "chapter") return onOpen(edition, [{ book, chapter }]);
+    if (control.kind === "edition" && chosenEdition === edition) return onClose();
+    if (offer) return onOpen(chosenEdition, [offer]);
+
+    const action = new AbortController();
+    pending.current = action;
+    setBusy(true);
+    setMessage("");
+    try {
+      if (control.kind === "search") {
+        const selections: PassageReference[] = [];
+        for (const entry of reference.split(";").map(part => part.trim()).filter(Boolean)) {
+          const selected = parsePassageReference(entry, catalog.bookNames);
+          if (!selected) {
+            setMessage(`Couldn’t find “${entry}” in this edition. Check the book name and reference.`);
+            return;
+          }
+          selections.push(selected);
+        }
+        const first = selections[0];
+        if (!first) {
+          setMessage("Enter at least one Bible reference.");
+          return;
+        }
+        if (selections.length > 1) return onOpen(edition, selections);
+
+        const reading = await readReaderChapter(catalog, first);
+        if (action.signal.aborted) return;
+        if (reading.ok) onOpen(edition, selections);
+        else setMessage(readerError(reading.status));
+        return;
+      }
+
+      const target = await getPreviewEdition(chosenEdition);
+      if (action.signal.aborted) return;
+      let result = await resolveTranslationSwitch(catalog.lookup, target.lookup, passageRequest(passage));
+      if (!result.ok && result.status === "unavailable-text") {
+        result = await resolveTranslationSwitch(catalog.lookup, target.lookup, {
+          kind: "chapter", reference: chapterAddress(passage),
+        });
+      }
+      if (action.signal.aborted) return;
+      if (!result.ok) {
+        setMessage(readerError(result.status));
+        return;
+      }
+      const next = result.value.kind === "equivalent" ? requestLocation(result.value.request)
+        : parseReaderLocation(result.value.reference);
+      if (!next) {
+        setMessage("This passage could not be opened in the selected edition.");
+        return;
+      }
+      if (result.value.kind === "chapter-only" && passage.verse) {
+        setOffer(next);
+        setMessage("The exact verse match is unverified. You can open the chapter in this edition.");
+      } else {
+        onOpen(chosenEdition, [next]);
+      }
+    } catch {
+      if (!action.signal.aborted) setMessage("This edition could not be loaded. Try again.");
+    } finally {
+      if (pending.current === action) {
+        pending.current = null;
+        if (!action.signal.aborted) setBusy(false);
+      }
+    }
+  }
+
+  function changeEdition(next: string) {
+    pending.current?.abort();
+    pending.current = null;
+    setBusy(false);
+    setChosenEdition(next);
+    setOffer(null);
+    setMessage("");
+  }
+
+  return (
+    <dialog className="reader-dialog" ref={ref} aria-labelledby={headingId} onCancel={event => {
+      event.preventDefault();
+      onClose();
+    }}>
+      <form onSubmit={event => void openSelection(event)}>
+        <h2 id={headingId}>{titles[control.kind]}</h2>
+        {control.kind === "chapter" && (
+          <>
+            <label>Book
+              <select value={book} onChange={event => {
+                const next = event.currentTarget.value;
+                setBook(next);
+                setChapter(String(catalog.books[next]?.chapters[0]?.number ?? ""));
+              }}>
+                <BookOptions catalog={catalog} />
+              </select>
+            </label>
+            <label>Chapter
+              <select value={chapter} onChange={event => setChapter(event.currentTarget.value)}>
+                {catalog.books[book]?.chapters.map(({ number }) => <option key={number}>{number}</option>)}
+              </select>
+            </label>
+          </>
+        )}
+        {control.kind === "edition" && <TranslationPicker label="Edition" editions={previewEditions}
+          value={chosenEdition} onChange={changeEdition} />}
+        {control.kind === "search" && <div className="reader-dialog__search">
+          <label>Reference
+            <input required autoComplete="off" placeholder={example} aria-describedby={hintId} value={reference} disabled={busy}
+              onChange={event => { setReference(event.currentTarget.value); setMessage(""); }} />
+          </label>
+          <p className="reader-dialog__hint" id={hintId}>Separate multiple references with semicolons.</p>
+        </div>}
+        <p className="reader-dialog__message" role="status">{busy ? "Checking passage…" : message}</p>
+        <div className="reader-dialog__actions">
+          <button type="button" onClick={onClose}>Cancel</button>
+          <button type="submit" disabled={busy}>
+            {control.kind === "edition" && !offer ? "Use edition" : control.kind === "search" ? "Open passage" : "Open chapter"}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

@@ -1,0 +1,226 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useLocation, useNavigate, useNavigationType } from "react-router";
+import { ContextualLink, takeContextualScroll } from "../ContextualLink";
+import { NavigationIcon } from "../NavigationIcon";
+import { currentSiteMap } from "../site-map/current";
+import { requireDestinationUrl } from "../site-map/projection";
+import { bookName, type PassageCatalog } from "./PassageBookOptions";
+import { PassageVerses } from "./PassageVerses";
+import { ReaderDialog, type ReaderControl } from "./ReaderDialog";
+import { getPreviewEdition, previewEditions, usePreviewEdition } from "./preview";
+import type { PassageReference } from "./preview-references";
+import { adjacentChapter, defaultReaderPassage, parseReaderLocation, readerError, readerLocation, readReaderChapter, readReaderPassages, type ReaderChapter, type ReaderPassage } from "./reader-location";
+import "./bible-reader.css";
+
+type ReaderView = {
+  edition: (typeof previewEditions)[number];
+  catalog: PassageCatalog;
+  passage: PassageReference;
+  message?: string;
+} & (
+  | { kind: "chapter"; reading: ReaderChapter }
+  | { kind: "selections"; entries: readonly ReaderPassage[] }
+);
+
+const credits = requireDestinationUrl(currentSiteMap, "sources-and-attributions");
+
+async function loadReader(search: string, preferredEdition: string): Promise<ReaderView> {
+  const params = new URLSearchParams(search);
+  const requestedEdition = params.get("edition");
+  const linkedEdition = previewEditions.find(item => item.id === requestedEdition);
+  const edition = linkedEdition ?? previewEditions.find(item => item.id === preferredEdition) ?? previewEditions[0];
+  if (!edition) throw new Error("No Scripture editions available");
+
+  const catalog = await getPreviewEdition(edition.id);
+  const defaultPassage = defaultReaderPassage(catalog);
+  if (!defaultPassage) throw new Error("No chapters available in this edition");
+  let message = requestedEdition && !linkedEdition ? "The edition in this link is unavailable." : undefined;
+  const references = params.getAll("ref");
+  const selections = !requestedEdition || linkedEdition ? references.map(parseReaderLocation) : [];
+  const first = selections[0];
+  if (first && selections.length > 1 && selections.every(selection => selection !== null)) {
+    const entries = await readReaderPassages(catalog, selections);
+    return { kind: "selections", edition, catalog, passage: first, entries, message };
+  }
+  const requested = selections.length === 1 ? first : null;
+  if (references.length && !requested) message ??= "This passage link is invalid.";
+  if (requested) {
+    const result = await readReaderChapter(catalog, requested);
+    if (result.ok) return { kind: "chapter", edition, catalog, passage: requested, reading: result.value, message };
+    if (result.status === "load-failed" || result.status === "data-mismatch") throw new Error("Unable to load chapter");
+    message = readerError(result.status);
+    if (requested.verse) {
+      const context = { book: requested.book, chapter: requested.chapter };
+      const chapter = await readReaderChapter(catalog, context);
+      if (chapter.ok) return { kind: "chapter", edition, catalog, passage: context, reading: chapter.value, message };
+      if (chapter.status === "load-failed" || chapter.status === "data-mismatch") throw new Error("Unable to load chapter");
+    }
+  }
+  const result = await readReaderChapter(catalog, defaultPassage);
+  if (!result.ok) throw new Error("Unable to load the first chapter");
+  return { kind: "chapter", edition, catalog, passage: defaultPassage, reading: result.value, message };
+}
+
+function displayPassage(passage: PassageReference, catalog: PassageCatalog) {
+  const { book, chapter, verse, endChapter, endVerse } = passage;
+  const name = bookName(book, catalog);
+  const start = verse ? `:${verse}` : "";
+  const end = endVerse ? `–${endChapter && endChapter !== chapter ? endChapter + ":" : ""}${endVerse}` : "";
+  return `${name} ${chapter}${start}${end}`;
+}
+
+function ChapterButton({ direction, destination, onClick, labeled = false }: {
+  direction: "previous" | "next";
+  destination?: string;
+  onClick: () => void;
+  labeled?: boolean;
+}) {
+  const label = direction === "previous" ? "Previous chapter" : "Next chapter";
+  return (
+    <button type="button" className={`reader__arrow reader__arrow--${direction}`} disabled={!destination}
+      aria-label={destination ? `${label}, ${destination}` : label} onClick={onClick}>
+      <NavigationIcon name="arrow-right" />{labeled && <span>{label}</span>}
+    </button>
+  );
+}
+
+type ReaderOverlay = { search: string; onChange: (search: string) => void };
+
+export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
+  const { pathname, search: pageSearch, key } = useLocation();
+  const search = overlay?.search ?? pageSearch;
+  const navigate = useNavigate();
+  const navigationType = useNavigationType();
+  const preferredEdition = usePreviewEdition();
+  const [retry, setRetry] = useState(0);
+  const [loaded, setLoaded] = useState<{ forKey: string; view: ReaderView | null }>();
+  const [dialog, setDialog] = useState<{ forKey: string; control: ReaderControl } | null>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const requestKey = JSON.stringify([key, preferredEdition, retry]);
+
+  useEffect(() => {
+    let current = true;
+    void loadReader(search, preferredEdition).then(
+      view => { if (current) setLoaded({ forKey: requestKey, view }); },
+      () => { if (current) setLoaded({ forKey: requestKey, view: null }); },
+    );
+    return () => { current = false; };
+  }, [search, preferredEdition, requestKey]);
+
+  const view = loaded?.forKey === requestKey ? loaded.view : undefined;
+
+  useEffect(() => {
+    if (!view) return;
+    if (navigationType === "POP") {
+      const position = takeContextualScroll(key);
+      if (position !== undefined) {
+        window.scrollTo({ top: position, behavior: "instant" });
+        return;
+      }
+    }
+    if (!new URLSearchParams(search).has("ref")) return;
+    const target = body.current?.querySelector<HTMLElement>("[data-selected]") ?? heading.current;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
+  }, [view, search, key, navigationType]);
+
+  if (view === undefined) return <div className="reader__status" role="status">Loading the chapter…</div>;
+  if (view === null) return (
+    <div className="reader__status" role="status">
+      The Bible reading could not be loaded. <button type="button" onClick={() => setRetry(value => value + 1)}>Retry</button>
+    </div>
+  );
+
+  const { edition, catalog, passage, message } = view;
+  const chapter = { book: passage.book, chapter: passage.chapter };
+  const previous = view.kind === "chapter" ? adjacentChapter(catalog, chapter, -1) : null;
+  const next = view.kind === "chapter" ? adjacentChapter(catalog, chapter, 1) : null;
+  const previousLabel = previous ? displayPassage(previous, catalog) : undefined;
+  const nextLabel = next ? displayPassage(next, catalog) : undefined;
+  const label = view.kind === "chapter" ? displayPassage(chapter, catalog) : "Selected passages";
+  const labels = view.kind === "chapter" ? view.reading.chapter.verses.map(verse => verse.label)
+    : view.entries.flatMap(({ result }) => result.ok ? result.value.map(({ verse }) => verse.label) : []);
+  const longestVerseLabel = labels.reduce((length, verse) => Math.max(length, verse.length), 0);
+  const readingStyle = { "--reader-verse-label-length": longestVerseLabel } as CSSProperties;
+  const control = dialog?.forKey === requestKey ? dialog.control : null;
+  const showDialog = (newControl: ReaderControl) => setDialog({ forKey: requestKey, control: newControl });
+  const verseProps = {
+    bookNames: catalog.bookNames,
+    language: edition.language,
+    direction: edition.direction === "rtl" ? "rtl" as const : "ltr" as const,
+    followCrossReference: (selection: PassageReference) => showDialog({ kind: "search", input: displayPassage(selection, catalog) }),
+  };
+
+  function openPassages(nextEdition: string, selections: readonly PassageReference[]) {
+    setDialog(null);
+    const params = new URLSearchParams(search);
+    params.set("edition", nextEdition);
+    params.delete("ref");
+    for (const selection of selections) params.append("ref", readerLocation(selection));
+    const nextSearch = "?" + params;
+    if (nextSearch === search) return;
+    if (overlay) overlay.onChange(nextSearch);
+    else void navigate({ pathname, search: nextSearch }, { preventScrollReset: true });
+  }
+
+  const previousChapter = () => { if (previous) openPassages(edition.id, [previous]); };
+  const nextChapter = () => { if (next) openPassages(edition.id, [next]); };
+
+  return <>
+    <div className="reader">
+      <div className="reader__toolbar" role="group" aria-label="Passage controls">
+        {view.kind === "chapter" && <>
+          <button type="button" className="reader__passage" aria-haspopup="dialog" onClick={() => showDialog({ kind: "chapter" })}>
+            <span>{label}</span><NavigationIcon name="chevron" />
+          </button>
+          <button type="button" aria-haspopup="dialog" aria-label={`Change Bible edition, ${edition.id.toUpperCase()} selected`}
+            onClick={() => showDialog({ kind: "edition" })}>
+            {edition.id.toUpperCase()}<NavigationIcon name="chevron" />
+          </button>
+        </>}
+        <button type="button" className="reader__search" aria-haspopup="dialog" aria-label="Search by reference"
+          onClick={() => showDialog({ kind: "search", input: view.kind === "selections"
+            ? view.entries.map(entry => displayPassage(entry.passage, catalog)).join("; ") : undefined })}>
+          <NavigationIcon name="search" /> Search
+        </button>
+      </div>
+      {message && <p className="reader__message" role="status">{message}</p>}
+      <div className="reader__reading" ref={body} style={readingStyle}>
+        <header className={view.kind === "chapter" ? "reader__heading" : "reader__heading reader__heading--selections"}>
+          {view.kind === "chapter" && <ChapterButton direction="previous" destination={previousLabel} onClick={previousChapter} />}
+          <div>
+            <h2 ref={heading} tabIndex={-1}>{label}</h2>
+            <p>{edition.label}</p>
+          </div>
+          {view.kind === "chapter" && <ChapterButton direction="next" destination={nextLabel} onClick={nextChapter} />}
+        </header>
+
+        {view.kind === "chapter" ? <>
+          {view.reading.chapter.verses.length ? (
+            <PassageVerses {...verseProps}
+              verses={view.reading.chapter.verses.map(verse => ({ book: chapter.book, chapter: Number(chapter.chapter), verse }))}
+              selectedLabels={view.reading.selectedLabels} />
+          ) : <p role="status">There is no verse text in this chapter of the selected edition.</p>}
+          <nav className="reader__chapter-nav" aria-label="Chapter navigation">
+            <ChapterButton labeled direction="previous" destination={previousLabel} onClick={previousChapter} />
+            <ChapterButton labeled direction="next" destination={nextLabel} onClick={nextChapter} />
+          </nav>
+        </> : view.entries.map(({ passage: selection, result }, index) => (
+          <section className="reader__selection" key={`${readerLocation(selection)}-${index}`}>
+            <h3>{displayPassage(selection, catalog)}</h3>
+            {result.ok && result.value.length ? <PassageVerses {...verseProps} verses={result.value} />
+              : <p>{result.ok ? "There is no verse text for this reference." : readerError(result.status)}</p>}
+          </section>
+        ))}
+      </div>
+      {control && <ReaderDialog control={control} catalog={catalog} passage={passage} edition={edition.id}
+        onClose={() => setDialog(null)} onOpen={openPassages} />}
+    </div>
+    <p className="reader__credits">
+      {overlay
+        ? <a href={credits + "#" + edition.id} target="_blank" rel="noopener noreferrer">Sources and Attributions ↗</a>
+        : <ContextualLink to={credits + "#" + edition.id} returnLabel="Reader">Sources and Attributions</ContextualLink>}
+    </p>
+  </>;
+}

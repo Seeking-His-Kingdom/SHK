@@ -1,11 +1,14 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { createPath, Link, useLocation, useNavigate } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
 import { parseCitation, prepareReading, type Citation } from "./scripture/citation";
-import { citationEditionName, citationReaderEnabled, readCitationChapter } from "./scripture/citationChapter";
+import { citationEditionName, citationReaderEnabled, fullReaderUrl, readCitationChapter } from "./scripture/citationChapter";
 import "./see-scripture.css";
 
-type Reading = ReturnType<typeof prepareReading>;
+const BibleReader = import.meta.env.DEV ? lazy(() => import("./scripture/BibleReader")) : null;
+
+type Reading = ReturnType<typeof prepareReading> & { bookCode: string };
 type Props = {
   /** Printed reference in the cited edition, e.g. "John 3:16–18" or "Psalm 23". */
   source: string;
@@ -37,7 +40,9 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
   async function load() {
     setReading("loading");
     try {
-      setReading(prepareReading(citation, await readCitationChapter(citation)));
+      const chapter = await readCitationChapter(citation);
+      const passage = prepareReading(citation, chapter.verses);
+      setReading({ ...passage, bookCode: chapter.book });
     } catch {
       setReading("error");
     }
@@ -131,8 +136,70 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
             : !chapterOnly && <button type="button" onClick={() => setWhole(!whole)}>
                 {whole ? "Back to " + source : "See entire chapter"}
               </button>}
-          <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+          {BibleReader && reading !== "error"
+            ? <ReaderLink to={fullReaderUrl(citation, reading.bookCode)} reference={identifier} />
+            : <button type="button" onClick={() => dialog.current?.close()}>Close</button>}
         </div>}
+      </dialog>,
+      document.fullscreenElement ?? document.body,
+    )}
+  </>;
+}
+
+// Keep the real game route and its dialogs mounted. Only the visible URL changes.
+// A copied link still opens the regular Bible page, with no game-specific state.
+function ReaderLink({ to, reference }: { to: { pathname: string; search: string }; reference: string }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const id = useId();
+  const view = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLAnchorElement>(null);
+  const mask = location.mask;
+  const showing = mask?.pathname === to.pathname && location.state?.citationId === id;
+  const origin = createPath(location);
+
+  useLayoutEffect(() => {
+    const panel = view.current;
+    if (!showing || !panel) return;
+    const action = trigger.current;
+    panel.showModal();
+    return () => {
+      panel.close();
+      action?.focus({ preventScroll: true });
+    };
+  }, [showing]);
+
+  function back() {
+    void navigate(-1);
+  }
+
+  function changePassage(search: string) {
+    void navigate(origin, { mask: { pathname: to.pathname, search }, state: location.state,
+      replace: true, preventScrollReset: true });
+  }
+
+  return <>
+    <Link to={origin} ref={trigger} mask={to} replace={false} preventScrollReset
+      state={{ readerOriginKey: location.key, citationId: id }} aria-haspopup="dialog"
+      aria-label={"Open in Bible, " + reference}>Open in Bible</Link>
+    {showing && BibleReader && createPortal(
+      <dialog ref={view} className="citation-bible" aria-label="Immersive Bible"
+        onClose={event => event.stopPropagation()}
+        onCancel={event => {
+          if (event.target !== event.currentTarget) return;
+          event.preventDefault();
+          back();
+        }}>
+        <div className="citation-bible__page content-page">
+          <header>
+            <button type="button" onClick={back}>
+              <NavigationIcon name="chevron" />Back to {reference}
+            </button>
+          </header>
+          <Suspense fallback={<p role="status">Loading the Bible Reader…</p>}>
+            <BibleReader overlay={{ search: mask.search, onChange: changePassage }} />
+          </Suspense>
+        </div>
       </dialog>,
       document.fullscreenElement ?? document.body,
     )}

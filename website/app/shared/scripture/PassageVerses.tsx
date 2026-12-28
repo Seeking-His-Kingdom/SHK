@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useId, useState } from "react";
+import { NavigationIcon } from "../NavigationIcon";
 import { bibleBookSections } from "./book-catalog";
 import { StrongsDefinition } from "./StrongsPreview";
 import type { LocatedVerse, ScriptureResult, ScriptureVerse, StrongsChapter, StrongsSpan } from "./lookup";
@@ -6,6 +7,7 @@ import { getStrongsEntry } from "./preview";
 import type { StrongsEntry, StrongsLanguage } from "./preview";
 import type { PassageReference } from "./preview-references";
 import { sourceNoteParts } from "./source-notes";
+import "./passage-verses.css";
 
 export type PassageVerse = Pick<LocatedVerse, "book" | "chapter" | "verse">;
 
@@ -67,17 +69,29 @@ type PassageVersesProps = {
   direction: "ltr" | "rtl";
   loadWordLinks?: (language: StrongsLanguage, reference: string) => Promise<ScriptureResult<StrongsChapter>>;
   followCrossReference: (selection: PassageReference, label: string) => void;
-  openKjvVerse: (selection: PassageReference, label: string) => void;
+  openKjvVerse?: (selection: PassageReference, label: string) => void;
+  selectedLabels?: ReadonlySet<string>;
 };
 
 type LinkedChapters = { status: "ready"; chapters: ReadonlyMap<string, StrongsChapter> } | { status: "error" };
 
-export function PassageVerses({ verses, bookNames, language, direction, loadWordLinks, followCrossReference, openKjvVerse }: PassageVersesProps) {
+export function PassageVerses({ verses, bookNames, language, direction, loadWordLinks, followCrossReference, openKjvVerse, selectedLabels }: PassageVersesProps) {
   const [showLinks, setShowLinks] = useState(false);
   const [links, setLinks] = useState<LinkedChapters | null>(null);
   const [selectedWord, setSelectedWord] = useState<SelectedWord | null>(null);
-  const wordLinkLanguage = loadWordLinks ? wordLinkLanguages.get(verses[0]?.book ?? "") : undefined;
+  const [expandedNotes, setExpandedNotes] = useState<ReadonlySet<string>>(() => new Set());
+  const notesId = useId();
+  const wordLinkLanguage = loadWordLinks && openKjvVerse ? wordLinkLanguages.get(verses[0]?.book ?? "") : undefined;
   const wordLinkLabel = wordLinkLanguage === "hebrew" ? "Hebrew" : "Greek";
+
+  function toggleNotes(key: string) {
+    setExpandedNotes(current => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (!showLinks || !wordLinkLanguage || !loadWordLinks) return;
@@ -113,35 +127,48 @@ export function PassageVerses({ verses, bookNames, language, direction, loadWord
         const key = address + "." + row.label;
         const spans = wordLinkLanguage && showLinks && links?.status === "ready" ? links.chapters.get(address)?.verses[row.label] ?? [] : [];
         const selected = wordLinkLanguage && showLinks && selectedWord?.verseKey === key ? selectedWord : null;
+        const inSelection = selectedLabels?.has(key) || undefined;
+        const notes = row.notes ?? [];
+        const showNotes = !row.text || expandedNotes.has(key);
+        const noteLabel = notes.length === 1 ? "Source note" : "Source notes";
+        const notePanelId = `${notesId}-${key}`;
         return (
-          <div key={key} className="passage-picker__verse">
+          <div key={key} className="passage-picker__verse" data-selected={inSelection} tabIndex={inSelection ? -1 : undefined}>
             {row.text ? (
               <p lang={language} dir={direction}>
                 <bdi>{row.label}</bdi>{" "}
-                {spans.map((span, index) => (
-                  <Fragment key={span.start}>
-                    {verseText(row, spans[index - 1]?.end ?? 0, span.start)}
-                    <button type="button" className="passage-picker__linked-word" aria-expanded={selected?.span.start === span.start}
-                      onClick={() => setSelectedWord(selected?.span.start === span.start
-                        ? null : { verseKey: key, span, text: row.text.slice(span.start, span.end) })}>
-                      {verseText(row, span.start, span.end)}
+                <span>
+                  {spans.map((span, index) => (
+                    <Fragment key={span.start}>
+                      {verseText(row, spans[index - 1]?.end ?? 0, span.start)}
+                      <button type="button" className="passage-picker__linked-word" aria-expanded={selected?.span.start === span.start}
+                        onClick={() => setSelectedWord(selected?.span.start === span.start
+                          ? null : { verseKey: key, span, text: row.text.slice(span.start, span.end) })}>
+                        {verseText(row, span.start, span.end)}
+                      </button>
+                    </Fragment>
+                  ))}
+                  {verseText(row, spans.at(-1)?.end ?? 0)}
+                  {notes.length > 0 && (
+                    <button type="button" className="passage-picker__note-toggle" lang="en"
+                      title={noteLabel} aria-label={`${noteLabel} for verse ${row.label}`}
+                      aria-expanded={showNotes} aria-controls={notePanelId} onClick={() => toggleNotes(key)}>
+                      <NavigationIcon name="page" />
                     </button>
-                  </Fragment>
-                ))}
-                {verseText(row, spans.at(-1)?.end ?? 0)}
+                  )}
+                </span>
               </p>
             ) : <p>Verses {row.label} contain a source note only.</p>}
-            {selected && wordLinkLanguage && <LinkedWordDefinitions word={selected} language={wordLinkLanguage} openKjvVerse={openKjvVerse} />}
-            {!!row.notes?.length && (
-              <details open={!row.text}>
-                <summary>{row.notes.length === 1 ? "Source note" : "Source notes"}</summary>
-                {row.notes.map((note, index) => (
+            {selected && wordLinkLanguage && openKjvVerse && <LinkedWordDefinitions word={selected} language={wordLinkLanguage} openKjvVerse={openKjvVerse} />}
+            {notes.length > 0 && (
+              <div className="passage-picker__source-notes" id={notePanelId} hidden={!showNotes}>
+                {showNotes && notes.map((note, index) => (
                   <p key={index}>{sourceNoteParts(note.usfm, bookNames).map(({ text, target }, position) => target ? (
                     <button key={position} type="button" className="passage-picker__cross-reference"
                       onClick={() => followCrossReference(target, text.trim())}>{text}</button>
                   ) : text)}</p>
                 ))}
-              </details>
+              </div>
             )}
           </div>
         );

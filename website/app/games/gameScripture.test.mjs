@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseCitation, prepareReading } from "../shared/scripture/citation.ts";
+import { parseCitation, prepareReading, readerQuery } from "../shared/scripture/citation.ts";
 import { templateQuestions } from "./triviaTemplates.ts";
 import { aiQuestions } from "./triviaAI.ts";
 
@@ -70,5 +70,18 @@ test("parent citations keep the BBE edition, exact ranges and chapter highlights
 test("BBE never guesses how to join separate verses or cross chapter boundaries", () => {
   for (const source of ["Matthew 2:1–2, 9–10", "Jonah 1:17–2:1", "John 21:8–6"]) {
     assert.equal(parseCitation(source, "BBE"), null);
+  }
+});
+
+test("Open in Bible uses the loaded book code, cited edition and exact selection", () => {
+  for (const [source, edition, code, expected] of [
+    ["Genesis 7:9", "BBE", "GEN", "edition=bbe&ref=GEN.7.9"],
+    ["John 21:6–8", "BBE", "JHN", "edition=bbe&ref=JHN.21.6-8"],
+    ["Psalm 100:1", "BBE", "PSA", "edition=bbe&ref=PSA.100.1"],
+    ["1 Samuel 17:40–50", "KJV", "1SA", "edition=kjv&ref=1SA.17.40-50"],
+    ["Psalm 23", "KJV", "PSA", "edition=kjv&ref=PSA.23"],
+    ["John 3:16-16", "KJV", "JHN", "edition=kjv&ref=JHN.3.16"],
+  ]) {
+    assert.equal(readerQuery(parseCitation(source, edition), code).toString(), expected);
   }
 });

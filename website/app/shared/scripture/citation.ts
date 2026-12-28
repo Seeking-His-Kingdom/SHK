@@ -19,6 +19,16 @@ export function parseCitation(source: string, edition: string): Citation | null 
   return last < first ? null : { ...address, first, last };
 }
 
+// The full reader expects the native book code from the loaded edition.
+export function readerQuery({ edition, chapter, first, last }: Citation, bookCode: string) {
+  let ref = bookCode + "." + chapter;
+  if (first !== undefined) {
+    ref += "." + first;
+    if (last !== first) ref += "-" + last;
+  }
+  return new URLSearchParams({ edition: edition.toLowerCase(), ref });
+}
+
 export function prepareReading(citation: Citation, verses: readonly ReadingVerse[]) {
   const { first, last } = citation;
   const chapter = verses.map(({ label, text }) => ({

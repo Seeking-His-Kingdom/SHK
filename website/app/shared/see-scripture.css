@@ -1,5 +1,5 @@
 /* Shared reader and triggers must be usable without game or page-specific CSS. */
-button.see-scripture[data-variant="card"], .scripture-reading button {
+button.see-scripture[data-variant="card"], .scripture-reading button, .scripture-reading__actions a {
   box-sizing: border-box;
   background: #16334a;
   border: 1px solid #8fa9b8;
@@ -12,7 +12,8 @@ button.see-scripture[data-variant="card"], .scripture-reading button {
   cursor: pointer;
   text-wrap: balance;
 }
-button.see-scripture[data-variant="card"]:hover, .scripture-reading button:hover { background: #28566d; }
+button.see-scripture[data-variant="card"]:hover, .scripture-reading button:hover,
+.scripture-reading__actions a:hover { background: #28566d; }
 button.see-scripture[data-variant="compact"] {
   display: inline;
   color: inherit;
@@ -25,7 +26,8 @@ button.see-scripture[data-variant="compact"] {
   text-underline-offset: .18em;
   cursor: pointer;
 }
-button.see-scripture:focus-visible, .scripture-reading button:focus-visible {
+button.see-scripture:focus-visible, .scripture-reading button:focus-visible,
+.scripture-reading__actions a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
@@ -120,6 +122,16 @@ button.see-scripture[data-variant="card"] {
   background: #ffebb6;
   border-left-color: #ac741f;
 }
+.scripture-reading__actions a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  text-align: center;
+  text-decoration: none;
+  color: #ffda8a;
+}
 .scripture-reading__actions button:first-child { flex: 1; border-color: #c2a065; }
 .scripture-reading__actions button:last-child { padding-inline: 1rem; }
 @media (max-height: 29rem) {
@@ -128,3 +140,47 @@ button.see-scripture[data-variant="card"] {
   .scripture-reading__head small { display: block; font-size: .65rem; }
   .scripture-reading__body { padding-block: .35rem; }
 }
+
+.citation-bible {
+  box-sizing: border-box;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: var(--color-page);
+  color: var(--color-text);
+  font: var(--font-size-body)/var(--line-height-body) var(--font-family-body);
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: start;
+}
+.citation-bible__page {
+  max-width: clamp(50rem, 62.5vw, var(--content-max-inline-size));
+  margin-inline: auto;
+  padding: 0 max(0.75rem, env(safe-area-inset-right)) 1rem max(0.75rem, env(safe-area-inset-left));
+}
+.citation-bible__page > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-page);
+  padding-block: max(.35rem, env(safe-area-inset-top)) .35rem;
+}
+.citation-bible__page > header button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  min-height: 44px;
+  color: var(--color-link);
+  background: transparent;
+  font: 600 1rem/1.25 var(--font-family-body);
+  cursor: pointer;
+}
+.citation-bible__page > header button:hover { background: var(--color-surface-group); }
+.citation-bible__page > header svg { width: 1.15rem; height: 1.15rem; transform: rotate(180deg); }
