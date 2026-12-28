@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { createScriptureLookup } from "../shared/scripture/lookup.ts";
 import { chapterAddress, readReaderPassages, parseReaderLocation } from "../shared/scripture/reader-location.ts";
 import { stories } from "./satchelRound.ts";
+import { stories as shuffleStories } from "./shuffleRound.ts";
 import { routes } from "./mailRound.ts";
 import { pictures } from "./glassScenes.ts";
 import { revision } from "./verseSelections.ts";
@@ -202,4 +203,32 @@ test("each satchel has three exact BBE object readings and a separate extra clue
     assert.equal(citations.length, expected[name].length);
     for (const [i, citation] of citations.entries()) await checkReading(citation, expected[name][i]);
   }
+});
+
+test("all 60 solved Story Shuffle scenes open the matching BBE passages and chapter highlights", async () => {
+  const readings = {
+    garden: ["GEN.2.7-15"], eve: ["GEN.2.21-23"], fruit: ["GEN.3.1-6"], hide: ["GEN.3.8-10"], east: ["GEN.3.23-24"],
+    call: ["GEN.6.13-16"], build: ["GEN.6.17-22"], enter: ["GEN.7.7-16"], flood: ["GEN.7.17-24"],
+    dove: ["GEN.8.6-12"], bow: ["GEN.8.15-19", "GEN.9.8-17"],
+    bless: ["GEN.27.18-29"], flee: ["GEN.27.41-45", "GEN.28.1-5"], sheep: ["GEN.29.15-30", "GEN.31.38-41"],
+    wrestle: ["GEN.31.3", "GEN.32.22-32"], hug: ["GEN.33.1-4"],
+    dream: ["GEN.37.5-11"], pit: ["GEN.37.23-24"], egypt: ["GEN.37.25-28"],
+    rule: ["GEN.41.14-45"], grain: ["GEN.42.1-8"], reveal: ["GEN.45.1-15"],
+    bush: ["EXO.3.1-12"], refuse: ["EXO.5.1-2"],
+    plagues: ["EXO.7.14-25", "EXO.8.1-32", "EXO.9.1-35", "EXO.10.1-29", "EXO.11.1-10", "EXO.12.1-30"],
+    depart: ["EXO.12.31-36"], chase: ["EXO.14.5-9"], sea: ["EXO.14.21-31", "EXO.15.4"], calf: ["EXO.31.18", "EXO.32.1-8"],
+    oil: ["1SA.16.1-13"], sling: ["1SA.17.4", "1SA.17.40-50"], spear: ["1SA.18.6-12", "1SA.19.1-10"],
+    king: ["2SA.5.1-5"], order: ["2SA.11.14-27"], nathan: ["2SA.12.1-13"],
+    law: ["DAN.6.4-9"], pray: ["DAN.6.10-11"], den: ["DAN.6.16-17"], angel: ["DAN.6.19-23"], praise: ["DAN.6.25-27"],
+    mary: ["LUK.1.26-38"], manger: ["LUK.2.1-7"], visit: ["LUK.2.8-20"],
+    gifts: ["MAT.2.1-12"], escape: ["MAT.2.13-15"], home: ["MAT.2.19-23"],
+    supper: ["MAT.26.17-30"], gethsemane: ["MAT.26.36-46"], arrest: ["MAT.26.47-56"],
+    trial: ["MAT.26.57-68", "MAT.27.1-2", "MAT.27.11-31"], cross: ["MAT.27.32-61"],
+    risen: ["MAT.28.1-10", "LUK.24.36-49"], heaven: ["ACT.1.1-11"],
+    prison: ["ACT.8.1-3"], road: ["ACT.9.1-9"], lead: ["ACT.9.8-9"], sight: ["ACT.9.10-19"],
+    preach: ["ACT.9.19-22"], cyprus: ["ACT.13.1-13"], travel: ["ACT.14.21-28"],
+  };
+  const scenes = shuffleStories.flatMap(story => story.scenes);
+  assert.deepEqual(scenes.map(([art]) => art).sort(), Object.keys(readings).sort());
+  for (const [art, , citation] of scenes) await checkReading(citation, readings[art]);
 });

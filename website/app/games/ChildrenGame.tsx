@@ -30,7 +30,10 @@ export function ChildrenGame({ title, help, parentNote, parentReading, children 
 
 export function ParentReading({ source, label }: { source: string; label?: string }) {
   return <SeeScripture source={source} label={label} edition="BBE" variant="compact" className="kids-reading">
-    <NavigationIcon name="bible" /><span>{source} · BBE</span>
+    <NavigationIcon name="bible" />
+    <span>{source.split(/(\S+–\S+)/u).map((part, i) =>
+      part.includes("–") ? <span className="kids-range" key={i}>{part}</span> : part
+    )} · BBE</span>
   </SeeScripture>;
 }
 

@@ -34,9 +34,13 @@ function ReadingDialog({ source, selections, variant = "card", label, children, 
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
+  const chapterOrigin = useRef<{ group: number; offset: number } | null>(null);
   const [reading, setReading] = useState<Reading | "loading" | "error">("loading");
   const [chapter, setChapter] = useState<string | null>(null);
   const current = chapter && typeof reading !== "string" ? reading.chapters.get(chapter) : undefined;
+
+  // A chapter may contain several disjoint ranges. Offer context once, after the last one.
+  const chapterEnds = new Map(typeof reading === "string" ? [] : reading.groups.map((g, i) => [g.chapter, i]));
 
   async function load() {
     setReading("loading");
@@ -60,7 +64,7 @@ function ReadingDialog({ source, selections, variant = "card", label, children, 
     const page = body.current;
     if (!open || !page || typeof reading === "string") return;
     // Anchor to a verse, not a pixel offset. Wrapping can change dramatically on rotation.
-    const rows = Array.from(page.querySelectorAll<HTMLElement>("h4, p"));
+    const rows = Array.from(page.querySelectorAll<HTMLElement>("h4, p, button"));
     let place = current ? page.querySelector<HTMLElement>("p[data-cited]") : null;
     let width = page.clientWidth;
     const align = () => {
@@ -72,6 +76,20 @@ function ReadingDialog({ source, selections, variant = "card", label, children, 
       const top = page.scrollTop + 6;
       place = rows.find(row => row.offsetTop + row.offsetHeight > top) ?? place;
     };
+    // Returning from a later chapter should not restart a long reading.
+    // Anchor to the original button so even a rotation keeps it in view.
+    const origin = chapterOrigin.current;
+    if (origin && current) page.focus({ preventScroll: true });
+    if (origin && !current) {
+      const button = page.querySelector<HTMLButtonElement>('button[data-group="' + origin.group + '"]');
+      if (button) {
+        const bottom = Math.max(0, page.clientHeight - button.offsetHeight);
+        page.scrollTop = button.offsetTop - Math.max(0, Math.min(origin.offset, bottom));
+        button.focus({ preventScroll: true });
+        remember();
+      }
+      chapterOrigin.current = null;
+    }
     const resize = new ResizeObserver(() => {
       if (page.clientWidth && page.clientWidth !== width) {
         width = page.clientWidth;
@@ -104,6 +122,7 @@ function ReadingDialog({ source, selections, variant = "card", label, children, 
         onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}
         onClose={event => {
           event.stopPropagation();
+          chapterOrigin.current = null;
           setOpen(false);
           setChapter(null);
           trigger.current?.focus({ preventScroll: true });
@@ -129,9 +148,13 @@ function ReadingDialog({ source, selections, variant = "card", label, children, 
               <div className="scripture-reading__passage" key={heading + index}>
                 {reading.groups.length > 1 && <h4>{heading}</h4>}
                 {verses.map(({ label, text }) => <p key={label}><sup>{label}</sup>{" "}{text}</p>)}
-                {reading.chapters.size > 1 && <button type="button" onClick={() => setChapter(chapter)}>
-                  See all of {reading.chapters.get(chapter)?.title}
-                </button>}
+                {chapterEnds.size > 1 && chapterEnds.get(chapter) === index &&
+                  <button type="button" data-group={index} onClick={event => {
+                    chapterOrigin.current = { group: index, offset: event.currentTarget.offsetTop - (body.current?.scrollTop ?? 0) };
+                    setChapter(chapter);
+                  }}>
+                    See all of {reading.chapters.get(chapter)?.title}
+                  </button>}
               </div>)}
         </div>
         {reading !== "loading" && <div className="scripture-reading__actions">

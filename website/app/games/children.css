@@ -339,3 +339,4 @@
   text-align: left;
 }
 .game-page button.kids-reading svg { flex: none; }
+.kids-reading .kids-range { white-space: nowrap; }
