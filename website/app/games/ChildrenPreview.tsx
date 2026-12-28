@@ -10,6 +10,8 @@ import { MailCover } from "./MailArt";
 import { ShuffleCover, StoryShuffle } from "./StoryShuffleGame";
 import { SatchelCover, WhoseSatchel } from "./WhoseSatchel";
 import { readerAges } from "./satchelRound";
+import { DressUp } from "./DressUpGame";
+import { DressCover } from "./DressArt";
 import { JoyCover } from "./JoyArt";
 import { JoyfulNoise } from "./JoyfulNoise";
 import { RainbowCover, RainbowOfPromise } from "./RainbowOfPromise";
@@ -26,6 +28,7 @@ import "./scene.css";
 const cards = {
   [previews.joy.id]: { ages: [3, 6], reading: "picture", artwork: <JoyCover /> },
   [previews.light.id]: { ages: [3, 6], reading: "picture", artwork: <WindowCover /> },
+  [previews.dress.id]: { ages: [3, 10], reading: "picture", artwork: <DressCover /> },
   [previews.satchel.id]: { ages: readerAges, reading: "book", artwork: <SatchelCover /> },
   [previews.shuffle.id]: { ages: [7, 12], reading: "book", artwork: <ShuffleCover /> },
   [previews.homes.id]: { ages: [3, 6], reading: "picture", artwork: <HomesCover /> },
@@ -113,6 +116,7 @@ function Collection({ page }: { page: string }) {
   if (page === previews.homes.id) return <CreationHomes />;
   if (page === previews.light.id) return <WindowOfLight />;
   if (page === previews.rainbow.id) return <RainbowOfPromise />;
+  if (page === previews.dress.id) return <DressUp />;
   if (page === previews.joy.id) return <JoyfulNoise />;
   if (page === previews.satchel.id) return <WhoseSatchel />;
   if (page === previews.shuffle.id) return <StoryShuffle />;

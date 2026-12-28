@@ -10,6 +10,7 @@ function preview<Id extends string>(category: string, id: Id, name: string, pare
 export const anytimeGames = {
   joy: /* @__PURE__ */ preview("", "joyful-noise", "Joyful Noise", "childrens-games"),
   light: /* @__PURE__ */ preview("", "a-window-of-light", "A Window of Light", "childrens-games"),
+  dress: /* @__PURE__ */ preview("", "dress-up", "Dress Up", "childrens-games"),
   satchel: /* @__PURE__ */ preview("", "whose-satchel", "Whose Satchel?", "childrens-games"),
   shuffle: /* @__PURE__ */ preview("", "story-shuffle", "Story Shuffle", "childrens-games"),
 };

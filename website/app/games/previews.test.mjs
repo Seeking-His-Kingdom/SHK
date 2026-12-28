@@ -23,7 +23,7 @@ test("game previews resolve to their full trail in development and staging", () 
 test("the children's destinations are reachable from Games without changing its public navigation", () => {
   const live = projectNavigation(snapshot.entries);
   const tree = projectNavigation([...snapshot.entries, ...Object.values(previews)]);
-  for (const id of ["ark-pairs", "fill-the-nets", "creation-homes", "a-window-of-light", "rainbow-of-promise", "joyful-noise", "mend-the-net", "whose-satchel", "story-shuffle", "letters-on-the-move"]) {
+  for (const id of ["ark-pairs", "fill-the-nets", "creation-homes", "a-window-of-light", "rainbow-of-promise", "joyful-noise", "dress-up", "mend-the-net", "whose-satchel", "story-shuffle", "letters-on-the-move"]) {
     const path = "/games?preview=" + id;
     assert.deepEqual(findSiteMapTrail(tree, path), ["games","childrens-games",id]);
     assert.deepEqual(findSiteMapTrail(live, path), ["games"]);
@@ -31,8 +31,8 @@ test("the children's destinations are reachable from Games without changing its 
   assert.deepEqual(findSiteMapTrail(tree, "/games?preview=childrens-games"), ["games","childrens-games"]);
 });
 
-test("children’s shelves and the Site Map use the same ten destinations in story order", () => {
-  const anytime = ["joyful-noise", "a-window-of-light", "whose-satchel", "story-shuffle"];
+test("children’s shelves and the Site Map use the same eleven destinations in story order", () => {
+  const anytime = ["joyful-noise", "a-window-of-light", "dress-up", "whose-satchel", "story-shuffle"];
   const bible = ["creation-homes", "ark-pairs", "rainbow-of-promise", "mend-the-net", "fill-the-nets", "letters-on-the-move"];
   const ids = list => list.map(o => o.id);
   assert.deepEqual(ids(Object.values(anytimeGames)), anytime);

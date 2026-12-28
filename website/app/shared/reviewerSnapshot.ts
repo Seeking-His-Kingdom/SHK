@@ -430,6 +430,9 @@ export const targets: Target[] = [
         step(31, "AG", "Free play and guided play for children", [
           wp(1, "A", "Color by Number and Play the Instruments"),
         ]),
+        step(32, "AH", "Dress Up", [
+          wp(1, "A", "Two characters and a mix-and-match wardrobe"),
+        ]),
       ],
       history: [
         idea("D", "Verse Telephone", "Deferred"),
