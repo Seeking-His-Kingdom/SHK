@@ -123,8 +123,8 @@
 .satchel-story ul { list-style: none; display: grid; gap: .45rem; margin: 0; padding: 0; }
 .satchel-story li {
   display: grid;
-  grid-template-columns: clamp(3.6rem,15cqi,5.4rem) 1fr;
-  gap: clamp(.45rem,2cqi,1rem);
+  grid-template-columns: clamp(3.6rem,15cqi,5.4rem) minmax(0, 1fr);
+  column-gap: clamp(.45rem,2cqi,1rem);
   align-items: center;
   padding: .6rem .7rem;
   border-radius: .9rem;
@@ -134,8 +134,19 @@
   line-height: 1.35;
 }
 .game-page .satchel-story .satchel-art { inline-size: 100%; block-size: auto; }
-.satchel-story small { display: block; margin-top: .25rem; font-weight: 650; color: #086364; }
-.satchel-story p { margin: .45rem 0 0; }
+.satchel-story button.see-scripture.kids-reading { max-width: 100%; font-size: .94rem; text-wrap: balance; }
+.satchel-story li .satchel-art { grid-row: 1 / 3; }
+.satchel-story li button.kids-reading { justify-self: start; color: #086364; }
+.satchel-story li button.kids-reading:focus-visible { outline-color: #086364; }
+.satchel-story p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: .65rem;
+  margin: .45rem 0 0;
+}
+.satchel-story p button.kids-reading { color: #ffdd91; }
 .satchel .kids-actions button { min-height: 48px; }
 @container (max-width: 26rem) {
   .satchel-clue { width: 100%; }
@@ -144,6 +155,8 @@
 }
 @container (max-width: 19rem) {
   .satchel-clue p { font-size: 1rem; min-height: 5.12em; }
+  .satchel-story li .satchel-art { grid-row: auto; }
+  .satchel-story li button.kids-reading { grid-column: 1 / -1; justify-self: center; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .satchel-object { transition: scale .18s ease, box-shadow .18s ease; }

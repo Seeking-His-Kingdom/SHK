@@ -28,8 +28,8 @@ export function ChildrenGame({ title, help, parentNote, parentReading, children 
   </GamePage>;
 }
 
-export function ParentReading({ source }: { source: string }) {
-  return <SeeScripture source={source} edition="BBE" variant="compact" className="kids-reading">
+export function ParentReading({ source, label }: { source: string; label?: string }) {
+  return <SeeScripture source={source} label={label} edition="BBE" variant="compact" className="kids-reading">
     <NavigationIcon name="bible" /><span>{source} · BBE</span>
   </SeeScripture>;
 }

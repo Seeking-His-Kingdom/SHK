@@ -3,7 +3,8 @@ import test from "node:test";
 import { URL } from "node:url";
 import { readFileSync } from "node:fs";
 import { createScriptureLookup } from "../shared/scripture/lookup.ts";
-import { readReaderPassages, parseReaderLocation } from "../shared/scripture/reader-location.ts";
+import { chapterAddress, readReaderPassages, parseReaderLocation } from "../shared/scripture/reader-location.ts";
+import { stories } from "./satchelRound.ts";
 import { routes } from "./mailRound.ts";
 import { pictures } from "./glassScenes.ts";
 import { revision } from "./verseSelections.ts";
@@ -152,6 +153,23 @@ test("malformed or unavailable parts cannot turn into a partial or substituted r
   await assert.rejects(loadReading(bbe, parseCitations("Matthew 2:1–2; Unknown 1:1", "BBE")), /Unknown book/);
 });
 
+async function checkReading(citation, refs) {
+  const { groups, chapters, query } = await loadReading(bbe, parseCitations(citation, "BBE"));
+  assert.equal(query.get("edition"), "bbe");
+  assert.deepEqual(query.getAll("ref"), refs, citation);
+  const passages = await readReaderPassages(bbe, refs.map(parseReaderLocation));
+  const verses = passages.map(p => p.result.value.map(row => row.verse));
+  assert.deepEqual(groups.map(group => group.verses), verses, citation);
+  const keys = passages.map(p => chapterAddress(p.passage));
+  assert.deepEqual(groups.map(group => group.chapter), keys, citation);
+  assert.deepEqual([...chapters.keys()], [...new Set(keys)], citation);
+  for (const [key, chapter] of chapters) {
+    const cited = chapter.verses.filter(row => row.cited);
+    const expected = verses.filter((_, i) => keys[i] === key).flat();
+    assert.deepEqual(cited.map(row => row.label), expected.map(row => row.label), citation);
+  }
+}
+
 test("all six deliveries keep the letter and story separate, with exact BBE readings and chapter highlights", async () => {
   const expected = {
     PHP: [["PHP.1.1"], ["ACT.16.12", "ACT.16.23-26"]],
@@ -164,17 +182,24 @@ test("all six deliveries keep the letter and story separate, with exact BBE read
   assert.deepEqual(Object.keys(routes).sort(), Object.keys(expected).sort());
   for (const [id, { address, source }] of Object.entries(routes)) {
     for (const [index, citation] of [address, source].entries()) {
-      const { groups, chapters, query } = await loadReading(bbe, parseCitations(citation, "BBE"));
-      const refs = expected[id][index];
-      assert.equal(query.get("edition"), "bbe");
-      assert.deepEqual(query.getAll("ref"), refs, citation);
-      const passages = await readReaderPassages(bbe, refs.map(parseReaderLocation));
-      const verses = passages.map(p => p.result.value.map(row => row.verse));
-      assert.deepEqual(groups.map(group => group.verses), verses, citation);
-      assert.equal(chapters.size, 1);
-      const chapter = chapters.get(groups[0].chapter);
-      assert.deepEqual(chapter.verses.filter(row => row.cited).map(row => row.label),
-        verses.flat().map(row => row.label), citation);
+      await checkReading(citation, expected[id][index]);
     }
+  }
+});
+
+test("each satchel has three exact BBE object readings and a separate extra clue reading", async () => {
+  const expected = {
+    David: [["2SA.12.30"], ["1SA.16.23"], ["1SA.17.23", "1SA.17.40-49"], ["1SA.17.34"]],
+    Esther: [["EST.9.29"], ["EST.2.17"], ["EST.5.2"], ["EST.5.4-5"]],
+    Moses: [["EXO.2.3-10"], ["EXO.4.2-4"], ["EXO.31.18", "EXO.32.15"], ["EXO.2.10"]],
+    Noah: [["GEN.6.14-22", "GEN.7.17"], ["GEN.8.8-9"], ["GEN.8.10-11"], ["GEN.7.7"]],
+    Jonah: [["JON.1.3"], ["JON.1.4", "JON.1.15"], ["JON.1.17", "JON.2.1"], ["JON.1.3"]],
+    Peter: [["MAT.4.18-19"], ["MAT.17.24-27"], ["MAT.26.74-75"], ["MAT.4.18"]],
+  };
+  assert.deepEqual(Object.keys(stories).sort(), Object.keys(expected).sort());
+  for (const [name, { clues, hintRef }] of Object.entries(stories)) {
+    const citations = [...clues.map(clue => clue[3]), hintRef];
+    assert.equal(citations.length, expected[name].length);
+    for (const [i, citation] of citations.entries()) await checkReading(citation, expected[name][i]);
   }
 });

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChildrenGame, RoundBar, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, ParentReading, RoundBar, RoundEnd } from "./ChildrenGame";
 import { boardsPerGame } from "./children";
 import { useKidsSound } from "./KidsSounds";
 import { celebration } from "./kidsAudio";
@@ -81,10 +81,11 @@ export function WhoseSatchel() {
             {story.clues.map(([name, , detail, ref]) =>
               <li key={name}>
                 <ObjectArt item={name} />
-                <div>{detail}<small>{ref}</small></div>
+                <div>{detail}</div>
+                <ParentReading source={ref} label={"See Scripture for " + name + ","} />
               </li>)}
           </ul>
-          {hint && <p>Extra clue · {story.hintRef}</p>}
+          {hint && <p>Extra clue <ParentReading source={story.hintRef} label="See Scripture for the extra clue," /></p>}
         </div>
         {last ? <RoundEnd message="Three satchels solved!" replay={advance} /> :
           <div className="kids-actions">
