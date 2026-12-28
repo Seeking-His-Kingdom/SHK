@@ -4,6 +4,7 @@ import { URL } from "node:url";
 import { readFileSync } from "node:fs";
 import { createScriptureLookup } from "../shared/scripture/lookup.ts";
 import { readReaderPassages, parseReaderLocation } from "../shared/scripture/reader-location.ts";
+import { routes } from "./mailRound.ts";
 import { pictures } from "./glassScenes.ts";
 import { revision } from "./verseSelections.ts";
 import { parseCitation, parseCitations, prepareReading, loadReading } from "../shared/scripture/citation.ts";
@@ -149,4 +150,31 @@ test("malformed or unavailable parts cannot turn into a partial or substituted r
   await assert.rejects(loadReading(kjv, parseCitations("Matthew 2:1–2, 9–10", "BBE")), /Invalid edition/);
   await assert.rejects(loadReading(bbe, parseCitations("Matthew 2:1–2, 99", "BBE")), /unavailable/);
   await assert.rejects(loadReading(bbe, parseCitations("Matthew 2:1–2; Unknown 1:1", "BBE")), /Unknown book/);
+});
+
+test("all six deliveries keep the letter and story separate, with exact BBE readings and chapter highlights", async () => {
+  const expected = {
+    PHP: [["PHP.1.1"], ["ACT.16.12", "ACT.16.23-26"]],
+    "1CO": [["1CO.1.2"], ["ACT.18.1-3"]],
+    ROM: [["ROM.1.7"], ["ACT.28.16", "ACT.28.30-31"]],
+    EPH: [["EPH.1.1"], ["ACT.19.1", "ACT.19.9-10"]],
+    COL: [["COL.1.2"], ["COL.4.16"]],
+    "1TH": [["1TH.1.1"], ["ACT.17.1-3"]],
+  };
+  assert.deepEqual(Object.keys(routes).sort(), Object.keys(expected).sort());
+  for (const [id, { address, source }] of Object.entries(routes)) {
+    for (const [index, citation] of [address, source].entries()) {
+      const { groups, chapters, query } = await loadReading(bbe, parseCitations(citation, "BBE"));
+      const refs = expected[id][index];
+      assert.equal(query.get("edition"), "bbe");
+      assert.deepEqual(query.getAll("ref"), refs, citation);
+      const passages = await readReaderPassages(bbe, refs.map(parseReaderLocation));
+      const verses = passages.map(p => p.result.value.map(row => row.verse));
+      assert.deepEqual(groups.map(group => group.verses), verses, citation);
+      assert.equal(chapters.size, 1);
+      const chapter = chapters.get(groups[0].chapter);
+      assert.deepEqual(chapter.verses.filter(row => row.cited).map(row => row.label),
+        verses.flat().map(row => row.label), citation);
+    }
+  }
 });

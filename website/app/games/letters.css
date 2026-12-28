@@ -152,7 +152,18 @@
   line-height: 1.35;
   text-wrap: pretty;
 }
-.mail-result small { display: block; margin-top: .38rem; color: #ffdd91; font-size: .94rem; }
+.mail-readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  gap: .5rem;
+  margin-top: .65rem;
+}
+.mail-readings button.see-scripture[data-variant="card"] {
+  flex-flow: column nowrap;
+  padding: .45rem;
+  line-height: 1.25;
+}
+.mail-readings .see-scripture strong { font-size: .9rem; }
 /* Keep Thessalonica on one line and its full caption within three. */
 @container (min-width: 19rem) {
   .mail-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
