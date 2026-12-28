@@ -9,3 +9,4 @@ export const getScripturePreview: typeof import("./preview").getScripturePreview
 };
 
 export const readingFrom: typeof import("./preview").readingFrom = () => ({ status: "unavailable" });
+export const previewReaderHref: typeof import("./preview").previewReaderHref = () => null;

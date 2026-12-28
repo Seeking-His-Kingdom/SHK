@@ -1,7 +1,9 @@
 import { PageHeading } from "../shared/PageHeading";
 import { useEffect, useState } from "react";
+import { useLocation, useNavigationType } from "react-router";
+import { ContextualLink, isPlainLinkClick } from "../shared/ContextualLink";
 import {
-  getScripturePreview, readingFrom, scripturePreviewEnabled, usePreviewEdition,
+  getScripturePreview, previewReaderHref, readingFrom, scripturePreviewEnabled, usePreviewEdition,
 } from "../shared/scripture/preview";
 import type { Reading } from "../shared/scripture/preview";
 import type { LocatedVerse } from "../shared/scripture/lookup";
@@ -13,7 +15,12 @@ type DrawnReading = {
   context: string;
   edition: string;
   verses: readonly LocatedVerse[];
+  readerHref: string | null;
 };
+type DrawResult = { request: DrawRequest; edition: string; reading: Reading<DrawnReading> };
+
+// Keep the draw available when returning from its chapter in this tab.
+let lastReaderDraw: { key: string; result: DrawResult } | undefined;
 
 async function drawScripture(request: DrawRequest, edition: string): Promise<Reading<DrawnReading>> {
   const { lookup, bookNames, keyVerses } = await getScripturePreview(edition);
@@ -24,6 +31,7 @@ async function drawScripture(request: DrawRequest, edition: string): Promise<Rea
     const context = (bookNames.get(book) ?? book) + " " + chapter;
     return { status: "ready", value: {
       reference: context + ":" + verse.label, context, edition: lookup.edition, verses: [result.value],
+      readerHref: previewReaderHref(lookup.edition, { kind: "verse", reference: `${book}.${chapter}.${verse.covers[0] ?? verse.label}` }),
     } };
   }
 
@@ -32,32 +40,37 @@ async function drawScripture(request: DrawRequest, edition: string): Promise<Rea
   if (selection.end) {
     const result = await lookup.getRange(selection.start, selection.end);
     if (!result.ok) return readingFrom(result);
-    return { status: "ready", value: { ...selection, edition: lookup.edition, verses: result.value } };
+    return { status: "ready", value: {
+      ...selection, edition: lookup.edition, verses: result.value,
+      readerHref: previewReaderHref(lookup.edition, { kind: "range", start: selection.start, end: selection.end }),
+    } };
   }
   const result = await lookup.getVerse(selection.start);
   if (!result.ok) return readingFrom(result);
-  return { status: "ready", value: { ...selection, edition: lookup.edition, verses: [result.value] } };
+  return { status: "ready", value: {
+    ...selection, edition: lookup.edition, verses: [result.value],
+    readerHref: previewReaderHref(lookup.edition, { kind: "verse", reference: selection.start }),
+  } };
 }
 
 export default function RandomVerse() {
-  const [mode, setMode] = useState<Mode>("whole-bible");
-  const [request, setRequest] = useState<DrawRequest | null>(null);
-  const [result, setResult] = useState<{
-    request: DrawRequest;
-    edition: string;
-    reading: Reading<DrawnReading>;
-  } | null>(null);
+  const { key } = useLocation();
+  const navigation = useNavigationType();
+  const [restored] = useState(() => navigation === "POP" && lastReaderDraw?.key === key ? lastReaderDraw.result : null);
+  const [mode, setMode] = useState<Mode>(restored?.request.mode ?? "whole-bible");
+  const [request, setRequest] = useState<DrawRequest | null>(restored?.request ?? null);
+  const [result, setResult] = useState<DrawResult | null>(restored);
   const edition = usePreviewEdition();
 
   useEffect(() => {
-    if (!scripturePreviewEnabled || !request) return;
+    if (!scripturePreviewEnabled || !request || (result?.request === request && result.edition === edition)) return;
     let current = true;
     void drawScripture(request, edition).then(
       (reading) => { if (current) setResult({ request, edition, reading }); },
       () => { if (current) setResult({ request, edition, reading: { status: "error" } }); },
     );
     return () => { current = false; };
-  }, [request, edition]);
+  }, [request, edition, result]);
 
   const reading = result?.request === request && result.edition === edition ? result.reading : undefined;
   const rendered = reading?.status === "ready" ? reading.value : null;
@@ -104,7 +117,11 @@ export default function RandomVerse() {
         <div className="random-verse__controls">
           <button type="button" onClick={() => setRequest({ mode, sample: Math.random() })}>New Verse</button>
           {reading?.status === "error" && request && <button type="button" onClick={() => setRequest({ ...request })}>Retry reading</button>}
-          {context && <a href={"https://www.biblegateway.com/passage/?" + context}>Read in Context</a>}
+          {rendered?.readerHref ? (
+            <ContextualLink to={rendered.readerHref} onClick={event => {
+              if (result && isPlainLinkClick(event)) lastReaderDraw = { key, result };
+            }}>Read in Context</ContextualLink>
+          ) : context && <a href={"https://www.biblegateway.com/passage/?" + context}>Read in Context</a>}
         </div>
       </div>
     </article>

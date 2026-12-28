@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { NavLink } from "react-router";
+import { ContextualLink } from "./ContextualLink";
 import { SocialPlatformIcon } from "./NavigationIcon";
 import { destinations, feedbackFormUrl, socialLinks } from "./navigation";
 
@@ -49,9 +49,9 @@ export function SiteFooter() {
         <cite>Luke 12:31 (KJV)</cite>
       </blockquote>
       <div className="site-footer__links">
-        <NavLink to={destinations.about.path}>{destinations.about.label}</NavLink>
+        <ContextualLink to={destinations.about.path}>{destinations.about.label}</ContextualLink>
         <ExternalLink href={feedbackFormUrl}>Feedback</ExternalLink>
-        <NavLink to="/about/legal">AI Disclaimer</NavLink>
+        <ContextualLink to="/about/legal">AI Disclaimer</ContextualLink>
       </div>
       <div className="site-footer__socials" data-icons-only="">
         {socials.map(name => {

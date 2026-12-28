@@ -1,10 +1,11 @@
 import { PageHeading } from "../shared/PageHeading";
+import { ContextualLink } from "../shared/ContextualLink";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import bibleInAYear from "../data/bible-in-a-year.v1.json";
 import kjvChapterLengths from "../data/kjv-chapter-lengths.v1.json";
 import type { LocatedVerse, ScriptureChapter } from "../shared/scripture/lookup";
 import {
-  getScripturePreview, readingFrom, scripturePreviewEnabled, usePreviewEdition,
+  getScripturePreview, previewReaderHref, readingFrom, scripturePreviewEnabled, usePreviewEdition,
 } from "../shared/scripture/preview";
 import type { Reading } from "../shared/scripture/preview";
 
@@ -88,7 +89,7 @@ function subscribeToDate(onChange: () => void) {
 
 type DailyReadings = {
   key: string;
-  reference?: string;
+  selection?: { id: string; reference: string };
   verse: Reading<LocatedVerse>;
   proverb: Reading<ScriptureChapter>;
 };
@@ -113,7 +114,7 @@ function useDailyScripture(dateKey: string | null, day: number | undefined, edit
     void getScripturePreview(edition).then(({ lookup, versesByDate }) => {
       if (!current) return;
       const selection = versesByDate[dateKey];
-      update({ reference: selection?.reference, verse: { status: selection ? "loading" : "unavailable" } });
+      update({ selection, verse: { status: selection ? "loading" : "unavailable" } });
       if (selection) {
         void lookup.getVerse(selection.id).then((result) => update({ verse: readingFrom(result) }),
           () => update({ verse: { status: "error" } }));
@@ -135,6 +136,11 @@ export default function Daily() {
   const readings = useDailyScripture(dateKey, day, edition, attempt);
   const verse = readings?.verse;
   const proverb = readings?.proverb;
+  const verseHref = verse?.status === "ready" && readings?.selection
+    ? previewReaderHref(verse.value.edition, { kind: "verse", reference: readings.selection.id }) : null;
+  const proverbHref = proverb?.status === "ready" ? previewReaderHref(proverb.value.edition, {
+    kind: "chapter", reference: `${proverb.value.book}.${proverb.value.chapter}`,
+  }) : null;
   const plan = dateKey ? planByDate[dateKey] : undefined;
   const retry = () => setAttempt((current) => current + 1);
 
@@ -145,21 +151,23 @@ export default function Daily() {
       <div className="content-page__panel">
         <h2>Daily Verse</h2>
         {dateKey && (
-          <p><strong>{readings?.reference ?? `Chapter ${month}, verse ${day}`}</strong>{verse?.status === "ready" && ` (${verse.value.edition.toUpperCase()})`}</p>
+          <p><strong>{readings?.selection?.reference ?? `Chapter ${month}, verse ${day}`}</strong>{verse?.status === "ready" && ` (${verse.value.edition.toUpperCase()})`}</p>
         )}
         <div aria-live="polite">
           {verse?.status === "ready" ? <blockquote className="content-page__scripture">{verse.value.verse.text}</blockquote>
             : verse?.status === "error" ? <><p>Today’s verse could not be loaded.</p><button type="button" onClick={retry}>Retry verse</button></>
-            : verse?.status === "unavailable" && !readings?.reference ? <p>No Daily Verse is selected for this date.</p>
+            : verse?.status === "unavailable" && !readings?.selection ? <p>No Daily Verse is selected for this date.</p>
             : scripturePreviewEnabled && dateKey && (!verse || verse.status === "loading") ? <p>Loading today’s verse…</p>
             : <p>Today’s verse text is unavailable.</p>}
         </div>
+        {verseHref && <p><ContextualLink to={verseHref}>Read verse in context</ContextualLink></p>}
 
         <section aria-labelledby="daily-proverb">
           <h2 id="daily-proverb">Daily Proverb</h2>
           {day !== undefined && (
             <p><strong>Proverbs {day}</strong>{proverb?.status === "ready" && ` (${proverb.value.edition.toUpperCase()})`}</p>
           )}
+          {proverbHref && <p><ContextualLink to={proverbHref}>Open chapter in Bible Reader</ContextualLink></p>}
           <div aria-live="polite">
             {proverb?.status === "ready" ? (
               <ol>

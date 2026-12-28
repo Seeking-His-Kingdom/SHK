@@ -71,8 +71,6 @@ html:has(.passage-picker[open]) { overflow: hidden; }
 .passage-picker__reading h3 { margin: 0.75rem 0; font-size: 1rem; }
 .passage-picker__verse p { margin: 0.625rem 0; overflow-wrap: anywhere; }
 .passage-picker__verse bdi { margin-inline-end: 0.35em; font-size: 0.8em; font-weight: 700; }
-.passage-picker__verse details { font-size: 0.875rem; }
-.passage-picker__verse summary { cursor: pointer; }
 .passage-picker__verse [dir="rtl"] { font-size: 1.2rem; line-height: 1.75; }
 
 @media (max-width: 24rem) {

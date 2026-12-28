@@ -1,0 +1,21 @@
+.passage-picker__source-notes { font-size: 0.875rem; }
+
+.passage-picker__verse .passage-picker__note-toggle {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  margin-inline-start: 0.25em;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-link);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.passage-picker__note-toggle svg { inline-size: 1rem; block-size: 1rem; }
+.passage-picker__note-toggle:is(:hover, [aria-expanded="true"]) { background: var(--color-surface-group); }
+.passage-picker__note-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }

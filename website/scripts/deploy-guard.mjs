@@ -11,7 +11,7 @@ import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
 import { buildKjvConcordance } from "./kjv-concordance.mjs";
 import { addGreekStudyAssets } from "./verify-greek-study.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
-import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const website = fileURLToPath(new URL("../", import.meta.url));
 const cf = join(website, ".cloudflare");
@@ -337,11 +337,13 @@ async function artifactIdentity(commit) {
           /^assets\/(?:preview|bible-translation-preference)-[A-Za-z0-9_-]+\.js$/u.test(asset) ||
           /^assets\/TranslationPicker-[A-Za-z0-9_-]+\.(?:js|css)$/u.test(asset)
         );
-        assert(browserAsset.test(asset) || stagingScriptureModule || stagingGameAsset(target, name), `Unapproved browser asset: ${asset}`);
+        assert(browserAsset.test(asset) || stagingScriptureModule || stagingGameAsset(target, name) || stagingReaderAsset(target, name),
+          `Unapproved browser asset: ${asset}`);
         browserAssets++;
       }
     } else {
-      assert(name === "bundle/index.js" || workerAsset.test(name) || stagingGameAsset(target, name), `Unapproved Worker module: ${name}`);
+      assert(name === "bundle/index.js" || workerAsset.test(name) || stagingGameAsset(target, name) || stagingReaderAsset(target, name),
+        `Unapproved Worker module: ${name}`);
       workerModules++;
     }
     if (/\.(?:html|js|css|svg|txt)$/u.test(name)) {

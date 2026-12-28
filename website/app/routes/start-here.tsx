@@ -1,4 +1,5 @@
 import { PageHeading } from "../shared/PageHeading";
+import { ContextualLink } from "../shared/ContextualLink";
 import { Link } from "react-router";
 import { missionObjectives, missionStatement } from "../shared/mission";
 import { destinations } from "../shared/navigation";
@@ -40,7 +41,7 @@ export default function StartHere() {
             <li>Explore the categories in <Link to={destinations.games.path}>Games</Link> or browse the <Link to={destinations.tools.path}>Tools</Link> hub.</li>
             <li>For testimonies and prayer requests, visit the <Link to={destinations.testimony.path}>Testimony Wall</Link>.</li>
             <li>Want to test the site or share a favorite verse? Visit <Link to={requireDestinationUrl(currentSiteMap, "involvement")}>Get Involved</Link>.</li>
-            <li>Have a question or suggestion? <Link to={requireDestinationUrl(currentSiteMap, "contact-feedback")}>Contact &amp; Feedback</Link></li>
+            <li>Have a question or suggestion? <ContextualLink to={requireDestinationUrl(currentSiteMap, "contact-feedback")}>Contact &amp; Feedback</ContextualLink></li>
           </ul>
         </section>
       </div>

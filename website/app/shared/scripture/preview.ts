@@ -1,8 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { readBibleTranslationPreference, subscribeBibleTranslationPreference } from "../bible-translation-preference";
+import { currentSiteMap } from "../site-map/current";
+import { requireDestinationUrl } from "../site-map/projection";
 import { createScriptureLookup } from "./lookup";
-import type { ChapterAnnotationAssets, ScriptureResult } from "./lookup";
+import type { ChapterAnnotationAssets, PassageRequest, ScriptureResult } from "./lookup";
 import { bookNamesFromManifest, keyVerseSelections } from "./preview-references";
+import { readerLocation, requestLocation } from "./reader-location";
 import index from "../../../staging-assets/scripture/index.json";
 import greek from "../../../staging-assets/strongs-greek.json";
 import hebrew from "../../../staging-assets/strongs-hebrew.json";
@@ -15,6 +18,15 @@ declare const __SHK_STAGING__: boolean;
 
 export const scripturePreviewEnabled = __SHK_STAGING__ || import.meta.env.DEV;
 export const previewEditions = index.editions;
+
+export function previewReaderHref(edition: string, request: PassageRequest): string | null {
+  if (!scripturePreviewEnabled) return null;
+  const passage = requestLocation(request);
+  if (!passage) return null;
+  const path = requireDestinationUrl(currentSiteMap, "immersive-bible");
+  const query = new URLSearchParams({ edition, ref: readerLocation(passage) });
+  return `${path}?${query}`;
+}
 
 export type Reading<T> =
   | { readonly status: "loading" | "unavailable" | "error" }

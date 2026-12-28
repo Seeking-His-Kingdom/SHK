@@ -1,4 +1,5 @@
 import { PageHeading } from "../shared/PageHeading";
+import { ContextualLink } from "../shared/ContextualLink";
 import { Link } from "react-router";
 import { contactEmail } from "../shared/navigation";
 import { currentSiteMap } from "../shared/site-map/current";
@@ -16,7 +17,7 @@ export default function Team() {
           <a href={"mailto:" + contactEmail}>{contactEmail}</a>.
         </p>
         <ul>
-          <li><Link to={requireDestinationUrl(currentSiteMap, "contact-feedback")}>Contact &amp; Feedback</Link></li>
+          <li><ContextualLink to={requireDestinationUrl(currentSiteMap, "contact-feedback")}>Contact &amp; Feedback</ContextualLink></li>
           <li><Link to={requireDestinationUrl(currentSiteMap, "involvement")}>Get Involved</Link></li>
         </ul>
       </div>

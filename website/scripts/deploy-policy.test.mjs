@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const sha = "a".repeat(40);
 const targets = ["staging", "rehearsal", "production"];
@@ -105,4 +105,15 @@ test("shared game subjects, reader styles and picker match only protected stagin
     "gameSubjects-DrXDagi5.css", "gameSubjects-123.js", "ChoicePicker-123456789.css", "bookOrder-123.css"]) {
     assert(!stagingGameAsset("staging", "assets/assets/" + file));
   }
+});
+
+test("only protected staging accepts the emitted Bible Reader asset families", () => {
+  for (const name of ["assets/assets/BibleReader-AbCdEF12.js", "bundle/assets/BibleReader-AbCdEF12.css",
+    "assets/assets/PassageBookOptions-AbCdEF12.js", "assets/assets/PassageBookOptions-AbCdEF12.css"]) {
+    assert(stagingReaderAsset("staging", name));
+    for (const target of ["production", "rehearsal"]) assert(!stagingReaderAsset(target, name));
+    assert(!stagingReaderAsset("staging", name + ".map"));
+  }
+  assert(!stagingReaderAsset("staging", "bundle/assets/PassageBookOptions-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "assets/assets/BibleReader-extra-AbCdEF12.js"));
 });

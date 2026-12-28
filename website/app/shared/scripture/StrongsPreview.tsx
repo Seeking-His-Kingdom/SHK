@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router";
+import { ContextualLink } from "../ContextualLink";
 import { StrongsConcordance } from "./StrongsConcordance";
 import type { PassageReference } from "./preview-references";
 import { getStrongsEntry } from "./preview";
@@ -55,7 +55,7 @@ export function StrongsPreview({ language, creditsUrl, onClose, openVerse }: {
         {result?.status === "error" && <p>The {name} dictionary could not be loaded. Try again.</p>}
         {result?.status === "ready" && <StrongsDefinition entry={result.entry} openVerse={openVerse} />}
       </div>
-      <p><Link to={creditsUrl} onClick={onClose}>Dictionary source and license</Link></p>
+      <p><ContextualLink to={creditsUrl} onClick={onClose}>Dictionary source and license</ContextualLink></p>
     </details>
   );
 }
