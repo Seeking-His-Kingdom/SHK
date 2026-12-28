@@ -34,11 +34,12 @@ export function ReaderModal({ titleId, onClose, children }: {
   </dialog>;
 }
 
-export function ReaderDialog({ control, catalog, passage, edition, onClose, onOpen }: {
+export function ReaderDialog({ control, catalog, passage, edition, editions = previewEditions, onClose, onOpen }: {
   control: ReaderControl;
   catalog: PassageCatalog;
   passage: PassageReference;
   edition: string;
+  editions?: typeof previewEditions;
   onClose: () => void;
   onOpen: (edition: string, passages: readonly PassageReference[]) => void;
 }) {
@@ -162,7 +163,7 @@ export function ReaderDialog({ control, catalog, passage, edition, onClose, onOp
             </label>
           </>
         )}
-        {control.kind === "edition" && <TranslationPicker label="Edition" editions={previewEditions}
+        {control.kind === "edition" && <TranslationPicker label="Edition" editions={editions}
           value={chosenEdition} onChange={changeEdition} />}
         {control.kind === "search" && <div className="reader-dialog__search">
           <label>Reference

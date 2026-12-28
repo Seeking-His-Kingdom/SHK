@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
   "generator_version": 3,
-  "source_sha256": "dcf87ac6af60a994d9054b5f46d6076d8513c44ebc91887d1ed0a93ad91cdebc",
-  "route_sha256": "2b85a962dfe8eb267648ebd2428d1a70ed34bb15aacd44b805cba72b4eb5c55f",
+  "source_sha256": "4e6541f5c5c22962e5d467395cd49bdd84d9726b6016f044af7d09810205e9e2",
+  "route_sha256": "eecbd50a8b655601c192109e887b71706cabea9c1b4a266342dd14c5abb455af",
   "entries": [
     {
       "id": "home",
@@ -163,30 +163,6 @@
       "keywords": []
     },
     {
-      "id": "pps",
-      "name": "Proverbs Pair Search",
-      "type": "page",
-      "parent_id": "tools",
-      "url": "/tools/proverbs-pair-search",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [
-        "PPS"
-      ],
-      "keywords": []
-    },
-    {
-      "id": "heavenly-father",
-      "name": "Heavenly Father",
-      "type": "page",
-      "parent_id": "tools",
-      "url": "/tools/heavenly-father",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
       "id": "random-verse",
       "name": "Random Verse",
       "type": "page",
@@ -199,18 +175,34 @@
     },
     {
       "id": "parallel-gospel",
-      "name": "Gospel Parallels",
+      "name": "Parallel Gospels",
       "type": "page",
       "parent_id": "tools",
       "url": "/tools/gospel-parallels",
       "navigation_visibility": "visible",
       "searchable": true,
       "aliases": [
+        "Gospel Parallels",
         "Parallel Gospel Tool",
         "Gospel Harmony"
       ],
       "keywords": [
         "Compare Gospels"
+      ]
+    },
+    {
+      "id": "red-letter-bible",
+      "name": "Red Letter Bible",
+      "type": "page",
+      "parent_id": "tools",
+      "url": "/tools/red-letter-bible",
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [
+        "Words of Jesus"
+      ],
+      "keywords": [
+        "Red-letter reading"
       ]
     },
     {

@@ -83,7 +83,7 @@ function Account({ references, text, edition, redLetter }: {
       return <div className="gospel-layout__passage" key={address}>
         <div className="gospel-layout__reference">
           <strong>{label(reference)}</strong>
-          <ContextualLink to={contextUrl(edition.id, reference)} returnLabel="Gospel Parallels">
+          <ContextualLink to={contextUrl(edition.id, reference)}>
             Read in context <NavigationIcon name="arrow-right" />
           </ContextualLink>
         </div>

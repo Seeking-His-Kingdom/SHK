@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { useSyncExternalStore, type ComponentProps, type MouseEvent } from "react";
 import { createPath, Link, useLocation, useResolvedPath } from "react-router";
 import { currentSiteMap } from "./site-map/current";
 
@@ -35,12 +35,10 @@ export function takeContextualScroll(key: string) {
 }
 
 /** Use for internal references and utility links that interrupt another page. */
-export function ContextualLink({ to, children, returnLabel, onClick }: {
+export function ContextualLink({ to, returnLabel, onClick, ...linkProps }: {
   to: string;
-  children: ReactNode;
   returnLabel?: string;
-  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
-}) {
+} & Pick<ComponentProps<typeof Link>, "children" | "onClick" | "aria-label" | "className">) {
   const location = useLocation();
   const destination = useResolvedPath(to);
   const originPath = pagePath(location.pathname);
@@ -49,7 +47,7 @@ export function ContextualLink({ to, children, returnLabel, onClick }: {
     ?? "previous page";
   const state = isNewPage ? { contextualOrigin: { to: createPath(location), title } } : location.state;
 
-  return <Link to={to} state={state} onClick={event => {
+  return <Link {...linkProps} to={to} state={state} onClick={event => {
     onClick?.(event);
     if (!isNewPage || !isPlainLinkClick(event)) return;
     scrollPositions.delete(location.key);
@@ -58,5 +56,5 @@ export function ContextualLink({ to, children, returnLabel, onClick }: {
       const oldest = scrollPositions.keys().next();
       if (!oldest.done) scrollPositions.delete(oldest.value);
     }
-  }}>{children}</Link>;
+  }} />;
 }

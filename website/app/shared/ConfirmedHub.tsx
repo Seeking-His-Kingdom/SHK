@@ -1,5 +1,5 @@
 import { HubPage } from "./HubPage";
-import { currentSiteMap } from "./site-map/current";
+import { currentSiteMap, parallelGospelsName } from "./site-map/current";
 
 type Hub = {
   heading: string;
@@ -12,7 +12,7 @@ const hubs = {
     heading: "Bible",
     children: [
       { id: "immersive-bible", name: "Immersive Bible" },
-      { id: "parallel-gospel", name: "Gospel Parallels" },
+      { id: "parallel-gospel", name: parallelGospelsName },
       { id: "biblical-languages", name: "Biblical Languages" },
       { id: "translations", name: "Bible Translations" },
     ],
@@ -55,10 +55,9 @@ const hubs = {
   "tools": {
     heading: "Tools",
     children: [
-      { id: "pps", name: "Proverbs Pair Search" },
-      { id: "heavenly-father", name: "Heavenly Father" },
       { id: "random-verse", name: "Random Verse" },
-      { id: "parallel-gospel", name: "Gospel Parallels" },
+      { id: "parallel-gospel", name: parallelGospelsName },
+      { id: "red-letter-bible", name: "Red Letter Bible" },
     ],
   },
   "games": {

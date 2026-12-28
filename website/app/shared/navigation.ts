@@ -64,12 +64,11 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
     case "online-resources": return "globe";
     case "immersive-bible": return "bible";
     case "parallel-gospel": return "bible";
+    case "red-letter-bible": return "bible";
     case "biblical-languages": return "languages";
     case "translations": return "stack";
     case "historical-writings": return "scroll";
     case "articles": return "pen";
-    case "pps": return "chain";
-    case "heavenly-father": return "sun";
     case "random-verse": return "shuffle";
     case "group-games": return "people";
     case "quiz-games": return "question";

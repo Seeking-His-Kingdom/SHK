@@ -11,6 +11,8 @@ export const currentSiteMap: readonly PortableEntry[] = (import.meta.env.DEV || 
   ? [...snapshot.entries as PortableEntry[], ...Object.values(previews)]
   : snapshot.entries as PortableEntry[];
 
+export const parallelGospelsName = snapshot.entries.find(({ id }) => id === "parallel-gospel")?.name ?? "Parallel Gospels";
+
 export function getSiteNavigation() {
   return projectNavigation(currentSiteMap);
 }

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import attributions from "../data/scripture-attributions.v1.json";
 import greek from "../../staging-assets/strongs-greek.json";
 import hebrew from "../../staging-assets/strongs-hebrew.json";
-import { currentSiteMap } from "../shared/site-map/current";
+import { currentSiteMap, parallelGospelsName } from "../shared/site-map/current";
 import { requireDestinationUrl } from "../shared/site-map/projection";
 
 export default function SourcesAndAttributions() {
@@ -30,7 +30,7 @@ export default function SourcesAndAttributions() {
         <section aria-labelledby="bible-study-sources">
           <h2 id="bible-study-sources">Bible Study Data</h2>
           <section id="gospel-parallels" aria-labelledby="gospel-parallels-title">
-            <h3 id="gospel-parallels-title">Gospel Parallels</h3>
+            <h3 id="gospel-parallels-title">{parallelGospelsName}</h3>
             <p>The Gospel episode titles, order, and passage ranges come from Jason Sutter’s Synoptic Diff reference table under the MIT license.</p>
             <ul>
               <li><a href="https://github.com/jasonsutter87/synoptic-diff/blob/27d41ec72f3f36c44051480ee970ae9cb6157470/data/harmony.json">Gospel episode reference table</a></li>
