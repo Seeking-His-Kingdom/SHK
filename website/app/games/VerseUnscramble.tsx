@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
-import { matches, moveTile, reference, shuffledIds, tokens, type Passage } from "./versePuzzle";
+import { useVerseDrag } from "./useVerseDrag";
+import { dropTile, matches, moveTile, reference, shuffledIds, tokens, type Passage } from "./versePuzzle";
 import { createDeck, difficulties, selections, editionChoices, editionDetails, supportsKeys, type Difficulty, type Edition, type Selection, type Source } from "./verseSelections";
 import { TranslationPicker } from "../shared/TranslationPicker";
 import { readPuzzle, useStartingEdition } from "./verseLibrary";
@@ -31,11 +32,19 @@ export function VerseUnscramble() {
   const [moving,setMoving] = useState<number>();
   const [hint,setHint] = useState(0);
   const panel = useRef<HTMLElement>(null);
-  const dragged = useRef<number | null>(null);
+  const [revealed,setRevealed] = useState(false);
   const {short:label,language} = editionDetails[edition];
   const rtl = language==="he";
   const stepRight = rtl ? -1 : 1;
   const reading = {lang:language, dir:rtl?"rtl":"ltr"};
+
+  const { tray, preview, tileEvents } = useVerseDrag(rtl, (id, gap) => {
+    if (!puzzle || revealed || loading) return;
+    const next = dropTile(line, id, gap);
+    setLine(next);
+    if (moving !== undefined) setMoving(id);
+    if (matches(puzzle.words,next)) focusTitle();
+  });
 
   function focusTitle() {
     requestAnimationFrame(()=>panel.current?.querySelector("h2")?.focus());
@@ -56,7 +65,7 @@ export function VerseUnscramble() {
     setLine([]);
     setMoving(undefined);
     setHint(0);
-    dragged.current=null;
+    setRevealed(false);
     focusTitle();
   }
 
@@ -120,7 +129,7 @@ export function VerseUnscramble() {
   const bank = order.filter(id=>!line.includes(id));
   function update(next: number[]) {
     setLine(next);
-    if (matches(words,next)) requestAnimationFrame(()=>panel.current?.querySelector("h2")?.focus());
+    if (matches(words,next)) focusTitle();
   }
   function move(id: number, at: number) {
     update(moveTile(line,id,at));
@@ -128,35 +137,28 @@ export function VerseUnscramble() {
   }
   function tile(id: number, position?: number) {
     const placed = position !== undefined;
-    return <button key={id} draggable
+    const target = preview?.target;
+    return <button key={id}
       aria-pressed={placed && moving!==undefined ? id===moving : undefined}
-      onDragStart={e=>{dragged.current=id;e.dataTransfer.setData("text/plain",String(id));}}
-      onDragEnd={()=>{dragged.current=null;}}
-      onDragOver={e=>{if(placed) e.preventDefault();}}
-      onDrop={e=>{
-        if (position===undefined || dragged.current===null) return;
-        e.preventDefault();
-        e.stopPropagation();
-        move(dragged.current,position);
-        dragged.current=null;
-      }}
+      data-dragging={preview?.id===id || undefined}
+      data-insert={target && target.anchor===position ? target.side : undefined}
       onKeyDown={e=>{
         if (position===undefined || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
         e.preventDefault();
         move(id,position+(e.key==="ArrowLeft"?-stepRight:stepRight));
       }}
-      onClick={()=>{
+      {...tileEvents(id,()=>{
         if (!placed) { setMoving(undefined); update([...line,id]); }
         else if (moving!==undefined) setMoving(id);
         else update(line.filter(n=>n!==id));
-      }}>{words[id]}</button>;
+      })}>{words[id]}</button>;
   }
   return <section ref={panel} className="verse-game">
-    {solved ? <>
-      <h2 tabIndex={-1}>Verse complete!</h2>
+    {solved || revealed ? <>
+      <h2 tabIndex={-1}>{revealed ? "Verse revealed" : "Verse complete!"}</h2>
       <blockquote {...reading}>{passage.text}</blockquote>
       <strong>{reference(passage,3)} · {label}</strong>
-      <small className="verse-hint-summary">{hintSummary(hint)}</small>
+      {!revealed && <small className="verse-hint-summary">{hintSummary(hint)}</small>}
       <button className="verse-main" onClick={()=>void start()}>Next verse</button>
       <button onClick={()=>play(passage)}>Play again</button>
       <button onClick={settings}>Change settings</button>
@@ -182,12 +184,15 @@ export function VerseUnscramble() {
       </div>
       <small role="status">{line.length} of {words.length} words · {full ? "Check the order" :
         moving!==undefined ? "Select a word to move" : line.length ? "Tap a placed word to return it" : "Choose the first word"}</small>
-      <div {...reading} className="verse-tray verse-line" role="group" aria-label="Your verse"
-        onDragOver={e=>e.preventDefault()} onDrop={e=>{
-          e.preventDefault();
-          if(dragged.current!==null) move(dragged.current,line.length);
-          dragged.current=null;
+      {preview && <span {...reading} aria-hidden="true" className="verse-drag"
+        style={{
+          top: preview.y - 22,
+          transform: `translate(clamp(0px, ${preview.x}px - 50%, ${preview.width}px - 100%), -100%)`,
         }}>
+        {words[preview.id]}
+      </span>}
+      <div {...reading} ref={tray} className="verse-tray verse-line" role="group" aria-label="Your verse"
+        data-target={preview?.target ? true : undefined}>
         {line.map((id,i)=>tile(id,i))}
       </div>
       <div className="verse-tools">
@@ -205,7 +210,7 @@ export function VerseUnscramble() {
       </div>}
       <div className="verse-actions">
         <button onClick={settings}>Settings</button>
-        <button onClick={()=>void start()}>Skip verse</button>
+        <button onClick={()=>{ setRevealed(true); focusTitle(); }}>Give Up</button>
       </div>
     </>}
   </section>;

@@ -36,3 +36,35 @@ export function moveTile(line: number[], id: number, position: number) {
   next.splice(position,0,id);
   return next;
 }
+
+// A gap has two possible screen positions at a line break. Keep the chosen
+// row's anchor for the marker, and the gap index for the actual insertion.
+type Box = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
+
+export function verseDrop(tray: Box, tiles: Box[], x: number, y: number, rtl: boolean) {
+  const slop = 22;
+  if (x < tray.left - slop || x > tray.right + slop ||
+      y < tray.top - slop || y > tray.bottom + slop) return null;
+  if (!tiles.length) return { gap: 0, anchor: -1, side: "before" } as const;
+
+  // Flex centers each tile vertically within its row, even for a wrapped word.
+  const center = (tile: Box) => (tile.top + tile.bottom) / 2;
+  let row = center(tiles[0]!);
+  for (const tile of tiles) {
+    if (Math.abs(center(tile) - y) < Math.abs(row - y)) row = center(tile);
+  }
+  let last = 0;
+  for (const [i, tile] of tiles.entries()) {
+    if (Math.abs(center(tile) - row) > 1) continue;
+    const middle = (tile.left + tile.right) / 2;
+    if (rtl ? x > middle : x < middle) return { gap: i, anchor: i, side: "before" } as const;
+    last = i;
+  }
+  return { gap: last + 1, anchor: last, side: "after" } as const;
+}
+
+export function dropTile(line: number[], id: number, gap: number) {
+  // The marker was measured while the original tile still occupied its space.
+  const from = line.indexOf(id);
+  return moveTile(line, id, from >= 0 && from < gap ? gap - 1 : gap);
+}

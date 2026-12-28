@@ -188,7 +188,8 @@
   text-wrap: balance;
 }
 .scriptle-solution h3 { margin: 0 0 .3rem; font: bold 1.5rem/1.2 Georgia, serif; }
-.scriptle-solution p { margin: .55rem 0 0; font-size: .92rem; }
+.scriptle-readings { display: grid; gap: .4rem; margin-top: .7rem; }
+.scriptle-readings .see-scripture { font-size: .92rem; }
 .scriptle-history { container-type: inline-size; list-style: none; padding: 0; }
 .scriptle-history li {
   border-top: 1px solid #ffffff38;

@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { alphabet, board, draw, guess, valid, wordPool } from "./hangman.ts";
-import { catalog, subjects } from "./twenty.ts";
+import { categories, eligibleSubjects } from "./gameSubjects.ts";
 import { books } from "./bookOrder.ts";
 
 test("deduplicate playable names without changing subject identities",()=>{
-  const entries=catalog([...Object.keys(subjects),"Bible books"],books);
+  const entries=eligibleSubjects(categories);
   const pool=wordPool(entries);
   assert.equal(entries.length,94);
   assert.equal(pool.length,89);
@@ -32,4 +32,17 @@ test("win after five misses, lose at six and lock both outcomes",()=>{
   assert.equal(board("A",lost).done,true);
   assert.equal(guess("A",lost,"A"),lost);
   for(const word of books) assert.ok(board(word,[...alphabet].filter(c=>word.toUpperCase().includes(c)).join("")).won);
+});
+
+test("aliases find the original spelling without creating extra boards", () => {
+  const people = eligibleSubjects(["People"]);
+  const titles = eligibleSubjects(["Bible books"]);
+  assert.equal(wordPool(eligibleSubjects(categories.slice(0, -1))).length, 27);
+  assert.equal(wordPool(titles).length, 66);
+  assert.deepEqual(wordPool(titles, "Ruth"), ["Ruth"]);
+  assert.deepEqual(wordPool(people, "Cephas"), ["Peter"]);
+  assert.deepEqual(wordPool(people, "Saul"), ["Paul", "Saul"]);
+  assert.deepEqual(wordPool(people, "Joseph"), ["Joseph"]);
+  assert.deepEqual(wordPool(people, "Zaphnath-paaneah"), ["Joseph"]);
+  assert.deepEqual(wordPool(titles, "Cephas"), []);
 });

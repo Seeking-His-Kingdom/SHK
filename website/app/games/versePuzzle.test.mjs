@@ -1,7 +1,7 @@
 import test from "node:test";
 import { mapSelection, projectReferences } from "../../scripts/verse-key-maps.mjs";
 import assert from "node:assert/strict";
-import { matches, moveTile, reference, shuffledIds, tokens } from "./versePuzzle.ts";
+import { dropTile, verseDrop, matches, moveTile, reference, shuffledIds, tokens } from "./versePuzzle.ts";
 
 test("repeated words with different punctuation and capitalization are interchangeable",()=>{
   const words=tokens("Here, then here.");
@@ -155,4 +155,54 @@ test("a shared Hebrew record needs all of its source verses in one selection",()
   assert.deepEqual(project("ISA.63.19","ISA.64.1"),[]);
   assert.deepEqual(project("NEH.7.68","NEH.7.68-69"),[]);
   assert.deepEqual(project("NEH.7.69"),["NEH.7.68"]);
+});
+
+const tray = { left: 0, top: 0, right: 300, bottom: 120 };
+const box = (left, top, width = 64, height = 44) =>
+  ({ left, top, right: left + width, bottom: top + height });
+const wrapped = [box(44, 10), box(116, 10), box(188, 10), box(82, 62), box(154, 62)];
+
+test("dragging targets the nearest word gap, including the margins of each wrapped row", () => {
+  const at = (x, y) => verseDrop(tray, wrapped, x, y, false);
+  assert.equal(at(-16, -12).gap, 0);
+  assert.equal(at(56, 27).gap, 0);
+  assert.equal(at(96, 30).gap, 1);
+  assert.equal(at(112, 30).gap, 1);
+  assert.equal(at(181, 30).gap, 2);
+  assert.deepEqual(at(314, 30), { gap: 3, anchor: 2, side: "after" });
+  assert.deepEqual(at(3, 79), { gap: 3, anchor: 3, side: "before" });
+  assert.equal(at(110, 56).gap, 1);
+  assert.equal(at(110, 60).gap, 3);
+  assert.equal(at(150, 83).gap, 4);
+  assert.equal(at(302, 131).gap, 5);
+  assert.equal(at(60, 158), null);
+  assert.equal(at(-40, 80), null);
+  assert.equal(verseDrop(tray, [], 153, 110, false).gap, 0);
+});
+
+test("Hebrew mirrors the gaps and keeps both anchors at a line break", () => {
+  const rtl = wrapped.map(tile => ({ ...tile, left: 300 - tile.right, right: 300 - tile.left }));
+  for (const y of [5, 32, 57, 59, 82, 120]) {
+    for (const x of [-10, 4, 56, 102, 112, 155, 192, 237, 296, 310]) {
+      assert.deepEqual(verseDrop(tray, rtl, 300 - x, y, true), verseDrop(tray, wrapped, x, y, false));
+    }
+  }
+});
+
+test("one tall word does not split a flex row into separate targets", () => {
+  const tiles = [box(10, 8, 100, 60), box(120, 16, 60, 44), box(70, 74)];
+  assert.equal(verseDrop(tray, tiles, 275, 12, false).gap, 2);
+  assert.equal(verseDrop(tray, tiles, 12, 84, false).gap, 2);
+});
+
+test("dropping a placed word accounts for its original slot without changing arrow movement", () => {
+  const line = [3, 2, 1, 0];
+  assert.deepEqual(dropTile(line, 4, 1), [3, 4, 2, 1, 0]);
+  assert.deepEqual(dropTile(line, 3, 3), [2, 1, 3, 0]);
+  assert.deepEqual(dropTile(line, 1, 0), [1, 3, 2, 0]);
+  assert.deepEqual(dropTile(line, 2, 4), [3, 1, 0, 2]);
+  assert.deepEqual(dropTile(line, 2, 1), line);
+  assert.deepEqual(dropTile(line, 2, 2), line);
+  assert.deepEqual(moveTile(line, 2, 2), [3, 1, 2, 0]);
+  assert.deepEqual(line, [3, 2, 1, 0]);
 });

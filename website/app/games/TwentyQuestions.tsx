@@ -1,14 +1,16 @@
 import { useRef, useState } from "react";
-import { books } from "./bookOrder";
-import { catalog, score, subjects, totals, turn, type Entry } from "./twenty";
+import { ChoicePicker } from "../shared/ChoicePicker";
+import { SeeScripture } from "../shared/SeeScripture";
+import { categories, eligibleSubjects, searchSubjects, type Subject } from "./gameSubjects";
+import { drawSubject, score, totals, turn } from "./twenty";
 import { useCover } from "./useCover";
 import "./twenty.css";
 
-const categories = [...Object.keys(subjects), "Bible books"];
+const counts = Array.from({length:20}, (_,i)=>({id:String(i+1),label:String(i+1)}));
 const methods = ["Own subject", "Browse", "Random draw"] as const;
 type Method = typeof methods[number];
 type Stage = "exit" | "setup" | "pass" | "choose" | "counter" | "review" | "result" | "finish";
-const label = (entry: Entry) => entry.category === "Bible books" ? "Book of " + entry.name : entry.name;
+const methodChoices = ["Free choice", ...methods].map(label=>({id:label,label}));
 
 export function TwentyQuestions() {
   const [teams, setTeams] = useState(true);
@@ -18,14 +20,16 @@ export function TwentyQuestions() {
   const [rule, setRule] = useState<Method | "Free choice">("Free choice");
   const [stage, setStage] = useState<Stage>("setup");
   const [method, setMethod] = useState<Method>();
-  const [secret, setSecret] = useState("");
+  const [selected, setSelected] = useState<Subject>();
+  const [query,setQuery] = useState("");
   const [custom, setCustom] = useState("");
   const [covered, setCovered] = useState(false);
   const [scores, setScores] = useState<number[]>([]);
   const [number, setNumber] = useState(1);
   const [solved, setSolved] = useState(false);
   const panel = useRef<HTMLElement>(null);
-  const entries = catalog(allowed, books);
+  const entries = eligibleSubjects(allowed);
+  const matches = stage==="choose" && method==="Browse" ? searchSubjects(entries,query) : [];
   const rounds = teams ? players*2 : players;
   const {answerer, guessing} = turn(teams, scores.length);
   const points = score(number, solved);
@@ -45,7 +49,8 @@ export function TwentyQuestions() {
   }
   function reset(next: Stage, history: number[] = []) {
     setScores(history);
-    setSecret("");
+    setSelected(undefined);
+    setQuery("");
     setCustom("");
     setMethod(undefined);
     setNumber(1);
@@ -54,7 +59,7 @@ export function TwentyQuestions() {
   }
   function pick(value: Method) {
     setMethod(value);
-    if (value === "Random draw") setSecret(label(entries[Math.floor(Math.random()*entries.length)]!));
+    if (value === "Random draw") setSelected(drawSubject(entries));
     go("choose");
   }
   function review(correct: boolean) {
@@ -73,16 +78,10 @@ export function TwentyQuestions() {
         <button aria-pressed={teams} onClick={() => setTeams(true)}>Two teams</button>
         <button aria-pressed={!teams} onClick={() => { setTeams(false); setPlayers(Math.max(2,players)); }}>One group</button>
       </div>
-      <label>{teams ? "Players per team" : "Players"}
-        <select value={players} onChange={e => setPlayers(Number(e.target.value))}>
-          {Array.from({length:12},(_,i)=>i+1).filter(n => teams || n>1).map(n=><option key={n}>{n}</option>)}
-        </select>
-      </label>
-      <label>Subject selection
-        <select value={rule} onChange={e => setRule(e.target.value as typeof rule)}>
-          {["Free choice", ...methods].map(m=><option key={m}>{m}</option>)}
-        </select>
-      </label>
+      <ChoicePicker label={teams ? "Players per team" : "Players"} value={String(players)}
+        choices={counts.slice(teams ? 0 : 1,12)} onChange={value=>setPlayers(Number(value))} />
+      <ChoicePicker label="Subject selection" value={rule} choices={methodChoices}
+        onChange={value=>setRule(value as typeof rule)} />
       <fieldset><legend>Allowed categories</legend>
         <button type="button" className="twenty-all" aria-pressed={allSelected}
           onClick={() => setAllowed(allSelected ? [] : categories)}>
@@ -113,25 +112,35 @@ export function TwentyQuestions() {
         <p>Think of a subject in {allowed.join(", ")}. You can keep it in mind or enter it here.</p>
         <input aria-label="Your subject" placeholder="Optional subject" value={custom} autoComplete="off"
           maxLength={80} onChange={e=>setCustom(e.target.value)} />
-        <button className="twenty-primary" onClick={()=>{setSecret(custom.trim());go("counter");}}>Hide and start</button>
+        <button className="twenty-primary" onClick={()=>go("counter")}>Hide and start</button>
       </>}
-      {method === "Browse" && <div className="twenty-list">
-        {entries.map(item=><button key={item.category+item.name} aria-pressed={secret===label(item)}
-          onClick={()=>setSecret(label(item))}>{label(item)}</button>)}
-      </div>}
-      {method === "Random draw" && <strong className="twenty-secret">{secret}</strong>}
-      {(method==="Random draw" || method==="Browse") && <button className="twenty-primary" disabled={!secret}
+      {method === "Browse" && <>
+        <input type="search" aria-label="Search subjects" placeholder="Search by name, alias or category"
+          value={query} autoComplete="off" spellCheck={false} maxLength={80}
+          onChange={e => { setQuery(e.target.value); setSelected(undefined); }} />
+        <small role="status">{selected ? "Selected · "+selected.name :
+          matches.length ? matches.length+" "+(matches.length===1 ? "subject" : "subjects") : "No matches. Try another name."}</small>
+        {matches.length>0 && <div className="twenty-list" key={query} aria-label="Matching subjects" role="group">
+          {matches.map(item =>
+            <button type="button" key={item.id} aria-pressed={selected?.id===item.id}
+              onClick={()=>setSelected(item)}>
+              <span>{item.name}</span><small>{item.category}</small>
+            </button>)}
+        </div>}
+      </>}
+      {method === "Random draw" && <strong className="twenty-secret">{selected?.name}</strong>}
+      {(method==="Random draw" || method==="Browse") && <button className="twenty-primary" disabled={!selected}
         onClick={()=>go("counter")}>Hide and start</button>}
       {rule==="Free choice" && method && method!=="Random draw" &&
-        <button onClick={()=>{setSecret("");setMethod(undefined);}}>Change method</button>}
+        <button onClick={()=>{setSelected(undefined);setQuery("");setCustom("");setMethod(undefined);}}>Change method</button>}
     </> : stage === "counter" ? <>
       {subtitle}
       <h2 tabIndex={-1}>{guessing} guesses</h2>
-      <label className="twenty-count">Question
-        <select value={number} onChange={e=>setNumber(Number(e.target.value))}>
-          {Array.from({length:20},(_,i)=><option key={i}>{i+1}</option>)}
-        </select> of 20
-      </label>
+      <div className="twenty-count">
+        <ChoicePicker label="Question" value={String(number)} choices={counts}
+          onChange={value=>setNumber(Number(value))} />
+        <span>of 20</span>
+      </div>
       <progress value={number} max={20} aria-label="Current question" />
       <p>Ask aloud. Every guess counts as a question.</p>
       <button className="twenty-primary" onClick={()=>number===20 ? review(false) : setNumber(number+1)}>
@@ -151,7 +160,8 @@ export function TwentyQuestions() {
     </> : stage === "result" ? <>
       {subtitle}
       <h2 tabIndex={-1}>{solved ? "Guessed in "+number+"!" : "Not solved"}</h2>
-      <strong className="twenty-secret">{secret || "Answerer, share your subject."}</strong>
+      <strong className="twenty-secret">{selected?.name || custom.trim() || "Answerer, share your subject."}</strong>
+      {selected?.reference && <SeeScripture source={selected.reference} edition="KJV" />}
       <p>{guessing} scores {points}.</p>
       {board}
       <button className="twenty-primary" onClick={()=>reset(last ? "finish" : "pass",recorded)}>

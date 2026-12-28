@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { categories, eligibleSubjects } from "./gameSubjects.ts";
 import { advance, startMatch } from "./passphrase.ts";
 
 const begin = (shared=true,target=5) => startMatch({shared,seconds:10,target},["Paul","Ruth","Lydia"]);
@@ -75,4 +76,21 @@ test("cancel restores shared handoff time and leaves an individual handoff untim
     assert.equal(resumed.deadline,shared?15000:null);
     assert.equal(resumed.team,"B");
   }
+});
+
+test("a full pass through the prompts keeps namesakes distinct and aliases out", () => {
+  const deck = eligibleSubjects(categories).map(subject => subject.name);
+  assert.equal(deck.length, 94);
+  assert.ok(deck.includes("Ruth") && deck.includes("Book of Ruth"));
+  assert.ok(!deck.includes("Cephas"));
+  assert.deepEqual(deck.filter(name => name.startsWith("Joseph")), ["Joseph (son of Jacob)", "Joseph (husband of Mary)"]);
+  let game = advance(startMatch({shared: true, seconds: 30, target: 5}, deck), "reveal", 0);
+  const seen = new Set();
+  for (let i = 1; i <= deck.length; i++) {
+    seen.add(game.deck[game.index]);
+    game = advance(game, "skip", i * 100);
+  }
+  assert.equal(seen.size, deck.length);
+  assert.equal(game.index, 0);
+  assert.equal(game.deadline, 30000);
 });

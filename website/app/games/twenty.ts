@@ -1,20 +1,7 @@
-// Label-only local preview subset of SHK_GAME_SUBJECTS_PILOT.json.
-// People adapted from BibleData 1.0 (CC BY 4.0). Credits in Group Games Help.
-export const subjects = {
-  People: ["Paul", "Saul (king of Israel)", "Joseph (son of Jacob)", "Joseph (husband of Mary)",
-    "David", "Noah", "Abraham", "Sarah", "Moses", "Miriam", "Ruth", "Esther", "Daniel",
-    "Jonah", "John the Baptist", "Peter", "Mary (mother of Jesus)", "Mary Magdalene", "Martha", "Lydia"],
-  Places: ["Bethlehem", "Valley of Elah"],
-  Things: ["Manger", "Sling"],
-  Ideas: ["Faith", "Prayer"],
-  Events: ["The birth of Jesus", "David and Goliath"],
-};
+import type { Subject } from "./gameSubjects.ts";
 
-export type Entry = { category: string; name: string };
-export function catalog(categories: string[], books: string[]): Entry[] {
-  return Object.entries({...subjects, "Bible books": books})
-    .filter(([category]) => categories.includes(category))
-    .flatMap(([category, titles]) => titles.map(name => ({ category, name })));
+export function drawSubject(entries: Subject[], random = Math.random) {
+  return entries[Math.floor(random() * entries.length)];
 }
 
 export function turn(teams: boolean, index: number) {

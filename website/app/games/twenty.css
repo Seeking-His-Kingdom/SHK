@@ -34,8 +34,38 @@
 .twenty input[type=checkbox] { accent-color: #ffcf78; width: 1.1rem; height: 1.1rem; flex: none; }
 .twenty-list { display: grid; gap: .5rem; max-height: var(--game-choice-list-height); overflow: auto; padding: .35rem; }
 .twenty-secret { border-radius: .65rem; padding: 1rem; }
-.twenty .twenty-count { justify-content: center; gap: .8rem; }
-.twenty-count select { font-size: 2rem; }
+.twenty .choice-picker {
+  --choice-panel: #10283c;
+  --choice-row: #1b4059;
+  --choice-label: #ffda8a;
+  --choice-line: #87a8b3;
+  --choice-text: #fff4dc;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.1fr);
+  align-items: center;
+}
+.twenty .choice-picker label { font-weight: 400; }
+.twenty .twenty-count { display: flex; align-items: center; justify-content: center; gap: .75rem; }
+.twenty-count .choice-picker { grid-template-columns: auto 5rem; gap: .75rem; }
+.twenty-count .choice-trigger span { font-size: 1.4rem; }
+.twenty > input::placeholder { color: #bcd3dd; opacity: 1; }
+.twenty > input[type="search"] { color-scheme: dark; }
+.twenty .twenty-list, .game-page[data-expanded] .game-page__play .twenty .twenty-list {
+  grid-auto-rows: max-content;
+  max-height: clamp(10rem, 36svh, 23rem);
+  overscroll-behavior: contain;
+  scrollbar-color: #87a8b3 #112d40;
+}
+.twenty-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  text-align: left;
+  padding-inline: .8rem;
+  overflow-wrap: anywhere;
+}
+.twenty-list button small { flex: none; opacity: .82; }
+.twenty-secret, .twenty small { overflow-wrap: anywhere; }
 .twenty progress { accent-color: #ffcf78; }
 .twenty-board span { background: #112d40; border-radius: .65rem; padding: .6rem; }
 .twenty-board span:only-child { grid-column: 1/-1; }

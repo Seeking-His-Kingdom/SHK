@@ -5,15 +5,13 @@ import { HubPage } from "../shared/HubPage";
 import { previews } from "./previews";
 import { GamePage } from "./GamePage";
 import { useCover } from "./useCover";
-import { books } from "./bookOrder";
-import { catalog, subjects } from "./twenty";
+import { categories, eligibleSubjects } from "./gameSubjects";
 import { alphabet, board, draw, guess, limit, normalize, valid, wordPool } from "./hangman";
 import "./hangman.css";
 import { VerseUnscramble } from "./VerseUnscramble";
 
 const parent = { title: "Word Games", to: "/games/word" };
 const games = [previews.hangman, previews.verse];
-const categories = [...Object.keys(subjects), "Bible books"];
 const methods = ["Random", "Browse", "Custom"] as const;
 
 export default function WordGamesPreview() {
@@ -31,7 +29,7 @@ export default function WordGamesPreview() {
   if (!playing) return <HubPage heading={parent.title} groups={[{ id: "word-games", items: gameCards(games) }]} />;
   if (playing === previews.verse) return <GamePage key={key} title={playing.name} parent={parent}
     help={<><p>Key Verses draws from SHK’s selections, including short passages. All Verses draws individual verses from the books in your chosen edition. Difficulty uses the word count in your chosen translation. Only puzzles with 3–35 words are included.</p><p>Try without hints, or reveal the book, chapter and verse in three steps. The finish screen shows how many hints you used. Repeated words are interchangeable. You’ll see the original punctuation when you finish.</p><p>Key Verse numbering adapts the <a href="https://github.com/nida-institute/versification">Copenhagen Alliance and Nida Institute maps</a> and <a href="https://www.STEPBible.org">STEP Bible</a> verse data for these editions. The adapted reference table is available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></>}
-    instructions={<p>Tap a word to place it. Tap it again to return it. Choose Reorder, select a word and use the arrows to move it. You can also drag words. The puzzle checks your answer automatically.</p>}
+    instructions={<p>Tap a word to place it. Tap it again to return it. Choose Reorder, select a word and use the arrows to move it. You can also drag a word and release it where the gold line appears. The puzzle checks your answer automatically. Choose Give Up to read the verse, then Next verse to continue.</p>}
     related={[{title:previews.hangman.name,to:previews.hangman.url,playable:true}]}>
     <VerseUnscramble />
   </GamePage>;
@@ -67,12 +65,13 @@ function Hangman() {
   const [query,setQuery] = useState("");
   const [guesses,setGuesses] = useState("");
   const panel = useRef<HTMLElement>(null);
-  const words = wordPool(catalog(allowed,books));
+  const entries = eligibleSubjects(allowed);
+  const words = wordPool(entries);
   const all = allowed.length === categories.length;
   const {misses,masked,won,done} = board(word,guesses);
   const playing = stage === "play" && !done;
   const last = guesses.at(-1);
-  const matches = words.filter(w => w.toLowerCase().includes(query.toLowerCase().trim()));
+  const matches = method === "Browse" ? wordPool(entries, query) : [];
 
   function go(next: Stage) {
     setStage(next);

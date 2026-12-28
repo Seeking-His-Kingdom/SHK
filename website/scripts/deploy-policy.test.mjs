@@ -89,3 +89,20 @@ test("game code and styles are restricted to staging build outputs", () => {
     assert(!stagingGameAsset("staging", path));
   }
 });
+
+test("shared game subjects, reader styles and picker match only protected staging outputs", () => {
+  for (const root of ["assets", "bundle"]) {
+    for (const file of ["gameSubjects-DrXDagi5.js", "subjects.v1-D8Km-6P7.js", "bookOrder-B76j_7Ae.css",
+      "ChoicePicker-CwFcxs0v.js", "ChoicePicker-CzKO_8Tp.css"]) {
+      const path = root + "/assets/" + file;
+      assert.equal(stagingGameAsset("staging", path), root === "assets" || !file.startsWith("ChoicePicker-"));
+      for (const target of ["production", "rehearsal"]) assert(!stagingGameAsset(target, path));
+      assert(!stagingGameAsset("staging", path + ".map"));
+      assert(!stagingGameAsset("staging", root + "/" + file));
+    }
+  }
+  for (const file of ["subjects.v1-DrXDagi5.json", "subjectsXv1-DrXDagi5.js", "subjects.v1-DrXDagi5.css",
+    "gameSubjects-DrXDagi5.css", "gameSubjects-123.js", "ChoicePicker-123456789.css", "bookOrder-123.css"]) {
+    assert(!stagingGameAsset("staging", "assets/assets/" + file));
+  }
+});

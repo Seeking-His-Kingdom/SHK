@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { SeeScripture } from "../shared/SeeScripture";
 import { GamePage } from "./GamePage";
 import { sections } from "./bookOrder";
 import { previews } from "./previews";
@@ -89,7 +90,10 @@ function Board({ initialMode }: { initialMode: Mode }) {
         <div>{answer.section} · {answer.role}</div>
         <div>{answer.era} · {answer.letters} letters · {answer.gender}</div>
         <div className="scriptle-count">{answer.frequency.label} · {answer.verses} verses</div>
-        <p>{answer.story}{answer.roleRef && <><br />Role · {answer.roleRef}</>}</p>
+        <div className="scriptle-readings">
+          <SeeScripture source={answer.story} />
+          {answer.roleRef && <SeeScripture label="Role" source={answer.roleRef} />}
+        </div>
       </div>
       <button type="button" className="scriptle-primary" onClick={() =>
         update(mode === "Daily" ? dailyRound(people, localDay(new Date())) : randomRound(people, answer))}>

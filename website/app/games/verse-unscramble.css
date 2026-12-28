@@ -129,3 +129,52 @@
   .game-page[data-expanded] .verse-setup :is(h2,.verse-difficulty) { grid-column: 1 / -1; }
   .game-page[data-expanded] .verse-setup p { align-self: center; }
 }
+
+/* Use logical edges so the insertion mark also follows Hebrew reading order. */
+.verse-game:has(.verse-line) {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.verse-tray button {
+  min-inline-size: 44px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.verse-game:has(.verse-drag) .verse-tray button { cursor: grabbing; }
+.verse-line[data-target] { border: 1px solid #ffcf78; box-shadow: 0 0 0 2px #ffcf784d; }
+.verse-line[data-target]:empty::before {
+  content: "";
+  height: 2.5rem;
+  border-left: 3px solid #ffcf78;
+}
+.verse-tray button[data-dragging] { opacity: .55; }
+.verse-line button[data-insert] { position: relative; }
+.verse-line button[data-insert]::before {
+  content: "";
+  position: absolute;
+  inset-block: -3px;
+  width: 3px;
+  border-radius: 2px;
+  background: #ffcf78;
+  box-shadow: 0 0 0 1px #08192b;
+  pointer-events: none;
+}
+.verse-line button[data-insert="before"]::before { inset-inline-start: calc(-.2rem - 2.5px); }
+.verse-line button[data-insert="after"]::before { inset-inline-end: calc(-.2rem - 2.5px); }
+.verse-game .verse-drag {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  left: 0;
+  inline-size: max-content;
+  max-inline-size: min(80%, 15rem);
+  padding: .5rem .75rem;
+  border-radius: .6rem;
+  background: #ffcf78;
+  color: #112d43;
+  box-shadow: 0 .3rem .85rem #0006;
+  font-weight: 600;
+}

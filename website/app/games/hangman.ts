@@ -6,9 +6,19 @@ export function valid(text: string) {
   return word.length <= 48 && /[a-z]/i.test(word) && /^[a-z0-9 .,!?&:;’'()–—-]+$/i.test(word);
 }
 
-export function wordPool(entries: {name:string}[]) {
-  const words = entries.map(({name}) => normalize(name.replace(/ \([^()]*\)$/, "")));
-  return [...new Set(words.filter(valid))].sort();
+// Multiple identities and book titles may all produce the same board.
+// Filter before deduplication so aliases find the selected spelling only.
+export function wordPool(entries: { playableSpelling: string; aliases: readonly string[] }[], query = "") {
+  const text = normalize(query).toLowerCase();
+  const spellings = new Map<string, string>();
+  for (const { playableSpelling, aliases } of entries) {
+    const word = normalize(playableSpelling);
+    const key = word.toLowerCase();
+    if (!valid(word) || spellings.has(key)) continue;
+    if (!key.includes(text) && !aliases.some(alias => alias.toLowerCase().includes(text))) continue;
+    spellings.set(key,word);
+  }
+  return [...spellings.values()].sort();
 }
 
 export function draw(words: string[], previous?: string) {

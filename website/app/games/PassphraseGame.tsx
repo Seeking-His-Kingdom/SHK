@@ -1,12 +1,10 @@
 import { useTimerSound } from "./useTimerSound";
 import { useEffect, useRef, useState } from "react";
-import { books, shuffle } from "./bookOrder";
+import { shuffle } from "./bookOrder";
 import { advance, clockDurations, defaultClocks, opponent, startMatch, type Match } from "./passphrase";
-import { catalog, subjects } from "./twenty";
+import { categories, eligibleSubjects } from "./gameSubjects";
 import { useCover } from "./useCover";
 import "./passphrase.css";
-
-const categories = [...Object.keys(subjects), "Bible books"];
 
 export function Passphrase() {
   const [shared,setShared] = useState(true);
@@ -22,10 +20,8 @@ export function Passphrase() {
   const deadline = game?.deadline;
   const running = deadline != null;
   const sound = useTimerSound("passphrase", seconds, deadline, game?.seconds === 0);
-  const prompts = catalog(allowed, books).map(entry =>
-    entry.category === "Bible books" ? "Book of " + entry.name : entry.name);
-
   function start() {
+    const prompts = eligibleSubjects(allowed).map(subject => subject.name);
     setCovered(false);
     setGame(startMatch({shared, seconds, target}, shuffle(prompts)));
   }
