@@ -76,3 +76,10 @@ export function stagingGameAsset(target, name) {
     scriptureReader.test(file) ||
     (root === "assets" && (browserSupport.test(file) || bookCatalog.test(file) || browserPicker.test(file)));
 }
+
+const readerModule = /^(?:assets|bundle)\/assets\/BibleReader-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
+const passageOptions = /^assets\/assets\/PassageBookOptions-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
+
+export function stagingReaderAsset(target, name) {
+  return target === "staging" && (readerModule.test(name) || passageOptions.test(name));
+}

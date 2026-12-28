@@ -93,6 +93,33 @@
 .reader__heading .reader__arrow { padding: 0; }
 .reader__arrow--previous svg { transform: rotate(180deg); }
 
+.reader__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  margin-block-end: var(--space-2);
+  font-size: 0.875rem;
+}
+
+.reader__red-letter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+.reader__red-letter-toggle input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.reader__red-letter-toggle:has(:disabled) { cursor: default; }
+.reader__options > span { color: var(--color-text-muted); }
+
 .reader__reading .passage-picker__verse {
   padding: 0.24rem 0.25rem;
   border-radius: var(--radius-control);
@@ -102,6 +129,15 @@
 .reader__reading .passage-picker__verse[data-selected] {
   background: color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard));
   box-shadow: inset 3px 0 var(--color-accent);
+}
+
+.reader__reading .passage-picker__red-letter {
+  color: #922f29;
+  color: light-dark(#922f29, #ffada0);
+}
+
+.reader__reading .passage-picker__verse[data-selected] .passage-picker__red-letter {
+  color: light-dark(#922f29, #ffd6ce);
 }
 
 .reader__reading .passage-picker__verse > p {

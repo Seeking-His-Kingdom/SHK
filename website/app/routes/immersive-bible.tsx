@@ -2,7 +2,9 @@ import { lazy, Suspense } from "react";
 import { PageHeading } from "../shared/PageHeading";
 import { DestinationPlaceholder } from "../shared/destination-placeholder";
 
-const Reader = import.meta.env.DEV
+declare const __SHK_STAGING__: boolean;
+
+const Reader = (import.meta.env.DEV || __SHK_STAGING__)
   ? lazy(() => import("../shared/scripture/BibleReader"))
   : null;
 

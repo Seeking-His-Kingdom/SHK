@@ -93,6 +93,7 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
   const navigationType = useNavigationType();
   const preferredEdition = usePreviewEdition();
   const [retry, setRetry] = useState(0);
+  const [redLetter, setRedLetter] = useState(false);
   const [loaded, setLoaded] = useState<{ forKey: string; view: ReaderView | null }>();
   const [dialog, setDialog] = useState<{ forKey: string; control: ReaderControl } | null>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -133,6 +134,7 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
   );
 
   const { edition, catalog, passage, message } = view;
+  const supportsRedLetter = edition.id === "kjv" || edition.id === "web";
   const chapter = { book: passage.book, chapter: passage.chapter };
   const previous = view.kind === "chapter" ? adjacentChapter(catalog, chapter, -1) : null;
   const next = view.kind === "chapter" ? adjacentChapter(catalog, chapter, 1) : null;
@@ -149,6 +151,7 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
     bookNames: catalog.bookNames,
     language: edition.language,
     direction: edition.direction === "rtl" ? "rtl" as const : "ltr" as const,
+    redLetter: supportsRedLetter && redLetter,
     followCrossReference: (selection: PassageReference) => showDialog({ kind: "search", input: displayPassage(selection, catalog) }),
   };
 
@@ -195,6 +198,16 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
           </div>
           {view.kind === "chapter" && <ChapterButton direction="next" destination={nextLabel} onClick={nextChapter} />}
         </header>
+
+        <div className="reader__options">
+          <label className="reader__red-letter-toggle">
+            <input type="checkbox" checked={supportsRedLetter && redLetter} disabled={!supportsRedLetter}
+              aria-describedby={supportsRedLetter ? undefined : "reader-red-letter-unavailable"}
+              onChange={event => setRedLetter(event.currentTarget.checked)} />
+            Highlight words of Jesus
+          </label>
+          {!supportsRedLetter && <span id="reader-red-letter-unavailable">Unavailable in this edition</span>}
+        </div>
 
         {view.kind === "chapter" ? <>
           {view.reading.chapter.verses.length ? (

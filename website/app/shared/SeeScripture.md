@@ -22,7 +22,7 @@ import { SeeScripture } from "../shared/SeeScripture";
 
 Open in Bible shows the full reader over the current passage. The reader’s Back control, browser Back and Escape restore the same popup, selection and game. Changing chapters updates the current reader entry so one Back still returns to the reference. Game progress stays in memory. A copied reader URL opens the standalone Bible page.
 
-Use the Site Map destination `immersive-bible` with the loaded book code, edition and exact range. For example, `edition=bbe&ref=JHN.21.6-8`. Repeat the ref parameter in reading order for multiple selections, for example `edition=bbe&ref=MAT.2.1-2&ref=MAT.2.9-10`. The local Games preview now loads the reader on the same site. Align both reader entry points with Website when enabling protected staging.
+Use the Site Map destination `immersive-bible` with the loaded book code, edition and exact range. For example, `edition=bbe&ref=JHN.21.6-8`. Repeat the ref parameter in reading order for multiple selections, for example `edition=bbe&ref=MAT.2.1-2&ref=MAT.2.9-10`. The game and standalone Reader both run on the same site in local previews and on protected staging. Both entry points stay disabled in the public build.
 
 ## Changing editions
 

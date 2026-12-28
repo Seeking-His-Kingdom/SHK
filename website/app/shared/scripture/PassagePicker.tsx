@@ -1,60 +1,24 @@
 import { TranslationPicker } from "../TranslationPicker";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router";
+import { ContextualLink } from "../ContextualLink";
 import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { parsePassageReference } from "./preview-references";
 import type { PassageReference } from "./preview-references";
 import { StrongsPreview } from "./StrongsPreview";
 import { PassageVerses } from "./PassageVerses";
+import { bookName, BookOptions, type PassageCatalog } from "./PassageBookOptions";
 import type { PassageVerse } from "./PassageVerses";
 import { getPreviewEdition, previewEditions } from "./preview";
 
-type EditionData = Awaited<ReturnType<typeof getPreviewEdition>>;
-type EditionState = { id: string; data: EditionData | null };
+type EditionState = { id: string; data: PassageCatalog | null };
 type Passage =
   | { status: "loading" }
   | { status: "message"; reference: string; message: string }
   | { status: "ready"; reference: string; verses: readonly PassageVerse[] };
 
-const extraNames: ReadonlyMap<string, string> = new Map([
-  ["TOB", "Tobit"], ["JDT", "Judith"], ["WIS", "Wisdom"], ["SIR", "Sirach"],
-  ["BAR", "Baruch"], ["LJE", "Letter of Jeremiah"], ["S3Y", "Prayer of Azarias"],
-  ["SUS", "Susanna"], ["BEL", "Bel and the Dragon"], ["1MA", "1 Maccabees"],
-  ["2MA", "2 Maccabees"], ["1ES", "1 Esdras"], ["MAN", "Prayer of Manasseh"],
-  ["3MA", "3 Maccabees"], ["4MA", "4 Maccabees"],
-]);
-
-function bookName(id: string, catalog: EditionData) {
-  if (id === "ESG") return "Esther (Greek)";
-  if (id === "DAG") return "Daniel (Greek)";
-  return extraNames.get(id) ?? catalog.bookNames.get(id) ?? id;
-}
-
-function BookOptions({ catalog }: { catalog: EditionData }) {
-  const option = (id: string) => <option key={id} value={id}>{bookName(id, catalog)}</option>;
-  const { bookOrder, lookup } = catalog;
-  if (lookup.edition !== "grclxx" && lookup.edition !== "lxx2012") return bookOrder.map(option);
-
-  const additional = bookOrder.filter(id => extraNames.has(id));
-  const main = bookOrder.filter(id => !extraNames.has(id));
-  const ordered = lookup.edition === "grclxx"
-    ? main.filter(id => id !== "ESG" && id !== "DAG").flatMap(id => {
-      if (id === "EZR") return [id, "ESG"];
-      if (id === "EZK") return [id, "DAG"];
-      return [id];
-    })
-    : main;
-  return (
-    <>
-      <optgroup label="Main books">{ordered.map(option)}</optgroup>
-      <optgroup label="Additional books">{additional.map(option)}</optgroup>
-    </>
-  );
-}
-
-async function readPassage(catalog: EditionData, selection: PassageReference, heading: string): Promise<Passage> {
+async function readPassage(catalog: PassageCatalog, selection: PassageReference, heading: string): Promise<Passage> {
   const { book, chapter, verse, endChapter, endVerse } = selection;
   const endLabel = endVerse ? "–" + (endChapter && endChapter !== chapter ? endChapter + ":" : "") + endVerse : "";
   const reference = bookName(book, catalog) + " " + chapter + (verse ? ":" + verse + endLabel : "") + " · " + heading;
@@ -118,7 +82,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
     };
   }, [cancelPending, trigger]);
 
-  const showLoadedPassage = useCallback(async (data: EditionData, editionLabel: string, selection: PassageReference, input: string) => {
+  const showLoadedPassage = useCallback(async (data: PassageCatalog, editionLabel: string, selection: PassageReference, input: string) => {
     const id = ++request.current;
     setPassage({ status: "loading" });
     try {
@@ -271,9 +235,9 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
             }}>Retry</button></div>
           ) : <p role="status">Loading books…</p>}
         </form>
-        <p><Link to={sourcesUrl + "#" + editionId} onClick={onClose}>
+        <p><ContextualLink to={sourcesUrl + "#" + editionId} onClick={onClose}>
           Sources and Attributions
-        </Link></p>
+        </ContextualLink></p>
         <StrongsPreview language="greek" creditsUrl={sourcesUrl + "#strongs-greek"} onClose={onClose} openVerse={openKjvVerse} />
         <StrongsPreview language="hebrew" creditsUrl={sourcesUrl + "#strongs-hebrew"} onClose={onClose} openVerse={openKjvVerse} />
         <section ref={reading} tabIndex={-1} className="passage-picker__reading" aria-label="Passage" aria-live="polite">

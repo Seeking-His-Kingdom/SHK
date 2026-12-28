@@ -14,18 +14,22 @@ export type PassageVerse = Pick<LocatedVerse, "book" | "chapter" | "verse">;
 const wordLinkLanguages = new Map<string, StrongsLanguage>(bibleBookSections.flatMap(({ testament, books }) =>
   books.map(({ id }) => [id, testament === "new" ? "greek" : "hebrew"] as const)));
 
-function verseText({ text, styles = [] }: ScriptureVerse, from = 0, to = text.length) {
+function verseText({ text, styles = [] }: ScriptureVerse, redLetter: boolean, from = 0, to = text.length) {
   if (from === to) return null;
-  const italic = styles.filter(span => (span.marker === "add" || span.marker === "it") && span.start < to && span.end > from);
-  if (italic.length === 0) return text.slice(from, to);
-  const edges = italic.flatMap(({ start, end }) => [Math.max(from, start), Math.min(to, end)]);
+  const formatting = styles.filter(({ marker, start, end }) =>
+    start < end && start < to && end > from && (marker === "add" || marker === "it" || (redLetter && marker === "wj")));
+  if (formatting.length === 0) return text.slice(from, to);
+  const edges = formatting.flatMap(({ start, end }) => [Math.max(from, start), Math.min(to, end)]);
   const positions = [...new Set([from, to, ...edges])].sort((a, b) => a - b);
   return positions.slice(0, -1).map((start, index) => {
     const end = positions[index + 1] ?? to;
+    const markers = formatting.filter(span => span.start <= start && span.end >= end).map(span => span.marker);
     const value = text.slice(start, end);
-    return italic.some(span => span.start <= start && span.end >= end)
-      ? <em key={start}>{value}</em>
-      : value;
+    const italic = markers.includes("add") || markers.includes("it");
+    if (markers.includes("wj")) {
+      return <span key={start} className="passage-picker__red-letter">{italic ? <em>{value}</em> : value}</span>;
+    }
+    return italic ? <em key={start}>{value}</em> : value;
   });
 }
 
@@ -67,6 +71,7 @@ type PassageVersesProps = {
   bookNames: ReadonlyMap<string, string>;
   language?: string;
   direction: "ltr" | "rtl";
+  redLetter?: boolean;
   loadWordLinks?: (language: StrongsLanguage, reference: string) => Promise<ScriptureResult<StrongsChapter>>;
   followCrossReference: (selection: PassageReference, label: string) => void;
   openKjvVerse?: (selection: PassageReference, label: string) => void;
@@ -75,7 +80,7 @@ type PassageVersesProps = {
 
 type LinkedChapters = { status: "ready"; chapters: ReadonlyMap<string, StrongsChapter> } | { status: "error" };
 
-export function PassageVerses({ verses, bookNames, language, direction, loadWordLinks, followCrossReference, openKjvVerse, selectedLabels }: PassageVersesProps) {
+export function PassageVerses({ verses, bookNames, language, direction, redLetter = false, loadWordLinks, followCrossReference, openKjvVerse, selectedLabels }: PassageVersesProps) {
   const [showLinks, setShowLinks] = useState(false);
   const [links, setLinks] = useState<LinkedChapters | null>(null);
   const [selectedWord, setSelectedWord] = useState<SelectedWord | null>(null);
@@ -140,15 +145,15 @@ export function PassageVerses({ verses, bookNames, language, direction, loadWord
                 <span>
                   {spans.map((span, index) => (
                     <Fragment key={span.start}>
-                      {verseText(row, spans[index - 1]?.end ?? 0, span.start)}
+                      {verseText(row, redLetter, spans[index - 1]?.end ?? 0, span.start)}
                       <button type="button" className="passage-picker__linked-word" aria-expanded={selected?.span.start === span.start}
                         onClick={() => setSelectedWord(selected?.span.start === span.start
                           ? null : { verseKey: key, span, text: row.text.slice(span.start, span.end) })}>
-                        {verseText(row, span.start, span.end)}
+                        {verseText(row, redLetter, span.start, span.end)}
                       </button>
                     </Fragment>
                   ))}
-                  {verseText(row, spans.at(-1)?.end ?? 0)}
+                  {verseText(row, redLetter, spans.at(-1)?.end ?? 0)}
                   {notes.length > 0 && (
                     <button type="button" className="passage-picker__note-toggle" lang="en"
                       title={noteLabel} aria-label={`${noteLabel} for verse ${row.label}`}
