@@ -128,16 +128,20 @@
 
 .reader__reading .passage-picker__verse[data-selected] {
   background: color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard));
+  background: light-dark(
+    color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard)),
+    color-mix(in srgb, var(--gold-standard) 12%, var(--color-surface-standard))
+  );
   box-shadow: inset 3px 0 var(--color-accent);
 }
 
 .reader__reading .passage-picker__red-letter {
   color: #922f29;
-  color: light-dark(#922f29, #ffada0);
+  color: light-dark(#922f29, #ffc7bd);
 }
 
 .reader__reading .passage-picker__verse[data-selected] .passage-picker__red-letter {
-  color: light-dark(#922f29, #ffd6ce);
+  color: light-dark(#922f29, #ffe1d9);
 }
 
 .reader__reading .passage-picker__verse > p {

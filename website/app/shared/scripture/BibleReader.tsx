@@ -23,6 +23,16 @@ type ReaderView = {
 );
 
 const credits = requireDestinationUrl(currentSiteMap, "sources-and-attributions");
+const redLetterPreferenceKey = "shk.bible-red-letter";
+
+function readRedLetterPreference() {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(redLetterPreferenceKey) !== "off";
+  } catch {
+    return true;
+  }
+}
 
 async function loadReader(search: string, preferredEdition: string): Promise<ReaderView> {
   const params = new URLSearchParams(search);
@@ -93,7 +103,7 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
   const navigationType = useNavigationType();
   const preferredEdition = usePreviewEdition();
   const [retry, setRetry] = useState(0);
-  const [redLetter, setRedLetter] = useState(false);
+  const [redLetter, setRedLetter] = useState(readRedLetterPreference);
   const [loaded, setLoaded] = useState<{ forKey: string; view: ReaderView | null }>();
   const [dialog, setDialog] = useState<{ forKey: string; control: ReaderControl } | null>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -170,6 +180,15 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
   const previousChapter = () => { if (previous) openPassages(edition.id, [previous]); };
   const nextChapter = () => { if (next) openPassages(edition.id, [next]); };
 
+  function changeRedLetter(enabled: boolean) {
+    setRedLetter(enabled);
+    try {
+      window.localStorage.setItem(redLetterPreferenceKey, enabled ? "on" : "off");
+    } catch {
+      // The toggle still works for the current visit when storage is unavailable.
+    }
+  }
+
   return <>
     <div className="reader">
       <div className="reader__toolbar" role="group" aria-label="Passage controls">
@@ -203,7 +222,7 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
           <label className="reader__red-letter-toggle">
             <input type="checkbox" checked={supportsRedLetter && redLetter} disabled={!supportsRedLetter}
               aria-describedby={supportsRedLetter ? undefined : "reader-red-letter-unavailable"}
-              onChange={event => setRedLetter(event.currentTarget.checked)} />
+              onChange={event => changeRedLetter(event.currentTarget.checked)} />
             Highlight words of Jesus
           </label>
           {!supportsRedLetter && <span id="reader-red-letter-unavailable">Unavailable in this edition</span>}

@@ -57,7 +57,7 @@
   outline-color: #ffda73;
 }
 
-.viewport-helper:has([aria-expanded="false"]) {
+.viewport-helper:has(> button[aria-controls="viewport-details"][aria-expanded="false"]) {
   border: none;
   border-radius: 50%;
   overflow: hidden;
