@@ -100,7 +100,7 @@ export function ReaderDialog({ control, catalog, passage, edition, onClose, onOp
       }
       if (result.value.kind === "chapter-only" && passage.verse) {
         setOffer(next);
-        setMessage("The exact verse match is unverified. You can open the chapter in this edition.");
+        setMessage(`The verse match is unverified in this edition. You can open ${bookName(next.book, target)} ${next.chapter} with no verse selected.`);
       } else {
         onOpen(chosenEdition, [next]);
       }
@@ -161,7 +161,8 @@ export function ReaderDialog({ control, catalog, passage, edition, onClose, onOp
         <div className="reader-dialog__actions">
           <button type="button" onClick={onClose}>Cancel</button>
           <button type="submit" disabled={busy}>
-            {control.kind === "edition" && !offer ? "Use edition" : control.kind === "search" ? "Open passage" : "Open chapter"}
+            {control.kind === "edition" ? (offer ? "Open chapter only" : "Use edition")
+              : control.kind === "search" ? "Open passage" : "Open chapter"}
           </button>
         </div>
       </form>

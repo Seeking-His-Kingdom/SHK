@@ -61,8 +61,23 @@
 .reader__reading {
   --reader-verse-gutter: max(2rem, calc(var(--reader-verse-label-length) * 0.625rem));
   --reader-verse-gap: var(--space-2);
+  --reader-selected-verse-background: color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard));
+  --reader-red-letter-color: #922f29;
+  --reader-selected-red-letter-color: var(--reader-red-letter-color);
   max-inline-size: 43rem;
   padding: var(--space-6) var(--space-6) var(--space-8);
+}
+
+/* Keep theme-dependent values in custom properties, as in the site palette. */
+@supports (color: light-dark(white, black)) {
+  .reader__reading {
+    --reader-selected-verse-background: light-dark(
+      color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard)),
+      color-mix(in srgb, var(--gold-standard) 12%, var(--color-surface-standard))
+    );
+    --reader-red-letter-color: light-dark(#922f29, #ffc7bd);
+    --reader-selected-red-letter-color: light-dark(#922f29, #ffe1d9);
+  }
 }
 
 .reader__message {
@@ -127,21 +142,16 @@
 }
 
 .reader__reading .passage-picker__verse[data-selected] {
-  background: color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard));
-  background: light-dark(
-    color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard)),
-    color-mix(in srgb, var(--gold-standard) 12%, var(--color-surface-standard))
-  );
+  background: var(--reader-selected-verse-background);
   box-shadow: inset 3px 0 var(--color-accent);
 }
 
 .reader__reading .passage-picker__red-letter {
-  color: #922f29;
-  color: light-dark(#922f29, #ffc7bd);
+  color: var(--reader-red-letter-color);
 }
 
 .reader__reading .passage-picker__verse[data-selected] .passage-picker__red-letter {
-  color: light-dark(#922f29, #ffe1d9);
+  color: var(--reader-selected-red-letter-color);
 }
 
 .reader__reading .passage-picker__verse > p {
@@ -150,7 +160,7 @@
   font: 1.18rem/1.62 var(--font-family-serif);
 }
 
-.reader__reading .passage-picker__verse > p:has(> bdi) {
+.reader__reading .passage-picker__verse > p:has(> :is(bdi, .reader__verse-gutter)) {
   display: grid;
   grid-template-columns: var(--reader-verse-gutter) minmax(0, 1fr);
   align-items: baseline;
@@ -168,9 +178,62 @@
   font-variant-numeric: tabular-nums;
 }
 
-.reader__reading .passage-picker__source-notes {
+.reader__verse-gutter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.reader__verse-number {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  min-inline-size: 1.25rem;
+  border: 0;
+  padding: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reader__reading .reader__verse-number[aria-pressed="true"] bdi {
+  color: var(--color-text-on-action);
+  font-weight: 700;
+}
+
+.reader__verse-text { cursor: pointer; }
+
+.reader__verse-gutter .passage-picker__note-toggle {
+  margin-inline-start: 0;
+}
+
+.reader__reading :is(.passage-picker__source-notes, .reader__selection-actions) {
   margin-inline-start: calc(var(--reader-verse-gutter) + var(--reader-verse-gap));
 }
+
+.reader__selection-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  font-size: 0.8125rem;
+}
+
+.reader__selection-actions button {
+  min-block-size: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.reader__selection-actions [role="status"] { color: var(--color-text-muted); }
 
 .reader__reading .passage-picker__cross-reference {
   border: 0;
@@ -251,4 +314,13 @@
     padding: var(--space-4) var(--space-3) var(--space-6);
   }
   .reader__reading .passage-picker__verse > p { font-size: 1.1rem; }
+
+  .reader__reading .passage-picker__red-letter { font-weight: 700; }
+
+  @supports (color: light-dark(white, black)) {
+    .reader__reading {
+      --reader-red-letter-color: light-dark(#922f29, #ffa79b);
+      --reader-selected-red-letter-color: light-dark(#922f29, #ffafa3);
+    }
+  }
 }
