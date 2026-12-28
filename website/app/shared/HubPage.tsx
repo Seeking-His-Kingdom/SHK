@@ -26,8 +26,9 @@ type HubGroup = {
 };
 
 export function HubPage({ heading, description, groups }: { heading: string; description?: string; groups: readonly HubGroup[] }) {
+  const games = groups.some(({ id }) => id === "games" || id.endsWith("-games"));
   return (
-    <div className="hub" data-content-width="standard">
+    <div className={games ? "hub games-hub" : "hub"} data-content-width="standard">
       <title>{heading + " | Seeking His Kingdom"}</title>
       <PageHeading>{heading}</PageHeading>
       {description && (

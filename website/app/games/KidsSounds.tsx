@@ -80,10 +80,12 @@ export function KidsSounds({ page, children }: { page: string; children: ReactNo
   useEffect(() => {
     if (mode !== "on") return;
     document.addEventListener("click", unlock, true);
+    document.addEventListener("pointerdown", unlock, true);
     document.addEventListener("pointerup", unlock, true);
     document.addEventListener("keydown", unlock, true);
     return () => {
       document.removeEventListener("click", unlock, true);
+      document.removeEventListener("pointerdown", unlock, true);
       document.removeEventListener("pointerup", unlock, true);
       document.removeEventListener("keydown", unlock, true);
     };

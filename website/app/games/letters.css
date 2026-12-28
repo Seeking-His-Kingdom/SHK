@@ -9,16 +9,6 @@
   font-size: clamp(.88rem, 4cqi, 1.08rem);
   color: #ffdf96;
 }
-.mail-challenge {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: .6rem;
-  font-weight: 600;
-  min-height: 44px;
-  cursor: pointer;
-}
-.mail-challenge input { width: 1.2rem; height: 1.2rem; flex: none; }
 .mail-board .mail-envelope {
   display: flex;
   align-items: center;

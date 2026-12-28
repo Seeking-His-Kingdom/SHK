@@ -1,0 +1,200 @@
+.dress-cover, .dress-stage {
+  display: grid;
+  position: relative;
+  place-items: center;
+  background: #ace1f4;
+  overflow: hidden;
+  isolation: isolate;
+}
+.dress-cover { grid-template-columns: 1fr 1fr; aspect-ratio: 5/3; }
+.dress-cover .dress-doll { position: absolute; width: 38%; height: 96%; bottom: 2%; left: 14%; }
+.dress-cover .dress-doll:last-child { left: auto; right: 14%; }
+.dress-cover .dress-village, .game-page .dress-stage .dress-village {
+  display: block;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: -1;
+}
+.game-page .kids-play:has(.dress-room) {
+  padding: clamp(7px, 1.4cqw, 12px);
+  container: dressing / inline-size;
+}
+.dress-room {
+  --rim: #ffcc64;
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  margin: auto;
+  max-width: 63rem;
+  user-select: none;
+}
+.dress-room * { box-sizing: border-box; }
+.dress-room button, .dress-room a {
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dress-stage {
+  border-radius: 1rem;
+  height: clamp(16rem, min(96cqw, 44svh), 28rem);
+  grid-template-rows: minmax(0, 1fr);
+}
+.game-page .dress-stage .dress-doll {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 100%;
+  block-size: 99%;
+  filter: drop-shadow(0 3px 1px #93452528);
+}
+.dress-stage > a, .dress-faces, .dress-actions {
+  position: absolute;
+  display: grid;
+  gap: .55rem;
+}
+.dress-stage > a { left: .6rem; top: .6rem; }
+.dress-faces { top: .65rem; right: .65rem; }
+.dress-actions { bottom: .7rem; left: .65rem; }
+.dress-stage > a, .dress-room .dress-stage button {
+  background: #143656;
+  color: white;
+  border: 2px solid #fff1ce;
+  border-radius: .9rem;
+  min-width: 44px;
+  min-height: 44px;
+  box-shadow: 0 2px 3px #46291b44;
+}
+.dress-stage > a { padding-inline: .35rem; }
+.game-page .dress-stage .kids-back-picture svg:last-child { inline-size: 1.55rem; block-size: 1.55rem; }
+.dress-actions button { width: clamp(44px, 13cqw, 3.3rem); aspect-ratio: 1; }
+.game-page .dress-actions svg { inline-size: 70%; block-size: auto; }
+.dress-stage .dress-faces button {
+  width: clamp(46px, 14cqw, 4rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff3cc;
+  border-color: #25496a;
+}
+.dress-room .dress-stage .dress-faces button[aria-pressed=true] {
+  background: #ffda79;
+  border-color: #704324;
+  box-shadow: 0 0 0 3px #fffbec, 0 3px 4px #46291b66;
+}
+.game-page .dress-faces button svg { inline-size: 90%; block-size: 90%; }
+.dress-drawer {
+  display: grid;
+  gap: clamp(.5rem, 1.8cqw, .95rem);
+  align-content: center;
+  width: min(100%, 32rem);
+  margin-inline: auto;
+}
+.dress-tabs, .dress-options, .dress-colors {
+  display: grid;
+  gap: clamp(2px, .85cqw, .55rem);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.dress-room .dress-tabs button, .dress-room .dress-options button {
+  border-radius: .75rem;
+  background: #254662;
+  color: #fffbdf;
+  border: 2px solid transparent;
+  align-content: center;
+  line-height: 1;
+  font-weight: 700;
+  font-size: clamp(.72rem, 3.35cqw, .91rem);
+}
+.dress-room .dress-tabs button { padding-block: .18rem .32rem; gap: .12rem; }
+.game-page .dress-tabs svg { inline-size: 85%; block-size: clamp(1.7rem, 9cqw, 2.8rem); }
+.dress-tabs button[aria-pressed=true] {
+  background: var(--rim);
+  color: #182e45;
+}
+.dress-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
+.dress-room .dress-options button {
+  position: relative;
+  background: linear-gradient(#fffbed, #f5dfb1);
+  border: 3px solid transparent;
+  height: clamp(3.75rem, 19cqw, 6rem);
+}
+.dress-options button[aria-pressed=true] {
+  background: #fff6d1;
+  border-color: var(--rim);
+  box-shadow: inset 0 0 0 2px #805121;
+}
+.game-page .dress-options svg { inline-size: 90%; block-size: 88%; position: absolute; }
+.dress-colors { grid-template-columns: repeat(5, 1fr); gap: 1px .3rem; }
+.dress-room .dress-colors button { position: relative; min-width: 0; height: clamp(44px, 12cqw, 3.65rem); }
+.dress-colors span {
+  display: block;
+  height: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-image: linear-gradient(145deg, #fff5, transparent 62%);
+  box-shadow: inset 0 2px 1px #fff8, inset 0 -3px 0 #0002;
+}
+.dress-colors button[aria-pressed=true] span { outline: 2px solid var(--rim); outline-offset: 2px; }
+.dress-options button[aria-pressed=true]::after, .dress-colors button[aria-pressed=true]::after {
+  content: "✓";
+  position: absolute;
+  background: #143650;
+  color: white;
+  font: bold .85rem/1 system-ui,sans-serif;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1px solid #fff4c8;
+  border-radius: 50%;
+}
+.dress-options button[aria-pressed=true]::after { top: -.2rem; right: -.18rem; }
+.dress-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dress-room :is(button,a):focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #143656; }
+.dress-stage button:active, .dress-drawer button:active { transform: scale(.95); }
+@media (hover: hover) {
+  .dress-room button:hover { filter: brightness(1.09); }
+}
+@container dressing (min-width: 37rem) {
+  .dress-room { grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr); }
+  .dress-stage { height: clamp(25rem, 54cqw, 35rem); }
+  .dress-tabs { grid-template-columns: repeat(3, 1fr); }
+  .dress-options button { height: clamp(4rem, 10cqw, 6rem); }
+}
+.game-page[data-expanded] .kids-play:has(.dress-room) {
+  height: 100%;
+  box-sizing: border-box;
+  grid-template-rows: minmax(0, 1fr);
+}
+.game-page[data-expanded] .dress-room { max-width: none; height: 100%; grid-template-rows: minmax(15rem, 1fr) auto; }
+.game-page[data-expanded] .dress-stage { height: 100%; }
+@container play (min-width: 36rem) and (min-aspect-ratio: 4/5) {
+  .game-page[data-expanded] .dress-room {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+}
+@container play (min-width: 37rem) and (max-aspect-ratio: 4/5) {
+  .game-page[data-expanded] .dress-room { grid-template-columns: minmax(0,1fr); }
+  .game-page[data-expanded] .dress-tabs { grid-template-columns: repeat(6, 1fr); }
+}
+@container play (max-height: 30rem) and (min-width: 32rem) {
+  .game-page[data-expanded] .dress-room {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    gap: .45rem;
+  }
+  .game-page[data-expanded] .dress-drawer { gap: .45rem; }
+  .game-page[data-expanded] .dress-tabs { grid-template-columns: repeat(6, minmax(0,1fr)); }
+  .game-page[data-expanded] .dress-tabs button { font-size: .72rem; }
+  .game-page[data-expanded] .dress-tabs svg { block-size: 1.75rem; }
+  .game-page[data-expanded] .dress-options button { height: clamp(3.5rem, 22cqh, 5rem); }
+  .game-page[data-expanded] .dress-colors button { height: clamp(44px, 16cqh, 3.3rem); }
+  .game-page[data-expanded] .dress-faces button, .game-page[data-expanded] .dress-actions button { width: 44px; }
+}
+
+@media (max-width: 27rem) {
+  :root:has(.viewport-helper) .dress-colors { padding-inline: .55rem 2.2rem; }
+}

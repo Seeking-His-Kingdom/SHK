@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { band, bars, strike } from "./instruments.ts";
 import { advanceCue, instruments, newPattern, repeatExample, tapInstrument } from "./joyRound.ts";
 
 function watch(round) {
@@ -57,4 +58,28 @@ test("every generated pattern can be completed, including a return to the first 
     assert.equal(done.matched, 3);
     assert.equal(done.missed, undefined);
   }
+});
+
+test("free play gives each pad and xylophone key a distinct, short sound without changing Copy Me", () => {
+  assert.deepEqual(band.slice(0, 3), ["Drum", "Bell", "Shakers"]);
+  assert.equal(band.length, 6);
+  assert.equal(bars.length, 8);
+  const context = {
+    sampleRate: 44100,
+    createBuffer(channels, length) {
+      assert.equal(channels, 1);
+      const data = new Float32Array(length);
+      return { getChannelData: () => data };
+    },
+  };
+  const signatures = new Set();
+  for (const name of [...band, ...bars]) {
+    const samples = strike(context, name).getChannelData(0);
+    assert(samples.length <= context.sampleRate);
+    assert(samples.every(s => Math.abs(s) < 1));
+    assert(samples.some(s => Math.abs(s) > .04));
+    assert(Math.abs(samples.at(-1)) < .001);
+    signatures.add(samples.slice(1, 36).join(","));
+  }
+  assert.equal(signatures.size, band.length + bars.length);
 });

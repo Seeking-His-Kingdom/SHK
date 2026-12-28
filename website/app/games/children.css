@@ -4,13 +4,17 @@
   --kids-navy: #112a40;
   --kids-gold: #ffcf70;
 }
-.site-frame__main:has(> .kids-collection) { padding-block-start: var(--space-4); }
-.kids-collection h1 {
-  margin: 0;
-  font: var(--font-weight-brand) clamp(1.4rem, 6.4vw, 2.4rem)/1.15 var(--font-family-brand);
-  text-wrap: balance;
+.kids-parents {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: .5rem;
+  row-gap: .6rem;
+  margin: 0 auto 1rem;
+  max-width: 35rem;
 }
-.kids-parents { margin: 0 auto 1rem; max-width: 35rem; }
+.kids-parents > div { flex-basis: 100%; }
 .kids-collection :is(button, select) {
   border: 1px solid var(--color-control-outline);
   background: var(--color-surface-standard);
@@ -29,8 +33,17 @@
 .kids-parents button svg { width: 1.2em; height: 1.2em; }
 .kids-parents [aria-expanded] svg:last-child { transform: rotate(90deg); width: .9em; }
 .kids-parents [aria-expanded=true] svg:last-child { transform: rotate(-90deg); }
+.kids-parent-option {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .6rem;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+}
+.kids-parent-option input { width: 1.2rem; height: 1.2rem; flex: none; }
 .kids-parent-body {
-  margin-top: .6rem;
   padding: 1rem;
   border-radius: var(--radius-panel);
   background: var(--color-surface-group);
@@ -56,14 +69,45 @@
 }
 .kids-cue[data-reading=book] { background: #70469d; }
 .kids-cue svg { width: 64%; height: 64%; }
+.kids-shelf {
+  container-type: inline-size;
+  max-inline-size: 68rem;
+  margin-inline: auto;
+}
+.kids-shelf + .kids-shelf { margin-block-start: 2rem; }
+.kids-shelf h2 {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  margin: 0 0 1rem;
+  font: var(--font-weight-brand) clamp(1.05rem, 4.5cqi, 1.4rem)/1.3 var(--font-family-brand);
+  text-wrap: balance;
+}
+.kids-shelf h2::before, .kids-shelf h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-separator);
+}
 .kids-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 22rem));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
 }
+@container (min-width: 35rem) {
+  .kids-grid { --card-width: calc((100% - 1rem) / 2); }
+}
+@container (min-width: 50rem) {
+  .kids-grid { --card-width: calc((100% - 2rem) / 3); }
+}
 .kids-grid > a {
-  display: block;
+  box-sizing: border-box;
+  flex: 0 0 min(22rem, var(--card-width, 100%));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
   position: relative;
   background: var(--kids-navy);
   color: #fff5db;
@@ -77,12 +121,14 @@
 .kids-grid .kids-cue { position: absolute; left: .85rem; top: .85rem; width: 2.25rem; height: 2.25rem; }
 .kids-grid .ark-scene { display: block; width: 100%; aspect-ratio: 5/3; }
 .kids-strip {
+  flex: 1;
+  text-wrap: balance;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .8rem;
   padding: .6rem 1rem;
-  font: bold 1.55rem/1.2 Georgia, serif;
+  font: bold clamp(1.2rem, 8cqi, 1.55rem)/1.2 Georgia, serif;
 }
 .kids-strip > span, .kids-mode-label > span {
   display: grid;
@@ -282,7 +328,6 @@
   .kids-caption { font-size: .95rem; }
 }
 
-.kids-parents > .game-sound { margin-inline-start: .5rem; }
 .game-sound { white-space: nowrap; }
 .kids-collection .game-sound[aria-pressed=true] {
   background: #12615c;
@@ -294,7 +339,7 @@
   block-size: 1.35rem;
 }
 @media (max-width: 22rem) {
-  .kids-parents > .game-sound { padding-inline: .55rem; }
+  .kids-parents > button { padding-inline: .4rem; gap: .3rem; font-size: .92rem; }
 }
 
 /* The fixed toolbar holds Back's replacement (Exit) and Hint. Keep the
@@ -340,3 +385,35 @@
 }
 .game-page button.kids-reading svg { flex: none; }
 .kids-reading .kids-range { white-space: nowrap; }
+
+/* Keep the two ways to play visible on the picture and instrument pages. */
+.kids-modes {
+  box-sizing: border-box;
+  display: flex;
+  width: min(100%, 28rem);
+  margin: 0 auto .75rem;
+  padding: .22rem;
+  border-radius: 1.1rem;
+  background: #071c33;
+  border: 1px solid #548099;
+  gap: .2rem;
+}
+.kids-play .kids-modes button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  border-radius: .85rem;
+  padding: .4rem .2rem;
+  font-weight: 750;
+  font-size: clamp(.89rem, 3.6cqw, 1.06rem);
+  line-height: 1.1;
+}
+.kids-modes button:hover { background: #224561; }
+.kids-play .kids-modes button[aria-pressed=true] {
+  background: linear-gradient(#ffe9a2, #ffc662);
+  color: #112943;
+  box-shadow: inset 0 -3px #c88836;
+}
+.kids-modes b { font: 900 1.1em/1 system-ui,sans-serif; letter-spacing: -.05em; }

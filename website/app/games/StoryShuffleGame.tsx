@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChildrenGame, ParentReading, RoundBar, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, ParentReading, RoundBar, RoundEnd, ShuffleStories } from "./ChildrenGame";
 import { boardsPerGame } from "./children";
 import { useKidsSound } from "./KidsSounds";
 import { celebration } from "./kidsAudio";
@@ -17,6 +17,7 @@ export function ShuffleCover() {
 export function StoryShuffle() {
   const [board, setBoard] = useState(opening);
   const { play, stop } = useKidsSound();
+  const [mix, setMix] = useState(true);
   const { count, story, missed, hint, deck, finished } = board;
   const solved = complete(board);
   const number = finished.length + 1;
@@ -55,7 +56,7 @@ export function StoryShuffle() {
   function nextStory() {
     stop();
     move.current = "heading";
-    setBoard(advance(board, last));
+    setBoard(advance(board, last, mix));
   }
 
   return <ChildrenGame title={previews.shuffle.name}
@@ -68,6 +69,7 @@ export function StoryShuffle() {
       <p>These ten Bible stories are for independent readers. Some include difficult events, such as betrayal, death and the crucifixion. You can choose a story to read together at the start of each round.</p>
       <p>The captions are short retellings and the pictures are imagined. When the pictures line up, use the references to explore the Bible account together.</p>
       <p>There’s no time limit. Ask your child to tell the story back in their own words before you go on.</p>
+      <ShuffleStories checked={mix} onChange={setMix} />
     </>}>
     <div className="story-shuffle kids-session" ref={panel}>
       <RoundBar number={number} complete={solved} hint={solved ? undefined : () => {

@@ -1,7 +1,7 @@
 import { KidsSounds, SoundButton } from "./KidsSounds";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { PageBackLink } from "../shared/PageHeading";
+import { PageHeading } from "../shared/PageHeading";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { MendTheNet } from "./MendTheNet";
 import { MendCover } from "./MendArt";
@@ -10,6 +10,8 @@ import { MailCover } from "./MailArt";
 import { ShuffleCover, StoryShuffle } from "./StoryShuffleGame";
 import { SatchelCover, WhoseSatchel } from "./WhoseSatchel";
 import { readerAges } from "./satchelRound";
+import { DressUp } from "./DressUpGame";
+import { DressCover } from "./DressArt";
 import { JoyCover } from "./JoyArt";
 import { JoyfulNoise } from "./JoyfulNoise";
 import { RainbowCover, RainbowOfPromise } from "./RainbowOfPromise";
@@ -19,22 +21,31 @@ import { FillTheNets, NetsCover } from "./FillTheNets";
 import { ArkPairs } from "./ArkPairs";
 import { ArkScene } from "./ArkArt";
 import { type ChildGame, forAge, suggestedAges } from "./children";
-import { previews } from "./previews";
+import { anytimeGames, bibleStoryGames, previews } from "./previews";
 import "./children.css";
 import "./scene.css";
 
-const games = [
-  { ...previews.ark, ages: [3, 6], reading: "picture", artwork: <ArkScene cover /> },
-  { ...previews.nets, ages: [3, 6], reading: "picture", artwork: <NetsCover /> },
-  { ...previews.homes, ages: [3, 6], reading: "picture", artwork: <HomesCover /> },
-  { ...previews.light, ages: [3, 6], reading: "picture", artwork: <WindowCover /> },
-  { ...previews.rainbow, ages: [3, 6], reading: "picture", artwork: <RainbowCover /> },
-  { ...previews.joy, ages: [3, 6], reading: "picture", artwork: <JoyCover /> },
-  { ...previews.mend, ages: [3, 6], reading: "picture", artwork: <MendCover /> },
-  { ...previews.satchel, ages: readerAges, reading: "book", artwork: <SatchelCover /> },
-  { ...previews.shuffle, ages: [7, 12], reading: "book", artwork: <ShuffleCover /> },
-  { ...previews.mail, ages: [7, 12], reading: "book", artwork: <MailCover /> },
-] as const;
+const cards = {
+  [previews.joy.id]: { ages: [3, 6], reading: "picture", artwork: <JoyCover /> },
+  [previews.light.id]: { ages: [3, 6], reading: "picture", artwork: <WindowCover /> },
+  [previews.dress.id]: { ages: [3, 10], reading: "picture", artwork: <DressCover /> },
+  [previews.satchel.id]: { ages: readerAges, reading: "book", artwork: <SatchelCover /> },
+  [previews.shuffle.id]: { ages: [7, 12], reading: "book", artwork: <ShuffleCover /> },
+  [previews.homes.id]: { ages: [3, 6], reading: "picture", artwork: <HomesCover /> },
+  [previews.ark.id]: { ages: [3, 6], reading: "picture", artwork: <ArkScene cover /> },
+  [previews.rainbow.id]: { ages: [3, 6], reading: "picture", artwork: <RainbowCover /> },
+  [previews.mend.id]: { ages: [3, 6], reading: "picture", artwork: <MendCover /> },
+  [previews.nets.id]: { ages: [3, 6], reading: "picture", artwork: <NetsCover /> },
+  [previews.mail.id]: { ages: [7, 12], reading: "book", artwork: <MailCover /> },
+} as const;
+
+const sections = [
+  { title: "Play anytime", entries: Object.values(anytimeGames) },
+  { title: "Play through the Bible", entries: Object.values(bibleStoryGames) },
+].map(({ title, entries }) => ({
+  title,
+  games: entries.map(entry => ({ ...entry, ...cards[entry.id] })),
+}));
 
 function Cue({ reading }: { reading: ChildGame["reading"] }) {
   const picture = reading === "picture";
@@ -105,18 +116,17 @@ function Collection({ page }: { page: string }) {
   if (page === previews.homes.id) return <CreationHomes />;
   if (page === previews.light.id) return <WindowOfLight />;
   if (page === previews.rainbow.id) return <RainbowOfPromise />;
+  if (page === previews.dress.id) return <DressUp />;
   if (page === previews.joy.id) return <JoyfulNoise />;
   if (page === previews.satchel.id) return <WhoseSatchel />;
   if (page === previews.shuffle.id) return <StoryShuffle />;
   if (page === previews.mend.id) return <MendTheNet />;
   if (page === previews.mail.id) return <LettersOnTheMove />;
-  const visible = forAge(games, age);
-  return <div className="kids-collection" data-content-width="standard">
+  const visible = sections.map(({ title, games }) => ({ title, games: forAge(games, age) }))
+    .filter(section => section.games.length);
+  return <div className="kids-collection games-hub" data-content-width="standard">
     <title>Children’s Games | Seeking His Kingdom</title>
-    <div className="game-page__heading">
-      <PageBackLink to="/games" title="Games" />
-      <h1>{previews.children.name}</h1>
-    </div>
+    <PageHeading parent={{ to: "/games", title: "Games" }}>{previews.children.name}</PageHeading>
     <div className="kids-parents">
       <button type="button" aria-expanded={expanded} aria-controls="kids-adults" onClick={() => setExpanded(!expanded)}>
         <NavigationIcon name="info" /> For parents <NavigationIcon name="chevron" />
@@ -126,13 +136,18 @@ function Collection({ page }: { page: string }) {
         <Parents age={age} onAge={setAge} />
       </div>
     </div>
-    <div className="kids-grid" ref={grid}>
-      {visible.map(game => <Link to={game.url} key={game.id} data-game={game.id}
-        onClick={() => { origin.current = { id: game.id, top: window.scrollY }; }}>
-        {game.artwork}
-        <Cue reading={game.reading} />
-        <span className="kids-strip">{game.name}<span aria-hidden="true">▶</span></span>
-      </Link>)}
+    <div ref={grid}>
+      {visible.map(({ title, games }) => <section key={title} className="kids-shelf">
+        <h2>{title}</h2>
+        <div className="kids-grid">
+          {games.map(game => <Link to={game.url} key={game.id} data-game={game.id}
+            onClick={() => { origin.current = { id: game.id, top: window.scrollY }; }}>
+            {game.artwork}
+            <Cue reading={game.reading} />
+            <span className="kids-strip">{game.name}<span aria-hidden="true">▶</span></span>
+          </Link>)}
+        </div>
+      </section>)}
     </div>
     {!visible.length && <div className="kids-empty">
       <p role="status">No games for this age yet.</p>

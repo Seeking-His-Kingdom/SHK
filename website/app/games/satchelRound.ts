@@ -52,7 +52,8 @@ export const stories = {
 
 export type Person = keyof typeof stories;
 export type Item = (typeof stories)[Person]["clues"][number][0];
-const people = Object.keys(stories) as Person[];
+// Order the stories, never the three answer buttons.
+const people: Person[] = ["Noah", "Moses", "David", "Jonah", "Esther", "Peter"];
 export const readerAges = [7, 12] as const;
 
 export type Satchel = {
@@ -70,28 +71,29 @@ function pick<T>(list: T[], random: () => number) {
   return list[Math.floor(random() * list.length)]!;
 }
 
-function deal(person: Person, pool: Person[], played: Person[], choices: Person[]): Satchel {
-  return {
-    person, choices, played: [...played, person], remaining: pool.filter(p => p !== person),
-    clue: 0, hint: false, solved: false,
-  };
+export function firstSatchel(random = Math.random) {
+  return deal(pick(people, random), people, [], random);
 }
 
-// Keep the opening illustration identical during server rendering and hydration.
-export function firstSatchel() {
-  return deal("David", people, [], ["Esther", "David", "Moses"]);
-}
-
-export function nextSatchel(board: Satchel, replay: boolean, random = Math.random): Satchel {
+export function nextSatchel(board: Satchel, replay: boolean, mix = true, random = Math.random): Satchel {
   if (!board.solved) return board;
   // On Play Again use the other three stories before returning to this set.
   const pool = replay ? people.filter(p => !board.played.includes(p)) : board.remaining;
-  const person = pick(pool, random);
+  const next = people.indexOf(board.person) + 1;
+  const person = mix ? pick(pool, random) :
+    [...people.slice(next), ...people.slice(0, next)].find(name => pool.includes(name))!;
+  return deal(person, pool, replay ? [] : board.played, random);
+}
+
+function deal(person: Person, pool: Person[], played: Person[], random: () => number): Satchel {
   const compare = stories[person].compare;
   const another = pick(people.filter(p => p !== person && p !== compare), random);
   const choices: Person[] = random() < .5 ? [compare, another] : [another, compare];
   choices.splice(Math.floor(random() * 3), 0, person);
-  return deal(person, pool, replay ? [] : board.played, choices);
+  return {
+    person, choices, played: [...played, person], remaining: pool.filter(p => p !== person),
+    clue: 0, hint: false, solved: false,
+  };
 }
 
 export function guess(board: Satchel, name: Person): Satchel {

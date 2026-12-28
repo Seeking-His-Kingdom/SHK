@@ -121,35 +121,32 @@ export type Board = {
   story: Story;
   deck: number[];
   finished: Story[];
+  // Unlike the three-story score, the rotation carries over through Play Again.
+  unseen: readonly Story[];
   count: number;
   hint: boolean;
   missed: number | undefined;
 };
 
-function deal(story: Story, finished: Story[], deck: number[]): Board {
-  return { story, deck, finished, count: 0, hint: false, missed: undefined };
+// The preview route selects the game after hydration. Deal once per visit.
+export function opening(random = Math.random) {
+  return shuffled(stories[Math.floor(random() * stories.length)]!, [], stories, random);
 }
 
-// A stable opening during server rendering and hydration. Only shuffle indices,
-// leaving the pilot order intact for checking and the final read-through.
-export function opening() {
-  return deal(stories[1], [], [4, 2, 0, 5, 1, 3]);
-}
-
-function shuffled(story: Story, finished: Story[], random: () => number) {
+function shuffled(story: Story, finished: Story[], unseen: readonly Story[], random: () => number): Board {
   const deck = story.scenes.map((_, i) => i);
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [deck[i], deck[j]] = [deck[j]!, deck[i]!];
   }
   if (deck.every((value, i) => value === i)) deck.push(deck.shift()!);
-  return deal(story, finished, deck);
+  return { story, deck, finished, unseen, count: 0, hint: false, missed: undefined };
 }
 
 export function changeStory(board: Board, id: string, random = Math.random) {
   const story = stories.find(s => s.id === id);
   if (board.count || !story || story === board.story || board.finished.includes(story)) return board;
-  return shuffled(story, board.finished, random);
+  return shuffled(story, board.finished, board.unseen, random);
 }
 
 export function complete(board: Board) {
@@ -167,9 +164,15 @@ export function undo(board: Board): Board {
   return { ...board, count: board.count - 1, missed: undefined, hint: false };
 }
 
-export function advance(board: Board, replay: boolean, random = Math.random) {
+export function advance(board: Board, replay: boolean, mix = true, random = Math.random) {
   if (!complete(board)) return board;
   const played = [...board.finished, board.story];
-  const pool = stories.filter(story => !played.includes(story));
-  return shuffled(pool[Math.floor(random() * pool.length)]!, replay ? [] : played, random);
+  // Count only solved stories, so changing the picker never spends a turn.
+  const remaining = board.unseen.filter(story => story !== board.story);
+  const unseen = remaining.length ? remaining : stories;
+  const next = stories.indexOf(board.story) + 1;
+  const candidates = mix ? unseen : [...stories.slice(next), ...stories.slice(0, next)];
+  const pool = candidates.filter(story => !played.includes(story));
+  const story = pool[mix ? Math.floor(random() * pool.length) : 0]!;
+  return shuffled(story, replay ? [] : played, unseen, random);
 }

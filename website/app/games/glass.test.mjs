@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clearWindow, colors, paintPane, undoPaint } from "./glass.ts";
+import { clearWindow, colors, firstOpen, matchNumber, paintPane, startDrawing, undoPaint } from "./glass.ts";
 import { pictures } from "./glassScenes.ts";
 
 test("each scene has distinct named panes, an illustration palette and a parent reference", () => {
@@ -49,4 +49,33 @@ test("replaying a window starts fresh while other pictures keep their work", () 
   assert.equal(second.panes[1], 0);
   assert.equal(paintPane(fresh, 100, 2), fresh);
   assert.equal(paintPane(fresh, 2, 100), fresh);
+});
+
+test("the picture chooser and parent readings start at Bethlehem and follow the Gospel stories", () => {
+  assert.deepEqual(pictures.map(p => p.name), ["Bethlehem", "Calm Sea", "Lost Sheep"]);
+});
+
+test("every numbered window accepts just its matching color and finishes on the last piece", () => {
+  for (const mode of ["quick", "full", "series"]) {
+    for (const picture of pictures) {
+      const size = mode === "quick" ? 5 : picture.panes.length;
+      const original = startDrawing(picture, mode);
+      let board = original;
+      assert.equal(board.panes.filter(p => p === null).length, size);
+      for (let remaining = size; remaining; remaining--) {
+        const i = firstOpen(picture, board);
+        const { sample, label } = picture.panes[i];
+        assert(label.every(Number.isFinite));
+        assert.equal(firstOpen(picture, board, sample), i);
+        assert.equal(matchNumber(picture, board, i, null), board);
+        assert.equal(matchNumber(picture, board, i, (sample + 1) % colors.length), board);
+        board = matchNumber(picture, board, i, sample);
+        assert.equal(matchNumber(picture, board, i, sample), board);
+        assert.equal(firstOpen(picture, board) < 0, remaining === 1);
+      }
+      assert.deepEqual(board.panes, picture.panes.map(p => p.sample));
+      assert.deepEqual(startDrawing(picture, mode, board).panes, original.panes);
+      assert(startDrawing(picture, "free").panes.every(p => p === null));
+    }
+  }
 });
