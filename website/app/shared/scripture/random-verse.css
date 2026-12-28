@@ -1,0 +1,91 @@
+.random-verse__toolbar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.random-verse__source, .random-verse__filters, .random-verse__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.random-verse__source {
+  gap: 0;
+  padding: 2px;
+  border: var(--border-width) solid var(--color-control-outline);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-standard);
+}
+
+.random-verse__source button {
+  min-block-size: 40px;
+  border-color: transparent;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.random-verse__source button[aria-pressed="true"] {
+  background: var(--color-surface-group);
+  color: var(--color-text);
+  border-color: var(--color-control-outline);
+}
+
+.random-verse__filters {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-inline-size: 0;
+}
+
+.random-verse__filters .reader__passage { max-inline-size: min(100%, 13rem); }
+.random-verse__filters button:last-child { flex: none; }
+
+.random-verse__body { padding: clamp(1rem, 4vw, 1.75rem); }
+
+.random-verse__result {
+  display: grid;
+  align-content: center;
+  min-block-size: 8rem;
+}
+
+.random-verse__result h2 { margin: 0; font-size: 1.2rem; }
+.random-verse__result blockquote { margin: 0.65rem 0 0; font-size: clamp(1.15rem, 3vw, 1.4rem); }
+.random-verse__result blockquote p { margin: 0; overflow-wrap: anywhere; }
+.random-verse__result blockquote p + p { margin-block-start: var(--space-2); }
+
+.random-verse__note { margin: 0 0 var(--space-2); color: var(--color-text-muted); font-size: 0.875rem; }
+
+.random-verse__actions {
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  padding-block-start: var(--space-4);
+  margin-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-separator);
+}
+
+.random-verse__actions :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 44px;
+  font: 600 0.9rem/1.25 var(--font-family-body);
+}
+
+.random-verse__actions button {
+  padding-inline: var(--space-4);
+  border: var(--border-width) solid var(--color-selected-edge);
+  border-radius: var(--radius-control);
+  background: var(--color-selected);
+  color: var(--color-text-on-action);
+  cursor: pointer;
+}
+
+.random-verse__actions button:hover { background: var(--gold-standard-high); }
+.random-verse__actions svg { inline-size: 1rem; block-size: 1rem; }
+
+@media (max-width: 34rem) {
+  .random-verse__source, .random-verse__filters { flex: 1 0 100%; }
+  .random-verse__source button { flex: 1; min-block-size: 44px; }
+  .random-verse__filters { justify-content: space-between; }
+  .random-verse__filters button:last-child { margin-inline-start: auto; }
+  .random-verse__filters .reader__passage { max-inline-size: 100%; }
+}

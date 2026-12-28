@@ -63,6 +63,8 @@ export type PassageRequest =
   | { readonly kind: "verse"; readonly reference: string }
   | { readonly kind: "range"; readonly start: string; readonly end: string };
 
+export type RandomVerseScope = { readonly book: string; readonly chapter?: number };
+
 type PassageReading = ScriptureChapter | LocatedVerse | readonly LocatedVerse[];
 
 export type VerifiedPassageAlignment = {
@@ -396,11 +398,21 @@ export function createScriptureLookup(
     return Promise.all(requests.map(getPassage));
   }
 
-  async function getRandomVerse(draw = Math.random()): Promise<ScriptureResult<LocatedVerse>> {
+  async function getRandomVerse(draw = Math.random(), scope?: RandomVerseScope): Promise<ScriptureResult<LocatedVerse>> {
     if (!Number.isFinite(draw) || draw < 0 || draw >= 1) return failure("invalid-draw");
-    if (totalReadable === 0) return unavailable("empty-edition");
-    const ordinal = Math.floor(draw * totalReadable);
-    const item = indexed.find(({ end }) => ordinal < end);
+    if (scope) {
+      const coverage = books.get(scope.book);
+      if (!coverage || (scope.chapter !== undefined && !coverage.has(scope.chapter))) return failure("outside-coverage");
+    }
+    // The indexed chapters for a book are contiguous, so the scope is a slice of the same weighted draw.
+    const candidates = scope ? indexed.filter(({ book, entry }) =>
+      book === scope.book && (scope.chapter === undefined || entry.number === scope.chapter)) : indexed;
+    const first = candidates[0];
+    const last = candidates.at(-1);
+    if (!first || !last) return unavailable("empty-edition");
+    const start = first.end - first.entry.readableRecords;
+    const ordinal = start + Math.floor(draw * (last.end - start));
+    const item = candidates.find(({ end }) => ordinal < end);
     if (!item) return failure("data-mismatch");
     const chapter = await chapterResult(item.book, item.entry);
     if (!chapter.ok) return chapter;

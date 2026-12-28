@@ -1,14 +1,44 @@
 .passage-picker__source-notes { font-size: 0.875rem; }
 
-.passage-picker__red-letter {
-  color: #922f29;
-  color: light-dark(#922f29, #ffc7bd);
+:root {
+  --scripture-red-letter: #922f29;
+  --scripture-selected-red-letter: #922f29;
+  --scripture-red-letter-dark: #ffc7bd;
+  --scripture-selected-red-letter-dark: #ffe1d9;
+  --scripture-words-only-dark: #ff9a8f;
 }
 
+:root[data-theme="dark"] {
+  --scripture-red-letter: var(--scripture-red-letter-dark);
+  --scripture-selected-red-letter: var(--scripture-selected-red-letter-dark);
+  --scripture-words-only: var(--scripture-words-only-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --scripture-red-letter: var(--scripture-red-letter-dark);
+    --scripture-selected-red-letter: var(--scripture-selected-red-letter-dark);
+    --scripture-words-only: var(--scripture-words-only-dark);
+  }
+}
+
+.passage-picker__red-letter { color: var(--scripture-red-letter); }
+
 @media (max-width: 36rem) {
-  .passage-picker__red-letter {
-    color: light-dark(#922f29, #ffa79b);
-    font-weight: 700;
+  :root {
+    --scripture-red-letter-dark: #ffa79b;
+    --scripture-selected-red-letter-dark: #ffafa3;
+  }
+
+  .passage-picker__red-letter { font-weight: 700; }
+}
+
+/* These browsers use the site's light palette in either theme. */
+@supports not (color: light-dark(white, black)) {
+  :root {
+    --scripture-red-letter-dark: #922f29;
+    --scripture-selected-red-letter-dark: #922f29;
+    --scripture-words-only-dark: #922f29;
   }
 }
 

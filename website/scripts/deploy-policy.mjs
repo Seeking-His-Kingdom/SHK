@@ -77,7 +77,7 @@ export function stagingGameAsset(target, name) {
     (root === "assets" && (browserSupport.test(file) || bookCatalog.test(file) || browserPicker.test(file)));
 }
 
-const readerModule = /^(?:assets|bundle)\/assets\/(?:BibleReader|GospelParallelsLayout)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
+const readerModule = /^(?:assets|bundle)\/assets\/(?:BibleReader|bible-reader|GospelParallelsLayout|RandomVerseTool)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const passageModules = /^assets\/assets\/(?:PassageBookOptions|PassageVerses)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const redLetterModule = /^(?:assets|bundle)\/assets\/words-of-jesus-[A-Za-z0-9_-]{8}\.js$/u;
 

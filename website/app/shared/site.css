@@ -664,21 +664,6 @@ button[aria-pressed="true"] {
   cursor: pointer;
 }
 
-.random-verse__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.random-verse__controls button {
-  min-block-size: 2.75rem;
-}
-
-.random-verse__result {
-  margin-block: var(--space-6);
-}
-
 .mission-page__goals {
   margin-block: var(--space-2) 0;
   color: var(--gold-metallic);
