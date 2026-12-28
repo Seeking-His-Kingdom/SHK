@@ -50,3 +50,7 @@ test("replaying a window starts fresh while other pictures keep their work", () 
   assert.equal(paintPane(fresh, 100, 2), fresh);
   assert.equal(paintPane(fresh, 2, 100), fresh);
 });
+
+test("the picture chooser and parent readings start at Bethlehem and follow the Gospel stories", () => {
+  assert.deepEqual(pictures.map(p => p.name), ["Bethlehem", "Calm Sea", "Lost Sheep"]);
+});

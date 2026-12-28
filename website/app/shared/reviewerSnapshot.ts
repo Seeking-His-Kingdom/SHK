@@ -401,12 +401,10 @@ export const targets: Target[] = [
         step(26, "AB", "Responsive full-screen layouts for six children’s games", [
           wp(1, "A", "Adapt two reading games and four illustrated scenes"), wp(2, "B", "Protected staging and phone review"),
         ]),
-        { id: "S27", from: "AC", title: "Page navigation and game cards", state: "In progress",
-          children: [
-            { id: "WP1", from: "A", title: "Shared back arrow for Games and other pages", state: "In progress" },
-            { id: "WP2", from: "B", title: "Illustrated cards for regular games", state: "In progress" },
-          ],
-        },
+        step(27, "AC", "Page navigation and game cards", [
+          wp(1, "A", "Shared back arrow for Games and other pages"),
+          wp(2, "B", "Illustrated cards for regular games"),
+        ]),
         step(28, "AD", "Shared Scripture for regular games", [
           wp(1, "A", "Verse Unscramble and the Key Scripture snapshot"),
           wp(2, "B", "Nine editions, grouped translation controls and progressive hints"),
@@ -425,6 +423,9 @@ export const targets: Target[] = [
           wp(4, "D", "Delivery readings in Letters on the Move"),
           wp(5, "E", "Clue and hint readings in Whose Satchel?"),
           wp(6, "F", "Scene readings in completed Story Shuffle stories"),
+        ]),
+        step(30, "AF", "Game hubs and Bible story order", [
+          wp(1, "A", "Shared Games headings and children’s browsing order", ["Random opening rounds and replay rotation in Story Shuffle and Whose Satchel?"]),
         ]),
       ],
       history: [

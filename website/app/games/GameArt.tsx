@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, type ReactElement, type ReactNode } from "react";
 import { previews } from "./previews";
 import { RolePortrait } from "./RolePortrait";
 
@@ -232,7 +232,7 @@ function Verse() {
   );
 }
 
-const pictures = new Map([
+const pictures = new Map<string, ReactElement>([
   [previews.disciples.id, <Disciples />],
   [previews.questions.id, <Questions />],
   [previews.passphrase.id, <Passphrase />],

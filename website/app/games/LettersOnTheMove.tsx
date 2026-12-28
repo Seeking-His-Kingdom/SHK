@@ -125,7 +125,7 @@ export function LettersOnTheMove() {
     </>}
     parentNote={<>
       <p>Children match New Testament letters to six cities using clues about the people who received them. Each delivery includes Bible references to read together.</p>
-      <label className="mail-challenge">
+      <label className="kids-parent-option">
         <input type="checkbox" checked={hideTitles} onChange={event => setHideTitles(event.target.checked)}/>
         Hide book titles until delivery
       </label>

@@ -1,23 +1,33 @@
 // Shared by the local game hubs and Site Map. Only register playable previews.
-function preview(category: string, id: string, name: string, parent = category + "-games") {
+function preview<Id extends string>(category: string, id: Id, name: string, parent = category + "-games") {
   return {
     id, name, parent_id: parent, url: "/games" + (category ? "/" + category : "") + "?preview=" + id,
     type: "page", navigation_visibility: "visible", searchable: true, aliases: [], keywords: [],
   } as const;
 }
 
-export const previews = {
-  children: /* @__PURE__ */ preview("", "childrens-games", "Children’s Games", "games"),
-  ark: /* @__PURE__ */ preview("", "ark-pairs", "Ark Pairs", "childrens-games"),
-  nets: /* @__PURE__ */ preview("", "fill-the-nets", "Fill the Nets", "childrens-games"),
-  homes: /* @__PURE__ */ preview("", "creation-homes", "Creation Homes", "childrens-games"),
-  light: /* @__PURE__ */ preview("", "a-window-of-light", "A Window of Light", "childrens-games"),
-  rainbow: /* @__PURE__ */ preview("", "rainbow-of-promise", "Rainbow of Promise", "childrens-games"),
+// Insertion order drives both the illustrated collection and the Site Map rail.
+export const anytimeGames = {
   joy: /* @__PURE__ */ preview("", "joyful-noise", "Joyful Noise", "childrens-games"),
-  mend: /* @__PURE__ */ preview("", "mend-the-net", "Mend the Net", "childrens-games"),
+  light: /* @__PURE__ */ preview("", "a-window-of-light", "A Window of Light", "childrens-games"),
   satchel: /* @__PURE__ */ preview("", "whose-satchel", "Whose Satchel?", "childrens-games"),
   shuffle: /* @__PURE__ */ preview("", "story-shuffle", "Story Shuffle", "childrens-games"),
+};
+
+export const bibleStoryGames = {
+  homes: /* @__PURE__ */ preview("", "creation-homes", "Creation Homes", "childrens-games"),
+  ark: /* @__PURE__ */ preview("", "ark-pairs", "Ark Pairs", "childrens-games"),
+  rainbow: /* @__PURE__ */ preview("", "rainbow-of-promise", "Rainbow of Promise", "childrens-games"),
+  mend: /* @__PURE__ */ preview("", "mend-the-net", "Mend the Net", "childrens-games"),
+  nets: /* @__PURE__ */ preview("", "fill-the-nets", "Fill the Nets", "childrens-games"),
   mail: /* @__PURE__ */ preview("", "letters-on-the-move", "Letters on the Move", "childrens-games"),
+};
+
+// The rail is disabled in the ordinary build. Keep the entire registration
+// removable there, including the grouped children's entries.
+export const previews = /* @__PURE__ */ Object.assign({
+  children: /* @__PURE__ */ preview("", "childrens-games", "Children’s Games", "games"),
+}, anytimeGames, bibleStoryGames, {
   disciples: /* @__PURE__ */ preview("group", "bible-mafia", "Disciples and Pharisees"),
   questions: /* @__PURE__ */ preview("group", "twenty-questions", "Twenty Questions"),
   passphrase: /* @__PURE__ */ preview("group", "passphrase", "Passphrase"),
@@ -28,4 +38,4 @@ export const previews = {
   order: /* @__PURE__ */ preview("quiz", "book-order", "Book Order Quiz"),
   verse: /* @__PURE__ */ preview("word", "verse-unscramble", "Verse Unscramble"),
   hangman: /* @__PURE__ */ preview("word", "hangman", "Hangman"),
-};
+});

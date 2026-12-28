@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChildrenGame, ParentReading, RoundBar, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, ParentReading, RoundBar, RoundEnd, ShuffleStories } from "./ChildrenGame";
 import { boardsPerGame } from "./children";
 import { useKidsSound } from "./KidsSounds";
 import { celebration } from "./kidsAudio";
@@ -19,6 +19,7 @@ export function SatchelCover() {
 export function WhoseSatchel() {
   const [board, setBoard] = useState(firstSatchel);
   const { play, stop } = useKidsSound();
+  const [mix, setMix] = useState(true);
   const { person, choices, clue, hint, missed, solved } = board;
   const story = stories[person];
   const [item, prompt] = story.clues[clue]!;
@@ -54,7 +55,7 @@ export function WhoseSatchel() {
     stop();
     moveFocus.current = true;
     setExtra(false);
-    setBoard(nextSatchel(board, last));
+    setBoard(nextSatchel(board, last, mix));
   }
 
   return <ChildrenGame title={previews.satchel.name}
@@ -67,6 +68,7 @@ export function WhoseSatchel() {
       <p>This game is for independent readers. Try reading the clues aloud together and asking which object helped most.</p>
       <p>The bag is make-believe. Its pictures bring together moments from a person’s life. The clues are retellings in our own words. Bible references appear with each answer.</p>
       <p>Take as long as you like with each of the three satchels. Play Again gives you three different stories.</p>
+      <ShuffleStories checked={mix} onChange={setMix} />
     </>}>
     <div className="satchel kids-session" ref={panel}>
       <RoundBar number={number} complete={solved} hint={solved ? undefined :

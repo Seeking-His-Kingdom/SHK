@@ -1,7 +1,7 @@
 import { URL } from 'node:url';
 import assert from "node:assert/strict";
 import test from "node:test";
-import { previews } from "./previews.ts";
+import { anytimeGames, bibleStoryGames, previews } from "./previews.ts";
 import { projectNavigation } from "../shared/site-map/projection.ts";
 import { siteMapPath, findSiteMapTrail } from "../shared/site-map/trail.ts";
 import snapshot from "../shared/site-map/current.json" with { type: "json" };
@@ -29,4 +29,16 @@ test("the children's destinations are reachable from Games without changing its 
     assert.deepEqual(findSiteMapTrail(live, path), ["games"]);
   }
   assert.deepEqual(findSiteMapTrail(tree, "/games?preview=childrens-games"), ["games","childrens-games"]);
+});
+
+test("children’s shelves and the Site Map use the same ten destinations in story order", () => {
+  const anytime = ["joyful-noise", "a-window-of-light", "whose-satchel", "story-shuffle"];
+  const bible = ["creation-homes", "ark-pairs", "rainbow-of-promise", "mend-the-net", "fill-the-nets", "letters-on-the-move"];
+  const ids = list => list.map(o => o.id);
+  assert.deepEqual(ids(Object.values(anytimeGames)), anytime);
+  assert.deepEqual(ids(Object.values(bibleStoryGames)), bible);
+  const tree = projectNavigation([...snapshot.entries, ...Object.values(previews)]);
+  const root = tree.find(entry => entry.id === "games");
+  const children = root.children.find(entry => entry.id === "childrens-games");
+  assert.deepEqual(ids(children.children), [...anytime, ...bible]);
 });

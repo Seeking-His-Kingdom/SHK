@@ -18,11 +18,15 @@ export function PageBackLink({ to, title, onClick }: {
   );
 }
 
-export function PageHeading({ children }: { children: ReactNode }) {
+export function PageHeading({ children, parent }: {
+  children: ReactNode;
+  parent?: { to: string; title: string };
+}) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const origin = useContextualOrigin();
-  const back = origin ?? pageParent(currentSiteMap, pathname);
+  // Some preview hubs share their parent’s path and differ only by query.
+  const back = origin ?? parent ?? pageParent(currentSiteMap, pathname);
   return (
     <div className="page-heading">
       {back && (

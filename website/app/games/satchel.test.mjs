@@ -25,9 +25,9 @@ test("six distinct story bundles each give three illustrated, sourced clues", ()
 });
 
 test("retry keeps the inspected object and hint, only a correct answer advances", () => {
-  const board = { ...firstSatchel(), clue: 2, hint: true };
+  const board = { ...firstSatchel(() => 0), clue: 2, hint: true };
   assert.equal(nextSatchel(board, false), board);
-  assert.equal(guess(board, "Jonah"), board);
+  assert.equal(guess(board, "Esther"), board);
   for (const name of board.choices.filter(p => p !== board.person)) {
     const miss = guess(board, name);
     assert.deepEqual(miss, { ...board, missed: name });
@@ -46,7 +46,7 @@ test("retry keeps the inspected object and hint, only a correct answer advances"
 test("a game and replay cover all six people with three different choices each time", () => {
   for (let i = 0; i < 30; i++) {
     const random = () => i / 30;
-    let board = firstSatchel();
+    let board = firstSatchel(random);
     const seen = new Set();
     for (let j = 0; j < 6; j++) {
       assert.equal(new Set(board.choices).size, 3);
@@ -55,7 +55,7 @@ test("a game and replay cover all six people with three different choices each t
       assert.equal(board.played.length, j % boardsPerGame + 1);
       assert.equal(board.choices.filter(name => guess(board, name).solved).length, 1);
       seen.add(board.person);
-      board = nextSatchel(guess(board, board.person), board.played.length === boardsPerGame, random);
+      board = nextSatchel(guess(board, board.person), board.played.length === boardsPerGame, undefined, random);
     }
     assert.equal(seen.size, 6);
   }
@@ -65,4 +65,33 @@ test("parent filtering includes independent readers and all ages", () => {
   const games = [{ ages: readerAges }];
   assert.deepEqual(forAge(games, 6), []);
   for (const age of [7, 10, 12, null]) assert.deepEqual(forAge(games, age), games);
+});
+
+test("turning shuffle off follows Bible order for future satchels", () => {
+  let board = firstSatchel(() => 0);
+  const order = ["Noah", "Moses", "David", "Jonah", "Esther", "Peter"];
+  assert.deepEqual(new Set(order), new Set(Object.keys(stories)));
+  for (const name of [...order, order[0]]) {
+    assert.equal(board.person, name);
+    assert.equal(new Set(board.choices).size, 3);
+    assert.ok(board.choices.includes(stories[name].compare));
+    board = nextSatchel(guess(board, name), board.played.length === boardsPerGame, false);
+  }
+  const start = firstSatchel(() => 0);
+  assert.equal(nextSatchel(guess(start, start.person), false, undefined, () => .999).person, "Peter");
+});
+
+test("every person and each answer slot can occur on the first satchel", () => {
+  const people = new Set();
+  const slots = new Set();
+  for (let i = 0; i < 18; i++) {
+    const board = firstSatchel(() => (i + .5) / 18);
+    people.add(board.person);
+    slots.add(board.choices.indexOf(board.person));
+    assert.equal(board.solved, false);
+    assert.equal(board.played.length, 1);
+    assert.equal(new Set(board.choices).size, 3);
+  }
+  assert.deepEqual(people, new Set(Object.keys(stories)));
+  assert.deepEqual(slots, new Set([0, 1, 2]));
 });

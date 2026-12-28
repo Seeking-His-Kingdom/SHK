@@ -28,6 +28,13 @@ export function ChildrenGame({ title, help, parentNote, parentReading, children 
   </GamePage>;
 }
 
+export function ShuffleStories({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
+  return <label className="kids-parent-option">
+    <input type="checkbox" checked={checked} onChange={event => onChange(event.target.checked)} />
+    Shuffle upcoming stories
+  </label>;
+}
+
 export function ParentReading({ source, label }: { source: string; label?: string }) {
   return <SeeScripture source={source} label={label} edition="BBE" variant="compact" className="kids-reading">
     <NavigationIcon name="bible" />
