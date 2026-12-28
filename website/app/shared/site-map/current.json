@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
   "generator_version": 3,
-  "source_sha256": "ba76046cf23562a6b2959f8b29519b8e776b25998f1b37f16a3758a56f2b8c1f",
-  "route_sha256": "6fe9817c7057cea0ef03653ecb812122eda1626e41b7fe08951ac0122770bbae",
+  "source_sha256": "dcf87ac6af60a994d9054b5f46d6076d8513c44ebc91887d1ed0a93ad91cdebc",
+  "route_sha256": "2b85a962dfe8eb267648ebd2428d1a70ed34bb15aacd44b805cba72b4eb5c55f",
   "entries": [
     {
       "id": "home",
@@ -196,6 +196,22 @@
       "searchable": true,
       "aliases": [],
       "keywords": []
+    },
+    {
+      "id": "parallel-gospel",
+      "name": "Gospel Parallels",
+      "type": "page",
+      "parent_id": "tools",
+      "url": "/tools/gospel-parallels",
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [
+        "Parallel Gospel Tool",
+        "Gospel Harmony"
+      ],
+      "keywords": [
+        "Compare Gospels"
+      ]
     },
     {
       "id": "games",

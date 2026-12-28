@@ -10,6 +10,7 @@ import { ReaderDialog, ReaderModal, type ReaderControl } from "./ReaderDialog";
 import { getPreviewEdition, getSpeechChapterIndex, previewEditions, usePreviewEdition } from "./preview";
 import type { PassageReference } from "./preview-references";
 import { adjacentChapter, defaultReaderPassage, parseReaderLocation, readerError, readerLocation, readReaderChapter, readReaderPassages, type ReaderChapter, type ReaderPassage } from "./reader-location";
+import { useRedLetterPreference } from "./red-letter-preference";
 import { adjacentSpeechChapter, speechChapterCatalog, speechExcerpts, supportsWordsOfJesus, verifiedSpeechChapters, wordsOfJesusMode } from "./words-of-jesus";
 import "./bible-reader.css";
 
@@ -27,17 +28,8 @@ type ReaderView = {
 
 const credits = requireDestinationUrl(currentSiteMap, "sources-and-attributions");
 const readerPath = requireDestinationUrl(currentSiteMap, "immersive-bible");
-const redLetterPreferenceKey = "shk.bible-red-letter";
+const parallelsPath = requireDestinationUrl(currentSiteMap, "parallel-gospel");
 type ReaderPanel = ReaderControl | { kind: "settings" };
-
-function readRedLetterPreference() {
-  if (typeof window === "undefined") return true;
-  try {
-    return window.localStorage.getItem(redLetterPreferenceKey) !== "off";
-  } catch {
-    return true;
-  }
-}
 
 async function loadReader(search: string, preferredEdition: string): Promise<ReaderView> {
   const params = new URLSearchParams(search);
@@ -171,7 +163,7 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
   const navigationType = useNavigationType();
   const preferredEdition = usePreviewEdition();
   const [retry, setRetry] = useState(0);
-  const [redLetter, setRedLetter] = useState(readRedLetterPreference);
+  const [redLetter, changeRedLetter] = useRedLetterPreference();
   const [loaded, setLoaded] = useState<LoadedReader>();
   const [dialog, setDialog] = useState<{ forKey: string; control: ReaderPanel } | null>(null);
   const [selection, setSelection] = useState<{ forKey: string; addresses: ReadonlySet<string>; anchor?: string }>();
@@ -234,6 +226,9 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
   const multiple = view.kind === "selections" || (speech?.selections.length ?? 0) > 1;
   const chapterNavigation = view.kind === "chapter" || (!!speechChapters && !multiple);
   const chapter = { book: passage.book, chapter: passage.chapter };
+  const comparePath = !overlay && view.kind === "chapter" && ["MAT", "MRK", "LUK", "JHN"].includes(chapter.book)
+    ? parallelsPath + "?" + new URLSearchParams({ edition: edition.id, ref: readerLocation(passage) })
+    : undefined;
   const currentSelection = selection?.forKey === requestKey ? selection : undefined;
   const selectedLabels = view.kind === "chapter" ? currentSelection?.addresses ?? view.reading.selectedLabels : undefined;
   const selectionAnchor = currentSelection?.anchor ?? selectedLabels?.values().next().value;
@@ -333,15 +328,6 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
     }
   }
 
-  function changeRedLetter(enabled: boolean) {
-    setRedLetter(enabled);
-    try {
-      window.localStorage.setItem(redLetterPreferenceKey, enabled ? "on" : "off");
-    } catch {
-      // The toggle still works for the current visit when storage is unavailable.
-    }
-  }
-
   return <>
     <div className="reader">
       <div className="reader__toolbar" role="group" aria-label="Reader controls">
@@ -371,6 +357,7 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
           <div>
             <h2 ref={heading} tabIndex={-1}>{label}</h2>
             <p>{edition.label}{speech && " · Words of Jesus only"}</p>
+            {comparePath && <p><ContextualLink to={comparePath} returnLabel="Reader">Compare Gospels</ContextualLink></p>}
           </div>
           {chapterNavigation && <ChapterButton direction="next" destination={nextLabel} onClick={nextChapter} marked={!!speech} />}
         </header>

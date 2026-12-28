@@ -29,6 +29,14 @@ export default function SourcesAndAttributions() {
         </section>
         <section aria-labelledby="bible-study-sources">
           <h2 id="bible-study-sources">Bible Study Data</h2>
+          <section id="gospel-parallels" aria-labelledby="gospel-parallels-title">
+            <h3 id="gospel-parallels-title">Gospel Parallels</h3>
+            <p>The Gospel episode titles, order, and passage ranges come from Jason Sutter’s Synoptic Diff reference table under the MIT license.</p>
+            <ul>
+              <li><a href="https://github.com/jasonsutter87/synoptic-diff/blob/27d41ec72f3f36c44051480ee970ae9cb6157470/data/harmony.json">Gospel episode reference table</a></li>
+              <li><a href="https://github.com/jasonsutter87/synoptic-diff/blob/27d41ec72f3f36c44051480ee970ae9cb6157470/NOTICE.md">Source and license notice</a></li>
+            </ul>
+          </section>
           <section id="strongs-greek" aria-labelledby="strongs-greek-title">
             <h3 id="strongs-greek-title">Greek Strong’s Dictionary</h3>
             <p>Greek definitions prepared by {greek.source.author} and distributed through MorphGNT.</p>

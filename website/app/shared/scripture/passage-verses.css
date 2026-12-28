@@ -1,5 +1,17 @@
 .passage-picker__source-notes { font-size: 0.875rem; }
 
+.passage-picker__red-letter {
+  color: #922f29;
+  color: light-dark(#922f29, #ffc7bd);
+}
+
+@media (max-width: 36rem) {
+  .passage-picker__red-letter {
+    color: light-dark(#922f29, #ffa79b);
+    font-weight: 700;
+  }
+}
+
 .passage-picker__verse .passage-picker__note-toggle {
   box-sizing: border-box;
   display: inline-grid;

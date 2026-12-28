@@ -1,0 +1,408 @@
+.gospel-layout {
+  container: gospel-layout / inline-size;
+  --gospel-panel-radius: calc(var(--radius-panel) + var(--space-1));
+  --gospel-divider: color-mix(in srgb, var(--color-separator) 75%, transparent);
+  --gospel-accent-surface: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface-group));
+}
+
+.gospel-layout__controls {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-end: var(--space-6);
+  padding: clamp(var(--space-2), 3cqi, var(--space-4));
+  border: var(--border-width) solid var(--gospel-divider);
+  border-radius: var(--gospel-panel-radius);
+  background: var(--color-header);
+}
+
+.gospel-layout__edition {
+  max-inline-size: 24rem;
+}
+
+.gospel-layout__filter {
+  box-sizing: border-box;
+  max-inline-size: calc(100vw - 1rem);
+  max-block-size: calc(100dvh - 1rem);
+  overflow: auto;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--gospel-divider);
+  border-radius: var(--gospel-panel-radius);
+  background: var(--color-header);
+  color: var(--color-text);
+  box-shadow: 0 .6rem 1.6rem #02091555;
+}
+
+.gospel-layout__filter fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.gospel-layout__filter legend {
+  margin-block-end: var(--space-2);
+  padding: 0 var(--space-2);
+  font-weight: 700;
+}
+
+.gospel-layout__filter label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.gospel-layout__filter label:hover { background: var(--color-surface-group); }
+.gospel-layout__filter label:has(:checked) { background: var(--gospel-accent-surface); }
+
+.gospel-layout__filter input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.gospel-layout__filter-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  border-block-start: var(--border-width) solid var(--gospel-divider);
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-2);
+  padding-inline-start: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.gospel-layout__reading-settings {
+  border-block-start: var(--border-width) solid var(--gospel-divider);
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-2);
+}
+
+@supports (position-area: block-end span-inline-start) {
+  .gospel-layout__filter {
+    inset: auto;
+    margin: var(--space-1) 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    justify-self: end;
+  }
+}
+
+.gospel-layout__desktop {
+  display: none;
+  border: var(--border-width) solid var(--gospel-divider);
+  border-radius: var(--gospel-panel-radius);
+  background: var(--color-surface-group);
+}
+
+.gospel-layout__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.gospel-layout__bar {
+  position: sticky;
+  inset-block-start: var(--site-header-clearance, 5.5rem);
+  z-index: 1;
+  background: var(--color-header);
+  border-radius: var(--gospel-panel-radius) var(--gospel-panel-radius) 0 0;
+  border-block-end: var(--border-width) solid var(--gospel-divider);
+  transition: inset-block-start 160ms ease-out;
+}
+
+.site-header[data-scroll-hidden]:not(:focus-within, :has(.mobile-menu[open])) ~ .site-frame__main .gospel-layout__bar {
+  inset-block-start: 0;
+}
+
+.site-header:is(:focus-within, :has(.mobile-menu[open])) ~ .site-frame__main .gospel-layout__bar {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gospel-layout .gospel-layout__bar {
+    transition: none;
+  }
+}
+
+.gospel-layout__columns {
+  align-items: center;
+  min-block-size: 3rem;
+  padding-inline: var(--space-3);
+  text-align: center;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.gospel-layout__expand {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.gospel-layout .gospel-layout__episode {
+  margin: 0;
+  scroll-margin-block-start: 3.25rem;
+}
+
+.gospel-layout__episode + .gospel-layout__episode {
+  border-block-start: var(--border-width) solid var(--gospel-divider);
+}
+
+.gospel-layout .gospel-layout__episode h2 { margin: 0; font-size: 0.95rem; }
+.gospel-layout__episode-panel { padding: var(--space-2) var(--space-3) var(--space-3); }
+
+.gospel-layout .gospel-layout__phone > h2 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+}
+
+.gospel-layout__account,
+.gospel-layout__blank {
+  min-inline-size: 0;
+  border: var(--border-width) solid var(--gospel-divider);
+  border-radius: var(--radius-panel);
+}
+
+.gospel-layout__account {
+  padding: var(--space-4);
+  background: var(--color-surface-standard);
+}
+
+.gospel-layout__blank { background: color-mix(in srgb, var(--color-page) 48%, var(--color-surface-group)); }
+
+.gospel-layout__reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-block-end: var(--space-3);
+  padding-block-end: var(--space-2);
+  border-block-end: var(--border-width) solid var(--gospel-divider);
+}
+
+.gospel-layout__reference a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.gospel-layout__reference svg { inline-size: .9rem; block-size: .9rem; }
+
+.gospel-layout__reading-note {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin-block: var(--space-1);
+}
+.gospel-layout .passage-picker__verse + .passage-picker__verse { margin-block-start: var(--space-2); }
+
+.gospel-layout .passage-picker__verse > p[lang] {
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-1);
+  margin: 0;
+  font: 1.0625rem/1.6 var(--font-family-serif);
+  overflow-wrap: anywhere;
+}
+
+.gospel-layout .passage-picker__verse > p > bdi {
+  color: var(--color-accent);
+  font: 600 .75rem/1 var(--font-family-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.gospel-layout__passage + .gospel-layout__passage {
+  padding-block-start: var(--space-3);
+  margin-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid var(--color-separator);
+}
+
+.gospel-layout__source {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin-block: var(--space-4) 0;
+}
+
+.gospel-layout__phone-controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.gospel-layout__episodes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-2);
+}
+
+.gospel-layout__episodes label {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.gospel-layout__episodes select { min-inline-size: 0; text-overflow: ellipsis; }
+
+.gospel-layout__switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.gospel-layout__accounts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border: var(--border-width) solid var(--gospel-divider);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-group);
+}
+
+.gospel-layout :where(.gospel-layout__episodes, .gospel-layout__accounts, .gospel-layout__bar, .gospel-layout__filter-footer, .gospel-layout__switch) :is(button, select) {
+  min-block-size: 44px;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-control-outline);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-standard);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.gospel-layout button:not(:disabled) { cursor: pointer; }
+.gospel-layout button:disabled { color: var(--color-text-muted); opacity: 0.65; }
+
+.gospel-layout .gospel-layout__accounts > button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  font-size: clamp(.6875rem, 3.35cqi, .875rem);
+}
+
+.gospel-layout .gospel-layout__accounts > button[aria-pressed="true"] {
+  background: var(--color-selected);
+  color: var(--color-text-on-action);
+}
+
+.gospel-layout .gospel-layout__episodes > button,
+.gospel-layout .gospel-layout__filter-footer > button {
+  border-color: var(--gospel-divider);
+  background: var(--color-surface-group);
+}
+
+.gospel-layout .gospel-layout__episodes > button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  padding: 0;
+}
+
+.gospel-layout__episodes button svg { inline-size: 1.15rem; block-size: 1.15rem; }
+.gospel-layout__previous svg { transform: rotate(180deg); }
+
+.gospel-layout .gospel-layout__filter-footer > button {
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.gospel-layout .gospel-layout__filter-button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  inline-size: 44px;
+  border-color: var(--gospel-divider);
+  background: var(--color-surface-group);
+  color: var(--color-accent);
+}
+
+.gospel-layout__filter-button svg { inline-size: 1.15rem; block-size: 1.15rem; }
+
+.gospel-layout .gospel-layout__filter-button[data-active] {
+  background: var(--gospel-accent-surface);
+  border-color: var(--color-accent);
+}
+
+.gospel-layout .gospel-layout__bar .gospel-layout__filter-button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--space-2);
+  margin-block: auto;
+  inline-size: 2rem;
+  block-size: 2rem;
+  min-block-size: 2rem;
+}
+
+.gospel-layout .gospel-layout__expand button {
+  display: grid;
+  place-content: center;
+  inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0;
+  border-color: var(--gospel-divider);
+  background: var(--color-surface-group);
+  color: var(--color-accent);
+}
+
+.gospel-layout .gospel-layout__expand button:hover:not(:disabled),
+.gospel-layout .gospel-layout__filter-button:hover,
+.gospel-layout .gospel-layout__accounts > button:hover:not(:disabled, [aria-pressed="true"]) {
+  background: var(--gospel-accent-surface);
+}
+.gospel-layout__expand svg { inline-size: 0.875rem; block-size: 0.875rem; transform: rotate(90deg); }
+.gospel-layout__expand svg + svg { margin-block-start: -0.5rem; }
+.gospel-layout__collapse svg { transform: rotate(-90deg); }
+
+.gospel-layout .gospel-layout__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  min-block-size: 2.5rem;
+  inline-size: 100%;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-weight: 600;
+  font-size: inherit;
+}
+
+.gospel-layout .gospel-layout__summary:hover,
+.gospel-layout .gospel-layout__summary[aria-expanded="true"] { background: var(--gospel-accent-surface); }
+
+.gospel-layout__summary svg { flex: none; inline-size: 1rem; block-size: 1rem; color: var(--color-accent); }
+.gospel-layout__summary[aria-expanded="true"] svg { transform: rotate(90deg); }
+.gospel-layout__episode:last-child .gospel-layout__summary[aria-expanded="false"] {
+  border-radius: 0 0 var(--gospel-panel-radius) var(--gospel-panel-radius);
+}
+
+@container gospel-layout (min-width: 54rem) {
+  .gospel-layout__desktop { display: block; }
+  .gospel-layout__phone-controls,
+  .gospel-layout__phone { display: none; }
+  .gospel-layout__controls {
+    margin-block-end: var(--space-4);
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  @supports (position-area: block-end span-inline-end) {
+    .gospel-layout__filter {
+      position-area: block-end span-inline-end;
+      justify-self: start;
+    }
+  }
+}

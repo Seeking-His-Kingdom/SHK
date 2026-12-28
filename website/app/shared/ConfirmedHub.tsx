@@ -12,6 +12,7 @@ const hubs = {
     heading: "Bible",
     children: [
       { id: "immersive-bible", name: "Immersive Bible" },
+      { id: "parallel-gospel", name: "Gospel Parallels" },
       { id: "biblical-languages", name: "Biblical Languages" },
       { id: "translations", name: "Bible Translations" },
     ],
@@ -57,6 +58,7 @@ const hubs = {
       { id: "pps", name: "Proverbs Pair Search" },
       { id: "heavenly-father", name: "Heavenly Father" },
       { id: "random-verse", name: "Random Verse" },
+      { id: "parallel-gospel", name: "Gospel Parallels" },
     ],
   },
   "games": {

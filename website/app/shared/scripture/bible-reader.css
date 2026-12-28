@@ -65,8 +65,7 @@
   --reader-verse-gutter: max(2rem, calc(var(--reader-verse-label-length) * 0.625rem));
   --reader-verse-gap: var(--space-2);
   --reader-selected-verse-background: color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard));
-  --reader-red-letter-color: #922f29;
-  --reader-selected-red-letter-color: var(--reader-red-letter-color);
+  --reader-selected-red-letter-color: #922f29;
   max-inline-size: 43rem;
   padding: var(--space-6) var(--space-6) var(--space-8);
 }
@@ -78,7 +77,6 @@
       color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard)),
       color-mix(in srgb, var(--gold-standard) 12%, var(--color-surface-standard))
     );
-    --reader-red-letter-color: light-dark(#922f29, #ffc7bd);
     --reader-selected-red-letter-color: light-dark(#922f29, #ffe1d9);
   }
 }
@@ -120,10 +118,6 @@
 .reader__reading .passage-picker__verse[data-selected] {
   background: var(--reader-selected-verse-background);
   box-shadow: inset 3px 0 var(--color-accent);
-}
-
-.reader__reading .passage-picker__red-letter {
-  color: var(--reader-red-letter-color);
 }
 
 .reader__reading .passage-picker__verse[data-selected] .passage-picker__red-letter {
@@ -333,11 +327,8 @@
   }
   .reader__reading .passage-picker__verse > p { font-size: 1.1rem; }
 
-  .reader__reading .passage-picker__red-letter { font-weight: 700; }
-
   @supports (color: light-dark(white, black)) {
     .reader__reading {
-      --reader-red-letter-color: light-dark(#922f29, #ffa79b);
       --reader-selected-red-letter-color: light-dark(#922f29, #ffafa3);
     }
   }

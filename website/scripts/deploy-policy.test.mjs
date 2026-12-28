@@ -125,11 +125,15 @@ test("standalone See Scripture files are limited to the two protected staging as
 
 test("only protected staging accepts the emitted Bible Reader asset families", () => {
   for (const name of ["assets/assets/BibleReader-AbCdEF12.js", "bundle/assets/BibleReader-AbCdEF12.css",
-    "assets/assets/PassageBookOptions-AbCdEF12.js", "assets/assets/PassageBookOptions-AbCdEF12.css"]) {
+    "assets/assets/PassageBookOptions-AbCdEF12.js", "assets/assets/PassageBookOptions-AbCdEF12.css",
+    "assets/assets/PassageVerses-AbCdEF12.js", "assets/assets/PassageVerses-AbCdEF12.css",
+    "assets/assets/GospelParallelsLayout-AbCdEF12.js", "bundle/assets/GospelParallelsLayout-AbCdEF12.css",
+    "assets/assets/words-of-jesus-AbCdEF12.js", "bundle/assets/words-of-jesus-AbCdEF12.js"]) {
     assert(stagingReaderAsset("staging", name));
     for (const target of ["production", "rehearsal"]) assert(!stagingReaderAsset(target, name));
     assert(!stagingReaderAsset("staging", name + ".map"));
   }
   assert(!stagingReaderAsset("staging", "bundle/assets/PassageBookOptions-AbCdEF12.js"));
   assert(!stagingReaderAsset("staging", "assets/assets/BibleReader-extra-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "assets/assets/words-of-jesus-AbCdEF12.css"));
 });

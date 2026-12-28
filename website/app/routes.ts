@@ -18,6 +18,7 @@ export default [
   route("tools/proverbs-pair-search", "routes/pps.tsx"),
   route("tools/heavenly-father", "routes/heavenly-father.tsx"),
   route("tools/random-verse", "routes/random-verse.tsx"),
+  route("tools/gospel-parallels", "routes/gospel-parallels.tsx"),
   route("games", "routes/games.tsx"),
   route("games/group", "routes/group-games.tsx"),
   route("games/quiz", "routes/quiz-games.tsx"),

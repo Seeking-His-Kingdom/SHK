@@ -63,6 +63,7 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
     case "free-bibles": return "free-bible";
     case "online-resources": return "globe";
     case "immersive-bible": return "bible";
+    case "parallel-gospel": return "bible";
     case "biblical-languages": return "languages";
     case "translations": return "stack";
     case "historical-writings": return "scroll";
