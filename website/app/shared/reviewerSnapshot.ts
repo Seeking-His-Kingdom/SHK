@@ -418,12 +418,19 @@ export const targets: Target[] = [
           wp(8, "H", "Verse Unscramble answer reveal and touch placement"),
           wp(9, "I", "Combined regular games and phone review"),
         ]),
+        step(29, "AE", "Shared Scripture for children’s games", [
+          wp(1, "A", "Open Bible in Basic English passages from five parent notes"),
+          wp(2, "B", "Open a passage in the Bible Reader and return to the game"),
+          wp(3, "C", "Picture readings in A Window of Light"),
+          wp(4, "D", "Delivery readings in Letters on the Move"),
+          wp(5, "E", "Clue and hint readings in Whose Satchel?"),
+          wp(6, "F", "Scene readings in completed Story Shuffle stories"),
+        ]),
       ],
       history: [
         idea("D", "Verse Telephone", "Deferred"),
         idea("J", "Biblical Languages", "Deferred until vocabulary is available"),
-        idea("W", "Verse Detective", "Deferred until a children’s translation is selected"),
-        idea("AE", "Shared Scripture for children’s games"),
+        idea("W", "Verse Detective", "Deferred pending passage and answer review"),
       ],
       },
       {
