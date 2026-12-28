@@ -2,15 +2,15 @@ import { lazy, Suspense, useId, useLayoutEffect, useRef, useState, type ReactNod
 import { createPortal } from "react-dom";
 import { createPath, Link, useLocation, useNavigate } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
-import { parseCitation, prepareReading, type Citation } from "./scripture/citation";
-import { citationEditionName, citationReaderEnabled, fullReaderUrl, readCitationChapter } from "./scripture/citationChapter";
+import { parseCitations, type Selection } from "./scripture/citation";
+import { citationEditionName, citationReaderEnabled, fullReaderUrl, readCitations } from "./scripture/citationChapter";
 import "./see-scripture.css";
 
 const BibleReader = import.meta.env.DEV ? lazy(() => import("./scripture/BibleReader")) : null;
 
-type Reading = ReturnType<typeof prepareReading> & { bookCode: string };
+type Reading = Awaited<ReturnType<typeof readCitations>>;
 type Props = {
-  /** Printed reference in the cited edition, e.g. "John 3:16–18" or "Psalm 23". */
+  /** Printed reference in the cited edition, e.g. "Matthew 2:1–2, 9–10" or "Psalm 23". */
   source: string;
   edition?: string;
   variant?: "card" | "compact";
@@ -21,28 +21,27 @@ type Props = {
 };
 
 export function SeeScripture({ edition = "KJV", ...props }: Props) {
-  const citation = parseCitation(props.source, edition);
-  if (!citationReaderEnabled || !citation) return <span>{props.source} · {edition}</span>;
-  return <ReadingDialog key={edition + ":" + props.source} {...props} citation={citation} />;
+  const selections = parseCitations(props.source, edition);
+  if (!citationReaderEnabled || !selections) return <span>{props.source} · {edition}</span>;
+  return <ReadingDialog key={edition + ":" + props.source} {...props} selections={selections} />;
 }
 
-function ReadingDialog({ source, citation, variant = "card", label, children, className }: Props & { citation: Citation }) {
-  const chapterOnly = citation.first === undefined;
+function ReadingDialog({ source, selections, variant = "card", label, children, className }: Props & { selections: Selection[] }) {
+  const citation = selections[0]!;
+  const chapterOnly = selections.length === 1 && citation.first === undefined;
   const [open, setOpen] = useState(false);
   const title = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const anchor = useRef<HTMLParagraphElement>(null);
   const [reading, setReading] = useState<Reading | "loading" | "error">("loading");
-  const [whole, setWhole] = useState(false);
+  const [chapter, setChapter] = useState<string | null>(null);
+  const current = chapter && typeof reading !== "string" ? reading.chapters.get(chapter) : undefined;
 
   async function load() {
     setReading("loading");
     try {
-      const chapter = await readCitationChapter(citation);
-      const passage = prepareReading(citation, chapter.verses);
-      setReading({ ...passage, bookCode: chapter.book });
+      setReading(await readCitations(selections));
     } catch {
       setReading("error");
     }
@@ -61,8 +60,8 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
     const page = body.current;
     if (!open || !page || typeof reading === "string") return;
     // Anchor to a verse, not a pixel offset. Wrapping can change dramatically on rotation.
-    const rows = Array.from(page.querySelectorAll("p"));
-    let place = whole ? anchor.current : rows[0];
+    const rows = Array.from(page.querySelectorAll<HTMLElement>("h4, p"));
+    let place = current ? page.querySelector<HTMLElement>("p[data-cited]") : null;
     let width = page.clientWidth;
     const align = () => {
       page.scrollTop = place ? Math.max(0, place.offsetTop - 4) : 0;
@@ -85,9 +84,9 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
       page.removeEventListener("scroll", remember);
       resize.disconnect();
     };
-  }, [open, whole, reading]);
+  }, [open, current, reading]);
 
-  const heading = whole ? source.split(":")[0] : source;
+  const heading = current && selections.length === 1 && !citation.endChapter ? source.split(":")[0] : current?.title ?? source;
   const identifier = source + " · " + citation.edition;
   const action = label ?? (typeof children === "string" ? children : "See Scripture");
   return <>
@@ -106,7 +105,7 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
         onClose={event => {
           event.stopPropagation();
           setOpen(false);
-          setWhole(false);
+          setChapter(null);
           trigger.current?.focus({ preventScroll: true });
         }}>
         <div className="scripture-reading__head">
@@ -121,23 +120,30 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
           </button>
         </div>
         <div className="scripture-reading__body" ref={body} tabIndex={0} role="region"
-          aria-label={chapterOnly ? "Entire chapter" : whole ? "Entire chapter, highlighting " + source : "Cited passage"}>
+          aria-label={chapterOnly ? "Entire chapter" : current ? "Entire chapter, highlighting " + source : "Cited passage"}>
           {reading === "loading" ? <div role="status">Loading Scripture…</div>
             : reading === "error" ? <div role="alert">This passage couldn’t load. Please try again.</div>
-            : (whole ? reading.chapter : reading.passage).map(({ label, text, cited }) =>
-              <p key={label} ref={Number(label) === citation.first ? anchor : undefined}
-                data-cited={whole && cited ? "" : undefined}>
-                <sup>{label}</sup>{" "}{text}
-              </p>)}
+            : current ? current.verses.map(({ label, text, cited }) =>
+              <p key={label} data-cited={cited ? "" : undefined}><sup>{label}</sup>{" "}{text}</p>)
+            : reading.groups.map(({ heading, chapter, verses }, index) =>
+              <div className="scripture-reading__passage" key={heading + index}>
+                {reading.groups.length > 1 && <h4>{heading}</h4>}
+                {verses.map(({ label, text }) => <p key={label}><sup>{label}</sup>{" "}{text}</p>)}
+                {reading.chapters.size > 1 && <button type="button" onClick={() => setChapter(chapter)}>
+                  See all of {reading.chapters.get(chapter)?.title}
+                </button>}
+              </div>)}
         </div>
         {reading !== "loading" && <div className="scripture-reading__actions">
           {reading === "error"
             ? <button type="button" onClick={load}>Try again</button>
-            : !chapterOnly && <button type="button" onClick={() => setWhole(!whole)}>
-                {whole ? "Back to " + source : "See entire chapter"}
-              </button>}
+            : current ? <button type="button" onClick={() => setChapter(null)}>
+                {reading.groups.length > 1 ? "Back to passages" : "Back to " + source}
+              </button>
+            : !chapterOnly && reading.chapters.size === 1 && <button type="button"
+                onClick={() => setChapter(reading.groups[0]!.chapter)}>See entire chapter</button>}
           {BibleReader && reading !== "error"
-            ? <ReaderLink to={fullReaderUrl(citation, reading.bookCode)} reference={identifier} />
+            ? <ReaderLink to={fullReaderUrl(reading.query)} reference={identifier} />
             : <button type="button" onClick={() => dialog.current?.close()}>Close</button>}
         </div>}
       </dialog>,

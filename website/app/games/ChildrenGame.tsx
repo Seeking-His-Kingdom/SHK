@@ -20,16 +20,18 @@ interface Props {
 export function ChildrenGame({ title, help, parentNote, parentReading, children }: Props) {
   const note = <>
     {parentNote}
-    {parentReading && <p>
-      <SeeScripture source={parentReading} edition="BBE" variant="compact" className="kids-reading">
-        <NavigationIcon name="bible" />{parentReading} · BBE
-      </SeeScripture>
-    </p>}
+    {parentReading && <p><ParentReading source={parentReading} /></p>}
   </>;
   return <GamePage title={title} help={help} parentNote={note} parent={collection}>
     <GameTool><SoundButton /></GameTool>
     <section className="kids-play" aria-label={title}>{children}</section>
   </GamePage>;
+}
+
+export function ParentReading({ source }: { source: string }) {
+  return <SeeScripture source={source} edition="BBE" variant="compact" className="kids-reading">
+    <NavigationIcon name="bible" /><span>{source} · BBE</span>
+  </SeeScripture>;
 }
 
 export function BackPicture() {

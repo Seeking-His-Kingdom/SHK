@@ -2,7 +2,7 @@ import { GameTool } from "./GamePage";
 import { useKidsSound } from "./KidsSounds";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { BackPicture, ChildrenGame, GuideHand } from "./ChildrenGame";
+import { BackPicture, ChildrenGame, GuideHand, ParentReading } from "./ChildrenGame";
 import { GlassArt, Motif } from "./GlassArt";
 import { clearWindow, colors, paintPane, undoPaint, type Drawing, type Paint } from "./glass";
 import { pictures, type Picture } from "./glassScenes";
@@ -152,7 +152,10 @@ export function WindowOfLight() {
     <p>Pictures keeps your work while you switch scenes. Leaving the game clears all three.</p>
   </>} parentNote={<>
     <p>Children choose their own colors and decide when their window is finished. Matching patterns on the paint and glass help children tell colors apart.</p>
-    <ul>{pictures.map(p => <li key={p.name}>{p.name} · <strong>{p.reference}</strong></li>)}</ul>
+    <ul className="light-readings">{pictures.map(picture => <li key={picture.name}>
+      <strong>{picture.name}</strong>
+      <ParentReading source={picture.reference} />
+    </li>)}</ul>
   </>}>
     <div className="light-studio kids-session" ref={panel}>
       {view === "pictures" && <ChooseWindow drawings={drawings} choose={i => {

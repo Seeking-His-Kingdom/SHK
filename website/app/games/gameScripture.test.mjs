@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseCitation, prepareReading, readerQuery } from "../shared/scripture/citation.ts";
+import { URL } from "node:url";
+import { readFileSync } from "node:fs";
+import { createScriptureLookup } from "../shared/scripture/lookup.ts";
+import { readReaderPassages, parseReaderLocation } from "../shared/scripture/reader-location.ts";
+import { pictures } from "./glassScenes.ts";
+import { revision } from "./verseSelections.ts";
+import { parseCitation, parseCitations, prepareReading, loadReading } from "../shared/scripture/citation.ts";
 import { templateQuestions } from "./triviaTemplates.ts";
 import { aiQuestions } from "./triviaAI.ts";
 
@@ -67,21 +73,80 @@ test("parent citations keep the BBE edition, exact ranges and chapter highlights
   }
 });
 
-test("BBE never guesses how to join separate verses or cross chapter boundaries", () => {
+test("the single citation parser never flattens separate selections or spans", () => {
   for (const source of ["Matthew 2:1–2, 9–10", "Jonah 1:17–2:1", "John 21:8–6"]) {
     assert.equal(parseCitation(source, "BBE"), null);
   }
 });
 
-test("Open in Bible uses the loaded book code, cited edition and exact selection", () => {
-  for (const [source, edition, code, expected] of [
-    ["Genesis 7:9", "BBE", "GEN", "edition=bbe&ref=GEN.7.9"],
-    ["John 21:6–8", "BBE", "JHN", "edition=bbe&ref=JHN.21.6-8"],
-    ["Psalm 100:1", "BBE", "PSA", "edition=bbe&ref=PSA.100.1"],
-    ["1 Samuel 17:40–50", "KJV", "1SA", "edition=kjv&ref=1SA.17.40-50"],
-    ["Psalm 23", "KJV", "PSA", "edition=kjv&ref=PSA.23"],
-    ["John 3:16-16", "KJV", "JHN", "edition=kjv&ref=JHN.3.16"],
+function localCatalog(edition) {
+  const root = new URL("../../staging-assets/", import.meta.url);
+  const path = "scripture/" + edition + "/" + revision(edition) + "/manifest.json";
+  const data = JSON.parse(readFileSync(new URL(path, root), "utf8"));
+  const lookup = createScriptureLookup(data, async file => readFileSync(new URL(file, root)));
+  const bookNames = new Map(Object.entries(data.books).map(([key, value]) => [key, value.name]));
+  return { ...data, lookup, bookNames };
+}
+
+const bbe = localCatalog("bbe");
+const kjv = localCatalog("kjv");
+
+test("Open in Bible uses the loaded book code, cited edition and exact selection", async () => {
+  for (const [source, edition, expected] of [
+    ["Genesis 7:9", "BBE", "edition=bbe&ref=GEN.7.9"],
+    ["John 21:6–8", "BBE", "edition=bbe&ref=JHN.21.6-8"],
+    ["Psalm 100:1", "BBE", "edition=bbe&ref=PSA.100.1"],
+    ["1 Samuel 17:40–50", "KJV", "edition=kjv&ref=1SA.17.40-50"],
+    ["Psalm 23", "KJV", "edition=kjv&ref=PSA.23"],
+    ["John 3:16-16", "KJV", "edition=kjv&ref=JHN.3.16"],
   ]) {
-    assert.equal(readerQuery(parseCitation(source, edition), code).toString(), expected);
+    const reading = await loadReading(edition === "KJV" ? kjv : bbe, parseCitations(source, edition));
+    assert.equal(reading.query.toString(), expected);
   }
+});
+
+test("each window uses its printed BBE selection in the popup, chapter and full reader", async () => {
+  const expected = {
+    Bethlehem: { refs: ["MAT.2.1-2", "MAT.2.9-10"], verses: [[1, 2], [9, 10]] },
+    "Lost Sheep": { refs: ["LUK.15.4-6"], verses: [[4, 5, 6]] },
+    "Calm Sea": { refs: ["MRK.4.35-41"], verses: [[35, 36, 37, 38, 39, 40, 41]] },
+  };
+  assert.equal(pictures.length, 3);
+  for (const { name, reference } of pictures) {
+    const { groups, chapters, query } = await loadReading(bbe, parseCitations(reference, "BBE"));
+    assert.equal(query.get("edition"), "bbe");
+    assert.deepEqual(query.getAll("ref"), expected[name].refs);
+    assert.deepEqual(groups.map(block => block.verses.map(v => Number(v.label))), expected[name].verses);
+    assert.equal(chapters.size, 1);
+    const chapter = chapters.get(groups[0].chapter);
+    assert.deepEqual(chapter.verses.filter(v => v.cited).map(v => Number(v.label)), expected[name].verses.flat());
+    if (name === "Bethlehem") {
+      assert.deepEqual(groups.map(g => g.heading), ["Matthew 2:1–2", "Matthew 2:9–10"]);
+      assert.equal(chapter.verses.length, 23);
+      const entries = await readReaderPassages(bbe, query.getAll("ref").map(parseReaderLocation));
+      assert.deepEqual(entries.map(e => e.result.value.map(row => row.verse.text)), groups.map(g => g.verses.map(row => row.text)));
+    }
+  }
+});
+
+test("chapter changes, spans and different books keep separate contexts in reading order", async () => {
+  const source = "Exodus 31:18, 32:15; Jonah 1:17–2:1";
+  const { groups, chapters, query } = await loadReading(bbe, parseCitations(source, "BBE"));
+  assert.deepEqual(groups.map(g => g.heading), ["Exodus 31:18", "Exodus 32:15", "Jonah 1:17", "Jonah 2:1"]);
+  assert.deepEqual(query.getAll("ref"), ["EXO.31.18", "EXO.32.15", "JON.1.17", "JON.2.1"]);
+  assert.equal(chapters.size, 4);
+  for (const group of groups) {
+    const cited = chapters.get(group.chapter).verses.filter(v => v.cited);
+    assert.deepEqual(cited.map(v => v.text), group.verses.map(v => v.text));
+  }
+});
+
+test("malformed or unavailable parts cannot turn into a partial or substituted reading", async () => {
+  for (const source of ["Matthew 2:1,", "Luke 15, 4", "Luke 15:4; 6", "Luke 15:4, 8–3", "John 3:4–2:5"]) {
+    assert.equal(parseCitations(source, "BBE"), null, source);
+  }
+  assert.equal(parseCitations("Matthew 2:1–2, 9–10", "WEB"), null);
+  await assert.rejects(loadReading(kjv, parseCitations("Matthew 2:1–2, 9–10", "BBE")), /Invalid edition/);
+  await assert.rejects(loadReading(bbe, parseCitations("Matthew 2:1–2, 99", "BBE")), /unavailable/);
+  await assert.rejects(loadReading(bbe, parseCitations("Matthew 2:1–2; Unknown 1:1", "BBE")), /Unknown book/);
 });

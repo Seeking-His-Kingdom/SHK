@@ -1,5 +1,7 @@
-// Only resolve native, single-chapter citations in an edition the reader supports.
-// Other references stay visible as text, never silently translated or shortened.
+import type { PassageCatalog } from "./PassageBookOptions";
+import type { PassageReference } from "./preview-references";
+import { chapterAddress, readerLocation, readReaderPassages } from "./reader-location.ts";
+
 type Address = { edition: "KJV" | "BBE"; book: string; chapter: number };
 export type Citation = Address & (
   | { first: number; last: number }
@@ -19,14 +21,43 @@ export function parseCitation(source: string, edition: string): Citation | null 
   return last < first ? null : { ...address, first, last };
 }
 
-// The full reader expects the native book code from the loaded edition.
-export function readerQuery({ edition, chapter, first, last }: Citation, bookCode: string) {
-  let ref = bookCode + "." + chapter;
-  if (first !== undefined) {
-    ref += "." + first;
-    if (last !== first) ref += "-" + last;
+export type Selection = Citation & { endChapter?: number };
+
+// Commas carry the book and, for bare verse numbers, the chapter.
+// A semicolon starts an independent, fully named reference.
+export function parseCitations(source: string, edition: string): Selection[] | null {
+  const selections: Selection[] = [];
+  for (const group of source.split(/;\s*/u)) {
+    let prior: Selection | undefined;
+    for (const part of group.split(/,\s*/u)) {
+      let full = part;
+      if (prior) {
+        if (prior.first === undefined) return null;
+        const chapter = /^\d+:/u.test(part) ? "" : (prior.endChapter ?? prior.chapter) + ":";
+        full = prior.book + " " + chapter + part;
+      }
+      const span = /^(.+:\d+)[–-]([1-9]\d{0,2}):([1-9]\d{0,2})$/u.exec(full);
+      const citation = parseCitation(span?.[1] ?? full, edition);
+      if (!citation) return null;
+      if (span) {
+        if (citation.first === undefined || Number(span[2]) <= citation.chapter) return null;
+        prior = { ...citation, endChapter: Number(span[2]), last: Number(span[3]) };
+      } else {
+        prior = citation;
+      }
+      selections.push(prior);
+    }
   }
-  return new URLSearchParams({ edition: edition.toLowerCase(), ref });
+  return selections;
+}
+
+function nativeReference({ chapter, first, endChapter, last }: Selection, book: string): PassageReference {
+  return {
+    book, chapter: String(chapter),
+    verse: first === undefined ? undefined : String(first),
+    endChapter: endChapter === undefined ? undefined : String(endChapter),
+    endVerse: endChapter !== undefined || last !== first ? String(last) : undefined,
+  };
 }
 
 export function prepareReading(citation: Citation, verses: readonly ReadingVerse[]) {
@@ -44,4 +75,61 @@ export function prepareReading(citation: Citation, verses: readonly ReadingVerse
     throw new Error("Incomplete Scripture passage");
   }
   return { chapter, passage };
+}
+
+type PassageBlock = { heading: string; chapter: string; verses: ReadingVerse[] };
+type ChapterView = { title: string; verses: ReturnType<typeof prepareReading>["chapter"] };
+
+export async function loadReading(catalog: PassageCatalog, selections: readonly Selection[]) {
+  const edition = selections[0]?.edition;
+  if (!edition || catalog.lookup.edition !== edition.toLowerCase() || selections.some(item => item.edition !== edition)) {
+    throw new Error("Invalid edition");
+  }
+  const references = selections.map(item => {
+    const code = Array.from(catalog.bookNames).find(([, name]) => name === item.book)?.[0];
+    if (!code) throw new Error("Unknown book");
+    return nativeReference(item, code);
+  });
+
+  const readings = await readReaderPassages(catalog, references);
+  if (readings.length !== selections.length) throw new Error("Missing selection");
+  const groups: PassageBlock[] = [];
+  const chapters = new Map<string, ChapterView>();
+  const query = new URLSearchParams({ edition: edition.toLowerCase() });
+  for (const [index, { passage, result }] of readings.entries()) {
+    if (!result.ok || !result.value.length) throw new Error("Passage unavailable");
+    const selection = selections[index]!;
+    // Keep separate ranges separate. Split a continuous span at chapter boundaries
+    // so the full reader also opens every chapter of a multi-chapter selection.
+    const end = selection.endChapter ?? selection.chapter;
+    for (let chapter = selection.chapter; chapter <= end; chapter++) {
+      const verses = result.value.filter(row => row.chapter === chapter).map(row => row.verse);
+      const title = selection.book + " " + chapter;
+      const key = chapterAddress({ book: passage.book, chapter: String(chapter) });
+      let view = chapters.get(key);
+      if (!view) {
+        const context = await catalog.lookup.getChapter(key);
+        if (!context.ok) throw new Error("Chapter unavailable");
+        view = { title, verses: context.value.verses.map(({ label, text }) => ({ label, text, cited: false })) };
+        chapters.set(key, view);
+      }
+      const part: Citation = selection.first === undefined ? selection : {
+        edition, book: selection.book, chapter,
+        first: chapter === selection.chapter ? selection.first : 1,
+        last: chapter === end ? selection.last : Number(view.verses.at(-1)?.label),
+      };
+      const expected = prepareReading(part, view.verses).passage;
+      if (verses.length !== expected.length || verses.some((row, i) =>
+        row.label !== expected[i]?.label || row.text !== expected[i]?.text)) throw new Error("Incomplete passage");
+
+      if (part.first !== undefined) {
+        const labels = new Set(verses.map(row => row.label));
+        for (const row of view.verses) if (labels.has(row.label)) row.cited = true;
+      }
+      const heading = part.first === undefined ? title : title + ":" + part.first + (part.last === part.first ? "" : "–" + part.last);
+      groups.push({ heading, chapter: key, verses });
+      query.append("ref", readerLocation(nativeReference(part, passage.book)));
+    }
+  }
+  return { groups, chapters, query };
 }

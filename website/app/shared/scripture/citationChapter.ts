@@ -1,7 +1,7 @@
 import { getPreviewEdition, previewEditions, scripturePreviewEnabled } from "./preview";
 import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
-import { readerQuery, type Citation } from "./citation";
+import { loadReading, type Citation, type Selection } from "./citation";
 
 export const citationReaderEnabled = scripturePreviewEnabled;
 
@@ -10,19 +10,14 @@ export function citationEditionName(edition: Citation["edition"]) {
   return label?.replace(" (" + edition + ")", "") ?? edition;
 }
 
-export function fullReaderUrl(citation: Citation, bookCode: string) {
+export function fullReaderUrl(query: URLSearchParams) {
   return {
     pathname: requireDestinationUrl(currentSiteMap, "immersive-bible"),
-    search: "?" + readerQuery(citation, bookCode),
+    search: "?" + query,
   };
 }
 
-// Resolve the printed name against this edition's own manifest.
-export async function readCitationChapter({edition, book, chapter}: Citation) {
-  const { lookup, bookNames } = await getPreviewEdition(edition.toLowerCase());
-  const code = Array.from(bookNames).find(([, name]) => name === book)?.[0];
-  if (!code) throw new Error("Unknown book");
-  const result = await lookup.getChapter(code + "." + chapter);
-  if (!result.ok) throw new Error("Chapter unavailable");
-  return result.value;
+export async function readCitations(selections: readonly Selection[]) {
+  const catalog = await getPreviewEdition(selections[0]!.edition.toLowerCase());
+  return loadReading(catalog, selections);
 }

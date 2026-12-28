@@ -113,6 +113,17 @@ button.see-scripture[data-variant="card"] {
   text-wrap: wrap;
   border-left: 3px solid transparent;
 }
+.scripture-reading__passage + .scripture-reading__passage {
+  border-top: 1px solid #d4be96;
+  margin-top: .65rem;
+  padding-top: .75rem;
+}
+.scripture-reading__passage h4 {
+  margin: 0 .8rem .2rem;
+  font: bold 1rem/1.4 var(--font-family-body, system-ui, sans-serif);
+  color: #76501a;
+}
+.scripture-reading__passage button { margin: .4rem .8rem; font-size: 1rem; }
 .scripture-reading__body sup {
   color: #82551c;
   font: bold .76rem/1 system-ui, sans-serif;
