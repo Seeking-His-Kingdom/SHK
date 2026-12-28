@@ -1,13 +1,18 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { createPath, Link, useLocation, useNavigate } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
-import { parseCitation, prepareReading, type Citation } from "./scripture/citation";
-import { citationReaderEnabled, readKjvChapter } from "./scripture/citationChapter";
+import { parseCitations, type Selection } from "./scripture/citation";
+import { citationEditionName, citationReaderEnabled, fullReaderUrl, readCitations } from "./scripture/citationChapter";
 import "./see-scripture.css";
 
-type Reading = ReturnType<typeof prepareReading>;
+declare const __SHK_STAGING__: boolean;
+
+const BibleReader = (import.meta.env.DEV || __SHK_STAGING__) ? lazy(() => import("./scripture/BibleReader")) : null;
+
+type Reading = Awaited<ReturnType<typeof readCitations>>;
 type Props = {
-  /** Printed reference in the cited edition, e.g. "John 3:16–18" or "Psalm 23". */
+  /** Printed reference in the cited edition, e.g. "Matthew 2:1–2, 9–10" or "Psalm 23". */
   source: string;
   edition?: string;
   variant?: "card" | "compact";
@@ -18,26 +23,31 @@ type Props = {
 };
 
 export function SeeScripture({ edition = "KJV", ...props }: Props) {
-  const citation = parseCitation(props.source, edition);
-  if (!citationReaderEnabled || !citation) return <span>{props.source} · {edition}</span>;
-  return <ReadingDialog key={props.source} {...props} citation={citation} />;
+  const selections = parseCitations(props.source, edition);
+  if (!citationReaderEnabled || !selections) return <span>{props.source} · {edition}</span>;
+  return <ReadingDialog key={edition + ":" + props.source} {...props} selections={selections} />;
 }
 
-function ReadingDialog({ source, citation, variant = "card", label, children, className }: Props & { citation: Citation }) {
-  const chapterOnly = citation.first === undefined;
+function ReadingDialog({ source, selections, variant = "card", label, children, className }: Props & { selections: Selection[] }) {
+  const citation = selections[0]!;
+  const chapterOnly = selections.length === 1 && citation.first === undefined;
   const [open, setOpen] = useState(false);
   const title = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const anchor = useRef<HTMLParagraphElement>(null);
+  const chapterOrigin = useRef<{ group: number; offset: number } | null>(null);
   const [reading, setReading] = useState<Reading | "loading" | "error">("loading");
-  const [whole, setWhole] = useState(false);
+  const [chapter, setChapter] = useState<string | null>(null);
+  const current = chapter && typeof reading !== "string" ? reading.chapters.get(chapter) : undefined;
+
+  // A chapter may contain several disjoint ranges. Offer context once, after the last one.
+  const chapterEnds = new Map(typeof reading === "string" ? [] : reading.groups.map((g, i) => [g.chapter, i]));
 
   async function load() {
     setReading("loading");
     try {
-      setReading(prepareReading(citation, await readKjvChapter(citation)));
+      setReading(await readCitations(selections));
     } catch {
       setReading("error");
     }
@@ -56,8 +66,8 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
     const page = body.current;
     if (!open || !page || typeof reading === "string") return;
     // Anchor to a verse, not a pixel offset. Wrapping can change dramatically on rotation.
-    const rows = Array.from(page.querySelectorAll("p"));
-    let place = whole ? anchor.current : rows[0];
+    const rows = Array.from(page.querySelectorAll<HTMLElement>("h4, p, button"));
+    let place = current ? page.querySelector<HTMLElement>("p[data-cited]") : null;
     let width = page.clientWidth;
     const align = () => {
       page.scrollTop = place ? Math.max(0, place.offsetTop - 4) : 0;
@@ -68,6 +78,20 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
       const top = page.scrollTop + 6;
       place = rows.find(row => row.offsetTop + row.offsetHeight > top) ?? place;
     };
+    // Returning from a later chapter should not restart a long reading.
+    // Anchor to the original button so even a rotation keeps it in view.
+    const origin = chapterOrigin.current;
+    if (origin && current) page.focus({ preventScroll: true });
+    if (origin && !current) {
+      const button = page.querySelector<HTMLButtonElement>('button[data-group="' + origin.group + '"]');
+      if (button) {
+        const bottom = Math.max(0, page.clientHeight - button.offsetHeight);
+        page.scrollTop = button.offsetTop - Math.max(0, Math.min(origin.offset, bottom));
+        button.focus({ preventScroll: true });
+        remember();
+      }
+      chapterOrigin.current = null;
+    }
     const resize = new ResizeObserver(() => {
       if (page.clientWidth && page.clientWidth !== width) {
         width = page.clientWidth;
@@ -80,10 +104,10 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
       page.removeEventListener("scroll", remember);
       resize.disconnect();
     };
-  }, [open, whole, reading]);
+  }, [open, current, reading]);
 
-  const heading = whole ? source.split(":")[0] : source;
-  const identifier = source + " · KJV";
+  const heading = current && selections.length === 1 && !citation.endChapter ? source.split(":")[0] : current?.title ?? source;
+  const identifier = source + " · " + citation.edition;
   const action = label ?? (typeof children === "string" ? children : "See Scripture");
   return <>
     <button type="button" className={["see-scripture", className].filter(Boolean).join(" ")}
@@ -100,13 +124,14 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
         onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}
         onClose={event => {
           event.stopPropagation();
+          chapterOrigin.current = null;
           setOpen(false);
-          setWhole(false);
+          setChapter(null);
           trigger.current?.focus({ preventScroll: true });
         }}>
         <div className="scripture-reading__head">
           <div>
-            <small>King James Version</small>
+            <small>{citationEditionName(citation.edition)}</small>
             <h3 id={title} aria-live="polite">{heading}</h3>
           </div>
           <button type="button" onClick={() => dialog.current?.close()} aria-label="Close Scripture">
@@ -116,23 +141,96 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
           </button>
         </div>
         <div className="scripture-reading__body" ref={body} tabIndex={0} role="region"
-          aria-label={chapterOnly ? "Entire chapter" : whole ? "Entire chapter, highlighting " + source : "Cited passage"}>
+          aria-label={chapterOnly ? "Entire chapter" : current ? "Entire chapter, highlighting " + source : "Cited passage"}>
           {reading === "loading" ? <div role="status">Loading Scripture…</div>
             : reading === "error" ? <div role="alert">This passage couldn’t load. Please try again.</div>
-            : (whole ? reading.chapter : reading.passage).map(({ label, text, cited }) =>
-              <p key={label} ref={Number(label) === citation.first ? anchor : undefined}
-                data-cited={whole && cited ? "" : undefined}>
-                <sup>{label}</sup>{" "}{text}
-              </p>)}
+            : current ? current.verses.map(({ label, text, cited }) =>
+              <p key={label} data-cited={cited ? "" : undefined}><sup>{label}</sup>{" "}{text}</p>)
+            : reading.groups.map(({ heading, chapter, verses }, index) =>
+              <div className="scripture-reading__passage" key={heading + index}>
+                {reading.groups.length > 1 && <h4>{heading}</h4>}
+                {verses.map(({ label, text }) => <p key={label}><sup>{label}</sup>{" "}{text}</p>)}
+                {chapterEnds.size > 1 && chapterEnds.get(chapter) === index &&
+                  <button type="button" data-group={index} onClick={event => {
+                    chapterOrigin.current = { group: index, offset: event.currentTarget.offsetTop - (body.current?.scrollTop ?? 0) };
+                    setChapter(chapter);
+                  }}>
+                    See all of {reading.chapters.get(chapter)?.title}
+                  </button>}
+              </div>)}
         </div>
         {reading !== "loading" && <div className="scripture-reading__actions">
           {reading === "error"
             ? <button type="button" onClick={load}>Try again</button>
-            : !chapterOnly && <button type="button" onClick={() => setWhole(!whole)}>
-                {whole ? "Back to " + source : "See entire chapter"}
-              </button>}
-          <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+            : current ? <button type="button" onClick={() => setChapter(null)}>
+                {reading.groups.length > 1 ? "Back to passages" : "Back to " + source}
+              </button>
+            : !chapterOnly && reading.chapters.size === 1 && <button type="button"
+                onClick={() => setChapter(reading.groups[0]!.chapter)}>See entire chapter</button>}
+          {BibleReader && reading !== "error"
+            ? <ReaderLink to={fullReaderUrl(reading.query)} reference={identifier} />
+            : <button type="button" onClick={() => dialog.current?.close()}>Close</button>}
         </div>}
+      </dialog>,
+      document.fullscreenElement ?? document.body,
+    )}
+  </>;
+}
+
+// Keep the real game route and its dialogs mounted. Only the visible URL changes.
+// A copied link still opens the regular Bible page, with no game-specific state.
+function ReaderLink({ to, reference }: { to: { pathname: string; search: string }; reference: string }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const id = useId();
+  const view = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLAnchorElement>(null);
+  const mask = location.mask;
+  const showing = mask?.pathname === to.pathname && location.state?.citationId === id;
+  const origin = createPath(location);
+
+  useLayoutEffect(() => {
+    const panel = view.current;
+    if (!showing || !panel) return;
+    const action = trigger.current;
+    panel.showModal();
+    return () => {
+      panel.close();
+      action?.focus({ preventScroll: true });
+    };
+  }, [showing]);
+
+  function back() {
+    void navigate(-1);
+  }
+
+  function changePassage(search: string) {
+    void navigate(origin, { mask: { pathname: to.pathname, search }, state: location.state,
+      replace: true, preventScrollReset: true });
+  }
+
+  return <>
+    <Link to={origin} ref={trigger} mask={to} replace={false} preventScrollReset
+      state={{ readerOriginKey: location.key, citationId: id }} aria-haspopup="dialog"
+      aria-label={"Open in Bible, " + reference}>Open in Bible</Link>
+    {showing && BibleReader && createPortal(
+      <dialog ref={view} className="citation-bible" aria-label="Immersive Bible"
+        onClose={event => event.stopPropagation()}
+        onCancel={event => {
+          if (event.target !== event.currentTarget) return;
+          event.preventDefault();
+          back();
+        }}>
+        <div className="citation-bible__page content-page">
+          <header>
+            <button type="button" onClick={back}>
+              <NavigationIcon name="chevron" />Back to {reference}
+            </button>
+          </header>
+          <Suspense fallback={<p role="status">Loading the Bible Reader…</p>}>
+            <BibleReader overlay={{ search: mask.search, onChange: changePassage }} />
+          </Suspense>
+        </div>
       </dialog>,
       document.fullscreenElement ?? document.body,
     )}

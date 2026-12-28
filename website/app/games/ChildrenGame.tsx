@@ -1,6 +1,7 @@
 import { SoundButton, useKidsSound } from "./KidsSounds";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router";
+import { SeeScripture } from "../shared/SeeScripture";
 import { GamePage, GameTool } from "./GamePage";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { boardsPerGame } from "./children";
@@ -12,14 +13,28 @@ interface Props {
   title: string;
   help: ReactNode;
   parentNote: ReactNode;
+  parentReading?: string;
   children: ReactNode;
 }
 
-export function ChildrenGame({ title, help, parentNote, children }: Props) {
-  return <GamePage title={title} help={help} parentNote={parentNote} parent={collection}>
+export function ChildrenGame({ title, help, parentNote, parentReading, children }: Props) {
+  const note = <>
+    {parentNote}
+    {parentReading && <p><ParentReading source={parentReading} /></p>}
+  </>;
+  return <GamePage title={title} help={help} parentNote={note} parent={collection}>
     <GameTool><SoundButton /></GameTool>
     <section className="kids-play" aria-label={title}>{children}</section>
   </GamePage>;
+}
+
+export function ParentReading({ source, label }: { source: string; label?: string }) {
+  return <SeeScripture source={source} label={label} edition="BBE" variant="compact" className="kids-reading">
+    <NavigationIcon name="bible" />
+    <span>{source.split(/(\S+–\S+)/u).map((part, i) =>
+      part.includes("–") ? <span className="kids-range" key={i}>{part}</span> : part
+    )} · BBE</span>
+  </SeeScripture>;
 }
 
 export function BackPicture() {

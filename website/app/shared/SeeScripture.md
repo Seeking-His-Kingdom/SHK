@@ -13,9 +13,16 @@ import { SeeScripture } from "../shared/SeeScripture";
 ```
 
 - The default card shows a book icon, the action, reference and edition. The compact button shows the reference or the supplied label. Use `className` to adjust the button. For a different layout, supply noninteractive children and a clear `label` for assistive technology.
-- Give each distinct citation its own trigger. A verse or range opens first, with the option to read the whole chapter at the highlighted passage. A chapter opens directly. Closing returns to the trigger. Mount the control only when the reader may see the citation, such as after checking an answer.
-- Pass the source edition when using stored citations. The current reader resolves KJV, which is also the default for literal references. Other editions and unsupported citation formats remain text. Use a full English book name, a chapter number and optionally a verse or contiguous range within that chapter. Both Psalm and Psalms are accepted.
-- Keep edition lookup in `scripture/citationChapter.ts`. The integrated site uses the shared Scripture service. The standalone Games preview uses a loopback adapter in its place. Preserve the site adapter when integrating. Keep the original text, including paragraph markers, and never substitute another edition when a lookup fails.
+- Give each picture or distinct reading its own trigger. Use one trigger for several selections that belong together. For example, `<SeeScripture source="Matthew 2:1–2, 9–10" edition="BBE" />` shows verses 1–2 and 9–10 separately. The chapter view highlights both ranges. A chapter citation opens directly. Closing returns to the trigger. Mount the control only when the reader may see the citation, such as after checking an answer.
+- Pass the source edition when using stored citations. The popup supports BBE and KJV. KJV is the default for literal references. Other editions and unsupported citation formats remain text. Use the full English book name, including either Psalm or Psalms, then chapter and optional verses. Commas continue in the same chapter or introduce a new chapter number as in `Exodus 31:18, 32:15`. Use a semicolon before a new full reference as in `Matthew 28:1–10; Luke 24:36–49`. A span such as `Jonah 1:17–2:1` has a section for each chapter.
+- The popup uses the Bible reader’s `readReaderPassages` for the selections and the same edition’s chapter data for context. For multi-chapter readings, each chapter has one button after its last selection. Back to passages restores the button and reading position, including after a change in screen size. A failed selection keeps the entire reading unavailable with a retry option.
+- Keep edition lookup in `scripture/citationChapter.ts`. Both previews use the shared Scripture service. Keep the original text, including paragraph markers, and never substitute another edition when a lookup fails.
+
+## Open in Bible
+
+Open in Bible shows the full reader over the current passage. The reader’s Back control, browser Back and Escape restore the same popup, selection and game. Changing chapters updates the current reader entry so one Back still returns to the reference. Game progress stays in memory. A copied reader URL opens the standalone Bible page.
+
+Use the Site Map destination `immersive-bible` with the loaded book code, edition and exact range. For example, `edition=bbe&ref=JHN.21.6-8`. Repeat the ref parameter in reading order for multiple selections, for example `edition=bbe&ref=MAT.2.1-2&ref=MAT.2.9-10`. The game and standalone Reader both run on the same site in local previews and on protected staging. Both entry points stay disabled in the public build.
 
 ## Changing editions
 

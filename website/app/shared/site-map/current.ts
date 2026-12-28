@@ -29,9 +29,11 @@ const prerenderedSearch = () => "";
 // before selecting the game and highlighting its entry in the Site Map.
 // React Router supplies subsequent updates, including back/forward navigation.
 function useHydratedPreviewLocation() {
-  const { pathname, search, key } = useLocation();
+  const { pathname, search, key, mask, state } = useLocation();
   const query = useSyncExternalStore(subscribe, () => search, prerenderedSearch);
-  return { pathname, search: query, key };
+  // Opening a masked Scripture reading must not remount a keyed game round.
+  const gameKey = mask && typeof state?.readerOriginKey === "string" ? state.readerOriginKey : key;
+  return { pathname, search: query, key: gameKey };
 }
 
 export const usePreviewLocation = (import.meta.env.DEV || __SHK_STAGING__)

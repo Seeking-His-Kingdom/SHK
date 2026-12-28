@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 27, 2026";
+export const updated = "Dec 28, 2026";
 
 export interface Candidate {
   letter: string;
@@ -407,22 +407,30 @@ export const targets: Target[] = [
             { id: "WP2", from: "B", title: "Illustrated cards for regular games", state: "In progress" },
           ],
         },
-        { id: "S28", from: "AD", title: "Shared Scripture for regular games", state: "In progress",
-          children: [
-            wp(1, "A", "Verse Unscramble and the Key Scripture snapshot"),
-            wp(2, "B", "Nine editions, grouped translation controls and progressive hints"),
-            wp(3, "C", "Read Trivia citations after answering"),
-            wp(4, "D", "Shared See Scripture utility"),
-            wp(5, "E", "Keep Key Scripture passages complete across editions"),
-            wp(6, "F", "Book Order Quiz and the shared 66-book catalog"),
-            { id: "WP7", from: "G", title: "Twenty Questions and the SHK subject catalog", state: "Planned" },
-          ],
-        },
+        step(28, "AD", "Shared Scripture for regular games", [
+          wp(1, "A", "Verse Unscramble and the Key Scripture snapshot"),
+          wp(2, "B", "Nine editions, grouped translation controls and progressive hints"),
+          wp(3, "C", "Read Trivia citations after answering"),
+          wp(4, "D", "Shared See Scripture utility"),
+          wp(5, "E", "Keep Key Scripture passages complete across editions"),
+          wp(6, "F", "Book Order Quiz and the shared 66-book catalog"),
+          wp(7, "G", "Shared subjects and post-game Scripture reading"),
+          wp(8, "H", "Verse Unscramble answer reveal and touch placement"),
+          wp(9, "I", "Combined regular games and phone review"),
+        ]),
+        step(29, "AE", "Shared Scripture for children’s games", [
+          wp(1, "A", "Open Bible in Basic English passages from five parent notes"),
+          wp(2, "B", "Open a passage in the Bible Reader and return to the game"),
+          wp(3, "C", "Picture readings in A Window of Light"),
+          wp(4, "D", "Delivery readings in Letters on the Move"),
+          wp(5, "E", "Clue and hint readings in Whose Satchel?"),
+          wp(6, "F", "Scene readings in completed Story Shuffle stories"),
+        ]),
       ],
       history: [
         idea("D", "Verse Telephone", "Deferred"),
         idea("J", "Biblical Languages", "Deferred until vocabulary is available"),
-        idea("W", "Verse Detective", "Deferred until a children’s translation is selected"),
+        idea("W", "Verse Detective", "Deferred pending passage and answer review"),
       ],
       },
     ],

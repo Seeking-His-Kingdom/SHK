@@ -84,8 +84,11 @@ function ChapterButton({ direction, destination, onClick, labeled = false }: {
   );
 }
 
-export default function BibleReader() {
-  const { pathname, search, key } = useLocation();
+type ReaderOverlay = { search: string; onChange: (search: string) => void };
+
+export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
+  const { pathname, search: pageSearch, key } = useLocation();
+  const search = overlay?.search ?? pageSearch;
   const navigate = useNavigate();
   const navigationType = useNavigationType();
   const preferredEdition = usePreviewEdition();
@@ -158,7 +161,10 @@ export default function BibleReader() {
     params.set("edition", nextEdition);
     params.delete("ref");
     for (const selection of selections) params.append("ref", readerLocation(selection));
-    if (`?${params}` !== search) void navigate({ pathname, search: `?${params}` }, { preventScrollReset: true });
+    const nextSearch = "?" + params;
+    if (nextSearch === search) return;
+    if (overlay) overlay.onChange(nextSearch);
+    else void navigate({ pathname, search: nextSearch }, { preventScrollReset: true });
   }
 
   const previousChapter = () => { if (previous) openPassages(edition.id, [previous]); };
@@ -225,7 +231,9 @@ export default function BibleReader() {
         onClose={() => setDialog(null)} onOpen={openPassages} />}
     </div>
     <p className="reader__credits">
-      <ContextualLink to={`${credits}#${edition.id}`} returnLabel="Reader">Sources and Attributions</ContextualLink>
+      {overlay
+        ? <a href={credits + "#" + edition.id} target="_blank" rel="noopener noreferrer">Sources and Attributions ↗</a>
+        : <ContextualLink to={credits + "#" + edition.id} returnLabel="Reader">Sources and Attributions</ContextualLink>}
     </p>
   </>;
 }

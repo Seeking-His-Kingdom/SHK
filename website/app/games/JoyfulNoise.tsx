@@ -67,8 +67,9 @@ export function JoyfulNoise() {
       <p>Follow the gold ring. A check means you got that tap right. You can try again as often as you like.</p>
       <p>Replay shows the pattern again and keeps your checks. Tap the light bulb to see where to tap next.</p>
     </>}
+    parentReading="Psalm 100:1"
     parentNote={<>
-      <p>Psalm 100 opens with an invitation for all the earth to make a joyful noise to the Lord. Try clapping along with your child. <strong>Psalm 100:1</strong></p>
+      <p>Psalm 100 opens with an invitation for all the earth to make a joyful noise to the Lord. Try clapping along with your child.</p>
       <p>Each of the three rounds has three taps. Take as long as you like. The pictures show the whole pattern even with sound off. The arrow beside the game controller takes you back to the collection.</p>
     </>}>
     <div className="joy kids-session" ref={panel} data-finished={finished}>

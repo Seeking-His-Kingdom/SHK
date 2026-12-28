@@ -121,12 +121,33 @@
 }
 .game-page .story-picture .satchel-art { inline-size: 100px; block-size: 100px; }
 .story-text { display: block; padding: .36rem .55rem; }
-.story-text small {
-  display: block;
-  margin-top: .25rem;
-  color: #285e61;
-  font-size: .84em;
-  font-weight: 600;
+/* Keep a solved scene's picture and caption in the same orientation as its
+   playable card. The reading gets the full width below them in either layout. */
+.story-shuffle div.story-card {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+}
+.story-scene {
+  display: flex;
+  flex-direction: inherit;
+  align-items: center;
+}
+.story-shuffle .story-card button.see-scripture.kids-reading {
+  justify-content: center;
+  border-top: 1px solid #afd9c6;
+  color: #13585a;
+  font-size: .9rem;
+  line-height: 1.3;
+  padding: .35rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.story-shuffle .story-card button.kids-reading:hover { background: #caeedb; }
+.game-page .story-shuffle .story-card button.kids-reading:focus-visible {
+  outline: 2px solid #13585a;
+  outline-offset: -3px;
 }
 .story-shuffle .story-card[data-mark=done] {
   cursor: default;

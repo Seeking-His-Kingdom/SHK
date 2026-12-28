@@ -141,7 +141,8 @@ export function CreationHomes() {
       <p>Tap the animal or the light bulb for a hint. If the animal comes back, try another place.</p>
       <p>Find a home for all three animals. Three new friends arrive each round. Use the arrow by the game controller to leave early.</p>
     </>}
-    parentNote={<p>Your child sorts flying birds, land animals and swimming fish into a picture of creation. Showing one animal at a time lets children choose where it moves without reading. <strong>Genesis 1:20–25</strong></p>}>
+    parentReading="Genesis 1:20–25"
+    parentNote={<p>Your child sorts flying birds, land animals and swimming fish into a picture of creation. Showing one animal at a time lets children choose where it moves without reading.</p>}>
     <div ref={panel} className="homes-round kids-session kids-scene" data-finished={finished}>
       {!finished && <RoundBar number={number} complete={complete}
         hint={complete ? undefined : () => setRound({ ...round, hint: true, missed: undefined })} />}

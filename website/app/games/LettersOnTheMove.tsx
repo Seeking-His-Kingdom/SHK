@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { SeeScripture } from "../shared/SeeScripture";
 import { ChildrenGame, PictureBar, RoundEnd } from "./ChildrenGame";
 import { useKidsSound } from "./KidsSounds";
 import { celebration } from "./kidsAudio";
@@ -172,7 +173,10 @@ export function LettersOnTheMove() {
       {solved && <>
         <div className="mail-result" tabIndex={-1}>
           <strong>{current.recipient}</strong> {current.detail}
-          <small>{current.address} · {current.source}</small>
+          <div className="mail-readings">
+            <SeeScripture source={current.address} edition="BBE" label="The letter" />
+            <SeeScripture source={current.source} edition="BBE" label="The story" />
+          </div>
         </div>
         {last ? <RoundEnd message="All six letters delivered!" replay={advance}/> :
           <div className="kids-actions">

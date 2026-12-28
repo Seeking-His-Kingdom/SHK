@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChildrenGame, RoundBar, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, ParentReading, RoundBar, RoundEnd } from "./ChildrenGame";
 import { boardsPerGame } from "./children";
 import { useKidsSound } from "./KidsSounds";
 import { celebration } from "./kidsAudio";
@@ -100,9 +100,12 @@ export function StoryShuffle() {
               <StoryArt scene={art}/>
               {mark && <b aria-hidden="true">{placed ? i + 1 : mark === "hint" ? "★" : "↺"}</b>}
             </span>
-            <span className="story-text">{caption}{solved && <small>{ref}</small>}</span>
+            <span className="story-text">{caption}</span>
           </>;
-          return solved ? <div className="story-card" key={art} data-mark="done">{content}</div> :
+          return solved ? <div className="story-card" key={art} data-mark="done">
+            <div className="story-scene">{content}</div>
+            <ParentReading source={ref} label={"See Scripture for scene " + (i + 1) + ","} />
+          </div> :
             <button className="story-card" type="button" key={art} data-mark={mark} disabled={placed}
               aria-label={(placed ? "Scene " + (i + 1) + ". " : mark === "hint" ? "Next picture. " :
                 mark === "retry" ? "Later in the story. " : "") + caption}

@@ -273,3 +273,12 @@
   .game-page[data-expanded] .light-tools p { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .game-page[data-expanded] .light-bar h2 { font-size: 1.2rem; }
 }
+
+.light-readings { list-style: none; padding: 0; text-align: left; }
+.light-readings li { display: grid; justify-items: start; gap: .1rem; }
+.light-readings li + li {
+  border-top: 1px solid #b5955866;
+  margin-top: .35rem;
+  padding-top: .65rem;
+}
+.light-readings .kids-reading span { font-size: clamp(.875rem, 4.4vw, 1rem); text-wrap: balance; }
