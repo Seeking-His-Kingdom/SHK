@@ -1,5 +1,6 @@
 import { useId } from "react";
-import { instruments, type Instrument } from "./joyRound";
+import { instruments } from "./joyRound";
+import type { Pad } from "./instruments";
 
 function Drum() {
   return <g transform="rotate(-8 60 64)">
@@ -46,10 +47,56 @@ function Shakers() {
     </g>)}</>;
 }
 
-export function InstrumentArt({ name }: { name: Instrument }) {
+function Triangle() {
+  return <g transform="rotate(-7 60 60)">
+    <path d="M41 93H18Q9 93 15 84L55 19Q61 9 67 20L108 87Q112 95 102 95H61"
+      stroke="#182841" fill="none" strokeWidth="15" />
+    <path d="M41 93H18Q9 93 15 84L55 19Q61 9 67 20L108 87Q112 95 102 95H61"
+      stroke="#b9e8fc" fill="none" strokeWidth="8" />
+    <path d="M15 85 54 21M65 20 105 87M21 91H40M62 93H99" stroke="#fff" strokeWidth="2.5" fill="none" />
+    <path d="M60 10Q46-5 48 10L58 19Q71 18 71 8Q68 1 60 10Z" fill="#f95364" />
+    <path d="M49 79 101 53" strokeWidth="10" />
+    <path d="M49 79 101 53" strokeWidth="5" stroke="#ffecca" />
+    <rect x="85" y="53" width="29" height="10" rx="4" transform="rotate(-30 85 53)" fill="#ff674f" />
+  </g>;
+}
+
+function Harp() {
+  return <g transform="rotate(7 60 60)">
+    <path d="M21 24Q54 54 94 21L30 106Z" fill="#441b52" opacity=".4" />
+    {[31,42,53,64,75,86].map((x, i) =>
+      <path key={x} d={`M${x} ${i < 3 ? 20 + i * 6 : 39 - (i - 3) * 8}V${99 - i * 13}`}
+        stroke={i % 3 === 0 ? "#ffac85" : "#fff6d2"} strokeWidth="3" />)}
+    <path d="M17 19Q40-1 57 19T97 15Q108 5 108 22Q104 41 45 109H19Z" fill="none" strokeWidth="12" />
+    <path d="M17 19Q40-1 57 19T97 15Q108 5 108 22Q104 41 45 109H19Z" fill="none" stroke="#ffbb3f" strokeWidth="6" />
+    <path d="M29 99 107 20Q114 39 53 107H30Z" fill="#f48b30" />
+    <path d="M10 100H53Q62 101 61 111H8Z" fill="#ffd958" />
+    <path d="M13 29H25L26 91H12Z" fill="#ffdd72" />
+    <circle cx="19" cy="20" r="9" fill="#4dd7ca" />
+    <path d="M17 35V84M28 16Q42 10 53 23" strokeWidth="3" stroke="#fff9bd" fill="none" />
+  </g>;
+}
+
+function WoodBlock() {
+  return <g transform="rotate(-10 60 60)">
+    <path d="M12 54 84 47 109 64V94L32 106 12 88Z" fill="#b45027" />
+    <path d="M12 54 84 47 109 64 32 76Z" fill="#ffcd6a" />
+    <path d="M32 76 109 64V94L32 106Z" fill="#ee8d3f" />
+    <path d="M42 89 99 80" strokeWidth="7" />
+    <path d="M25 56 81 51M40 99 84 92" stroke="#ffe598" strokeWidth="3" />
+    <g transform="rotate(25 65 32)">
+      <rect x="35" y="30" width="77" height="9" rx="4.5" fill="#ffe1a1" />
+      <circle cx="31" cy="34" r="15" fill="#4bbbad" />
+      <path d="M21 31Q23 24 30 24" fill="none" stroke="#d7fff2" />
+    </g>
+  </g>;
+}
+
+export function InstrumentArt({ name }: { name: Pad }) {
   return <svg className="joy-instrument" viewBox="0 0 120 120" aria-hidden="true"
     stroke="#392540" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
-    {name === "Drum" ? <Drum /> : name === "Bell" ? <Bell /> : <Shakers />}
+    {name === "Drum" ? <Drum /> : name === "Bell" ? <Bell /> : name === "Shakers" ? <Shakers /> :
+      name === "Triangle" ? <Triangle /> : name === "Harp" ? <Harp /> : <WoodBlock />}
   </svg>;
 }
 

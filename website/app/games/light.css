@@ -144,10 +144,6 @@
   box-shadow: 0 0 0 2px #0c1f39, 0 0 0 4px #fff4c9, inset 0 2px 3px #ffffff88;
 }
 .light-studio .light-paints button[aria-disabled=true] { opacity: .6; cursor: default; }
-.light-paints .light-erase, .light-paints .light-undo {
-  background: #e9f0f7;
-  border-radius: 32%;
-}
 .light-studio .light-paints button span {
   position: absolute;
   top: -.2rem;
@@ -282,3 +278,102 @@
   padding-top: .65rem;
 }
 .light-readings .kids-reading span { font-size: clamp(.875rem, 4.4vw, 1rem); text-wrap: balance; }
+
+.light-dots {
+  width: .86em;
+  height: .86em;
+  border-radius: 50%;
+  background: #36cab6;
+  box-shadow: -.45em .18em #e6466e, .45em .18em #397cf5;
+  margin-inline: .48em;
+}
+.light-levels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+}
+.light-picker .light-levels button, .light-picker .light-series {
+  padding: .3rem .65rem;
+  font-size: clamp(.88rem, 3.6cqw, 1.08rem);
+  border-radius: .8rem;
+  border: 1px solid #6994ac;
+  background: #183957;
+  font-weight: 650;
+}
+.light-picker .light-levels button[aria-pressed=true] {
+  color: #ffdc8a;
+  border-color: #ffcf78;
+  box-shadow: inset 0 0 0 1px #ffcf78;
+}
+.light-picker .light-series { margin-top: .6rem; color: #ffda8d; }
+.light-picker :is(.light-levels button,.light-series):hover { background-color: #285779; }
+.light-studio .light-paints button:nth-child(10) { color: #412843; }
+.light-number { cursor: pointer; touch-action: manipulation; user-select: none; font-family: system-ui, sans-serif; }
+.light-paints[data-numbered=true] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .65rem;
+}
+.light-studio .light-paints[data-numbered=true] .light-paint {
+  width: calc(25% - .55rem);
+  max-width: 3.7rem;
+}
+.light-paint b {
+  display: grid;
+  place-items: center;
+  background: #fffef0;
+  color: #122744;
+  border-radius: 50%;
+  width: 62%;
+  aspect-ratio: 1;
+  font: 800 clamp(1.1rem, 5cqw, 1.4rem)/1 system-ui,sans-serif;
+}
+.light-studio .light-paint:disabled { cursor: default; opacity: .45; }
+.light-studio .light-paints[data-numbered=true] button[aria-pressed=true] {
+  box-shadow: 0 0 0 2px #071c33, 0 0 0 5px #ffda76;
+}
+.light-studio .light-nav:has(.light-erase) {
+  grid-template-columns: 1.2fr 44px 44px 1fr;
+  gap: .3rem;
+}
+.light-studio .light-nav .light-count { font-weight: bold; place-self: center; color: #ffdc91; }
+.light-studio .light-nav button[aria-pressed=true] { border: 2px solid #ffdc91; }
+.light-nav button[aria-disabled=true] { opacity: .55; }
+.light-finished .light-actions :last-child:nth-child(3) { grid-column: 1 / -1; }
+@container light (width < 21rem) {
+  .light-studio .light-nav:has(.light-erase) { margin-inline-end: 0; }
+  .light-studio .light-nav button { padding: .15rem; font-size: .85rem; }
+  .light-nav button:first-child svg, .light-nav .light-gold span { display: none; }
+  .light-picker .kids-modes b, .light-picker .light-dots { display: none; }
+}
+@container play (min-width: 30rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .light-picker {
+    display: grid;
+    grid-template-columns: minmax(9rem, 25%) 1fr;
+    gap: .4rem .7rem;
+    align-items: center;
+  }
+  .game-page[data-expanded] .light-picker .light-pictures { grid-area: 1 / 2 / 4 / 3; }
+  .game-page[data-expanded] .light-picker .light-glass { max-height: 68cqh; }
+  .game-page[data-expanded] .light-picker .kids-modes { margin: 0; flex-direction: column; }
+  .game-page[data-expanded] .light-levels { flex-direction: column; }
+  .game-page[data-expanded] .light-levels button { width: 100%; }
+  .game-page[data-expanded] .light-picker .light-series { margin: 0; }
+}
+
+.light-picker .kids-modes b, .light-nav button { white-space: nowrap; }
+.light-studio .light-nav:has(.light-erase) button { padding-inline: .1rem; font-size: .93rem; }
+.light-studio .light-nav:has(.light-erase) button:first-child svg { display: none; }
+.light-nav .light-erase svg, .light-nav .light-undo svg { max-width: 100%; }
+.light-nav .light-undo svg { color: #fff; }
+@container light (width < 19rem) {
+  .light-studio .light-nav:has(.light-erase) button { font-size: .82rem; }
+  .light-studio .light-nav:has(.light-erase) { grid-template-columns: 1.25fr 44px 44px 1fr; }
+}
+@container play (min-width: 30rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .light-picker .kids-modes :is(b,.light-dots) { display: none; }
+  .game-page[data-expanded] .light-picker :is(.light-levels,.kids-modes) button,
+  .game-page[data-expanded] .light-picker .light-series { font-size: .9rem; line-height: 1.1; padding-inline: .18rem; }
+}

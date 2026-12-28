@@ -13,6 +13,8 @@ export function Motif({ index }: { index: number }) {
     case "waves": return <path d="M1 8Q6 3 12 8T23 8M1 16Q6 11 12 16T23 16" fill="none" stroke="currentColor" strokeWidth="3.4" />;
     case "dots": return <><circle cx="7" cy="7" r="4" /><circle cx="17" cy="17" r="4" /></>;
     case "leaves": return <path d="M3 21Q-1 5 22 2Q20 22 6 21L16 9Z" />;
+    case "squares": return <rect x="4" y="4" width="16" height="16" rx="3" />;
+    case "flowers": return <path d="M12 6C6-3 0 6 6 12c-6 6 0 15 6 6 6 9 12 0 6-6 6-6 0-15-6-6Z" />;
     case "stripes": return <path d="M-1 13 13-1M11 25 25 11" fill="none" stroke="currentColor" strokeWidth="4" />;
   }
 }
@@ -55,9 +57,11 @@ type GlassProps = {
   drawing?: Drawing;
   onFill?: (index: number) => void;
   partial?: boolean;
+  numbered?: boolean;
+  highlight?: number;
 };
 
-export function GlassArt({ picture, drawing, onFill, partial }: GlassProps) {
+export function GlassArt({ picture, drawing, onFill, partial, numbered, highlight }: GlassProps) {
   const id = useId();
   const tone = drawing?.tone ?? "bright";
   return <svg viewBox="-19 -19 398 438" className="light-glass"
@@ -85,7 +89,7 @@ export function GlassArt({ picture, drawing, onFill, partial }: GlassProps) {
       {picture.panes.map(({ name, path, sample }, index) => {
         const paint = drawing ? drawing.panes[index] : partial && [1,3,5,9,10,11].includes(index) ? null : sample;
         const color = paint == null ? null : colors[paint];
-        const label = name + ", " + (color ? color.name + " " + color.motif : "clear");
+        const label = name + ", " + (color ? color.name + " " + color.motif : numbered ? "number " + (sample + 1) + ", " + colors[sample]!.name : "clear");
         return <g key={name}>
           <path d={path} className="light-pane" fill={color?.[tone] ?? "#f5f7ef"}
             role={onFill ? "button" : undefined} tabIndex={onFill ? 0 : undefined}
@@ -104,6 +108,13 @@ export function GlassArt({ picture, drawing, onFill, partial }: GlassProps) {
         </g>;
       })}
       <g pointerEvents="none" aria-hidden="true"><Inlays scene={picture.detail} /></g>
+      {numbered && picture.panes.map(({ name, label: [x, y], sample }, i) =>
+        drawing?.panes[i] === null && <g key={name} transform={`translate(${x} ${y})`}
+          className="light-number" aria-hidden="true" pointerEvents="none">
+          {highlight === i && <circle r="22" fill="#ffcb49" stroke="#8c4107" strokeWidth="2" />}
+          <circle r="15" fill="#fffdf6" stroke="#52637b" strokeWidth="1.5" />
+          <text y="8" fill="#172d4b" fontWeight="800" fontSize="23" textAnchor="middle">{sample + 1}</text>
+        </g>)}
     </g>
     <path d={arch} fill="none" stroke="#11243b" strokeWidth="6" pointerEvents="none" />
   </svg>;

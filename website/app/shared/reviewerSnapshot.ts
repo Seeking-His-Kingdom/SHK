@@ -427,6 +427,9 @@ export const targets: Target[] = [
         step(30, "AF", "Game hubs and Bible story order", [
           wp(1, "A", "Shared Games headings and children’s browsing order", ["Random opening rounds and replay rotation in Story Shuffle and Whose Satchel?"]),
         ]),
+        step(31, "AG", "Free play and guided play for children", [
+          wp(1, "A", "Color by Number and Play the Instruments"),
+        ]),
       ],
       history: [
         idea("D", "Verse Telephone", "Deferred"),

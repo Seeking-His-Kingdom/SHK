@@ -1,5 +1,8 @@
-import { useEffect, useEffectEvent } from "react";
-import { BoardCelebration, ChildrenGame, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { Link } from "react-router";
+import { useKidsSound } from "./KidsSounds";
+import { band, bars, type Voice } from "./instruments";
+import { BackPicture, BoardCelebration, ChildrenGame, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
 import { InstrumentArt, Stage } from "./JoyArt";
 import { advanceCue, instruments, newPattern, repeatExample, tapInstrument, type JoyRound } from "./joyRound";
 import { previews } from "./previews";
@@ -51,7 +54,86 @@ function useExample(index: number | null, onCue: () => void, advance: () => void
   }, [index]);
 }
 
+const keys = ["#fb6568", "#ff984b", "#ffd74d", "#8bdf69", "#42d9bf", "#58b6fe", "#b49bff", "#fa91cb"];
+
+function SoundPad({ name, bar, children }: { name: Voice; bar?: number; children: ReactNode }) {
+  const { tap } = useJoySound();
+  const [hit, setHit] = useState(0);
+  const timer = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  function play() {
+    tap(name);
+    setHit(previous => previous + 1);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setHit(0), 360);
+  }
+  return <button type="button" className={bar === undefined ? "joy-pad" : "joy-key"}
+    style={bar === undefined ? undefined : { backgroundColor: keys[bar], height: (100 - bar * 4) + "%" }}
+    aria-label={bar === undefined ? name : "Xylophone " + name}
+    data-lit={hit > 0}
+    onPointerDown={event => { if (event.button === 0) play(); }}
+    onClick={event => { if (event.detail === 0) play(); }}>
+    {children}
+    {hit > 0 && bar === undefined && <span key={hit} className="joy-note" aria-hidden="true">♪</span>}
+  </button>;
+}
+
+function FreePlay() {
+  const { mode } = useKidsSound();
+  return <div className="joy-free kids-session">
+    <div className="kids-bar">
+      <Link to={previews.children.url} title="Back to Games" aria-label="Back to Games"><BackPicture /></Link>
+      <p role="status">{mode === "on" ? "Tap to play!" :
+        mode === "off" ? "Sound is off. Tap the speaker above." : "Tap the speaker to try sound again."}</p>
+    </div>
+    <div className="joy-stage joy-band" role="group" aria-label="Play the instruments">
+      <Stage />
+      {band.map(name => <SoundPad key={name} name={name}><InstrumentArt name={name} /></SoundPad>)}
+    </div>
+    <div className="joy-keys" role="group" aria-label="Xylophone">
+      {bars.map((name, i) => <SoundPad key={name} name={name} bar={i}>
+        <span aria-hidden="true">{name.at(-1)}</span>
+      </SoundPad>)}
+    </div>
+  </div>;
+}
+
 export function JoyfulNoise() {
+  const [free, setFree] = useState(false);
+  const { stop } = useKidsSound();
+  function change(next: boolean) {
+    if (free === next) return;
+    stop();
+    setFree(next);
+  }
+
+  return <ChildrenGame title={previews.joy.name}
+    help={<>
+      <p>In Free Play, tap any instrument or any colored bar on the xylophone. Turn on the speaker to hear them. You can play as long as you like.</p>
+      <p>In Copy Me, watch the instruments light up. When the lights stop, tap the big instruments in the order shown above them.</p>
+      <p>Follow the gold ring. A check means you got that tap right. You can try again as often as you like.</p>
+      <p>Replay shows the pattern again and keeps your checks. Tap the light bulb to see where to tap next.</p>
+    </>}
+    parentReading="Psalm 100:1"
+    parentNote={<>
+      <p>Psalm 100 opens with an invitation for all the earth to make a joyful noise to the Lord. Try clapping along with your child.</p>
+      <p>Switching modes starts Copy Me over. Each of the three rounds has three taps. Take as long as you like. The pictures show the whole pattern even with sound off. The arrow beside the game controller takes you back to the collection.</p>
+    </>}>
+    <div className="joy-room">
+      <div className="kids-modes" role="group" aria-label="Music mode">
+        <button type="button" aria-pressed={!free} onClick={() => change(false)}>
+          <b aria-hidden="true">♫</b> Copy Me
+        </button>
+        <button type="button" aria-pressed={free} onClick={() => change(true)}>
+          <b aria-hidden="true">♪</b> Free Play
+        </button>
+      </div>
+      {free ? <FreePlay /> : <CopyMe />}
+    </div>
+  </ChildrenGame>;
+}
+
+function CopyMe() {
   const { panel, round, setRound, number, complete, last, finished, replay } = usePictureRounds(
     newPattern, board => board.matched === board.pattern.length, { keepHeadingOnOpen: true },
   );
@@ -61,60 +143,48 @@ export function JoyfulNoise() {
   const guide = round.hint || (number === 1 && !round.matched && !round.missed);
   useExample(round.showing, () => { if (target) sound.instrument(target); }, () => setRound(advanceCue));
 
-  return <ChildrenGame title={previews.joy.name}
-    help={<>
-      <p>Watch the instruments light up. When the lights stop, tap the big instruments in the order shown above them.</p>
-      <p>Follow the gold ring. A check means you got that tap right. You can try again as often as you like.</p>
-      <p>Replay shows the pattern again and keeps your checks. Tap the light bulb to see where to tap next.</p>
-    </>}
-    parentReading="Psalm 100:1"
-    parentNote={<>
-      <p>Psalm 100 opens with an invitation for all the earth to make a joyful noise to the Lord. Try clapping along with your child.</p>
-      <p>Each of the three rounds has three taps. Take as long as you like. The pictures show the whole pattern even with sound off. The arrow beside the game controller takes you back to the collection.</p>
-    </>}>
-    <div className="joy kids-session" ref={panel} data-finished={finished}>
-      {!finished && <>
-        <RoundBar number={number} complete={complete} hint={complete ? undefined : () =>
-          setRound({ ...round, showing: null, hint: true, missed: undefined })} />
-        <Pattern round={round} />
-        <div className="joy-prompt" role="status" aria-atomic="true">
-          {complete ? "All three!" : showing ? "Watch" : round.hint ? "Tap by the hand" :
-            round.missed ? "Try again" : "Your turn"}
-          {target && <span className="joy-spoken">{showing ? " the " : ". Tap the "}{target.toLowerCase()}.</span>}
-        </div>
-      </>}
-      <div className="joy-stage" data-board="" role="group" aria-label="Instruments">
-        <Stage />
-        {instruments.map(name => {
-          const point = target === name && !showing && guide;
-          const lit = complete || (showing && target === name) || point;
-          return <button key={name} type="button" className="joy-pad" data-lit={lit}
-            aria-label={name} aria-disabled={showing || complete} disabled={finished}
-            onClick={() => {
-              if (complete || showing) return;
-              const next = tapInstrument(round, name);
-              if (next.missed) sound.play("retry");
-              else sound.instrument(name, next.matched === next.pattern.length ? celebration(last) : undefined);
-              setRound(next);
-            }}>
-            <InstrumentArt name={name} />
-            {point && <GuideHand />}
-            {round.missed === name && <span className="joy-retry" aria-hidden="true">↺</span>}
-            {!showing && !round.missed && round.pattern[round.matched - 1] === name &&
-              <span key={round.matched} className="joy-note" aria-hidden="true">♫</span>}
-          </button>;
-        })}
-        {complete && !finished && <BoardCelebration message="Well played!" />}
+  return <div className="joy kids-session" ref={panel} data-finished={finished}>
+    {!finished && <>
+      <RoundBar number={number} complete={complete} hint={complete ? undefined : () =>
+        setRound({ ...round, showing: null, hint: true, missed: undefined })} />
+      <Pattern round={round} />
+      <div className="joy-prompt" role="status" aria-atomic="true">
+        {complete ? "All three!" : showing ? "Watch" : round.hint ? "Tap by the hand" :
+          round.missed ? "Try again" : "Your turn"}
+        {target && <span className="joy-spoken">{showing ? " the " : ". Tap the "}{target.toLowerCase()}.</span>}
       </div>
-      {finished ? <RoundEnd message="What a joyful noise!" replay={replay} /> :
-        <div className="joy-tools">
-          <button type="button" aria-disabled={showing || complete} onClick={() => setRound(repeatExample)}>
-            <svg aria-hidden="true" viewBox="0 0 28 28" fill="currentColor">
-              <path d="M5 10a10 10 0 1 1 0 9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-              <path d="M2 3v10l10-2Zm9 6v11l9-5.5Z" />
-            </svg>Replay
-          </button>
-        </div>}
+    </>}
+    <div className="joy-stage" data-board="" role="group" aria-label="Instruments">
+      <Stage />
+      {instruments.map(name => {
+        const point = target === name && !showing && guide;
+        const lit = complete || (showing && target === name) || point;
+        return <button key={name} type="button" className="joy-pad" data-lit={lit}
+          aria-label={name} aria-disabled={showing || complete} disabled={finished}
+          onClick={() => {
+            if (complete || showing) return;
+            const next = tapInstrument(round, name);
+            if (next.missed) sound.play("retry");
+            else sound.instrument(name, next.matched === next.pattern.length ? celebration(last) : undefined);
+            setRound(next);
+          }}>
+          <InstrumentArt name={name} />
+          {point && <GuideHand />}
+          {round.missed === name && <span className="joy-retry" aria-hidden="true">↺</span>}
+          {!showing && !round.missed && round.pattern[round.matched - 1] === name &&
+            <span key={round.matched} className="joy-note" aria-hidden="true">♫</span>}
+        </button>;
+      })}
+      {complete && !finished && <BoardCelebration message="Well played!" />}
     </div>
-  </ChildrenGame>;
+    {finished ? <RoundEnd message="What a joyful noise!" replay={replay} /> :
+      <div className="joy-tools">
+        <button type="button" aria-disabled={showing || complete} onClick={() => setRound(repeatExample)}>
+          <svg aria-hidden="true" viewBox="0 0 28 28" fill="currentColor">
+            <path d="M5 10a10 10 0 1 1 0 9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            <path d="M2 3v10l10-2Zm9 6v11l9-5.5Z" />
+          </svg>Replay
+        </button>
+      </div>}
+  </div>;
 }

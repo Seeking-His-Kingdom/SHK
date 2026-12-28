@@ -10,6 +10,7 @@ function session(decode = async name => name) {
   const heard = [], errors = [];
   const context = {
     state: "running",
+    createGain() { return { gain: {}, connect() {} }; },
     createBufferSource() {
       return {
         connect() {},
@@ -88,4 +89,16 @@ test("the five local effects contain audible, unclipped mono PCM with quiet tail
     assert.ok(peak > 4000 && peak < 30000, name);
     assert.ok(Math.abs(bytes.readInt16LE(bytes.length - 2)) < 32, name);
   }
+});
+
+test("live instruments overlap within a limit and stop on exit or ordinary feedback", async () => {
+  const { player, heard } = session();
+  const live = { live: () => "key" };
+  await Promise.all(Array.from({ length: 8 }, () => player.play(live)));
+  assert.equal(heard.filter(n => !n.stopped).length, 6);
+  await player.play("pop");
+  assert(heard.slice(0, 8).every(n => n.stopped));
+  await player.play(live);
+  player.stop();
+  assert(heard.every(n => n.stopped));
 });

@@ -385,3 +385,35 @@
 }
 .game-page button.kids-reading svg { flex: none; }
 .kids-reading .kids-range { white-space: nowrap; }
+
+/* Keep the two ways to play visible on the picture and instrument pages. */
+.kids-modes {
+  box-sizing: border-box;
+  display: flex;
+  width: min(100%, 28rem);
+  margin: 0 auto .75rem;
+  padding: .22rem;
+  border-radius: 1.1rem;
+  background: #071c33;
+  border: 1px solid #548099;
+  gap: .2rem;
+}
+.kids-play .kids-modes button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  border-radius: .85rem;
+  padding: .4rem .2rem;
+  font-weight: 750;
+  font-size: clamp(.89rem, 3.6cqw, 1.06rem);
+  line-height: 1.1;
+}
+.kids-modes button:hover { background: #224561; }
+.kids-play .kids-modes button[aria-pressed=true] {
+  background: linear-gradient(#ffe9a2, #ffc662);
+  color: #112943;
+  box-shadow: inset 0 -3px #c88836;
+}
+.kids-modes b { font: 900 1.1em/1 system-ui,sans-serif; letter-spacing: -.05em; }
