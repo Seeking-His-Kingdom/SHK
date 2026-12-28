@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 27, 2026";
+export const updated = "Dec 28, 2026";
 
 export interface Candidate {
   letter: string;
@@ -170,7 +170,7 @@ export const targets: Target[] = [
     ],
   },
   {
-    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Curated snapshots and shared Scripture for Games",
+    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Games development and the first Bible Reader",
     phases: [
       { id: "P1", title: "Preparation", state: "Complete", from: "A",
         children: [
@@ -277,7 +277,7 @@ export const targets: Target[] = [
           { letter: "X", title: "Christian Basics", outcome: "Deferred" },
         ],
       },
-      { id: "P3", title: "Shared Scripture and starter game datasets", state: "In progress", from: "C",
+      { id: "P3", title: "Shared Scripture and starter game datasets", state: "Complete", from: "C",
         children: [
           { id: "S1", title: "Website data storage and publishing", state: "Complete", from: "F",
             children: [
@@ -347,16 +347,16 @@ export const targets: Target[] = [
               { id: "WP17", title: "Prepare the Gospel parallels index", state: "Complete", from: "Q" },
             ],
           },
-          { id: "S6", title: "Curated collections and website snapshots", state: "In progress", from: "E",
+          { id: "S6", title: "Curated collections and website snapshots", state: "Complete", from: "E",
             children: [
               { id: "WP1", title: "Refresh the four private collection snapshots", state: "Complete" },
             ],
           },
         ],
         history: [
-          { letter: "B", title: "Convert the Tools experiences" },
+          { letter: "B", title: "Convert the Tools experiences", outcome: "Random Verse complete. Remaining tools deferred." },
           { letter: "C", title: "Convert Biblical Languages at the agreed depth", outcome: "Deferred" },
-          { letter: "D", title: "Convert the Daily experience" },
+          { letter: "D", title: "Convert the Daily experience", outcome: "Initial Daily page complete. Follow-ups deferred." },
           { letter: "E", title: "Plan the starter game datasets" },
         ],
       },
@@ -407,28 +407,41 @@ export const targets: Target[] = [
             { id: "WP2", from: "B", title: "Illustrated cards for regular games", state: "In progress" },
           ],
         },
-        { id: "S28", from: "AD", title: "Shared Scripture for regular games", state: "In progress",
-          children: [
-            wp(1, "A", "Verse Unscramble and the Key Scripture snapshot"),
-            wp(2, "B", "Nine editions, grouped translation controls and progressive hints"),
-            wp(3, "C", "Read Trivia citations after answering"),
-            wp(4, "D", "Shared See Scripture utility"),
-            wp(5, "E", "Keep Key Scripture passages complete across editions"),
-            wp(6, "F", "Book Order Quiz and the shared 66-book catalog"),
-            { id: "WP7", from: "G", title: "Twenty Questions and the SHK subject catalog", state: "Planned" },
-          ],
-        },
+        step(28, "AD", "Shared Scripture for regular games", [
+          wp(1, "A", "Verse Unscramble and the Key Scripture snapshot"),
+          wp(2, "B", "Nine editions, grouped translation controls and progressive hints"),
+          wp(3, "C", "Read Trivia citations after answering"),
+          wp(4, "D", "Shared See Scripture utility"),
+          wp(5, "E", "Keep Key Scripture passages complete across editions"),
+          wp(6, "F", "Book Order Quiz and the shared 66-book catalog"),
+          wp(7, "G", "Shared subjects and post-game Scripture reading"),
+          wp(8, "H", "Verse Unscramble answer reveal and touch placement"),
+          wp(9, "I", "Combined regular games and phone review"),
+        ]),
       ],
       history: [
         idea("D", "Verse Telephone", "Deferred"),
         idea("J", "Biblical Languages", "Deferred until vocabulary is available"),
         idea("W", "Verse Detective", "Deferred until a children’s translation is selected"),
+        idea("AE", "Shared Scripture for children’s games"),
       ],
       },
+      {
+        id: "P5", title: "Bible Reader conversion", state: "In progress", from: "D",
+        children: [
+          {
+            id: "S1", title: "Confirm the Reader design and retained behavior", state: "Complete", from: "A",
+            children: [wp(1, "A", "Reader design and interaction review")],
+          },
+          {
+            id: "S2", title: "Implement and validate the Reader", state: "In progress", from: "B",
+            children: [wp(1, "A", "Reader components and reading navigation", ["Local Reader ready for review"], "In progress")],
+            history: [idea("B", "Reader integration and user review")],
+          },
+        ],
+      },
     ],
-    history: [
-      { letter: "D", title: "Bible Reader conversion" },
-    ],
+    history: [],
   },
 ];
 
