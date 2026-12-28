@@ -31,6 +31,7 @@ const iconArtwork = {
   menu: "M4 6h16M4 12h16M4 18h16",
   close: "m6 6 12 12M18 6 6 18",
   search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.1 15.1 20 20",
+  settings: "M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10M9 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM14 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM6 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z",
   account: "M12 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM5 20v-1.5c0-2.6 3.1-4.5 7-4.5s7 1.9 7 4.5V20",
   "arrow-right": { href: "/icons/arrow-right.svg#icon" },
   "church": { href: "/icons/church.svg#icon" },

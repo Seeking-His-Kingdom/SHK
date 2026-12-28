@@ -47,10 +47,13 @@
   block-size: 1rem;
 }
 
-.reader__toolbar button:not(.reader__search) svg { transform: rotate(90deg); }
+.reader__toolbar button:not(:is(.reader__search, .reader__settings)) svg { transform: rotate(90deg); }
 .reader__toolbar .reader__passage { max-inline-size: 60%; }
 .reader__passage span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .reader__search { margin-inline-start: auto; white-space: nowrap; }
+.reader__toolbar .reader__settings { flex: none; inline-size: 44px; padding: 0; }
+.reader__settings svg { inline-size: 1.125rem; block-size: 1.125rem; }
+.reader__settings:only-child { margin-inline-start: auto; }
 
 .reader__status,
 .reader__reading,
@@ -61,8 +64,23 @@
 .reader__reading {
   --reader-verse-gutter: max(2rem, calc(var(--reader-verse-label-length) * 0.625rem));
   --reader-verse-gap: var(--space-2);
+  --reader-selected-verse-background: color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard));
+  --reader-red-letter-color: #922f29;
+  --reader-selected-red-letter-color: var(--reader-red-letter-color);
   max-inline-size: 43rem;
   padding: var(--space-6) var(--space-6) var(--space-8);
+}
+
+/* Keep theme-dependent values in custom properties, as in the site palette. */
+@supports (color: light-dark(white, black)) {
+  .reader__reading {
+    --reader-selected-verse-background: light-dark(
+      color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard)),
+      color-mix(in srgb, var(--gold-standard) 12%, var(--color-surface-standard))
+    );
+    --reader-red-letter-color: light-dark(#922f29, #ffc7bd);
+    --reader-selected-red-letter-color: light-dark(#922f29, #ffe1d9);
+  }
 }
 
 .reader__message {
@@ -93,33 +111,6 @@
 .reader__heading .reader__arrow { padding: 0; }
 .reader__arrow--previous svg { transform: rotate(180deg); }
 
-.reader__options {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-2);
-  margin-block-end: var(--space-2);
-  font-size: 0.875rem;
-}
-
-.reader__red-letter-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-block-size: 44px;
-  cursor: pointer;
-}
-
-.reader__red-letter-toggle input {
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  margin: 0;
-  accent-color: var(--color-accent);
-}
-
-.reader__red-letter-toggle:has(:disabled) { cursor: default; }
-.reader__options > span { color: var(--color-text-muted); }
-
 .reader__reading .passage-picker__verse {
   padding: 0.24rem 0.25rem;
   border-radius: var(--radius-control);
@@ -127,17 +118,16 @@
 }
 
 .reader__reading .passage-picker__verse[data-selected] {
-  background: color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard));
+  background: var(--reader-selected-verse-background);
   box-shadow: inset 3px 0 var(--color-accent);
 }
 
 .reader__reading .passage-picker__red-letter {
-  color: #922f29;
-  color: light-dark(#922f29, #ffada0);
+  color: var(--reader-red-letter-color);
 }
 
 .reader__reading .passage-picker__verse[data-selected] .passage-picker__red-letter {
-  color: light-dark(#922f29, #ffd6ce);
+  color: var(--reader-selected-red-letter-color);
 }
 
 .reader__reading .passage-picker__verse > p {
@@ -146,7 +136,7 @@
   font: 1.18rem/1.62 var(--font-family-serif);
 }
 
-.reader__reading .passage-picker__verse > p:has(> bdi) {
+.reader__reading .passage-picker__verse > p:has(> :is(bdi, .reader__verse-gutter)) {
   display: grid;
   grid-template-columns: var(--reader-verse-gutter) minmax(0, 1fr);
   align-items: baseline;
@@ -164,9 +154,62 @@
   font-variant-numeric: tabular-nums;
 }
 
-.reader__reading .passage-picker__source-notes {
+.reader__verse-gutter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.reader__verse-number {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  min-inline-size: 1.25rem;
+  border: 0;
+  padding: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reader__reading .reader__verse-number[aria-pressed="true"] bdi {
+  color: var(--color-text-on-action);
+  font-weight: 700;
+}
+
+.reader__verse-text { cursor: pointer; }
+
+.reader__verse-gutter .passage-picker__note-toggle {
+  margin-inline-start: 0;
+}
+
+.reader__reading :is(.passage-picker__source-notes, .reader__selection-actions) {
   margin-inline-start: calc(var(--reader-verse-gutter) + var(--reader-verse-gap));
 }
+
+.reader__selection-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  font-size: 0.8125rem;
+}
+
+.reader__selection-actions button {
+  min-block-size: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.reader__selection-actions [role="status"] { color: var(--color-text-muted); }
 
 .reader__reading .passage-picker__cross-reference {
   border: 0;
@@ -203,6 +246,29 @@
 }
 .reader__selection h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
 
+.reader__speech-verse {
+  padding-block: var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-separator);
+}
+
+.reader__speech-verse header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+}
+
+.reader__speech-verse header span { font-weight: 700; }
+.reader__context-link { color: var(--color-link); text-underline-offset: 0.17em; }
+.reader__speech-verse p {
+  margin: var(--space-2) 0 0;
+  font: 1.18rem/1.6 var(--font-family-serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .reader-dialog {
   box-sizing: border-box;
   inline-size: min(28rem, calc(100% - var(--space-8)));
@@ -221,7 +287,7 @@
 .reader-dialog form > label, .reader-dialog__search label { display: grid; gap: var(--space-1); font-weight: 600; }
 .reader-dialog__hint { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: 0.875rem; }
 
-.reader-dialog label > :is(input, select) {
+.reader-dialog label > :is(input:not([type="checkbox"]), select) {
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: 44px;
@@ -237,6 +303,25 @@
 .reader-dialog__message:empty { margin-block-start: calc(-1 * var(--space-3)); }
 .reader-dialog__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 
+.reader-settings__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+.reader-settings__option input {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.reader-settings__option:has(:disabled) { color: var(--color-text-muted); cursor: default; }
+.reader-settings__actions { margin-block-start: var(--space-3); }
+
 @media (max-width: 36rem) {
   .reader__toolbar { padding: var(--space-2); gap: 0.375rem; }
   :is(.reader__toolbar, .reader__chapter-nav) button { padding-inline: var(--space-2); }
@@ -247,4 +332,18 @@
     padding: var(--space-4) var(--space-3) var(--space-6);
   }
   .reader__reading .passage-picker__verse > p { font-size: 1.1rem; }
+
+  .reader__reading .passage-picker__red-letter { font-weight: 700; }
+
+  @supports (color: light-dark(white, black)) {
+    .reader__reading {
+      --reader-red-letter-color: light-dark(#922f29, #ffa79b);
+      --reader-selected-red-letter-color: light-dark(#922f29, #ffafa3);
+    }
+  }
+}
+
+@media (max-width: 24rem) {
+  .reader__toolbar .reader__search { flex: none; inline-size: 44px; padding: 0; }
+  .reader__search span { display: none; }
 }

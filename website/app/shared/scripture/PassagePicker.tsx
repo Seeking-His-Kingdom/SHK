@@ -171,7 +171,8 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
   }
 
   return (
-    <dialog ref={dialog} className="passage-picker" aria-labelledby="passage-picker-title" onClose={onClose}>
+    <dialog ref={dialog} className="passage-picker" aria-labelledby="passage-picker-title"
+      onCancel={event => { event.preventDefault(); onClose(); }}>
       <header>
         <h2 id="passage-picker-title">Scripture Preview</h2>
         <button type="button" onClick={onClose}>Close</button>

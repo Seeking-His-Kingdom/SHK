@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { TranslationPicker } from "../TranslationPicker";
 import { bookName, BookOptions, type PassageCatalog } from "./PassageBookOptions";
 import { resolveTranslationSwitch } from "./lookup";
@@ -10,6 +10,30 @@ export type ReaderControl = { kind: "chapter" | "edition" } | { kind: "search"; 
 
 const titles = { chapter: "Choose a passage", edition: "Bible edition", search: "Search by reference" };
 
+export function ReaderModal({ titleId, onClose, children }: {
+  titleId: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    const trigger = document.activeElement;
+    dialog?.showModal();
+    return () => {
+      dialog?.close();
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+    };
+  }, []);
+
+  return <dialog className="reader-dialog" ref={ref} aria-labelledby={titleId} onCancel={event => {
+    event.preventDefault();
+    onClose();
+  }}>
+    {children}
+  </dialog>;
+}
+
 export function ReaderDialog({ control, catalog, passage, edition, onClose, onOpen }: {
   control: ReaderControl;
   catalog: PassageCatalog;
@@ -18,7 +42,6 @@ export function ReaderDialog({ control, catalog, passage, edition, onClose, onOp
   onClose: () => void;
   onOpen: (edition: string, passages: readonly PassageReference[]) => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const pending = useRef<AbortController | null>(null);
   const headingId = useId();
   const [book, setBook] = useState(passage.book);
@@ -33,14 +56,8 @@ export function ReaderDialog({ control, catalog, passage, edition, onClose, onOp
   const hintId = `${headingId}-reference-hint`;
 
   useEffect(() => {
-    const dialog = ref.current;
-    const trigger = document.activeElement;
-    dialog?.showModal();
-    return () => {
-      pending.current?.abort();
-      dialog?.close();
-      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
-    };
+    const request = pending;
+    return () => request.current?.abort();
   }, []);
 
   async function openSelection(event: FormEvent<HTMLFormElement>) {
@@ -100,7 +117,7 @@ export function ReaderDialog({ control, catalog, passage, edition, onClose, onOp
       }
       if (result.value.kind === "chapter-only" && passage.verse) {
         setOffer(next);
-        setMessage("The exact verse match is unverified. You can open the chapter in this edition.");
+        setMessage(`The verse match is unverified in this edition. You can open ${bookName(next.book, target)} ${next.chapter} with no verse selected.`);
       } else {
         onOpen(chosenEdition, [next]);
       }
@@ -124,10 +141,7 @@ export function ReaderDialog({ control, catalog, passage, edition, onClose, onOp
   }
 
   return (
-    <dialog className="reader-dialog" ref={ref} aria-labelledby={headingId} onCancel={event => {
-      event.preventDefault();
-      onClose();
-    }}>
+    <ReaderModal titleId={headingId} onClose={onClose}>
       <form onSubmit={event => void openSelection(event)}>
         <h2 id={headingId}>{titles[control.kind]}</h2>
         {control.kind === "chapter" && (
@@ -161,10 +175,11 @@ export function ReaderDialog({ control, catalog, passage, edition, onClose, onOp
         <div className="reader-dialog__actions">
           <button type="button" onClick={onClose}>Cancel</button>
           <button type="submit" disabled={busy}>
-            {control.kind === "edition" && !offer ? "Use edition" : control.kind === "search" ? "Open passage" : "Open chapter"}
+            {control.kind === "edition" ? (offer ? "Open chapter only" : "Use edition")
+              : control.kind === "search" ? "Open passage" : "Open chapter"}
           </button>
         </div>
       </form>
-    </dialog>
+    </ReaderModal>
   );
 }

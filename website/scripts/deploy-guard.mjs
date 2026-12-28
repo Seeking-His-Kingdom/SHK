@@ -9,6 +9,7 @@ import { fileURLToPath, URL } from "node:url";
 import { actualRoutes } from "./site-map/routes.mjs";
 import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
 import { buildKjvConcordance } from "./kjv-concordance.mjs";
+import { redLetterChapterIndexPath, verifyRedLetterChapterIndex } from "./red-letter-chapters.mjs";
 import { addGreekStudyAssets } from "./verify-greek-study.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
 import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
@@ -150,6 +151,13 @@ async function stagingScriptureAssets(files) {
     assert.equal(chapterCount, edition.chapterCount);
   }
   assert.equal(checksums.size, 9354, "Expected 9343 chapters, nine manifests, selections and the release index");
+
+  await verifyRedLetterChapterIndex(index, async (path) => {
+    const asset = article(path);
+    assert(asset, "Missing red-letter data input: " + path);
+    return asset.bytes;
+  });
+  checksums.set(redLetterChapterIndexPath, sha256(await readFile(join(website, "staging-assets", redLetterChapterIndexPath))));
 
   const selections = JSON.parse(article(index.selections.path).bytes.toString("utf8"));
   const { metadata, references, referenceIds, versesByDate } = selections;

@@ -65,6 +65,14 @@ async function read(path: string) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
+let speechIndex: Promise<unknown> | undefined;
+export function getSpeechChapterIndex() {
+  speechIndex ??= read("scripture/red-letter-chapters.v1.json")
+    .then(bytes => JSON.parse(new TextDecoder().decode(bytes)) as unknown)
+    .catch((error: unknown) => { speechIndex = undefined; throw error; });
+  return speechIndex;
+}
+
 async function readPinnedJson(path: string, expected: string): Promise<unknown> {
   const bytes = await read(path);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));

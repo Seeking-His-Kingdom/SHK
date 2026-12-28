@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useState } from "react";
+import { Fragment, useEffect, useId, useState, type MouseEvent, type ReactNode } from "react";
 import { NavigationIcon } from "../NavigationIcon";
 import { bibleBookSections } from "./book-catalog";
 import { StrongsDefinition } from "./StrongsPreview";
@@ -72,15 +72,19 @@ type PassageVersesProps = {
   language?: string;
   direction: "ltr" | "rtl";
   redLetter?: boolean;
+  notesInMargin?: boolean;
   loadWordLinks?: (language: StrongsLanguage, reference: string) => Promise<ScriptureResult<StrongsChapter>>;
   followCrossReference: (selection: PassageReference, label: string) => void;
   openKjvVerse?: (selection: PassageReference, label: string) => void;
   selectedLabels?: ReadonlySet<string>;
+  onToggleSelection?: (address: string) => void;
+  selectionActions?: { address: string; content: ReactNode };
 };
 
 type LinkedChapters = { status: "ready"; chapters: ReadonlyMap<string, StrongsChapter> } | { status: "error" };
 
-export function PassageVerses({ verses, bookNames, language, direction, redLetter = false, loadWordLinks, followCrossReference, openKjvVerse, selectedLabels }: PassageVersesProps) {
+export function PassageVerses({ verses, bookNames, language, direction, redLetter = false, notesInMargin = false,
+  loadWordLinks, followCrossReference, openKjvVerse, selectedLabels, onToggleSelection, selectionActions }: PassageVersesProps) {
   const [showLinks, setShowLinks] = useState(false);
   const [links, setLinks] = useState<LinkedChapters | null>(null);
   const [selectedWord, setSelectedWord] = useState<SelectedWord | null>(null);
@@ -96,6 +100,13 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
       else next.add(key);
       return next;
     });
+  }
+
+  function selectVerseText(event: MouseEvent<HTMLSpanElement>, address: string) {
+    if (event.target instanceof Element && event.target.closest("button, a")) return;
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && selection.containsNode(event.currentTarget, true)) return;
+    onToggleSelection?.(address);
   }
 
   useEffect(() => {
@@ -137,12 +148,32 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
         const showNotes = !row.text || expandedNotes.has(key);
         const noteLabel = notes.length === 1 ? "Source note" : "Source notes";
         const notePanelId = `${notesId}-${key}`;
+        const noteButton = notes.length > 0 && (
+          <button type="button" className="passage-picker__note-toggle" lang="en"
+            title={noteLabel} aria-label={`${noteLabel} for verse ${row.label}`}
+            aria-expanded={showNotes} aria-controls={notePanelId} onClick={() => toggleNotes(key)}>
+            <NavigationIcon name="page" />
+          </button>
+        );
+        const verseNumber = onToggleSelection ? (
+          <button type="button" className="reader__verse-number" aria-label={`Verse ${row.label}`}
+            aria-pressed={!!inSelection} onClick={() => onToggleSelection(key)}>
+            <bdi>{row.label}</bdi>
+          </button>
+        ) : <bdi>{row.label}</bdi>;
         return (
-          <div key={key} className="passage-picker__verse" data-selected={inSelection} tabIndex={inSelection ? -1 : undefined}>
+          <div key={key} className="passage-picker__verse" data-verse-address={key} data-selected={inSelection}
+            tabIndex={onToggleSelection || inSelection ? -1 : undefined}>
             {row.text ? (
               <p lang={language} dir={direction}>
-                <bdi>{row.label}</bdi>{" "}
-                <span>
+                {onToggleSelection || (notesInMargin && noteButton) ? (
+                  <span className="reader__verse-gutter">
+                    {verseNumber}
+                    {notesInMargin && noteButton}
+                  </span>
+                ) : verseNumber}{" "}
+                <span className={onToggleSelection ? "reader__verse-text" : undefined}
+                  onClick={onToggleSelection ? event => selectVerseText(event, key) : undefined}>
                   {spans.map((span, index) => (
                     <Fragment key={span.start}>
                       {verseText(row, redLetter, spans[index - 1]?.end ?? 0, span.start)}
@@ -154,16 +185,11 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
                     </Fragment>
                   ))}
                   {verseText(row, redLetter, spans.at(-1)?.end ?? 0)}
-                  {notes.length > 0 && (
-                    <button type="button" className="passage-picker__note-toggle" lang="en"
-                      title={noteLabel} aria-label={`${noteLabel} for verse ${row.label}`}
-                      aria-expanded={showNotes} aria-controls={notePanelId} onClick={() => toggleNotes(key)}>
-                      <NavigationIcon name="page" />
-                    </button>
-                  )}
+                  {!notesInMargin && noteButton}
                 </span>
               </p>
             ) : <p>Verses {row.label} contain a source note only.</p>}
+            {selectionActions?.address === key && selectionActions.content}
             {selected && wordLinkLanguage && openKjvVerse && <LinkedWordDefinitions word={selected} language={wordLinkLanguage} openKjvVerse={openKjvVerse} />}
             {notes.length > 0 && (
               <div className="passage-picker__source-notes" id={notePanelId} hidden={!showNotes}>

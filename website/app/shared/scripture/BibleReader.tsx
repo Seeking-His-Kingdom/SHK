@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useLocation, useNavigate, useNavigationType } from "react-router";
-import { ContextualLink, takeContextualScroll } from "../ContextualLink";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { Link, useLocation, useNavigate, useNavigationType } from "react-router";
+import { ContextualLink, isPlainLinkClick, takeContextualScroll } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
 import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { bookName, type PassageCatalog } from "./PassageBookOptions";
 import { PassageVerses } from "./PassageVerses";
-import { ReaderDialog, type ReaderControl } from "./ReaderDialog";
-import { getPreviewEdition, previewEditions, usePreviewEdition } from "./preview";
+import { ReaderDialog, ReaderModal, type ReaderControl } from "./ReaderDialog";
+import { getPreviewEdition, getSpeechChapterIndex, previewEditions, usePreviewEdition } from "./preview";
 import type { PassageReference } from "./preview-references";
 import { adjacentChapter, defaultReaderPassage, parseReaderLocation, readerError, readerLocation, readReaderChapter, readReaderPassages, type ReaderChapter, type ReaderPassage } from "./reader-location";
+import { adjacentSpeechChapter, speechChapterCatalog, speechExcerpts, supportsWordsOfJesus, verifiedSpeechChapters, wordsOfJesusMode } from "./words-of-jesus";
 import "./bible-reader.css";
 
 type ReaderView = {
@@ -20,9 +21,23 @@ type ReaderView = {
 } & (
   | { kind: "chapter"; reading: ReaderChapter }
   | { kind: "selections"; entries: readonly ReaderPassage[] }
+  | { kind: "speech"; selections: readonly PassageReference[]; entries: readonly ReaderPassage[];
+      indexedChapters: readonly PassageReference[] | null }
 );
 
 const credits = requireDestinationUrl(currentSiteMap, "sources-and-attributions");
+const readerPath = requireDestinationUrl(currentSiteMap, "immersive-bible");
+const redLetterPreferenceKey = "shk.bible-red-letter";
+type ReaderPanel = ReaderControl | { kind: "settings" };
+
+function readRedLetterPreference() {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(redLetterPreferenceKey) !== "off";
+  } catch {
+    return true;
+  }
+}
 
 async function loadReader(search: string, preferredEdition: string): Promise<ReaderView> {
   const params = new URLSearchParams(search);
@@ -38,6 +53,17 @@ async function loadReader(search: string, preferredEdition: string): Promise<Rea
   const references = params.getAll("ref");
   const selections = !requestedEdition || linkedEdition ? references.map(parseReaderLocation) : [];
   const first = selections[0];
+  if (params.get("mode") === wordsOfJesusMode) {
+    const requested = first && selections.every(selection => selection !== null) ? selections : [defaultPassage];
+    const passage = requested[0]!;
+    if (!supportsWordsOfJesus(edition.id)) {
+      return { kind: "speech", edition, catalog, passage, selections: requested, entries: [], indexedChapters: null, message };
+    }
+    const [data, entries] = await Promise.all([getSpeechChapterIndex(), readReaderPassages(catalog, requested)]);
+    const indexedChapters = verifiedSpeechChapters(data, edition, catalog);
+    if (references.length && requested[0] === defaultPassage) message ??= "This passage link is invalid.";
+    return { kind: "speech", edition, catalog, passage, selections: requested, entries, indexedChapters, message };
+  }
   if (first && selections.length > 1 && selections.every(selection => selection !== null)) {
     const entries = await readReaderPassages(catalog, selections);
     return { kind: "selections", edition, catalog, passage: first, entries, message };
@@ -69,13 +95,24 @@ function displayPassage(passage: PassageReference, catalog: PassageCatalog) {
   return `${name} ${chapter}${start}${end}`;
 }
 
-function ChapterButton({ direction, destination, onClick, labeled = false }: {
+function passageSearch(search: string, edition: string, selections: readonly PassageReference[], speech: boolean) {
+  const params = new URLSearchParams(search);
+  params.set("edition", edition);
+  params.delete("ref");
+  for (const selection of selections) params.append("ref", readerLocation(selection));
+  if (speech) params.set("mode", wordsOfJesusMode);
+  else params.delete("mode");
+  return "?" + params;
+}
+
+function ChapterButton({ direction, destination, onClick, labeled = false, marked = false }: {
   direction: "previous" | "next";
   destination?: string;
   onClick: () => void;
   labeled?: boolean;
+  marked?: boolean;
 }) {
-  const label = direction === "previous" ? "Previous chapter" : "Next chapter";
+  const label = (direction === "previous" ? "Previous" : "Next") + (marked ? " marked chapter" : " chapter");
   return (
     <button type="button" className={`reader__arrow reader__arrow--${direction}`} disabled={!destination}
       aria-label={destination ? `${label}, ${destination}` : label} onClick={onClick}>
@@ -85,19 +122,63 @@ function ChapterButton({ direction, destination, onClick, labeled = false }: {
 }
 
 type ReaderOverlay = { search: string; onChange: (search: string) => void };
+type LoadedReader = {
+  forKey: string;
+  view: ReaderView | null;
+  clearedChapter?: { search: string; view: ReaderView };
+};
+
+function verseRow(reading: HTMLElement | null, address: string) {
+  return reading?.querySelector<HTMLElement>(`[data-verse-address="${CSS.escape(address)}"]`);
+}
+
+function ReaderSettings({ supported, highlighted, wordsOnly, onHighlight, onFilter, onClose }: {
+  supported: boolean;
+  highlighted: boolean;
+  wordsOnly: boolean;
+  onHighlight: (enabled: boolean) => void;
+  onFilter: (enabled: boolean) => void;
+  onClose: () => void;
+}) {
+  const titleId = useId();
+  const availabilityId = `${titleId}-availability`;
+
+  return <ReaderModal titleId={titleId} onClose={onClose}>
+    <h2 id={titleId}>Reading settings</h2>
+    <label className="reader-settings__option">
+      <input type="checkbox" checked={supported && highlighted} disabled={!supported}
+        aria-describedby={supported ? undefined : availabilityId}
+        onChange={event => onHighlight(event.currentTarget.checked)} />
+      Highlight words of Jesus
+    </label>
+    <label className="reader-settings__option">
+      <input type="checkbox" checked={wordsOnly} disabled={!supported && !wordsOnly}
+        aria-describedby={supported ? undefined : availabilityId}
+        onChange={event => onFilter(event.currentTarget.checked)} />
+      Show only words of Jesus
+    </label>
+    {!supported && <p className="reader-dialog__hint" id={availabilityId}>Red-letter reading is available in KJV and WEB.</p>}
+    <div className="reader-dialog__actions reader-settings__actions">
+      <button type="button" onClick={onClose}>Done</button>
+    </div>
+  </ReaderModal>;
+}
 
 export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
-  const { pathname, search: pageSearch, key } = useLocation();
+  const { pathname, search: pageSearch, key, state } = useLocation();
   const search = overlay?.search ?? pageSearch;
   const navigate = useNavigate();
   const navigationType = useNavigationType();
   const preferredEdition = usePreviewEdition();
   const [retry, setRetry] = useState(0);
-  const [redLetter, setRedLetter] = useState(false);
-  const [loaded, setLoaded] = useState<{ forKey: string; view: ReaderView | null }>();
-  const [dialog, setDialog] = useState<{ forKey: string; control: ReaderControl } | null>(null);
+  const [redLetter, setRedLetter] = useState(readRedLetterPreference);
+  const [loaded, setLoaded] = useState<LoadedReader>();
+  const [dialog, setDialog] = useState<{ forKey: string; control: ReaderPanel } | null>(null);
+  const [selection, setSelection] = useState<{ forKey: string; addresses: ReadonlySet<string>; anchor?: string }>();
+  const [copyStatus, setCopyStatus] = useState<{ addresses: ReadonlySet<string>; message: string }>();
   const body = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const clearAnchor = useRef<{ search: string; address: string; top: number } | null>(null);
   const requestKey = JSON.stringify([key, preferredEdition, retry]);
 
   useEffect(() => {
@@ -109,10 +190,23 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
     return () => { current = false; };
   }, [search, preferredEdition, requestKey]);
 
-  const view = loaded?.forKey === requestKey ? loaded.view : undefined;
+  const clearedChapter = loaded?.clearedChapter;
+  const view = loaded?.forKey === requestKey ? loaded.view
+    : clearedChapter?.search === search ? clearedChapter.view : undefined;
 
   useEffect(() => {
-    if (!view) return;
+    if (!view || loaded?.forKey !== requestKey) return;
+    const anchor = clearAnchor.current;
+    clearAnchor.current = null;
+    if (anchor?.search === search) {
+      const row = verseRow(body.current, anchor.address);
+      if (row) {
+        (row.querySelector<HTMLButtonElement>(".reader__verse-number") ?? row).focus({ preventScroll: true });
+        const scroller = row.closest(".citation-bible") ?? window;
+        scroller.scrollBy({ top: row.getBoundingClientRect().top - anchor.top, behavior: "instant" });
+        return;
+      }
+    }
     if (navigationType === "POP") {
       const position = takeContextualScroll(key);
       if (position !== undefined) {
@@ -124,7 +218,7 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
     const target = body.current?.querySelector<HTMLElement>("[data-selected]") ?? heading.current;
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "start" });
-  }, [view, search, key, navigationType]);
+  }, [view, loaded?.forKey, requestKey, search, key, navigationType]);
 
   if (view === undefined) return <div className="reader__status" role="status">Loading the chapter…</div>;
   if (view === null) return (
@@ -134,91 +228,205 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
   );
 
   const { edition, catalog, passage, message } = view;
-  const supportsRedLetter = edition.id === "kjv" || edition.id === "web";
+  const supportsRedLetter = supportsWordsOfJesus(edition.id);
+  const speech = view.kind === "speech" ? view : null;
+  const speechChapters = speech?.indexedChapters;
+  const multiple = view.kind === "selections" || (speech?.selections.length ?? 0) > 1;
+  const chapterNavigation = view.kind === "chapter" || (!!speechChapters && !multiple);
   const chapter = { book: passage.book, chapter: passage.chapter };
-  const previous = view.kind === "chapter" ? adjacentChapter(catalog, chapter, -1) : null;
-  const next = view.kind === "chapter" ? adjacentChapter(catalog, chapter, 1) : null;
+  const currentSelection = selection?.forKey === requestKey ? selection : undefined;
+  const selectedLabels = view.kind === "chapter" ? currentSelection?.addresses ?? view.reading.selectedLabels : undefined;
+  const selectionAnchor = currentSelection?.anchor ?? selectedLabels?.values().next().value;
+  const visibleSelection = view.kind === "chapter" && selectedLabels?.size
+    ? view.reading.chapter.verses.filter(verse => selectedLabels.has(`${chapter.book}.${chapter.chapter}.${verse.label}`)) : [];
+  const copyableVerses = visibleSelection.filter(verse => !!verse.text);
+  const previous = view.kind === "chapter" ? adjacentChapter(catalog, chapter, -1)
+    : speechChapters && !multiple ? adjacentSpeechChapter(speechChapters, catalog.bookOrder, chapter, -1) : null;
+  const next = view.kind === "chapter" ? adjacentChapter(catalog, chapter, 1)
+    : speechChapters && !multiple ? adjacentSpeechChapter(speechChapters, catalog.bookOrder, chapter, 1) : null;
   const previousLabel = previous ? displayPassage(previous, catalog) : undefined;
   const nextLabel = next ? displayPassage(next, catalog) : undefined;
-  const label = view.kind === "chapter" ? displayPassage(chapter, catalog) : "Selected passages";
+  const label = multiple ? "Selected passages" : displayPassage(speech ? passage : chapter, catalog);
   const labels = view.kind === "chapter" ? view.reading.chapter.verses.map(verse => verse.label)
     : view.entries.flatMap(({ result }) => result.ok ? result.value.map(({ verse }) => verse.label) : []);
   const longestVerseLabel = labels.reduce((length, verse) => Math.max(length, verse.length), 0);
   const readingStyle = { "--reader-verse-label-length": longestVerseLabel } as CSSProperties;
   const control = dialog?.forKey === requestKey ? dialog.control : null;
-  const showDialog = (newControl: ReaderControl) => setDialog({ forKey: requestKey, control: newControl });
+  const showDialog = (newControl: ReaderPanel) => setDialog({ forKey: requestKey, control: newControl });
+  const closeDialog = () => setDialog(null);
+  const requests = speech ? speech.selections : view.kind === "selections" ? view.entries.map(entry => entry.passage) : [passage];
+  const pickerCatalog = control?.kind === "chapter" && speechChapters ? speechChapterCatalog(catalog, speechChapters) : catalog;
+  const pickerPassage = control?.kind === "chapter" && speechChapters
+    && !pickerCatalog.books[chapter.book]?.chapters.some(({ number }) => String(number) === chapter.chapter)
+    ? speechChapters[0] ?? chapter : passage;
   const verseProps = {
     bookNames: catalog.bookNames,
     language: edition.language,
     direction: edition.direction === "rtl" ? "rtl" as const : "ltr" as const,
     redLetter: supportsRedLetter && redLetter,
+    notesInMargin: true,
     followCrossReference: (selection: PassageReference) => showDialog({ kind: "search", input: displayPassage(selection, catalog) }),
   };
 
-  function openPassages(nextEdition: string, selections: readonly PassageReference[]) {
+  function openPassages(nextEdition: string, selections: readonly PassageReference[], clearFrom?: string, filtered = !!speech) {
     setDialog(null);
-    const params = new URLSearchParams(search);
-    params.set("edition", nextEdition);
-    params.delete("ref");
-    for (const selection of selections) params.append("ref", readerLocation(selection));
-    const nextSearch = "?" + params;
+    const nextSearch = passageSearch(search, nextEdition, selections, filtered);
     if (nextSearch === search) return;
+    if (clearFrom && view?.kind === "chapter") {
+      const row = verseRow(body.current, clearFrom);
+      if (row) clearAnchor.current = { search: nextSearch, address: clearFrom, top: row.getBoundingClientRect().top };
+      // Keep the current chapter mounted while the URL drops the verse selection.
+      setLoaded({
+        forKey: requestKey,
+        view,
+        clearedChapter: { search: nextSearch, view: { ...view, passage: chapter, reading: { chapter: view.reading.chapter } } },
+      });
+    }
     if (overlay) overlay.onChange(nextSearch);
-    else void navigate({ pathname, search: nextSearch }, { preventScrollReset: true });
+    else void navigate({ pathname, search: nextSearch }, { replace: !!clearFrom, preventScrollReset: true, state });
   }
 
   const previousChapter = () => { if (previous) openPassages(edition.id, [previous]); };
   const nextChapter = () => { if (next) openPassages(edition.id, [next]); };
 
+  function contextLink(selection: PassageReference, title: string) {
+    return <Link className="reader__context-link" to={{ pathname: readerPath,
+      search: passageSearch(search, edition.id, [selection], false) }}
+      state={state} preventScrollReset aria-label={`Read ${title} in context`}
+      onClick={event => {
+        if (overlay && isPlainLinkClick(event)) {
+          event.preventDefault();
+          openPassages(edition.id, [selection], undefined, false);
+        }
+      }}>Read in context</Link>;
+  }
+
+  function clearSelection(address: string) {
+    verseRow(body.current, address)?.querySelector<HTMLButtonElement>(".reader__verse-number")
+      ?.focus({ preventScroll: true });
+    setSelection({ forKey: requestKey, addresses: new Set() });
+    if (passage.verse) openPassages(edition.id, [chapter], address);
+  }
+
+  function toggleSelection(address: string) {
+    const addresses = new Set(selectedLabels);
+    if (addresses.has(address)) addresses.delete(address);
+    else addresses.add(address);
+    if (!addresses.size) {
+      clearSelection(address);
+      return;
+    }
+    const anchor = addresses.has(address) ? address : [...addresses].at(-1);
+    setSelection({ forKey: requestKey, addresses, anchor });
+  }
+
+  async function copySelection() {
+    if (!selectedLabels || !copyableVerses.length) return;
+    const name = bookName(chapter.book, catalog);
+    const text = copyableVerses.map(({ label, text }) =>
+      `${text}\n— ${name} ${chapter.chapter}:${label} (${edition.id.toUpperCase()})`).join("\n\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus({ addresses: selectedLabels, message: "Copied" });
+    } catch {
+      setCopyStatus({ addresses: selectedLabels, message: "Couldn’t copy" });
+    }
+  }
+
+  function changeRedLetter(enabled: boolean) {
+    setRedLetter(enabled);
+    try {
+      window.localStorage.setItem(redLetterPreferenceKey, enabled ? "on" : "off");
+    } catch {
+      // The toggle still works for the current visit when storage is unavailable.
+    }
+  }
+
   return <>
     <div className="reader">
-      <div className="reader__toolbar" role="group" aria-label="Passage controls">
-        {view.kind === "chapter" && <>
+      <div className="reader__toolbar" role="group" aria-label="Reader controls">
+        {(view.kind === "chapter" || speechChapters) && <>
           <button type="button" className="reader__passage" aria-haspopup="dialog" onClick={() => showDialog({ kind: "chapter" })}>
-            <span>{label}</span><NavigationIcon name="chevron" />
+            <span>{multiple ? "Choose chapter" : label}</span><NavigationIcon name="chevron" />
           </button>
           <button type="button" aria-haspopup="dialog" aria-label={`Change Bible edition, ${edition.id.toUpperCase()} selected`}
             onClick={() => showDialog({ kind: "edition" })}>
             {edition.id.toUpperCase()}<NavigationIcon name="chevron" />
           </button>
         </>}
-        <button type="button" className="reader__search" aria-haspopup="dialog" aria-label="Search by reference"
-          onClick={() => showDialog({ kind: "search", input: view.kind === "selections"
-            ? view.entries.map(entry => displayPassage(entry.passage, catalog)).join("; ") : undefined })}>
-          <NavigationIcon name="search" /> Search
+        {(!speech || speechChapters) && <button type="button" className="reader__search" aria-haspopup="dialog" aria-label="Search by reference"
+          onClick={() => showDialog({ kind: "search", input: multiple
+            ? requests.map(entry => displayPassage(entry, catalog)).join("; ") : undefined })}>
+          <NavigationIcon name="search" /><span>Search</span>
+        </button>}
+        <button type="button" className="reader__settings" aria-haspopup="dialog" aria-label="Reading settings"
+          title="Reading settings" onClick={() => showDialog({ kind: "settings" })}>
+          <NavigationIcon name="settings" />
         </button>
       </div>
       {message && <p className="reader__message" role="status">{message}</p>}
       <div className="reader__reading" ref={body} style={readingStyle}>
-        <header className={view.kind === "chapter" ? "reader__heading" : "reader__heading reader__heading--selections"}>
-          {view.kind === "chapter" && <ChapterButton direction="previous" destination={previousLabel} onClick={previousChapter} />}
+        <header className={chapterNavigation ? "reader__heading" : "reader__heading reader__heading--selections"}>
+          {chapterNavigation && <ChapterButton direction="previous" destination={previousLabel} onClick={previousChapter} marked={!!speech} />}
           <div>
             <h2 ref={heading} tabIndex={-1}>{label}</h2>
-            <p>{edition.label}</p>
+            <p>{edition.label}{speech && " · Words of Jesus only"}</p>
           </div>
-          {view.kind === "chapter" && <ChapterButton direction="next" destination={nextLabel} onClick={nextChapter} />}
+          {chapterNavigation && <ChapterButton direction="next" destination={nextLabel} onClick={nextChapter} marked={!!speech} />}
         </header>
-
-        <div className="reader__options">
-          <label className="reader__red-letter-toggle">
-            <input type="checkbox" checked={supportsRedLetter && redLetter} disabled={!supportsRedLetter}
-              aria-describedby={supportsRedLetter ? undefined : "reader-red-letter-unavailable"}
-              onChange={event => setRedLetter(event.currentTarget.checked)} />
-            Highlight words of Jesus
-          </label>
-          {!supportsRedLetter && <span id="reader-red-letter-unavailable">Unavailable in this edition</span>}
-        </div>
 
         {view.kind === "chapter" ? <>
           {view.reading.chapter.verses.length ? (
             <PassageVerses {...verseProps}
               verses={view.reading.chapter.verses.map(verse => ({ book: chapter.book, chapter: Number(chapter.chapter), verse }))}
-              selectedLabels={view.reading.selectedLabels} />
+              selectedLabels={selectedLabels}
+              onToggleSelection={toggleSelection}
+              selectionActions={selectionAnchor ? {
+                address: selectionAnchor,
+                content: <div className="reader__selection-actions" role="group" aria-label="Verse selection">
+                  <button type="button" disabled={!copyableVerses.length} onClick={() => void copySelection()}>Copy</button>
+                  <button type="button" onClick={() => clearSelection(selectionAnchor)}>Clear selection</button>
+                  <span role="status">{copyStatus && copyStatus.addresses === selectedLabels ? copyStatus.message : ""}</span>
+                </div>,
+              } : undefined} />
           ) : <p role="status">There is no verse text in this chapter of the selected edition.</p>}
           <nav className="reader__chapter-nav" aria-label="Chapter navigation">
             <ChapterButton labeled direction="previous" destination={previousLabel} onClick={previousChapter} />
             <ChapterButton labeled direction="next" destination={nextLabel} onClick={nextChapter} />
           </nav>
+        </> : view.kind === "speech" ? <>
+          {!speechChapters && <div className="reader__speech-unavailable">
+            <p>Words of Jesus is available in KJV and WEB.</p>
+            <div className="reader-dialog__actions">
+              <button type="button" onClick={() => openPassages("kjv", [chapter])}>Use KJV</button>
+              <button type="button" onClick={() => openPassages("web", [chapter])}>Use WEB</button>
+            </div>
+          </div>}
+          {view.entries.map(({ passage: selection, result }, index) => {
+            const excerpts = result.ok ? result.value.flatMap(({ book, chapter: number, verse }) => {
+              const spans = speechExcerpts(verse);
+              return spans.length ? [{ location: { book, chapter: String(number), verse: verse.label }, spans }] : [];
+            }) : [];
+            const title = displayPassage(selection, catalog);
+            return <section className="reader__selection" key={`${readerLocation(selection)}-${index}`}>
+              {multiple && <h3>{title}</h3>}
+              {excerpts.length ? excerpts.map(({ location, spans }) => {
+                const reference = displayPassage(location, catalog);
+                return <div className="reader__speech-verse" key={readerLocation(location)}>
+                  <header><span>{reference}</span>{contextLink(location, reference)}</header>
+                  {spans.map((span, part) => <p className="passage-picker__red-letter" lang={edition.language} key={part}>{span}</p>)}
+                </div>;
+              }) : <>
+                <p>{!result.ok && result.status !== "unavailable-text" ? readerError(result.status)
+                  : "This edition has no marked words of Jesus in this passage."}</p>
+                {contextLink(selection, title)}
+              </>}
+            </section>;
+          })}
+          {chapterNavigation && <nav className="reader__chapter-nav" aria-label="Marked chapter navigation">
+            <ChapterButton labeled marked direction="previous" destination={previousLabel} onClick={previousChapter} />
+            <ChapterButton labeled marked direction="next" destination={nextLabel} onClick={nextChapter} />
+          </nav>}
         </> : view.entries.map(({ passage: selection, result }, index) => (
           <section className="reader__selection" key={`${readerLocation(selection)}-${index}`}>
             <h3>{displayPassage(selection, catalog)}</h3>
@@ -227,8 +435,12 @@ export default function BibleReader({ overlay }: { overlay?: ReaderOverlay }) {
           </section>
         ))}
       </div>
-      {control && <ReaderDialog control={control} catalog={catalog} passage={passage} edition={edition.id}
-        onClose={() => setDialog(null)} onOpen={openPassages} />}
+      {control?.kind === "settings" ? <ReaderSettings supported={supportsRedLetter} highlighted={redLetter}
+        wordsOnly={!!speech} onHighlight={changeRedLetter}
+        onFilter={enabled => openPassages(edition.id, requests, undefined, enabled)} onClose={closeDialog} />
+        : control && <ReaderDialog control={control} catalog={pickerCatalog}
+        passage={control.kind === "edition" && currentSelection ? chapter : pickerPassage} edition={edition.id}
+        onClose={closeDialog} onOpen={openPassages} />}
     </div>
     <p className="reader__credits">
       {overlay
