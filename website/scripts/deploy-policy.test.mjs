@@ -106,3 +106,19 @@ test("shared game subjects, reader styles and picker match only protected stagin
     assert(!stagingGameAsset("staging", "assets/assets/" + file));
   }
 });
+
+test("standalone See Scripture files are limited to the two protected staging asset folders", () => {
+  for (const root of ["assets", "bundle"]) {
+    for (const file of ["SeeScripture-DOiCTZLv.js", "SeeScripture-B76j_7Ae.css"]) {
+      const path = root + "/assets/" + file;
+      assert(stagingGameAsset("staging", path));
+      for (const target of ["rehearsal", "production"]) assert(!stagingGameAsset(target, path));
+      assert(!stagingGameAsset("staging", root + "/" + file));
+      assert(!stagingGameAsset("staging", path + ".map"));
+    }
+    for (const file of ["SeeScripture-123.css", "SeeScripture-123456789.js", "SeeScripture-12345678.json",
+      "SeeScriptureOther-12345678.js", "nested/SeeScripture-12345678.js"]) {
+      assert(!stagingGameAsset("staging", root + "/assets/" + file));
+    }
+  }
+});

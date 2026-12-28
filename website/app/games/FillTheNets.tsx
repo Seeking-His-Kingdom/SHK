@@ -170,7 +170,8 @@ export function FillTheNets() {
       <p>Want a clue? Tap Hint to see a fish you can catch. You can try as often as you like.</p>
       <p>The boat lifts each full net on its own. Tap Haul in to lift it sooner. Fill three nets, or tap the arrow beside the game controller to leave early.</p>
     </>}
-    parentNote={<p>Your child helps the disciples fill their net by matching fish or counting them one at a time. The empty spaces let children count along even before they recognize numbers. <strong>John 21:6–8</strong></p>}>
+    parentReading="John 21:6–8"
+    parentNote={<p>Your child helps the disciples fill their net by matching fish or counting them one at a time. The empty spaces let children count along even before they recognize numbers.</p>}>
     <div ref={menu}>
       {mode === null ? <ModeChoice modes={modes} picture={example} onChoose={setMode} /> :
         <Play mode={mode} changeMode={changeMode} />}

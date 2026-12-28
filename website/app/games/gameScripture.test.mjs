@@ -8,8 +8,8 @@ test("every current Trivia citation parses in the source edition", () => {
   for (const { source, edition } of [...templateQuestions, ...aiQuestions]) {
     assert.ok(parseCitation(source, edition), source);
   }
-  assert.deepEqual(parseCitation("Psalm 23:1", "KJV"), {book:"Psalms", chapter:23, first:1, last:1});
-  assert.deepEqual(parseCitation("1 Samuel 26:7–12", "KJV"), {book:"1 Samuel", chapter:26, first:7, last:12});
+  assert.deepEqual(parseCitation("Psalm 23:1", "KJV"), {edition:"KJV", book:"Psalms", chapter:23, first:1, last:1});
+  assert.deepEqual(parseCitation("1 Samuel 26:7–12", "KJV"), {edition:"KJV", book:"1 Samuel", chapter:26, first:7, last:12});
 });
 
 test("unsupported editions and ambiguous or reversed ranges never fall back to KJV", () => {
@@ -38,8 +38,8 @@ test("no partial readings when the cited verses are missing, empty or duplicated
 
 test("chapter citations show all verses without marking an arbitrary selection", () => {
   const chapter = parseCitation("Psalm 23", "KJV");
-  assert.deepEqual(chapter, { book: "Psalms", chapter: 23 });
-  assert.deepEqual(parseCitation("2 Kings 6", "KJV"), { book: "2 Kings", chapter: 6 });
+  assert.deepEqual(chapter, { edition: "KJV", book: "Psalms", chapter: 23 });
+  assert.deepEqual(parseCitation("2 Kings 6", "KJV"), { edition: "KJV", book: "2 Kings", chapter: 6 });
   const reading = prepareReading(chapter, verses);
   assert.deepEqual(reading.passage, reading.chapter);
   assert.deepEqual(reading.passage.map(v => v.text), verses.map(v => v.text));
@@ -47,4 +47,28 @@ test("chapter citations show all verses without marking an arbitrary selection",
   assert.throws(() => prepareReading(chapter, []), /Empty/);
   assert.equal(parseCitation("John 0", "KJV"), null);
   assert.equal(parseCitation("John 3", "WEB"), null);
+});
+
+test("parent citations keep the BBE edition, exact ranges and chapter highlights", () => {
+  for (const [source, book, chapter, first, last] of [
+    ["Genesis 7:9", "Genesis", 7, 9, 9],
+    ["John 21:6–8", "John", 21, 6, 8],
+    ["Genesis 1:20–25", "Genesis", 1, 20, 25],
+    ["Genesis 9:12–17", "Genesis", 9, 12, 17],
+    ["Psalm 100:1", "Psalms", 100, 1, 1],
+  ]) {
+    const citation = parseCitation(source, "BBE");
+    assert.deepEqual(citation, { edition: "BBE", book, chapter, first, last });
+    const rows = Array.from({ length: last + 1 }, (_, i) => ({ label: String(i+1), text: "Verse " + (i+1) }));
+    const reading = prepareReading(citation, rows);
+    assert.deepEqual(reading.passage.map(row => row.text), rows.slice(first - 1, last).map(row => row.text));
+    assert.deepEqual(reading.chapter.filter(row => row.cited), reading.passage);
+    assert.equal(parseCitation(source, "KJV").edition, "KJV");
+  }
+});
+
+test("BBE never guesses how to join separate verses or cross chapter boundaries", () => {
+  for (const source of ["Matthew 2:1–2, 9–10", "Jonah 1:17–2:1", "John 21:8–6"]) {
+    assert.equal(parseCitation(source, "BBE"), null);
+  }
 });

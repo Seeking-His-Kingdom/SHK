@@ -98,8 +98,9 @@ export function RainbowOfPromise() {
       <p>Tap that color or drag it anywhere on the rainbow. The next band will light up.</p>
       <p>Tap the light bulb for a hint. Take as many tries as you like.</p>
     </>}
+    parentReading="Genesis 9:12–17"
     parentNote={<>
-      <p>After the flood, God gave Noah the rainbow as a sign of his promise to every living creature. <strong>Genesis 9:12–17</strong></p>
+      <p>After the flood, God gave Noah the rainbow as a sign of his promise to every living creature.</p>
       <p>The rainbow fills from red on the outside to violet on the inside. Your child can match the pictures without knowing the color order. After two tries, a hand points to the matching paint.</p>
     </>}>
     <div className="promise-game kids-session" data-stage={done ? "complete" : preview ? "preview" : "paint"}

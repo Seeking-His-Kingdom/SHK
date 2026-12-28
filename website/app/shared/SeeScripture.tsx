@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom";
 import { NavigationIcon } from "./NavigationIcon";
 import { parseCitation, prepareReading, type Citation } from "./scripture/citation";
-import { citationReaderEnabled, readKjvChapter } from "./scripture/citationChapter";
+import { citationEditionName, citationReaderEnabled, readCitationChapter } from "./scripture/citationChapter";
 import "./see-scripture.css";
 
 type Reading = ReturnType<typeof prepareReading>;
@@ -20,7 +20,7 @@ type Props = {
 export function SeeScripture({ edition = "KJV", ...props }: Props) {
   const citation = parseCitation(props.source, edition);
   if (!citationReaderEnabled || !citation) return <span>{props.source} · {edition}</span>;
-  return <ReadingDialog key={props.source} {...props} citation={citation} />;
+  return <ReadingDialog key={edition + ":" + props.source} {...props} citation={citation} />;
 }
 
 function ReadingDialog({ source, citation, variant = "card", label, children, className }: Props & { citation: Citation }) {
@@ -37,7 +37,7 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
   async function load() {
     setReading("loading");
     try {
-      setReading(prepareReading(citation, await readKjvChapter(citation)));
+      setReading(prepareReading(citation, await readCitationChapter(citation)));
     } catch {
       setReading("error");
     }
@@ -83,7 +83,7 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
   }, [open, whole, reading]);
 
   const heading = whole ? source.split(":")[0] : source;
-  const identifier = source + " · KJV";
+  const identifier = source + " · " + citation.edition;
   const action = label ?? (typeof children === "string" ? children : "See Scripture");
   return <>
     <button type="button" className={["see-scripture", className].filter(Boolean).join(" ")}
@@ -106,7 +106,7 @@ function ReadingDialog({ source, citation, variant = "card", label, children, cl
         }}>
         <div className="scripture-reading__head">
           <div>
-            <small>King James Version</small>
+            <small>{citationEditionName(citation.edition)}</small>
             <h3 id={title} aria-live="polite">{heading}</h3>
           </div>
           <button type="button" onClick={() => dialog.current?.close()} aria-label="Close Scripture">

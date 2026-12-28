@@ -1,6 +1,6 @@
 // Only resolve native, single-chapter citations in an edition the reader supports.
 // Other references stay visible as text, never silently translated or shortened.
-type Address = { book: string; chapter: number };
+type Address = { edition: "KJV" | "BBE"; book: string; chapter: number };
 export type Citation = Address & (
   | { first: number; last: number }
   | { first?: undefined; last?: undefined }
@@ -8,11 +8,11 @@ export type Citation = Address & (
 export type ReadingVerse = { label: string; text: string };
 
 export function parseCitation(source: string, edition: string): Citation | null {
-  if (edition !== "KJV") return null;
+  if (edition !== "KJV" && edition !== "BBE") return null;
   const match = /^((?:[1-3] )?[A-Za-z]+(?: [A-Za-z]+)*) ([1-9]\d{0,2})(?::([1-9]\d{0,2})(?:[–-]([1-9]\d{0,2}))?)?$/u.exec(source);
   if (!match) return null;
   const [, title, chapter, start, end] = match;
-  const address = { book: title === "Psalm" ? "Psalms" : title!, chapter: Number(chapter) };
+  const address: Address = { edition, book: title === "Psalm" ? "Psalms" : title!, chapter: Number(chapter) };
   if (!start) return address;
   const first = Number(start);
   const last = Number(end ?? start);

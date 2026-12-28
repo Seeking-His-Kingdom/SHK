@@ -329,3 +329,13 @@
   .game-page[data-expanded] .kids-options { max-width: min(100%, max(18rem, 175cqh - 10rem)); }
   .game-page[data-expanded] .kids-mode-label { font-size: 1rem; padding: .25rem .45rem; }
 }
+
+.game-page__guides button.see-scripture.kids-reading {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  font-weight: 600;
+  text-align: left;
+}
+.game-page__guides button.kids-reading svg { flex: none; }

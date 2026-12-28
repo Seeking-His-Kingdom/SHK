@@ -116,7 +116,8 @@ export function ArkPairs() {
       <p>Tap the same animal to let it go. If two animals are different, try again or choose Hint to see a pair.</p>
       <p>Three sets of animals take turns boarding. A new set appears on its own. Tap the arrow beside the game controller to leave at any time.</p>
     </>}
-    parentNote={<p>Your child matches three pairs of animals as they board Noah’s ark. The pictures let children explore the story before they can read. <strong>Genesis 7:9</strong></p>}>
+    parentReading="Genesis 7:9"
+    parentNote={<p>Your child matches three pairs of animals as they board Noah’s ark. The pictures let children explore the story before they can read.</p>}>
     <div ref={panel}>
       {mode === null ? <ModeChoice modes={modes} picture={picture} onChoose={switchTo} /> :
         <Play mode={mode} changeMode={() => switchTo(null)} />}

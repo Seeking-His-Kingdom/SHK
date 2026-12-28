@@ -64,6 +64,7 @@ const bookCatalog = /^book-catalog-[A-Za-z0-9_-]{8}\.js$/u;
 // Vite splits the subject data and shared reader styles out of the game hubs.
 const subjectModule = /^(?:gameSubjects|subjects\.v1)-[A-Za-z0-9_-]{8}\.js$/u;
 const readingStyle = /^bookOrder-[A-Za-z0-9_-]{8}\.css$/u;
+const scriptureReader = /^SeeScripture-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const browserPicker = /^ChoicePicker-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const browserSupport = /^(?:navigation|preload-helper|react-dom)-[A-Za-z0-9_-]+\.js$/u;
 export function stagingGameAsset(target, name) {
@@ -72,5 +73,6 @@ export function stagingGameAsset(target, name) {
   if (!match) return false;
   const [, root, file] = match;
   return gameCode.test(file) || gameStyle.test(file) || subjectModule.test(file) || readingStyle.test(file) ||
+    scriptureReader.test(file) ||
     (root === "assets" && (browserSupport.test(file) || bookCatalog.test(file) || browserPicker.test(file)));
 }

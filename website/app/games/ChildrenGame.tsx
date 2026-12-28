@@ -1,6 +1,7 @@
 import { SoundButton, useKidsSound } from "./KidsSounds";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router";
+import { SeeScripture } from "../shared/SeeScripture";
 import { GamePage, GameTool } from "./GamePage";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { boardsPerGame } from "./children";
@@ -12,11 +13,20 @@ interface Props {
   title: string;
   help: ReactNode;
   parentNote: ReactNode;
+  parentReading?: string;
   children: ReactNode;
 }
 
-export function ChildrenGame({ title, help, parentNote, children }: Props) {
-  return <GamePage title={title} help={help} parentNote={parentNote} parent={collection}>
+export function ChildrenGame({ title, help, parentNote, parentReading, children }: Props) {
+  const note = <>
+    {parentNote}
+    {parentReading && <p>
+      <SeeScripture source={parentReading} edition="BBE" variant="compact" className="kids-reading">
+        <NavigationIcon name="bible" />{parentReading} · BBE
+      </SeeScripture>
+    </p>}
+  </>;
+  return <GamePage title={title} help={help} parentNote={note} parent={collection}>
     <GameTool><SoundButton /></GameTool>
     <section className="kids-play" aria-label={title}>{children}</section>
   </GamePage>;
