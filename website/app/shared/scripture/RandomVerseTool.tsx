@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useLocation, useNavigationType } from "react-router";
 import { ContextualLink, isPlainLinkClick } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
@@ -162,6 +162,7 @@ export default function RandomVerseTool() {
   const [draw, setDraw] = useState(restored?.draw ?? 0);
   const [result, setResult] = useState<DrawResult | null>(restored);
   const [control, setControl] = useState<"edition" | "passage" | null>(null);
+  const passageButton = useRef<HTMLButtonElement>(null);
   const defaultEdition = usePreviewEdition();
   const edition = override ?? defaultEdition;
   const editionInfo = previewEditions.find(item => item.id === edition);
@@ -204,14 +205,23 @@ export default function RandomVerseTool() {
             onClick={() => { if (wholeBible) setFilters({ ...filters, mode: "key-verses" }); }}>Key Verses</button>
         </div>
         <div className="random-verse__filters" role="group" aria-label="Draw options">
-          {wholeBible && <button type="button" className="reader__passage" aria-haspopup="dialog" disabled={!catalog}
-            aria-label={`Choose a passage, ${scopeLabel} selected`} onClick={() => setControl("passage")}>
-            <span>{scopeLabel}</span><NavigationIcon name="chevron" />
-          </button>}
           <button type="button" aria-haspopup="dialog" aria-label={`Change Bible translation, ${edition.toUpperCase()} selected`}
             onClick={() => setControl("edition")}>
             {edition.toUpperCase()}<NavigationIcon name="chevron" />
           </button>
+          {wholeBible && <div className="random-verse__passage">
+            <button type="button" className="reader__passage" ref={passageButton} aria-haspopup="dialog" disabled={!catalog}
+              aria-label={`Choose a passage, ${scopeLabel} selected`} onClick={() => setControl("passage")}>
+              <span>{scopeLabel}</span><NavigationIcon name="chevron" />
+            </button>
+            {scope && <button type="button" className="random-verse__clear" aria-label="Clear passage filter"
+              title="Clear passage filter" onClick={() => {
+                passageButton.current?.focus();
+                setFilters({ ...filters, scope: undefined });
+              }}>
+              <NavigationIcon name="close" />
+            </button>}
+          </div>}
         </div>
       </div>
 
