@@ -53,7 +53,8 @@ export function chapterPosition(passage: PassageReference) {
   return places.get(chapterAddress(passage))!;
 }
 
-type End = { start: number; end: number; first?: string; last?: string };
+export type ChapterSpan = { start: number; end: number };
+type End = ChapterSpan & { first?: string; last?: string };
 
 function extent(passage: PassageReference): End {
   const start = chapterPosition(passage);
@@ -76,11 +77,19 @@ export type TestamentConnection = {
   targetExtent: End;
 };
 
-export const testamentConnections: TestamentConnection[] = index.edges.map(([origin, destination], id) => {
+export function passagesInBibleOrder({ source, target }: TestamentConnection) {
+  return comparePassages(source, target) <= 0 ? [source, target] as const : [target, source] as const;
+}
+
+function comparePassages(a: PassageReference, b: PassageReference) {
+  return chapterPosition(a) - chapterPosition(b) || verseOrder.compare(a.verse ?? "", b.verse ?? "");
+}
+
+const testamentConnections: TestamentConnection[] = index.edges.map(([origin, destination], id) => {
   const source = parseConnectionReference(origin)!;
   const target = parseConnectionReference(destination)!;
   return { id: String(id), source, target, sourceExtent: extent(source), targetExtent: extent(target) };
-});
+}).sort((a, b) => compareConnections(a, b, null));
 
 const byChapter = new Map<number, TestamentConnection[]>();
 for (const edge of testamentConnections) {
@@ -99,9 +108,28 @@ function endpointMatches(endpoint: End, anchor: End) {
   return (!anchor.first || !!endpoint.first) && overlaps(endpoint, anchor);
 }
 
-export function connectionEnds(edge: TestamentConnection, focus: PassageReference | null) {
-  return focus && endpointMatches(edge.targetExtent, extent(focus)) && !endpointMatches(edge.sourceExtent, extent(focus))
+export function connectionEnds(edge: TestamentConnection, focus: PassageReference | null, range?: ChapterSpan) {
+  const anchor = focus ? extent(focus) : range;
+  return anchor && endpointMatches(edge.targetExtent, anchor) && !endpointMatches(edge.sourceExtent, anchor)
     ? [edge.target, edge.source] as const : [edge.source, edge.target] as const;
+}
+
+export function connectionsInRange(edges: readonly TestamentConnection[], range: ChapterSpan) {
+  return edges.filter(edge => overlaps(edge.sourceExtent, range) || overlaps(edge.targetExtent, range))
+    .sort((a, b) => compareConnections(a, b, null, range));
+}
+
+function compareConnections(a: TestamentConnection, b: TestamentConnection, focus: PassageReference | null, range?: ChapterSpan) {
+  const ordered = (edge: TestamentConnection) => {
+    if (focus) return connectionEnds(edge, focus);
+    if (range && overlaps(edge.sourceExtent, range) !== overlaps(edge.targetExtent, range)) {
+      return connectionEnds(edge, null, range);
+    }
+    return passagesInBibleOrder(edge);
+  };
+  const [aStart, aEnd] = ordered(a);
+  const [bStart, bEnd] = ordered(b);
+  return comparePassages(aStart, bStart) || comparePassages(aEnd, bEnd);
 }
 
 export function connectionsAt(passage: PassageReference | null) {
@@ -112,14 +140,7 @@ export function connectionsAt(passage: PassageReference | null) {
     for (const edge of byChapter.get(chapter) ?? []) candidates.add(edge);
   }
   return [...candidates].filter(edge => endpointMatches(edge.sourceExtent, anchor) || endpointMatches(edge.targetExtent, anchor))
-    .sort((a, b) => {
-      const [aStart, aEnd] = connectionEnds(a, passage);
-      const [bStart, bEnd] = connectionEnds(b, passage);
-      return chapterPosition(aStart) - chapterPosition(bStart)
-        || verseOrder.compare(aStart.verse ?? "", bStart.verse ?? "")
-        || chapterPosition(aEnd) - chapterPosition(bEnd)
-        || verseOrder.compare(aEnd.verse ?? "", bEnd.verse ?? "");
-    });
+    .sort((a, b) => compareConnections(a, b, passage));
 }
 
 export function hasTestamentConnection(reference: string, covered: readonly string[]) {

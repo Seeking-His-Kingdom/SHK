@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type Ref } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type Ref } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { ContextualLink } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
@@ -7,49 +7,185 @@ import { parsePassageReference, type PassageReference } from "./preview-referenc
 import { readReaderPassages, readerLocation, passageRequest } from "./reader-location";
 import {
   chapterPosition, comparisonEdition, connectionBooks, connectionBookNames, connectionChapterCount, connectionEdition, connectionEnds,
-  connectionLabel, connectionOldChapters, connectionRevision, connectionsAt, parseConnectionReference, type TestamentConnection,
+  connectionLabel, connectionOldChapters, connectionRevision, connectionsAt, connectionsInRange, parseConnectionReference,
+  passagesInBibleOrder, type ChapterSpan, type TestamentConnection,
 } from "./testament-connections-model";
 import "./testament-connections.css";
 
 const rememberedView = "shk.testament-connections.view.v1";
 const pageSize = 12;
-type ConnectionScope = "all" | "chapter" | "verse";
-type ScopeSelection = { edge?: string; page: number };
+type ConnectionScope = "all" | "book" | "chapter" | "verse" | "range";
+type ChapterRange = { from: PassageReference; to: PassageReference };
+const firstChapter = { book: connectionBooks[0]!.id, chapter: "1" };
+const lastBook = connectionBooks[connectionBooks.length - 1]!;
+const lastChapter = { book: lastBook.id, chapter: String(lastBook.chapters[lastBook.chapters.length - 1]) };
+const wholeBible = { from: firstChapter, to: lastChapter };
 
-function ArcMap({ edges, selected, onSelect }: {
+function bookChapters(book: typeof lastBook): ChapterRange {
+  return {
+    from: { book: book.id, chapter: String(book.chapters[0]) },
+    to: { book: book.id, chapter: String(book.chapters[book.chapters.length - 1]) },
+  };
+}
+
+function readRange(query: URLSearchParams): ChapterRange | undefined {
+  const from = parseConnectionReference(query.get("from"));
+  const to = parseConnectionReference(query.get("to"));
+  if (!from || !to || from.verse || to.verse || chapterPosition(from) > chapterPosition(to)) return undefined;
+  return { from, to };
+}
+
+function canRememberView(queryString: string) {
+  const query = new URLSearchParams(queryString);
+  return !!parseConnectionReference(query.get("ref")) || query.get("view") === "all" || query.get("scope") === "all" || !!readRange(query);
+}
+
+function rangeKey(range: ChapterRange) {
+  return `${readerLocation(range.from)}–${readerLocation(range.to)}`;
+}
+
+function pairLabel(edge: TestamentConnection) {
+  return passagesInBibleOrder(edge).map(connectionLabel).join(" ↔ ");
+}
+
+function RangePicker({ id, initial, onApply, onCancel }: {
+  id: string;
+  initial: ChapterRange;
+  onApply: (range: ChapterRange) => void;
+  onCancel: () => void;
+}) {
+  const [draft, setDraft] = useState(initial);
+  const [invalid, setInvalid] = useState(false);
+
+  function update(boundary: keyof ChapterRange, chapter: PassageReference) {
+    setDraft(current => ({ ...current, [boundary]: chapter }));
+    setInvalid(false);
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (chapterPosition(draft.from) > chapterPosition(draft.to)) {
+      setInvalid(true);
+      return;
+    }
+    onApply(draft);
+  }
+
+  return <form id={id} className="testament-connections__zoom" aria-label="Chapter range" onSubmit={submit}>
+    <div className="testament-connections__bounds">
+      {(["from", "to"] as const).map(boundary => {
+        const label = boundary === "to" ? "To" : "From";
+        const chapter = draft[boundary];
+        const book = connectionBooks.find(book => book.id === chapter.book)!;
+        return <fieldset key={boundary}>
+          <legend>{label}</legend>
+          <select aria-label={`${label} book`} value={book.id} onChange={event => {
+            const nextBook = connectionBooks.find(book => book.id === event.target.value)!;
+            update(boundary, bookChapters(nextBook)[boundary]);
+          }}>
+            {connectionBooks.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+          </select>
+          <select aria-label={`${label} chapter`} value={chapter.chapter}
+            onChange={event => update(boundary, { book: book.id, chapter: event.target.value })}>
+            {book.chapters.map(option => <option key={option} value={option}>{option}</option>)}
+          </select>
+        </fieldset>;
+      })}
+    </div>
+    {invalid && <p role="alert">Choose an end chapter at or after the start.</p>}
+    <div className="testament-connections__actions">
+      <button type="submit">Apply range</button>
+      <button type="button" onClick={onCancel}>Cancel</button>
+    </div>
+  </form>;
+}
+
+function ArcMap({ edges, selected, range, span, onSelect }: {
   edges: readonly TestamentConnection[];
   selected: TestamentConnection | undefined;
+  range?: ChapterRange;
+  span?: ChapterSpan;
   onSelect: (edge: TestamentConnection) => void;
 }) {
   const baseline = 120;
+  const [hovered, setHovered] = useState<TestamentConnection>();
+  const viewStart = span?.start ?? 0;
+  const viewEnd = span ? span.end + 1 : connectionChapterCount;
+  const outsideBefore = (endpoint: TestamentConnection["sourceExtent"]) => endpoint.end < viewStart;
+  const outsideAfter = (endpoint: TestamentConnection["sourceExtent"]) => endpoint.start >= viewEnd;
+  const endpoints = span ? edges.flatMap(edge => [edge.sourceExtent, edge.targetExtent]) : [];
+  const leftInset = endpoints.some(outsideBefore) ? 8 : 0;
+  const rightInset = endpoints.some(outsideAfter) ? 8 : 0;
+  const plotStart = connectionChapterCount * leftInset / 100;
+  const plotEnd = connectionChapterCount * (100 - rightInset) / 100;
+  const x = (chapter: number) => plotStart + (chapter - viewStart) * (plotEnd - plotStart) / (viewEnd - viewStart);
+  const partition = x(connectionOldChapters);
+  const singleChapter = span && span.start === span.end;
+  const outsidePassages = selected ? [
+    { passage: selected.source, extent: selected.sourceExtent },
+    { passage: selected.target, extent: selected.targetExtent },
+  ].filter(({ extent }) => outsideBefore(extent) || outsideAfter(extent)) : [];
   const ordered = selected ? [...edges.filter(edge => edge !== selected), selected] : edges;
-  return <div className="testament-map" data-dense={edges.length > 40 || undefined}>
-    <svg viewBox={`0 0 ${connectionChapterCount} 126`} preserveAspectRatio="none" aria-hidden="true">
-      <path className="testament-map__partition" d={`M ${connectionOldChapters} 0 V ${baseline}`} vectorEffect="non-scaling-stroke" />
+  return <div className="testament-map" data-dense={edges.length > 40 || undefined} onPointerLeave={() => setHovered(undefined)}>
+    <svg viewBox={`0 0 ${connectionChapterCount} 128`} preserveAspectRatio="none" aria-hidden="true">
+      <path className="testament-map__baseline" d={`M ${plotStart} ${baseline} H ${plotEnd}`} vectorEffect="non-scaling-stroke" />
+      {viewStart < connectionOldChapters && connectionOldChapters < viewEnd &&
+        <path className="testament-map__partition" d={`M ${partition} 0 V ${baseline}`} vectorEffect="non-scaling-stroke" />}
+      {!!leftInset && <path className="testament-map__partition" d={`M ${plotStart} 0 V ${baseline}`} vectorEffect="non-scaling-stroke" />}
+      {!!rightInset && <path className="testament-map__partition" d={`M ${plotEnd} 0 V ${baseline}`} vectorEffect="non-scaling-stroke" />}
       {ordered.map(edge => {
-        const from = chapterPosition(edge.source) + 0.5;
-        const to = chapterPosition(edge.target) + 0.5;
-        const span = Math.abs(to - from);
+        const endpointX = (endpoint: TestamentConnection["sourceExtent"]) => outsideBefore(endpoint) ? 0
+          : outsideAfter(endpoint) ? connectionChapterCount : x(Math.max(endpoint.start, viewStart) + 0.5);
+        const from = endpointX(edge.sourceExtent);
+        const to = endpointX(edge.targetExtent);
+        const distance = Math.abs(to - from);
+        const canonicalDistance = Math.abs(edge.sourceExtent.start - edge.targetExtent.start);
+        const exitsRange = [from, to].filter(point => point === 0 || point === connectionChapterCount);
         const middle = (from + to) / 2;
-        const high = baseline - (24 + 1.55 * Math.sqrt(span) + span / 18);
+        // Keep arcs with the same visible endpoints distinguishable by their original span.
+        const heightDistance = exitsRange.length ? (distance + canonicalDistance) / 2 : distance;
+        const high = baseline - (24 + 1.55 * Math.sqrt(heightDistance) + heightDistance / 18);
         const path = from === to ? `M ${from} ${baseline} c -22 -40 22 -40 0 0`
           : `M ${from} ${baseline} Q ${middle} ${high} ${to} ${baseline}`;
-        return <g key={edge.id} data-selected={edge === selected || undefined} data-tone={Math.floor(span / 100) % 6}>
-          <path className="testament-map__stroke" d={path} vectorEffect="non-scaling-stroke" />
-          <path className="testament-map__hit" d={path} vectorEffect="non-scaling-stroke" onClick={() => onSelect(edge)} />
+        const tone = Math.floor(canonicalDistance / 100) % 6;
+        const isSelected = edge === selected;
+        return <g key={edge.id} data-selected={isSelected || undefined} data-hovered={edge === hovered || undefined} data-tone={tone}>
+          {isSelected && <path className="testament-map__selected-halo" d={path} vectorEffect="non-scaling-stroke" />}
+          <path className="testament-map__stroke" data-outside={exitsRange.length > 0 || undefined} d={path} vectorEffect="non-scaling-stroke" />
+          {isSelected ? [from, to].map((point, index) =>
+            <path key={index} className="testament-map__tick" d={`M ${point} ${baseline - 5} v 11`} vectorEffect="non-scaling-stroke" />)
+            : exitsRange.map(point =>
+            <path key={point} className="testament-map__outside" d={`M ${point} ${baseline - 1} v 1`} vectorEffect="non-scaling-stroke" />)}
+          <path className="testament-map__hit" d={path} vectorEffect="non-scaling-stroke" onClick={() => onSelect(edge)}
+            onPointerEnter={event => { if (event.pointerType !== "touch") setHovered(edge); }}
+            onPointerLeave={() => setHovered(undefined)} />
         </g>;
       })}
     </svg>
-    <div className="testament-map__axis" style={{ gridTemplateColumns: `minmax(0, ${connectionOldChapters}fr) minmax(0, ${connectionChapterCount - connectionOldChapters}fr)` }}>
+    {hovered && edges.includes(hovered) && <p className="testament-map__hover" aria-hidden="true">{pairLabel(hovered)}</p>}
+    {range ? <div className="testament-map__axis testament-map__axis--zoomed" data-single={singleChapter || undefined}
+      style={{ marginInlineStart: `${leftInset}%`, marginInlineEnd: `${rightInset}%` }}>
+      <span>{connectionLabel(range.from)}</span>{!singleChapter && <span>{connectionLabel(range.to)}</span>}
+    </div> : <div className="testament-map__axis" style={{ gridTemplateColumns: `minmax(0, ${connectionOldChapters}fr) minmax(0, ${connectionChapterCount - connectionOldChapters}fr)` }}>
       <span>Old Testament <small>{connectionOldChapters} chapters</small></span>
       <span><span className="testament-map__full-label">New Testament</span><abbr className="testament-map__short-label" title="New Testament">NT</abbr>
         <small>{connectionChapterCount - connectionOldChapters}<span className="testament-map__chapter-unit"> chapters</span></small></span>
-    </div>
+    </div>}
+    {outsidePassages.length > 0 && <div className="testament-map__outside-labels">
+      {outsidePassages.map(({ passage, extent }) => {
+        const before = outsideBefore(extent);
+        return <p key={readerLocation(passage)} className="testament-connections__map-hint" data-side={before ? "before" : "after"}>
+          <span aria-hidden="true">{before ? "← " : "→ "}</span> Outside zoom · <strong>{connectionLabel(passage)}</strong>
+        </p>;
+      })}
+    </div>}
   </div>;
 }
 
-function PassagePreview({ destination }: { destination: PassageReference }) {
-  const key = readerLocation(destination);
+function PassagePreview({ passage }: { passage: PassageReference }) {
+  const key = readerLocation(passage);
+  const label = connectionLabel(passage);
+  const readerLink = previewReaderHref(connectionEdition, passageRequest(passage));
   const [result, setResult] = useState<{ key: string; text: string | null }>();
   useEffect(() => {
     let active = true;
@@ -66,78 +202,157 @@ function PassagePreview({ destination }: { destination: PassageReference }) {
     }).then(text => show(text || null), () => show(null));
     return () => { active = false; };
   }, [key]);
-  return <p aria-live="polite">{result?.key !== key ? "Loading passage…" : result.text || "This passage could not be previewed."}</p>;
+  return <div className="testament-connections__preview-passage">
+    <h3>{readerLink ? <ContextualLink to={readerLink} aria-label={`Read ${label} in Immersive Bible`}>{label}</ContextualLink> : label}</h3>
+    <p aria-live="polite">{result?.key !== key ? "Loading passage…" : result.text || "This passage could not be previewed."}</p>
+  </div>;
 }
 
-function ConnectionBrowser({ passage, scope, heading, onScope, onFollow, onBack }: {
+function ConnectionSlider({ edges, index, pair, onSelect }: {
+  edges: readonly TestamentConnection[];
+  index: number;
+  pair: string;
+  onSelect: (edge: TestamentConnection) => void;
+}) {
+  const id = useId();
+  const last = edges.length - 1;
+  const ticks = Math.min(last, 10);
+  return <div className="testament-connections__slider">
+    <div className="testament-connections__slider-label">
+      <label htmlFor={last ? id : undefined}>Connection</label>
+      <span>{index + 1} of {edges.length}</span>
+    </div>
+    <output htmlFor={last ? id : undefined}>{pair}</output>
+    {last > 0 && <div className="testament-connections__slider-controls">
+      <button type="button" aria-label="Previous connection" disabled={index === 0} onClick={() => onSelect(edges[index - 1]!)}>
+        <NavigationIcon name="chevron" />
+      </button>
+      <div className="testament-connections__slider-track">
+        <input id={id} type="range" min={0} max={last} step={1} value={index}
+          aria-valuetext={`${index + 1} of ${edges.length}: ${pair}`}
+          onChange={event => onSelect(edges[event.target.valueAsNumber]!)} />
+        <span className="testament-connections__slider-ticks" aria-hidden="true" style={{ backgroundSize: `${100 / ticks}% 100%` }} />
+      </div>
+      <button type="button" aria-label="Next connection" disabled={index === last} onClick={() => onSelect(edges[index + 1]!)}>
+        <NavigationIcon name="chevron" />
+      </button>
+    </div>}
+  </div>;
+}
+
+function ConnectionBrowser({ passage, book, scope, range, heading, onScope, onRange, onFollow, onBack }: {
   passage: PassageReference | null;
+  book: typeof lastBook;
   scope: ConnectionScope;
+  range?: ChapterRange;
   heading: Ref<HTMLHeadingElement>;
   onScope: (scope: ConnectionScope) => void;
+  onRange: (range: ChapterRange) => void;
   onFollow: (passage: PassageReference) => void;
   onBack?: () => void;
 }) {
-  const [selections, setSelections] = useState<Partial<Record<ConnectionScope, ScopeSelection>>>({});
-  const saved = selections[scope];
-  const focus = scope === "all" ? null : scope === "chapter" && passage ? { book: passage.book, chapter: passage.chapter } : passage;
-  const edges = connectionsAt(focus);
-  const selected = edges.find(edge => edge.id === saved?.edge) ?? edges[0];
-  const destination = selected ? connectionEnds(selected, focus)[1] : null;
-  const readerLink = destination && previewReaderHref(connectionEdition, passageRequest(destination));
+  const [selections, setSelections] = useState<Partial<Record<ConnectionScope, string>>>({});
+  const [rangeSelection, setRangeSelection] = useState<{ key: string; edge: string }>();
+  const [editingRange, setEditingRange] = useState(false);
+  const rangeFormId = useId();
+  const rangeButton = useRef<HTMLButtonElement>(null);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const { view, edges, span, focus } = useMemo(() => {
+    const view = scope === "range" ? range : scope === "book" ? bookChapters(book) : undefined;
+    const span = view && { start: chapterPosition(view.from), end: chapterPosition(view.to) };
+    const focus = scope === "verse" ? passage : scope === "chapter" && passage ? { book: passage.book, chapter: passage.chapter } : null;
+    const anchored = connectionsAt(focus);
+    return { view, edges: span ? connectionsInRange(anchored, span) : anchored, span, focus };
+  }, [book, passage, range, scope]);
+  const zoomKey = scope === "range" && range ? rangeKey(range) : undefined;
+  const saved = zoomKey ? (rangeSelection?.key === zoomKey ? rangeSelection.edge : undefined) : selections[scope];
+  const selectedIndex = Math.max(0, edges.findIndex(edge => edge.id === saved));
+  const selected = edges[selectedIndex];
+  const pair = selected && passagesInBibleOrder(selected);
+  const destination = selected && connectionEnds(selected, focus, span)[1];
   const pages = Math.ceil(edges.length / pageSize);
-  const page = Math.max(0, Math.min(saved?.page ?? 0, pages - 1));
+  const page = Math.floor(selectedIndex / pageSize);
+  const currentChapter = passage && { book: passage.book, chapter: passage.chapter };
+  const initialRange = range ?? view ?? (currentChapter ? { from: currentChapter, to: currentChapter } : wholeBible);
 
   function select(edge: TestamentConnection) {
-    setSelections(previous => ({ ...previous, [scope]: { edge: edge.id, page: Math.floor(edges.indexOf(edge) / pageSize) } }));
+    if (zoomKey) setRangeSelection({ key: zoomKey, edge: edge.id });
+    else setSelections(previous => ({ ...previous, [scope]: edge.id }));
   }
 
-  function showPage(next: number) {
-    setSelections(previous => ({ ...previous, [scope]: { edge: edges[next * pageSize]?.id, page: next } }));
+  function applyRange(chapters: ChapterRange) {
+    const key = rangeKey(chapters);
+    if (selected) {
+      if (key === rangeKey(wholeBible)) setSelections(previous => ({ ...previous, all: selected.id }));
+      else setRangeSelection({ key, edge: selected.id });
+    }
+    closeRangeForm();
+    onRange(chapters);
+  }
+
+  function closeRangeForm() {
+    setEditingRange(false);
+    (editButton.current ?? rangeButton.current)?.focus();
+  }
+
+  function changeScope(next: ConnectionScope) {
+    if (next === "range" && !range) {
+      setEditingRange(open => !open);
+      return;
+    }
+    setEditingRange(false);
+    onScope(next);
   }
 
   return <>
     <header className="testament-connections__map-header">
-      <h2 ref={heading} tabIndex={-1}>{focus ? connectionLabel(focus) : "All connections"}</h2>
-      <div className="testament-connections__scope" role="group" aria-label="Connections to show">
-        <button type="button" aria-pressed={scope === "all"} onClick={() => onScope("all")}>All</button>
-        {passage && <button type="button" aria-pressed={scope === "chapter"} onClick={() => onScope("chapter")}>Chapter</button>}
-        {passage?.verse && <button type="button" aria-pressed={scope === "verse"} onClick={() => onScope("verse")}>Verse</button>}
+      <h2 ref={heading} tabIndex={-1}>{focus ? connectionLabel(focus) : scope === "book" ? book.name : view ? "Connections in range" : "All connections"}</h2>
+      <div className="testament-connections__map-controls">
+        <div className="testament-connections__scope" role="group" aria-label="Connections to show">
+          <button type="button" aria-pressed={scope === "all"} onClick={() => changeScope("all")}>All</button>
+          {passage && <button type="button" aria-pressed={scope === "book"} onClick={() => changeScope("book")}>Book</button>}
+          {passage && <button type="button" aria-pressed={scope === "chapter"} onClick={() => changeScope("chapter")}>Chapter</button>}
+          {passage?.verse && <button type="button" aria-pressed={scope === "verse"} onClick={() => changeScope("verse")}>Verse</button>}
+          <button ref={rangeButton} type="button" aria-pressed={scope === "range"} onClick={() => changeScope("range")}
+            aria-expanded={!range ? editingRange : undefined} aria-controls={editingRange && !range ? rangeFormId : undefined}>Range</button>
+        </div>
+        {scope === "range" && <button ref={editButton} type="button" aria-expanded={editingRange}
+          aria-controls={editingRange ? rangeFormId : undefined} onClick={() => setEditingRange(open => !open)}>Edit range</button>}
       </div>
     </header>
+    {editingRange && <RangePicker key={rangeKey(initialRange)} id={rangeFormId} initial={initialRange} onApply={applyRange} onCancel={closeRangeForm} />}
     <p className="testament-connections__map-note">
       <span>{edges.length} {edges.length === 1 ? "connection" : "connections"}</span>
-      {scope === "all" && passage && <span>Current passage: {connectionLabel(passage)}</span>}
+      {(scope === "all" || scope === "range") && passage && <span>Current passage: {connectionLabel(passage)}</span>}
     </p>
-    <p className="testament-connections__map-hint">Pick an arc or a reference to preview the passage it connects to.</p>
-    <ArcMap edges={edges} selected={selected} onSelect={select} />
+    <ArcMap edges={edges} selected={selected} range={view} span={span} onSelect={select} />
+    {selected && <ConnectionSlider edges={edges} index={selectedIndex} pair={pairLabel(selected)} onSelect={select} />}
     {edges.length === 0 ? <p className="testament-connections__empty" role="status">No WEB connections for this selection.</p>
       : <div className="testament-connections__details">
+        {pair && destination && <section className="testament-connections__preview" aria-label="Connected passages preview">
+          <p className="testament-connections__edition">World English Bible</p>
+          <PassagePreview passage={pair[0]} />
+          <PassagePreview passage={pair[1]} />
+          <div className="testament-connections__actions">
+            <button type="button" onClick={() => onFollow(destination)}>Follow to {connectionLabel(destination)} <NavigationIcon name="connections" /></button>
+          </div>
+        </section>}
         <div>
           <ol className="testament-connections__list" aria-label="Connected passages">
             {edges.slice(page * pageSize, (page + 1) * pageSize).map(edge => {
-              const [from, to] = connectionEnds(edge, focus);
               return <li key={edge.id}>
                 <button type="button" aria-pressed={edge === selected} onClick={() => select(edge)}>
-                  {focus?.verse ? connectionLabel(to) : <>{connectionLabel(from)} <span aria-hidden="true">↔</span> {connectionLabel(to)}</>}
+                  {pairLabel(edge)}
                 </button>
               </li>;
             })}
           </ol>
           {pages > 1 && <nav className="testament-connections__pages" aria-label="Connection pages">
-            <button type="button" onClick={() => showPage(page - 1)} disabled={page === 0}>Previous</button>
+            <button type="button" aria-label="Previous page" onClick={() => select(edges[(page - 1) * pageSize]!)} disabled={page === 0}>Previous</button>
             <span aria-live="polite">{page + 1} of {pages}</span>
-            <button type="button" onClick={() => showPage(page + 1)} disabled={page + 1 === pages}>Next</button>
+            <button type="button" aria-label="Next page" onClick={() => select(edges[(page + 1) * pageSize]!)} disabled={page + 1 === pages}>Next</button>
           </nav>}
         </div>
-        {destination && <section className="testament-connections__preview" aria-label="Connected passage preview">
-          <p className="testament-connections__edition">World English Bible</p>
-          <h3>{connectionLabel(destination)}</h3>
-          <PassagePreview destination={destination} />
-          <div className="testament-connections__actions">
-            <button type="button" onClick={() => onFollow(destination)}>Follow connection <NavigationIcon name="connections" /></button>
-            {readerLink && <ContextualLink to={readerLink}>Read in Immersive Bible</ContextualLink>}
-          </div>
-        </section>}
       </div>}
     {onBack && <button className="testament-connections__trail" type="button" onClick={onBack}>Back one connection</button>}
   </>;
@@ -152,8 +367,15 @@ export default function TestamentConnectionsLayout() {
   const heading = useRef<HTMLHeadingElement>(null);
   const moveFocus = useRef(false);
   const requested = search.get("ref");
-  const passage = parseConnectionReference(requested);
-  const scope = !passage || search.get("view") === "all" ? "all" : search.get("scope") === "chapter" || !passage.verse ? "chapter" : "verse";
+  const passage = useMemo(() => parseConnectionReference(requested), [requested]);
+  const range = useMemo(() => readRange(search), [search]);
+  const requestedScope = search.get("scope");
+  const legacyAll = search.get("view") === "all";
+  let scope: ConnectionScope = "all";
+  if (range && (requestedScope === "range" || (legacyAll && requestedScope !== "all"))) scope = "range";
+  else if (passage && !legacyAll && requestedScope !== "all") {
+    scope = requestedScope === "book" ? "book" : requestedScope === "chapter" || !passage.verse ? "chapter" : "verse";
+  }
   const sourceNumbering = comparisonEdition(search.get("numbering"));
   const book = connectionBooks.find(({ id }) => id === passage?.book) ?? connectionBooks[0]!;
   const locationKey = location.search;
@@ -166,14 +388,14 @@ export default function TestamentConnectionsLayout() {
 
   useEffect(() => {
     if (locationKey) {
-      if (parseConnectionReference(new URLSearchParams(locationKey).get("ref")) || locationKey === "?view=all") {
+      if (canRememberView(locationKey)) {
         try { localStorage.setItem(rememberedView, locationKey); } catch { /* optional preference */ }
       }
       return;
     }
     try {
       const saved = localStorage.getItem(rememberedView);
-      if (saved && parseConnectionReference(new URLSearchParams(saved).get("ref"))) {
+      if (saved && canRememberView(saved)) {
         setSearch(saved, { replace: true, state: location.state });
       }
     } catch { /* the unfiltered view remains available */ }
@@ -184,17 +406,34 @@ export default function TestamentConnectionsLayout() {
     setSearch(next, { replace: true, state: location.state, preventScrollReset: true });
   }
 
-  function browse(target: PassageReference) {
-    changeView(new URLSearchParams({ ref: readerLocation(target) }));
+  function browse(target: PassageReference, scope?: "book") {
+    const next = new URLSearchParams({ ref: readerLocation(target) });
+    if (scope) next.set("scope", scope);
+    if (range) {
+      next.set("from", readerLocation(range.from));
+      next.set("to", readerLocation(range.to));
+    }
+    changeView(next);
   }
 
   function changeScope(mode: ConnectionScope) {
     const next = new URLSearchParams(search);
-    if (mode === "all") next.set("view", "all");
-    else {
-      next.delete("view");
-      if (mode === "chapter" && passage?.verse) next.set("scope", mode);
-      else next.delete("scope");
+    next.delete("view");
+    next.set("scope", mode);
+    changeView(next);
+  }
+
+  function changeRange(nextRange: ChapterRange) {
+    const next = new URLSearchParams(search);
+    next.delete("view");
+    if (rangeKey(nextRange) !== rangeKey(wholeBible)) {
+      next.set("scope", "range");
+      next.set("from", readerLocation(nextRange.from));
+      next.set("to", readerLocation(nextRange.to));
+    } else {
+      next.set("scope", "all");
+      next.delete("from");
+      next.delete("to");
     }
     changeView(next);
   }
@@ -202,6 +441,12 @@ export default function TestamentConnectionsLayout() {
   function searchReference(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = input?.key === locationKey ? input.value.trim() : "";
+    const bookMatch = connectionBooks.find(({ id, name }) => [id, name].some(label => label.toLowerCase() === value.toLowerCase()));
+    if (bookMatch) {
+      setTrail([]);
+      browse(bookChapters(bookMatch).from, "book");
+      return;
+    }
     const fromLabel = parsePassageReference(value, connectionBookNames);
     const match = parseConnectionReference(fromLabel ? readerLocation(fromLabel) : value);
     if (!match) {
@@ -217,20 +462,20 @@ export default function TestamentConnectionsLayout() {
       <form onSubmit={searchReference}>
         <label htmlFor={lookupId}>Find a passage</label>
         <div className="testament-connections__search">
-          <input id={lookupId} placeholder="John 1:23 or Mark 1"
+          <input id={lookupId} placeholder="John 1:23, Mark 1, or Isaiah"
             value={input?.key === locationKey ? input.value : ""}
             aria-invalid={input?.key === locationKey && input.invalid || undefined}
             onChange={event => setInput({ key: locationKey, value: event.target.value })} />
           <button type="submit">Search</button>
         </div>
-        {input?.key === locationKey && input.invalid && <p role="alert">Enter a Bible book and chapter or verse.</p>}
+        {input?.key === locationKey && input.invalid && <p role="alert">Enter a Bible book, chapter, or verse.</p>}
         {!!requested && !passage && <p role="status">That starting passage is unavailable. Browse the map or choose another passage.</p>}
       </form>
       <div className="testament-connections__pickers">
         <label>Book <select value={passage?.book ?? ""} onChange={event => {
           if (!event.target.value) return;
           const picked = connectionBooks.find(item => item.id === event.target.value);
-          if (picked?.chapters[0]) { setTrail([]); browse({ book: picked.id, chapter: String(picked.chapters[0]) }); }
+          if (picked) { setTrail([]); browse(bookChapters(picked).from, "book"); }
         }}>
           <option value="" disabled>Choose a book</option>
           {connectionBooks.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -245,8 +490,8 @@ export default function TestamentConnectionsLayout() {
     {sourceNumbering && <p className="testament-connections__source">
       Opened at the same verse number in WEB. Numbering can differ from {sourceNumbering}.
     </p>}
-    <ConnectionBrowser key={passage ? readerLocation(passage) : "all"} passage={passage} scope={scope} heading={heading}
-      onScope={changeScope}
+    <ConnectionBrowser key={passage ? readerLocation(passage) : "all"} passage={passage} book={book} scope={scope} range={range} heading={heading}
+      onScope={changeScope} onRange={changeRange}
       onFollow={target => {
         if (passage && readerLocation(passage) === readerLocation(target)) return;
         setTrail(previous => [...previous.slice(-39), locationKey || "?view=all"]);
