@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "language": "greek",
+  "pronunciation": {
+    "convention": "Classroom Erasmian",
+    "note": "The written cues approximate individual letter sounds for study. Letter sounds can vary in combinations and across pronunciation conventions.",
+    "source": {
+      "title": "Greek Alphabet: Erasmian Pronunciation",
+      "author": "Bill Mounce",
+      "url": "https://bsg.billmounce.com/Alphabet%20%28Erasmian%29.pdf"
+    }
+  },
+  "letters": [
+    { "uppercase": "Α", "lowercase": "α", "name": "Alpha", "transliteration": "a", "sound": "Open ah, like the vowel in spa." },
+    { "uppercase": "Β", "lowercase": "β", "name": "Beta", "transliteration": "b", "sound": "B, like the first sound in bell." },
+    { "uppercase": "Γ", "lowercase": "γ", "name": "Gamma", "transliteration": "g", "sound": "Hard g, like the first sound in gate." },
+    { "uppercase": "Δ", "lowercase": "δ", "name": "Delta", "transliteration": "d", "sound": "D, like the first sound in desk." },
+    { "uppercase": "Ε", "lowercase": "ε", "name": "Epsilon", "transliteration": "e", "sound": "Short e, like the vowel in bed." },
+    { "uppercase": "Ζ", "lowercase": "ζ", "name": "Zeta", "transliteration": "z", "sound": "Z, like the first sound in zip." },
+    { "uppercase": "Η", "lowercase": "η", "name": "Eta", "transliteration": "ē", "sound": "Ay, like the vowel in day." },
+    { "uppercase": "Θ", "lowercase": "θ", "name": "Theta", "transliteration": "th", "sound": "Unvoiced th, like the first sound in thin." },
+    { "uppercase": "Ι", "lowercase": "ι", "name": "Iota", "transliteration": "i", "sound": "Ee, like the vowel in see." },
+    { "uppercase": "Κ", "lowercase": "κ", "name": "Kappa", "transliteration": "k", "sound": "K, like the first sound in kite." },
+    { "uppercase": "Λ", "lowercase": "λ", "name": "Lambda", "transliteration": "l", "sound": "L, like the first sound in leaf." },
+    { "uppercase": "Μ", "lowercase": "μ", "name": "Mu", "transliteration": "m", "sound": "M, like the first sound in moon." },
+    { "uppercase": "Ν", "lowercase": "ν", "name": "Nu", "transliteration": "n", "sound": "N, like the first sound in nest." },
+    { "uppercase": "Ξ", "lowercase": "ξ", "name": "Xi", "transliteration": "x", "sound": "Ks, like the last two sounds in box." },
+    { "uppercase": "Ο", "lowercase": "ο", "name": "Omicron", "transliteration": "o", "sound": "Short o, like the vowel in pot." },
+    { "uppercase": "Π", "lowercase": "π", "name": "Pi", "transliteration": "p", "sound": "P, like the first sound in pin." },
+    { "uppercase": "Ρ", "lowercase": "ρ", "name": "Rho", "transliteration": "r", "sound": "R, like the first sound in run." },
+    { "uppercase": "Σ", "lowercase": "σ", "alternateLowercase": ["ς"], "name": "Sigma", "transliteration": "s", "sound": "S, like the first sound in sip." },
+    { "uppercase": "Τ", "lowercase": "τ", "name": "Tau", "transliteration": "t", "sound": "T, like the first sound in top." },
+    { "uppercase": "Υ", "lowercase": "υ", "name": "Upsilon", "transliteration": "y", "alternateTransliterations": ["u"], "sound": "A rounded ee. Keep your tongue in the ee position and round your lips, as for German ü." },
+    { "uppercase": "Φ", "lowercase": "φ", "name": "Phi", "transliteration": "ph", "sound": "F, like the first sound in fan." },
+    { "uppercase": "Χ", "lowercase": "χ", "name": "Chi", "transliteration": "ch", "sound": "A throaty ch, like the last sound of Scottish loch." },
+    { "uppercase": "Ψ", "lowercase": "ψ", "name": "Psi", "transliteration": "ps", "sound": "Ps, like the final two sounds in taps." },
+    { "uppercase": "Ω", "lowercase": "ω", "name": "Omega", "transliteration": "ō", "sound": "Long oh, like the vowel in go." }
+  ],
+  "notes": ["Use ς at the end of a word and σ elsewhere in lowercase text."]
+}

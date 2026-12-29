@@ -12,6 +12,7 @@ import { buildKjvConcordance } from "./kjv-concordance.mjs";
 import { redLetterChapterIndexPath, verifyRedLetterChapterIndex } from "./red-letter-chapters.mjs";
 import { buildScsUsage, scsUsagePinName } from "./scs-usage.mjs";
 import { addGreekStudyAssets } from "./verify-greek-study.mjs";
+import { buildGreekVocabulary, greekAlphabetPath, greekVocabularyPath, serializeGreekVocabulary, validateGreekAlphabet } from "./greek-vocabulary.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
 import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
 
@@ -225,6 +226,23 @@ async function stagingScriptureAssets(files) {
     assert.equal(article(path)?.sha256, checksum, "Unexpected SCS usage asset: " + path);
     checksums.set(path, checksum);
   }
+  const course = await buildGreekVocabulary(
+    name => json(join(website, "staging-assets", name)),
+    path => {
+      const file = article(path);
+      assert(file, "Missing Greek vocabulary input: " + path);
+      return file.bytes;
+    },
+  );
+  const courseChecksum = sha256(serializeGreekVocabulary(course));
+  assert.equal(article(greekVocabularyPath)?.sha256, courseChecksum, "Unexpected Greek vocabulary course");
+  checksums.set(greekVocabularyPath, courseChecksum);
+
+  const alphabet = article(greekAlphabetPath);
+  assert(alphabet, "Missing Greek alphabet guide");
+  assert.equal(alphabet.sha256, sha256(await readFile(join(website, "staging-assets", greekAlphabetPath))));
+  validateGreekAlphabet(JSON.parse(alphabet.bytes.toString("utf8")));
+  checksums.set(greekAlphabetPath, alphabet.sha256);
   return checksums;
 }
 
