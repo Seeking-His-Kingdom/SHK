@@ -22,6 +22,7 @@ export default [
   route("tools/random-verse", "routes/random-verse.tsx"),
   route("tools/gospel-parallels", "routes/gospel-parallels.tsx"),
   route("tools/red-letter-bible", "routes/red-letter-bible.tsx"),
+  route("tools/testament-connections", "routes/testament-connections.tsx"),
   route("games", "routes/games.tsx"),
   route("games/group", "routes/group-games.tsx"),
   route("games/quiz", "routes/quiz-games.tsx"),

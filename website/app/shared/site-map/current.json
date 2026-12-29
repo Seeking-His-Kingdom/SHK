@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
   "generator_version": 3,
-  "source_sha256": "581946e3b21810d93b7d686826d5cff999d49a993b4cfce37346125c8300da09",
-  "route_sha256": "1f9dac670d2803bdb17d80fa8ef207f0f5e52d30799bcb2a5018a124c34b1d30",
+  "source_sha256": "e098701fd5a931ac0a1d7609135b606ca98005087633af656b370990b7bfb73b",
+  "route_sha256": "fbfc975fa8d1e540690cad8619c8097026400b328733038d7e6025b1f3f2e929",
   "entries": [
     {
       "id": "home",
@@ -247,6 +247,21 @@
       ],
       "keywords": [
         "Red-letter reading"
+      ]
+    },
+    {
+      "id": "testament-connections",
+      "name": "Testament Connections",
+      "type": "page",
+      "parent_id": "tools",
+      "url": "/tools/testament-connections",
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [
+        "Bible cross-references"
+      ],
+      "keywords": [
+        "Scripture connections"
       ]
     },
     {

@@ -1,4 +1,4 @@
-import { normalizeBookName, resolveBibleBook } from "./book-catalog";
+import { normalizeBookName, resolveBibleBook } from "./book-catalog.ts";
 
 export type KeyVerseSelection = {
   readonly reference: string;

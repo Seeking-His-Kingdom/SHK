@@ -52,6 +52,7 @@ const hubs = {
       { id: "random-verse", name: "Random Verse" },
       { id: "parallel-gospel", name: parallelGospelsName },
       { id: "red-letter-bible", name: "Red Letter Bible" },
+      { id: "testament-connections", name: "Testament Connections" },
       ...((import.meta.env.DEV || __SHK_STAGING__) ? [{ id: "strongs-search", name: "Strong’s Concordance Search" }] : []),
     ],
   },

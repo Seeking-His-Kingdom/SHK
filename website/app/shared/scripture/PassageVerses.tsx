@@ -77,6 +77,7 @@ type PassageVersesProps = {
   loadWordLinks?: (language: StrongsLanguage, reference: string) => Promise<ScriptureResult<StrongsChapter>>;
   followCrossReference: (selection: PassageReference, label: string) => void;
   openKjvVerse?: (selection: PassageReference, label: string) => void;
+  connectionLink?: (address: string, covered: readonly string[]) => ReactNode;
   selectedLabels?: ReadonlySet<string>;
   onToggleSelection?: (address: string) => void;
   selectionActions?: { address: string; content: ReactNode };
@@ -85,7 +86,7 @@ type PassageVersesProps = {
 type LinkedChapters = { status: "ready"; chapters: ReadonlyMap<string, StrongsChapter> } | { status: "error" };
 
 export function PassageVerses({ verses, bookNames, language, direction, redLetter = false, notesInMargin = false,
-  hideVerseNumber = false, loadWordLinks, followCrossReference, openKjvVerse, selectedLabels, onToggleSelection, selectionActions }: PassageVersesProps) {
+  hideVerseNumber = false, loadWordLinks, followCrossReference, openKjvVerse, connectionLink, selectedLabels, onToggleSelection, selectionActions }: PassageVersesProps) {
   const [showLinks, setShowLinks] = useState(false);
   const [links, setLinks] = useState<LinkedChapters | null>(null);
   const [selectedWord, setSelectedWord] = useState<SelectedWord | null>(null);
@@ -162,15 +163,17 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
             <bdi>{row.label}</bdi>
           </button>
         ) : <bdi>{row.label}</bdi>;
+        const connections = row.text ? connectionLink?.(key, row.covers) : null;
         return (
           <div key={key} className="passage-picker__verse" data-verse-address={key} data-selected={inSelection}
             tabIndex={onToggleSelection || inSelection ? -1 : undefined}>
             {row.text ? (
               <p lang={language} dir={direction}>
-                {onToggleSelection || (notesInMargin && noteButton) ? (
+                {onToggleSelection || (notesInMargin && noteButton) || connections ? (
                   <span className="reader__verse-gutter">
                     {verseNumber}
                     {notesInMargin && noteButton}
+                    {connections}
                   </span>
                 ) : verseNumber}{" "}
                 <span className={onToggleSelection ? "reader__verse-text" : undefined}

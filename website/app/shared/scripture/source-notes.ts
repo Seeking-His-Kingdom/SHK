@@ -1,4 +1,4 @@
-import { parsePassageReference } from "./preview-references";
+import { parsePassageReference } from "./preview-references.ts";
 import type { PassageReference } from "./preview-references";
 
 type NotePart = { text: string; target?: PassageReference };

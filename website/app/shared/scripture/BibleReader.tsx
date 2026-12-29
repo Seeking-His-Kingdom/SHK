@@ -18,6 +18,7 @@ import { useRedLetterPreference } from "./red-letter-preference";
 import { SplitViewReading } from "./SplitViewReading";
 import { readSplitView, splitViewMode, supportsSplitViewBook, type SplitReading } from "./split-view-readings";
 import { adjacentSpeechChapter, speechChapterCatalog, speechExcerpts, supportsWordsOfJesus, verifiedSpeechChapters, wordsOfJesusMode } from "./words-of-jesus";
+import { connectionEdition, connectionForVerse, connectionSearch, parseConnectionReference, supportsConnectionGutter } from "./testament-connections-model";
 import "./bible-reader.css";
 
 type ReaderView = {
@@ -36,6 +37,7 @@ type ReaderView = {
 const credits = requireDestinationUrl(currentSiteMap, "sources-and-attributions");
 const readerPath = requireDestinationUrl(currentSiteMap, "immersive-bible");
 const parallelsPath = requireDestinationUrl(currentSiteMap, "parallel-gospel");
+const connectionsPath = requireDestinationUrl(currentSiteMap, "testament-connections");
 const speechEditions = previewEditions.filter(edition => supportsWordsOfJesus(edition.id));
 type ReaderPanel = ReaderControl | { kind: "settings" } | { kind: "interlinear"; reference: string }
   | { kind: "external-study"; verses: readonly SelectedStudyVerse[] };
@@ -276,6 +278,12 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
   const visibleSelection = view.kind === "chapter" && selectedLabels?.size
     ? view.reading.chapter.verses.filter(verse => selectedLabels.has(`${chapter.book}.${chapter.chapter}.${verse.label}`)) : [];
   const copyableVerses = visibleSelection.filter(verse => !!verse.text);
+  const canOpenConnections = !overlay && !wordsOnly;
+  const showConnectionGutter = canOpenConnections && supportsConnectionGutter(edition.id, catalog.lookup.revision);
+  const nativeConnections = showConnectionGutter && edition.id === connectionEdition;
+  const connectionAnchor = parseConnectionReference(readerLocation(nativeConnections
+    ? currentSelection && visibleSelection.length === 1 ? { ...chapter, verse: visibleSelection[0]!.label } : passage
+    : chapter));
   const selectedPassages = !overlay && view.kind === "selections" && view.entries.every(({ result }) => result.ok && result.value.length)
     ? view.entries.flatMap(({ result }) => result.ok ? result.value : []) : [];
   const selectedVerse = visibleSelection.length === 1 ? copyableVerses[0] : undefined;
@@ -309,6 +317,14 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
     redLetter: supportsRedLetter && redLetter,
     notesInMargin: true,
     followCrossReference: (selection: PassageReference) => showDialog({ kind: "search", input: displayPassage(selection, catalog) }),
+    connectionLink: showConnectionGutter ? (address: string, covered: readonly string[]) => {
+      const target = connectionForVerse(address, covered, edition.id);
+      return target ?
+        <ContextualLink to={connectionsPath + connectionSearch(target.passage, target.sameNumber ? edition.id : undefined)} returnLabel="Reader"
+          className="reader__connection-link" aria-label={`Testament Connections for verse ${address.split(".").at(-1)}`}>
+          <NavigationIcon name="connections" />
+        </ContextualLink> : null;
+    } : undefined,
   };
 
   function openPassages(nextEdition: string, selections: readonly PassageReference[], clearFrom?: string,
@@ -420,6 +436,8 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
             <h2 ref={heading} tabIndex={-1}>{label}</h2>
             <p>{split ? "Split View" : edition.label}{speech && " · Words of Jesus only"}</p>
             {comparePath && <p><ContextualLink to={comparePath} returnLabel="Reader">{parallelGospelsName}</ContextualLink></p>}
+            {canOpenConnections && <p><ContextualLink to={connectionsPath + (connectionAnchor ? connectionSearch(connectionAnchor) : "")}
+              returnLabel="Reader">Testament Connections</ContextualLink></p>}
             {!!selectedPassages.length && <div className="reader__selection-actions reader__selection-actions--passages">
               <button type="button" aria-haspopup="dialog" onClick={() => showDialog({ kind: "external-study", verses: selectedPassages })}>Open in</button>
             </div>}
