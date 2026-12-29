@@ -285,6 +285,7 @@
 }
 
 .reader__selection-actions [role="status"] { color: var(--color-text-muted); }
+.reader__reading .reader__selection-actions--passages { margin-inline-start: 0; }
 
 .reader__reading .passage-picker__cross-reference {
   border: 0;
@@ -362,6 +363,40 @@
 
 .reader-dialog::backdrop { background: rgb(8 8 6 / 60%); }
 .reader-dialog h2 { margin: 0 0 var(--space-2); font-size: 1.25rem; }
+
+.reader-study__providers,
+.reader-study__passages {
+  padding: 0;
+  list-style: none;
+}
+
+.reader-study__providers { margin: 0 0 var(--space-4); }
+
+.reader-study__providers > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
+  border-block-end: var(--border-width) solid var(--color-separator);
+}
+
+.reader-study__provider { font-weight: var(--font-weight-strong); }
+
+.reader-study__edition {
+  max-inline-size: 18ch;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  text-align: end;
+}
+
+.reader-study__passages {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
 
 .reader-dialog.interlinear {
   inline-size: min(45rem, calc(100% - var(--space-4)));

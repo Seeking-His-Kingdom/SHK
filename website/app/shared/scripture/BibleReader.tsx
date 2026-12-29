@@ -5,6 +5,8 @@ import { NavigationIcon } from "../NavigationIcon";
 import { currentSiteMap, parallelGospelsName } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { bookName, type PassageCatalog } from "./PassageBookOptions";
+import { ExternalStudyDialog } from "./ExternalStudyDialog";
+import type { SelectedStudyVerse } from "./external-study-links";
 import { PassageVerses } from "./PassageVerses";
 import { InterlinearDialog } from "./InterlinearDialog";
 import { supportsInterlinearBook } from "./interlinear-preview";
@@ -35,7 +37,8 @@ const credits = requireDestinationUrl(currentSiteMap, "sources-and-attributions"
 const readerPath = requireDestinationUrl(currentSiteMap, "immersive-bible");
 const parallelsPath = requireDestinationUrl(currentSiteMap, "parallel-gospel");
 const speechEditions = previewEditions.filter(edition => supportsWordsOfJesus(edition.id));
-type ReaderPanel = ReaderControl | { kind: "settings" } | { kind: "interlinear"; reference: string };
+type ReaderPanel = ReaderControl | { kind: "settings" } | { kind: "interlinear"; reference: string }
+  | { kind: "external-study"; verses: readonly SelectedStudyVerse[] };
 type ReadingMode = typeof splitViewMode | typeof wordsOfJesusMode | null;
 
 async function loadReader(search: string, preferredEdition: string, wordsOnly: boolean, allowSplit: boolean): Promise<ReaderView> {
@@ -273,6 +276,8 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
   const visibleSelection = view.kind === "chapter" && selectedLabels?.size
     ? view.reading.chapter.verses.filter(verse => selectedLabels.has(`${chapter.book}.${chapter.chapter}.${verse.label}`)) : [];
   const copyableVerses = visibleSelection.filter(verse => !!verse.text);
+  const selectedPassages = !overlay && view.kind === "selections" && view.entries.every(({ result }) => result.ok && result.value.length)
+    ? view.entries.flatMap(({ result }) => result.ok ? result.value : []) : [];
   const selectedVerse = visibleSelection.length === 1 ? copyableVerses[0] : undefined;
   const interlinearReference = !overlay && supportsInterlinearBook(chapter.book) && selectedLabels?.size === 1
     && (!passage.endVerse || currentSelection) && selectedVerse?.covers.length === 1 && selectedVerse.covers[0] === selectedVerse.label
@@ -415,6 +420,9 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
             <h2 ref={heading} tabIndex={-1}>{label}</h2>
             <p>{split ? "Split View" : edition.label}{speech && " · Words of Jesus only"}</p>
             {comparePath && <p><ContextualLink to={comparePath} returnLabel="Reader">{parallelGospelsName}</ContextualLink></p>}
+            {!!selectedPassages.length && <div className="reader__selection-actions reader__selection-actions--passages">
+              <button type="button" aria-haspopup="dialog" onClick={() => showDialog({ kind: "external-study", verses: selectedPassages })}>Open in</button>
+            </div>}
           </div>
           {chapterNavigation && <ChapterButton direction="next" destination={nextLabel} onClick={nextChapter} marked={!!speech} />}
         </header>
@@ -431,6 +439,10 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
                 address: selectionAnchor,
                 content: <div className="reader__selection-actions" role="group" aria-label="Verse selection">
                   <button type="button" disabled={!copyableVerses.length} onClick={() => void copySelection()}>Copy</button>
+                  {!overlay && !!copyableVerses.length && <button type="button" aria-haspopup="dialog"
+                    onClick={() => showDialog({ kind: "external-study", verses: visibleSelection.map(verse => ({
+                      book: chapter.book, chapter: Number(chapter.chapter), verse,
+                    })) })}>Open in</button>}
                   {interlinearReference && <button type="button" aria-haspopup="dialog"
                     onClick={() => showDialog({ kind: "interlinear", reference: interlinearReference })}>Interlinear</button>}
                   <button type="button" onClick={() => clearSelection(selectionAnchor)}>Clear selection</button>
@@ -489,6 +501,7 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
         onFilter={enabled => openPassages(edition.id, requests, undefined, enabled ? wordsOfJesusMode : null)} onClose={closeDialog} />
         : control?.kind === "interlinear" ? <InterlinearDialog key={control.reference} catalog={catalog}
           reference={control.reference} onClose={closeDialog} />
+        : control?.kind === "external-study" ? <ExternalStudyDialog catalog={catalog} verses={control.verses} onClose={closeDialog} />
         : control && <ReaderDialog control={control} catalog={pickerCatalog}
         passage={control.kind === "edition" && currentSelection ? chapter : pickerPassage} edition={edition.id}
         editions={wordsOnly ? speechEditions : undefined} singleChapter={!!split} onClose={closeDialog} onOpen={openPassages} />}
