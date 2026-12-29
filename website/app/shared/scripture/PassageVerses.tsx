@@ -73,6 +73,7 @@ type PassageVersesProps = {
   direction: "ltr" | "rtl";
   redLetter?: boolean;
   notesInMargin?: boolean;
+  hideVerseNumber?: boolean;
   loadWordLinks?: (language: StrongsLanguage, reference: string) => Promise<ScriptureResult<StrongsChapter>>;
   followCrossReference: (selection: PassageReference, label: string) => void;
   openKjvVerse?: (selection: PassageReference, label: string) => void;
@@ -84,7 +85,7 @@ type PassageVersesProps = {
 type LinkedChapters = { status: "ready"; chapters: ReadonlyMap<string, StrongsChapter> } | { status: "error" };
 
 export function PassageVerses({ verses, bookNames, language, direction, redLetter = false, notesInMargin = false,
-  loadWordLinks, followCrossReference, openKjvVerse, selectedLabels, onToggleSelection, selectionActions }: PassageVersesProps) {
+  hideVerseNumber = false, loadWordLinks, followCrossReference, openKjvVerse, selectedLabels, onToggleSelection, selectionActions }: PassageVersesProps) {
   const [showLinks, setShowLinks] = useState(false);
   const [links, setLinks] = useState<LinkedChapters | null>(null);
   const [selectedWord, setSelectedWord] = useState<SelectedWord | null>(null);
@@ -155,7 +156,7 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
             <NavigationIcon name="page" />
           </button>
         );
-        const verseNumber = onToggleSelection ? (
+        const verseNumber = hideVerseNumber ? null : onToggleSelection ? (
           <button type="button" className="reader__verse-number" aria-label={`Verse ${row.label}`}
             aria-pressed={!!inSelection} onClick={() => onToggleSelection(key)}>
             <bdi>{row.label}</bdi>

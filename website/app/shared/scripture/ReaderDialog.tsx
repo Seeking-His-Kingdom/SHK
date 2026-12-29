@@ -20,12 +20,13 @@ export function ReaderModal({ titleId, onClose, children, className = "reader-di
   return <ModalDialog titleId={titleId} onClose={onClose} className={className}>{children}</ModalDialog>;
 }
 
-export function ReaderDialog({ control, catalog, passage, edition, editions = previewEditions, onClose, onOpen }: {
+export function ReaderDialog({ control, catalog, passage, edition, editions = previewEditions, singleChapter = false, onClose, onOpen }: {
   control: ReaderControl;
   catalog: PassageCatalog;
   passage: PassageReference;
   edition: string;
   editions?: typeof previewEditions;
+  singleChapter?: boolean;
   onClose: () => void;
   onOpen: (edition: string, passages: readonly PassageReference[]) => void;
 }) {
@@ -38,7 +39,7 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
   const [message, setMessage] = useState("");
   const [offer, setOffer] = useState<PassageReference | null>(null);
   const [busy, setBusy] = useState(false);
-  const example = catalog.books.GEN ? "Genesis 1:1; Gen 1:3–5"
+  const example = singleChapter ? "John 1:1" : catalog.books.GEN ? "Genesis 1:1; Gen 1:3–5"
     : catalog.books.JHN ? "John 1:1; Jn 1:3–5" : `${bookName(passage.book, catalog)} ${passage.chapter}`;
   const hintId = `${headingId}-reference-hint`;
 
@@ -72,6 +73,11 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
         const first = selections[0];
         if (!first) {
           setMessage("Enter at least one Bible reference.");
+          return;
+        }
+        if (singleChapter && (selections.length > 1 || !catalog.books[first.book]
+          || (first.endChapter && first.endChapter !== first.chapter))) {
+          setMessage("Choose a single New Testament chapter or a verse within it.");
           return;
         }
         if (selections.length > 1) return onOpen(edition, selections);
@@ -156,7 +162,8 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
             <input required autoComplete="off" placeholder={example} aria-describedby={hintId} value={reference} disabled={busy}
               onChange={event => { setReference(event.currentTarget.value); setMessage(""); }} />
           </label>
-          <p className="reader-dialog__hint" id={hintId}>Separate multiple references with semicolons.</p>
+          <p className="reader-dialog__hint" id={hintId}>{singleChapter
+            ? "Enter a New Testament chapter or verse reference." : "Separate multiple references with semicolons."}</p>
         </div>}
         <p className="reader-dialog__message" role="status">{busy ? "Checking passage…" : message}</p>
         <div className="reader-dialog__actions">

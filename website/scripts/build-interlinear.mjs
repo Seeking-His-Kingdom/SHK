@@ -111,5 +111,5 @@ assert.equal(Object.keys(snapshot.verses).length, counts.verified + counts.parti
 const index = await writeAsset(root + "index.json", {
   format: 1, offsetUnit: "utf16", revisions, sourceSha256, referenceMap, chapters, counts,
 });
-await writeAsset("interlinear.json", { ...index, books: grctr.bookOrder });
+await writeAsset("interlinear.json", { ...index, books: grctr.bookOrder, referenceMap });
 console.log("Exported", Object.keys(chapters).length, "Interlinear chapters", counts, index.sha256);

@@ -20,6 +20,7 @@ export async function addInterlinearAssets(website, article, checksums, editions
   assert.equal(index.format, 1);
   assert.equal(index.offsetUnit, "utf16");
   assert.equal(index.sourceSha256, "36e49b37be42f19792ee2d35e0a93c6b62d5f29efc5e1733c4aa55377fae0115");
+  assert.deepEqual(pin.referenceMap, index.referenceMap);
   const references = verifyAsset(index.referenceMap, folder + "reference-map.json");
   assert.equal(references.format, 1);
   assert.equal(references.kjvRevision, index.revisions.kjv);
