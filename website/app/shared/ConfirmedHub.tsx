@@ -46,15 +46,6 @@ const hubs = {
       { id: "strongs-hebrew-entries", name: "Hebrew Strong’s word and definition entries" },
     ],
   },
-  "translations": {
-    heading: "Bible Translations",
-    children: [
-      { id: "english-translations", name: "English Translations" },
-      { id: "greek-translations", name: "Greek Translations" },
-      { id: "hebrew-translations", name: "Hebrew Translations" },
-      { id: "sources-and-attributions", name: "Sources and Attributions" },
-    ],
-  },
   "tools": {
     heading: "Tools",
     children: [

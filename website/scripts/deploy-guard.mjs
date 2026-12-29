@@ -64,6 +64,7 @@ const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|Confirmed
 const workerAsset = /^bundle\/assets\/(?:fog-of-war|rolldown-runtime|server-build)-[A-Za-z0-9_-]+\.js$|^bundle\/assets\/server-build-[A-Za-z0-9_-]+\.css$/u;
 const strongsRouteAsset = /^assets\/(?:StrongsIndexRoute|strongs-search)-[A-Za-z0-9_-]{8}\.js$/u;
 const learningRouteAsset = /^assets\/(?:language-learning|greek-vocabulary|hebrew-vocabulary)-[A-Za-z0-9_-]{8}\.js$/u;
+const translationCatalogAsset = /^assets\/(?:scripture-attributions\.v1|ModalDialog)-[A-Za-z0-9_-]{8}\.js$/u;
 
 async function artifactPaths(directory, prefix = "") {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -393,7 +394,8 @@ async function artifactIdentity(commit) {
           /^assets\/(?:preview|bible-translation-preference)-[A-Za-z0-9_-]+\.js$/u.test(asset) ||
           /^assets\/TranslationPicker-[A-Za-z0-9_-]+\.(?:js|css)$/u.test(asset)
         );
-        assert(browserAsset.test(asset) || strongsRouteAsset.test(asset) || learningRouteAsset.test(asset) || stagingScriptureModule
+        assert(browserAsset.test(asset) || strongsRouteAsset.test(asset) || learningRouteAsset.test(asset)
+          || translationCatalogAsset.test(asset) || stagingScriptureModule
           || stagingGameAsset(target, name) || stagingReaderAsset(target, name),
           `Unapproved browser asset: ${asset}`);
         browserAssets++;

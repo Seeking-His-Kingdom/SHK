@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ModalDialog } from "../ModalDialog";
 import { TranslationPicker } from "../TranslationPicker";
 import { bookName, BookOptions, type PassageCatalog } from "./PassageBookOptions";
 import { resolveTranslationSwitch } from "./lookup";
@@ -16,23 +17,7 @@ export function ReaderModal({ titleId, onClose, children, className = "reader-di
   children: ReactNode;
   className?: string;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    const trigger = document.activeElement;
-    dialog?.showModal();
-    return () => {
-      dialog?.close();
-      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
-    };
-  }, []);
-
-  return <dialog className={className} ref={ref} aria-labelledby={titleId} onCancel={event => {
-    event.preventDefault();
-    onClose();
-  }}>
-    {children}
-  </dialog>;
+  return <ModalDialog titleId={titleId} onClose={onClose} className={className}>{children}</ModalDialog>;
 }
 
 export function ReaderDialog({ control, catalog, passage, edition, editions = previewEditions, onClose, onOpen }: {
