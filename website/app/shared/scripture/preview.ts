@@ -13,6 +13,7 @@ import kjvGreek from "../../../staging-assets/kjv-greek-strongs.json";
 import kjvHebrew from "../../../staging-assets/kjv-hebrew-strongs.json";
 import hebrewConcordance from "../../../staging-assets/kjv-hebrew-concordance.json";
 import greekConcordance from "../../../staging-assets/kjv-greek-concordance.json";
+import { strongsIdForLanguage } from "./strongs-catalog";
 
 declare const __SHK_STAGING__: boolean;
 
@@ -98,13 +99,9 @@ type StrongsDictionary = {
 };
 const dictionaries = new Map<StrongsLanguage, Promise<StrongsDictionary>>();
 
-export async function getStrongsEntry(language: StrongsLanguage, value: string) {
-  const match = /^([gh])?0*([1-9]\d{0,3})$/i.exec(value.trim());
-  const prefix = language === "greek" ? "G" : "H";
-  const asset = strongsDictionaries[language];
-  if (!match?.[2] || (match[1] && match[1].toUpperCase() !== prefix) || Number(match[2]) > asset.entryCount) return null;
+export async function getStrongsDictionary(language: StrongsLanguage) {
   if (!scripturePreviewEnabled) throw new Error("Scripture preview is unavailable");
-
+  const asset = strongsDictionaries[language];
   let dictionary = dictionaries.get(language);
   if (!dictionary) {
     dictionary = readPinnedJson(asset.path, asset.sha256).then(payload => payload as StrongsDictionary)
@@ -114,8 +111,13 @@ export async function getStrongsEntry(language: StrongsLanguage, value: string) 
       });
     dictionaries.set(language, dictionary);
   }
-  const id = prefix + match[2].padStart(4, "0");
-  const data = await dictionary;
+  return dictionary;
+}
+
+export async function getStrongsEntry(language: StrongsLanguage, value: string) {
+  const id = strongsIdForLanguage(value, language);
+  if (!id || Number(id.slice(1)) > strongsDictionaries[language].entryCount) return null;
+  const data = await getStrongsDictionary(language);
   const entry = data.entries[id];
   const partsOfSpeech = data.partsOfSpeech?.[id];
   return entry && partsOfSpeech ? { ...entry, partsOfSpeech } : entry ?? null;

@@ -77,10 +77,12 @@ export function stagingGameAsset(target, name) {
     (root === "assets" && (browserSupport.test(file) || bookCatalog.test(file) || browserPicker.test(file)));
 }
 
-const readerModule = /^(?:assets|bundle)\/assets\/(?:BibleReader|bible-reader|GospelParallelsLayout|RandomVerseTool)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
+const readerModule = /^(?:assets|bundle)\/assets\/(?:BibleReader|bible-reader|GospelParallelsLayout|RandomVerseTool|StrongsCatalog)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const passageModules = /^assets\/assets\/(?:PassageBookOptions|PassageVerses)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
-const redLetterModule = /^(?:assets|bundle)\/assets\/words-of-jesus-[A-Za-z0-9_-]{8}\.js$/u;
+const browserReaderLogicModule = /^assets\/assets\/(?:StrongsPreview|citationChapter)-[A-Za-z0-9_-]{8}\.js$/u;
+const readerLogicModule = /^(?:assets|bundle)\/assets\/(?:ReaderDialog|words-of-jesus)-[A-Za-z0-9_-]{8}\.js$/u;
 
 export function stagingReaderAsset(target, name) {
-  return target === "staging" && (readerModule.test(name) || passageModules.test(name) || redLetterModule.test(name));
+  return target === "staging" && (readerModule.test(name) || passageModules.test(name)
+    || readerLogicModule.test(name) || browserReaderLogicModule.test(name));
 }

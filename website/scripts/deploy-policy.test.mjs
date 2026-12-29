@@ -130,12 +130,18 @@ test("only protected staging accepts the emitted Bible Reader asset families", (
     "assets/assets/PassageVerses-AbCdEF12.js", "assets/assets/PassageVerses-AbCdEF12.css",
     "assets/assets/GospelParallelsLayout-AbCdEF12.js", "bundle/assets/GospelParallelsLayout-AbCdEF12.css",
     "assets/assets/RandomVerseTool-AbCdEF12.js", "bundle/assets/RandomVerseTool-AbCdEF12.css",
+    "assets/assets/StrongsCatalog-AbCdEF12.js", "bundle/assets/StrongsCatalog-AbCdEF12.css",
+    "assets/assets/StrongsPreview-AbCdEF12.js", "assets/assets/citationChapter-AbCdEF12.js",
+    "assets/assets/ReaderDialog-AbCdEF12.js", "bundle/assets/ReaderDialog-AbCdEF12.js",
     "assets/assets/words-of-jesus-AbCdEF12.js", "bundle/assets/words-of-jesus-AbCdEF12.js"]) {
     assert(stagingReaderAsset("staging", name));
     for (const target of ["production", "rehearsal"]) assert(!stagingReaderAsset(target, name));
     assert(!stagingReaderAsset("staging", name + ".map"));
   }
   assert(!stagingReaderAsset("staging", "bundle/assets/PassageBookOptions-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "bundle/assets/StrongsPreview-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "bundle/assets/citationChapter-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "assets/assets/citationChapter-AbCdEF12.css"));
   assert(!stagingReaderAsset("staging", "assets/assets/BibleReader-extra-AbCdEF12.js"));
   assert(!stagingReaderAsset("staging", "assets/assets/words-of-jesus-AbCdEF12.css"));
 });

@@ -10,10 +10,11 @@ export type ReaderControl = { kind: "chapter" | "edition" } | { kind: "search"; 
 
 const titles = { chapter: "Choose a passage", edition: "Bible edition", search: "Search by reference" };
 
-export function ReaderModal({ titleId, onClose, children }: {
+export function ReaderModal({ titleId, onClose, children, className = "reader-dialog" }: {
   titleId: string;
   onClose: () => void;
   children: ReactNode;
+  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -26,7 +27,7 @@ export function ReaderModal({ titleId, onClose, children }: {
     };
   }, []);
 
-  return <dialog className="reader-dialog" ref={ref} aria-labelledby={titleId} onCancel={event => {
+  return <dialog className={className} ref={ref} aria-labelledby={titleId} onCancel={event => {
     event.preventDefault();
     onClose();
   }}>

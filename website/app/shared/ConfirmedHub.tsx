@@ -24,13 +24,6 @@ const hubs = {
       { id: "language-learning", name: "Biblical Language Learning" },
     ],
   },
-  "strongs": {
-    heading: "Strong’s Concordance",
-    children: [
-      { id: "strongs-greek", name: "Greek Strong’s Index" },
-      { id: "strongs-hebrew", name: "Hebrew Strong’s Index" },
-    ],
-  },
   "strongs-greek": {
     heading: "Greek Strong’s Index",
     children: [
