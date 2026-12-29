@@ -17,6 +17,7 @@ import hebrewConcordance from "./staging-assets/kjv-hebrew-concordance.json" wit
 import greekConcordance from "./staging-assets/kjv-greek-concordance.json" with { type: "json" };
 import greekStudy from "./staging-assets/greek-study.json" with { type: "json" };
 import scsUsage from "./staging-assets/scs-usage.json" with { type: "json" };
+import interlinear from "./staging-assets/interlinear.json" with { type: "json" };
 
 const prefix = "/__shk-scripture-preview/";
 const stagingAssets = fileURLToPath(new URL("./staging-assets/", import.meta.url));
@@ -88,6 +89,10 @@ async function loadLocalAssets() {
   for (const edition of Object.values(study.editions)) {
     for (const chapter of Object.values(edition.chapters)) paths.add(chapter.path);
   }
+  const alignment = await readLocalAsset<{ chapters: Record<string, LocalAsset>; referenceMap: LocalAsset }>(root, interlinear);
+  paths.add(interlinear.path);
+  paths.add(alignment.referenceMap.path);
+  for (const chapter of Object.values(alignment.chapters)) paths.add(chapter.path);
   return { root, paths };
 }
 

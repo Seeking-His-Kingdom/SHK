@@ -12,6 +12,7 @@ import { buildKjvConcordance } from "./kjv-concordance.mjs";
 import { redLetterChapterIndexPath, verifyRedLetterChapterIndex } from "./red-letter-chapters.mjs";
 import { buildScsUsage, scsUsagePinName } from "./scs-usage.mjs";
 import { addGreekStudyAssets } from "./verify-greek-study.mjs";
+import { addInterlinearAssets } from "./verify-interlinear.mjs";
 import { buildGreekVocabulary, greekAlphabetPath, greekVocabularyPath, serializeGreekVocabulary, validateGreekAlphabet } from "./greek-vocabulary.mjs";
 import { buildHebrewVocabulary, hebrewAlphabetPath, hebrewVocabularyPath, validateHebrewAlphabet } from "./hebrew-vocabulary.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
@@ -213,6 +214,7 @@ async function stagingScriptureAssets(files) {
   const greekLinks = await addKjvWordLinks(article, index.editions[0], greek.entries, checksums, { language: "greek", chapters: 260, spans: 122112 });
   await addKjvConcordance(article, checksums, "greek", greekLinks, [5473, 122112, 104734, 57]);
   await addGreekStudyAssets(website, article, checksums, greek, index.editions.find(edition => edition.id === "grctr"));
+  await addInterlinearAssets(website, article, checksums, index.editions);
   const hebrewLinks = await addKjvWordLinks(article, index.editions[0], hebrew.entries, checksums, { language: "hebrew", chapters: 929, spans: 226772, ids: 8574 });
   await addKjvConcordance(article, checksums, "hebrew", hebrewLinks, [8574, 226772, 205342, 87]);
   const scs = await buildScsUsage(

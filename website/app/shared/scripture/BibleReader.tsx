@@ -6,6 +6,8 @@ import { currentSiteMap, parallelGospelsName } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { bookName, type PassageCatalog } from "./PassageBookOptions";
 import { PassageVerses } from "./PassageVerses";
+import { InterlinearDialog } from "./InterlinearDialog";
+import { supportsInterlinearBook } from "./interlinear-preview";
 import { ReaderDialog, ReaderModal, type ReaderControl } from "./ReaderDialog";
 import { getPreviewEdition, getSpeechChapterIndex, previewEditions, usePreviewEdition } from "./preview";
 import type { PassageReference } from "./preview-references";
@@ -30,7 +32,7 @@ const credits = requireDestinationUrl(currentSiteMap, "sources-and-attributions"
 const readerPath = requireDestinationUrl(currentSiteMap, "immersive-bible");
 const parallelsPath = requireDestinationUrl(currentSiteMap, "parallel-gospel");
 const speechEditions = previewEditions.filter(edition => supportsWordsOfJesus(edition.id));
-type ReaderPanel = ReaderControl | { kind: "settings" };
+type ReaderPanel = ReaderControl | { kind: "settings" } | { kind: "interlinear"; reference: string };
 
 async function loadReader(search: string, preferredEdition: string, wordsOnly: boolean): Promise<ReaderView> {
   const params = new URLSearchParams(search);
@@ -238,6 +240,10 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
   const visibleSelection = view.kind === "chapter" && selectedLabels?.size
     ? view.reading.chapter.verses.filter(verse => selectedLabels.has(`${chapter.book}.${chapter.chapter}.${verse.label}`)) : [];
   const copyableVerses = visibleSelection.filter(verse => !!verse.text);
+  const selectedVerse = visibleSelection.length === 1 ? copyableVerses[0] : undefined;
+  const interlinearReference = !overlay && supportsInterlinearBook(chapter.book) && selectedLabels?.size === 1
+    && (!passage.endVerse || currentSelection) && selectedVerse?.covers.length === 1 && selectedVerse.covers[0] === selectedVerse.label
+    ? [chapter.book, chapter.chapter, selectedVerse.label].join(".") : null;
   const previous = view.kind === "chapter" ? adjacentChapter(catalog, chapter, -1)
     : speechChapters && !multiple ? adjacentSpeechChapter(speechChapters, catalog.bookOrder, chapter, -1) : null;
   const next = view.kind === "chapter" ? adjacentChapter(catalog, chapter, 1)
@@ -377,6 +383,8 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
                 address: selectionAnchor,
                 content: <div className="reader__selection-actions" role="group" aria-label="Verse selection">
                   <button type="button" disabled={!copyableVerses.length} onClick={() => void copySelection()}>Copy</button>
+                  {interlinearReference && <button type="button" aria-haspopup="dialog"
+                    onClick={() => showDialog({ kind: "interlinear", reference: interlinearReference })}>Interlinear</button>}
                   <button type="button" onClick={() => clearSelection(selectionAnchor)}>Clear selection</button>
                   <span role="status">{copyStatus && copyStatus.addresses === selectedLabels ? copyStatus.message : ""}</span>
                 </div>,
@@ -430,6 +438,8 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
       {control?.kind === "settings" ? <ReaderSettings supported={supportsRedLetter} highlighted={redLetter}
         wordsOnly={!!speech} onHighlight={changeRedLetter}
         onFilter={enabled => openPassages(edition.id, requests, undefined, enabled)} onClose={closeDialog} />
+        : control?.kind === "interlinear" ? <InterlinearDialog key={control.reference} catalog={catalog}
+          reference={control.reference} onClose={closeDialog} />
         : control && <ReaderDialog control={control} catalog={pickerCatalog}
         passage={control.kind === "edition" && currentSelection ? chapter : pickerPassage} edition={edition.id}
         editions={wordsOnly ? speechEditions : undefined} onClose={closeDialog} onOpen={openPassages} />}
