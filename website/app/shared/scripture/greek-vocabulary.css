@@ -1,0 +1,122 @@
+.greek-study { display: grid; gap: var(--space-4); min-inline-size: 0; }
+
+.greek-study__panel {
+  min-inline-size: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--color-surface-standard);
+  border: var(--border-width) solid var(--color-control-outline);
+  border-radius: var(--radius-panel);
+}
+
+.greek-study :is(h2, h3, p) { margin: 0; }
+.greek-study p + p { margin-block-start: var(--space-2); }
+.greek-study :is(button, select) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: var(--border-width) solid var(--color-control-outline);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: var(--color-surface-standard);
+  font: inherit;
+}
+.greek-study button { cursor: pointer; }
+.greek-study button:disabled { cursor: default; }
+.greek-study button:not(:disabled):hover { border-color: var(--color-link); }
+.greek-study :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.greek-study label { display: grid; gap: 0.25rem; font-weight: var(--font-weight-strong); }
+.greek-study label select { width: 100%; font-weight: var(--font-weight-regular); }
+.greek-study .greek-study__primary {
+  background: var(--color-action);
+  color: var(--color-text-on-action);
+  border-color: var(--color-control-outline);
+  font-weight: var(--font-weight-strong);
+}
+.greek-study .greek-study__primary:not(:disabled):hover { background: var(--gold-cta-high); color: var(--light-text-on-action); }
+.greek-study__primary:disabled, .greek-study__actions button:disabled { opacity: 0.62; }
+.greek-study .greek-study__back { justify-self: start; color: var(--color-link); }
+.greek-study__muted, .greek-study__section-heading p { color: var(--color-text-muted); }
+
+.greek-study__home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  border-block-start: 3px solid var(--gold-metallic);
+}
+.greek-study__home h2 { margin-block: 0.16rem; }
+.greek-study__home h2 span { font-size: 0.73em; font-weight: var(--font-weight-regular); color: var(--color-text-muted); }
+.greek-study__stage { color: var(--gold-metallic-low); font-weight: var(--font-weight-strong); }
+.greek-study__starting {
+  display: flex;
+  gap: var(--space-3);
+  align-items: end;
+  grid-column: 1 / -1;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid var(--color-separator);
+}
+.greek-study__starting label { flex: 1; }
+.greek-study__actions, .greek-study__filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.greek-study__actions button { display: grid; gap: 0.2rem; text-align: start; padding: 0.85rem; }
+.greek-study__actions span { color: var(--color-text-muted); font-size: 0.86em; }
+.greek-study__section-heading { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; justify-content: space-between; }
+.greek-study__progress { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-block: var(--space-4); }
+.greek-study__progress dt { font-size: 0.9em; color: var(--color-text-muted); }
+.greek-study__progress dd { margin: 0 0 0.12rem; font-size: clamp(1.25rem, 4vw, 1.7rem); font-weight: var(--font-weight-strong); }
+.greek-study__progress dd span { font-size: 0.7em; color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
+.greek-study__progress progress { display: block; inline-size: 100%; block-size: 0.5rem; accent-color: var(--gold-metallic); }
+.greek-study__buttons, .greek-study__answer-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-block-start: var(--space-3); }
+.greek-study__answer-row { justify-content: space-between; }
+.greek-study .greek-study__notice { margin-block-start: var(--space-3); }
+.greek-study__filters { margin-block-start: var(--space-4); }
+.greek-study__panel > :is(h2, details) + :is(p, button, details), .greek-study__panel > p + button { margin-block-start: var(--space-3); }
+
+.greek-study__words, .greek-study__alphabet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); list-style: none; padding: 0; margin-block: var(--space-4); }
+.greek-study__word, .greek-study__alphabet li {
+  min-inline-size: 0;
+  padding: 0.75rem;
+  border: var(--border-width) solid var(--color-separator);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+.greek-study__word-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.65rem; }
+.greek-study__word-heading strong, .greek-study__alphabet li > strong, .greek-study__prompt {
+  font-family: var(--font-family-serif);
+  font-size: clamp(1.35rem, 5vw, 1.75rem);
+  line-height: 1.2;
+}
+.greek-study__word-heading span { color: var(--color-text-muted); font-size: 0.85em; }
+.greek-study__word > p, .greek-study__word details, .greek-study__word details p, .greek-study__word details a { margin-block-start: 0.35rem; }
+.greek-study__word details a { display: inline-block; }
+.greek-study__word summary { color: var(--color-link); font-size: 0.9em; cursor: pointer; }
+.greek-study__alphabet li { display: grid; grid-template-columns: 3.25em minmax(0, 1fr); gap: var(--space-2); }
+.greek-study__alphabet li > strong { color: var(--gold-metallic-low); word-spacing: 0.08em; }
+.greek-study__alphabet li h3 { font-size: 1rem; }
+.greek-study__alphabet li .greek-study__muted { font-size: 0.82em; }
+
+.greek-study__options, .greek-study__match { display: grid; gap: var(--space-2); }
+.greek-study__options { margin-block-start: var(--space-3); }
+.greek-study__option { text-align: start; overflow-wrap: anywhere; }
+.greek-study__match { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+.greek-study__match button { overflow-wrap: anywhere; }
+.greek-study__match button[aria-pressed="true"] { border-color: var(--color-selected-edge); background: var(--color-selected); color: var(--light-text-on-action); }
+.greek-study__prompt { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+.greek-study__question-number { color: var(--color-text-muted); font-size: 0.9em; }
+.greek-study__feedback { padding: 0.35rem 0.55rem; border-radius: var(--radius-control); }
+.greek-study .is-right { color: var(--color-success-text); background: var(--color-success-surface); }
+.greek-study .is-wrong { color: var(--color-error-text); background: var(--color-error-surface); }
+.greek-study__passage { margin: var(--space-3) 0; border-inline-start: 2px solid var(--gold-metallic); padding-inline-start: var(--space-3); }
+.greek-study__passage cite { display: block; color: var(--color-text-muted); font-size: 0.9em; }
+.greek-study__blank { font-weight: var(--font-weight-strong); color: var(--color-link); }
+
+@media (max-width: 36rem) {
+  .greek-study__home, .greek-study__words, .greek-study__alphabet, .greek-study__filters { grid-template-columns: minmax(0, 1fr); }
+  .greek-study__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .greek-study__starting { align-items: stretch; flex-direction: column; }
+}
+
+@media (max-width: 24rem) {
+  .greek-study__progress { grid-template-columns: minmax(0, 1fr); }
+  .greek-study__alphabet li { grid-template-columns: 2.6em minmax(0, 1fr); }
+}

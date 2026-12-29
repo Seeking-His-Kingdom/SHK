@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
   "generator_version": 3,
-  "source_sha256": "fdebcfd81b9bf8653c8164fb564d52cdb1654623f1e3bb794b9d151b98eb2cd2",
-  "route_sha256": "4d21971cdeb221548e4f7ed076bf25a24c4bfc80d23bc767451d7ca25f558a85",
+  "source_sha256": "0543b033f6cd33aacd74ddb6a73403cebe3a703e42428c581752901067c5071e",
+  "route_sha256": "3139b12c98161055397b1c51fd9265073535dcff099baafbf7abda505928fa49",
   "entries": [
     {
       "id": "home",
@@ -137,6 +137,28 @@
       "type": "group",
       "parent_id": "strongs",
       "url": "/bible/strongs/hebrew",
+      "navigation_visibility": "visible",
+      "searchable": false,
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "id": "language-learning",
+      "name": "Biblical Language Learning",
+      "type": "group",
+      "parent_id": "biblical-languages",
+      "url": "/bible/languages/learning",
+      "navigation_visibility": "visible",
+      "searchable": false,
+      "aliases": [],
+      "keywords": []
+    },
+    {
+      "id": "greek-learning",
+      "name": "Greek Strong’s Vocabulary",
+      "type": "page",
+      "parent_id": "language-learning",
+      "url": "/bible/languages/learning/greek",
       "navigation_visibility": "visible",
       "searchable": false,
       "aliases": [],

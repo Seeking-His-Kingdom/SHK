@@ -26,6 +26,10 @@ const hubs = {
       { id: "language-learning", name: "Biblical Language Learning" },
     ],
   },
+  "language-learning": {
+    heading: "Biblical Language Learning",
+    children: [{ id: "greek-learning", name: "Greek Strong’s Vocabulary" }],
+  },
   "strongs-greek": {
     heading: "Greek Strong’s Index",
     children: [

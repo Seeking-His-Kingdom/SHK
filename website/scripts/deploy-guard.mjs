@@ -62,6 +62,7 @@ const publicFiles = new Set([
 const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|ConfirmedHub|ContactActions|MissionIndex|NavigationIcon|PlatformLinks|biblical-languages|build|christian-basics|community|contact-feedback|current|daily|daily-games|destination-placeholder|entry\.client|find|find-church|free-bibles|games|gospel-parallels|group-games|groups|grow|help|historical-writings|home|HubPage|PageHeading|immersive-bible|involvement|jsx-runtime|legal|lib|literature|manifest|ministries|misc-games|mission|navigation|online-resources|preview-disabled|quiz-games|random-verse|red-letter-bible|resources|root|salvation|sources-and-attributions|shk-social|start-here|strongs|strongs-greek|strongs-hebrew|study-groups|team|testimony-wall|tools|translations|website-help|word-games)-[A-Za-z0-9_-]+\.js$|^assets\/root-[A-Za-z0-9_-]+\.css$|^assets\/(?:cinzel-600-latin|inter-latin)-[A-Za-z0-9_-]+\.woff2$/u;
 const workerAsset = /^bundle\/assets\/(?:fog-of-war|rolldown-runtime|server-build)-[A-Za-z0-9_-]+\.js$|^bundle\/assets\/server-build-[A-Za-z0-9_-]+\.css$/u;
 const strongsRouteAsset = /^assets\/(?:StrongsIndexRoute|strongs-search)-[A-Za-z0-9_-]{8}\.js$/u;
+const learningRouteAsset = /^assets\/(?:language-learning|greek-vocabulary)-[A-Za-z0-9_-]{8}\.js$/u;
 
 async function artifactPaths(directory, prefix = "") {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -379,7 +380,7 @@ async function artifactIdentity(commit) {
           /^assets\/(?:preview|bible-translation-preference)-[A-Za-z0-9_-]+\.js$/u.test(asset) ||
           /^assets\/TranslationPicker-[A-Za-z0-9_-]+\.(?:js|css)$/u.test(asset)
         );
-        assert(browserAsset.test(asset) || strongsRouteAsset.test(asset) || stagingScriptureModule
+        assert(browserAsset.test(asset) || strongsRouteAsset.test(asset) || learningRouteAsset.test(asset) || stagingScriptureModule
           || stagingGameAsset(target, name) || stagingReaderAsset(target, name),
           `Unapproved browser asset: ${asset}`);
         browserAssets++;

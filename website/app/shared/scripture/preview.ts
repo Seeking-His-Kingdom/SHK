@@ -77,7 +77,7 @@ export function getSpeechChapterIndex() {
   return speechIndex;
 }
 
-async function readPinnedJson(path: string, expected: string): Promise<unknown> {
+export async function readPinnedJson(path: string, expected: string): Promise<unknown> {
   const bytes = await read(path);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   const sha256 = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
