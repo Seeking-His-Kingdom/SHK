@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 import { HubPage } from "./HubPage";
-import { currentSiteMap } from "./site-map/current";
+import { currentSiteMap, parallelGospelsName } from "./site-map/current";
+
+declare const __SHK_STAGING__: boolean;
 
 type Hub = {
   heading: string;
@@ -13,6 +15,7 @@ const hubs = {
     heading: "Bible",
     children: [
       { id: "immersive-bible", name: "Immersive Bible" },
+      { id: "parallel-gospel", name: parallelGospelsName },
       { id: "biblical-languages", name: "Biblical Languages" },
       { id: "translations", name: "Bible Translations" },
     ],
@@ -24,11 +27,11 @@ const hubs = {
       { id: "language-learning", name: "Biblical Language Learning" },
     ],
   },
-  "strongs": {
-    heading: "Strong’s Concordance",
+  "language-learning": {
+    heading: "Biblical Language Learning",
     children: [
-      { id: "strongs-greek", name: "Greek Strong’s Index" },
-      { id: "strongs-hebrew", name: "Hebrew Strong’s Index" },
+      { id: "greek-learning", name: "Greek Strong’s Vocabulary" },
+      { id: "hebrew-learning", name: "Hebrew Strong’s Vocabulary" },
     ],
   },
   "strongs-greek": {
@@ -55,9 +58,10 @@ const hubs = {
   "tools": {
     heading: "Tools",
     children: [
-      { id: "pps", name: "Proverbs Pair Search" },
-      { id: "heavenly-father", name: "Heavenly Father" },
       { id: "random-verse", name: "Random Verse" },
+      { id: "parallel-gospel", name: parallelGospelsName },
+      { id: "red-letter-bible", name: "Red Letter Bible" },
+      ...((import.meta.env.DEV || __SHK_STAGING__) ? [{ id: "strongs-search", name: "Strong’s Concordance Search" }] : []),
     ],
   },
   "games": {

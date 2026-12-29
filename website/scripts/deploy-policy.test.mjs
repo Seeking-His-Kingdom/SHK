@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const sha = "a".repeat(40);
 const targets = ["staging", "rehearsal", "production"];
@@ -90,6 +90,28 @@ test("game code and styles are restricted to staging build outputs", () => {
   }
 });
 
+test("Bible in Color permits only the staging modules and reviewed browser pictures", () => {
+  for (const root of ["assets/assets/", "bundle/assets/"]) {
+    for (const ext of ["css", "js"]) {
+      const name = root + "MiscGamesPreview-abCd_123." + ext;
+      for (const target of targets) assert.equal(stagingGameAsset(target, name), target === "staging");
+      assert(!stagingGameAsset("staging", name + ".map"));
+    }
+  }
+  assert.equal(new Set(coloringFiles).size, 21);
+  for (const source of coloringFiles) {
+    const file = source.replace(/\.(png|webp|bin)$/u, "-C-z_geW7.$1");
+    const path = "assets/assets/" + file;
+    assert.equal(coloringSource("staging", path), source);
+    for (const target of targets) assert.equal(stagingGameAsset(target, path), target === "staging");
+    assert(!stagingGameAsset("staging", "bundle/assets/" + file));
+  }
+  for (const file of ["cain-extra-abcdefgh.png", "farmer.areas-abcdefgh.png", "farmer-abcdefgh.bin",
+    "farmer-abcdefg.webp", "original/shepherd-abcdefgh.png", "cain-nod.areas-abcdefgh.bin.map"]) {
+    assert(!stagingGameAsset("staging", "assets/assets/" + file));
+  }
+});
+
 test("shared game subjects, reader styles and picker match only protected staging outputs", () => {
   for (const root of ["assets", "bundle"]) {
     for (const file of ["gameSubjects-DrXDagi5.js", "subjects.v1-D8Km-6P7.js", "bookOrder-B76j_7Ae.css",
@@ -125,11 +147,28 @@ test("standalone See Scripture files are limited to the two protected staging as
 
 test("only protected staging accepts the emitted Bible Reader asset families", () => {
   for (const name of ["assets/assets/BibleReader-AbCdEF12.js", "bundle/assets/BibleReader-AbCdEF12.css",
-    "assets/assets/PassageBookOptions-AbCdEF12.js", "assets/assets/PassageBookOptions-AbCdEF12.css"]) {
+    "assets/assets/bible-reader-AbCdEF12.js", "bundle/assets/bible-reader-AbCdEF12.css",
+    "assets/assets/PassageBookOptions-AbCdEF12.js", "assets/assets/PassageBookOptions-AbCdEF12.css",
+    "assets/assets/PassageVerses-AbCdEF12.js", "assets/assets/PassageVerses-AbCdEF12.css",
+    "assets/assets/GospelParallelsLayout-AbCdEF12.js", "bundle/assets/GospelParallelsLayout-AbCdEF12.css",
+    "assets/assets/RandomVerseTool-AbCdEF12.js", "bundle/assets/RandomVerseTool-AbCdEF12.css",
+    "assets/assets/ScsTool-AbCdEF12.js", "bundle/assets/ScsTool-AbCdEF12.css",
+    "assets/assets/strongs-catalog-AbCdEF12.css", "bundle/assets/strongs-catalog-AbCdEF12.css",
+    "assets/assets/StrongsOccurrencePreview-AbCdEF12.js",
+    "assets/assets/StrongsCatalog-AbCdEF12.js", "bundle/assets/StrongsCatalog-AbCdEF12.css",
+    "assets/assets/StrongsPreview-AbCdEF12.js", "assets/assets/citationChapter-AbCdEF12.js",
+    "assets/assets/ReaderDialog-AbCdEF12.js", "bundle/assets/ReaderDialog-AbCdEF12.js",
+    "assets/assets/words-of-jesus-AbCdEF12.js", "bundle/assets/words-of-jesus-AbCdEF12.js"]) {
     assert(stagingReaderAsset("staging", name));
     for (const target of ["production", "rehearsal"]) assert(!stagingReaderAsset(target, name));
     assert(!stagingReaderAsset("staging", name + ".map"));
   }
   assert(!stagingReaderAsset("staging", "bundle/assets/PassageBookOptions-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "bundle/assets/StrongsPreview-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "bundle/assets/StrongsOccurrencePreview-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "assets/assets/strongs-catalog-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "bundle/assets/citationChapter-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "assets/assets/citationChapter-AbCdEF12.css"));
   assert(!stagingReaderAsset("staging", "assets/assets/BibleReader-extra-AbCdEF12.js"));
+  assert(!stagingReaderAsset("staging", "assets/assets/words-of-jesus-AbCdEF12.css"));
 });

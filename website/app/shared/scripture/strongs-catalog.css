@@ -1,0 +1,140 @@
+.strongs-catalog__filter, .strongs-catalog__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.strongs-catalog__filter label {
+  display: grid;
+  flex: 1 1 11rem;
+  min-inline-size: 0;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+
+.strongs-catalog__filter :is(input, button), .strongs-catalog .passage-picker__occurrence-pagination button {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 0.45rem 0.75rem;
+  border: var(--border-width) solid var(--color-control-outline);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-standard);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.strongs-catalog__filter button, .strongs-catalog .passage-picker__occurrence-pagination button {
+  cursor: pointer;
+  color: var(--color-link);
+}
+
+.strongs-catalog__filter a, .strongs-catalog__pages a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--space-2);
+}
+
+.strongs-catalog__count {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.strongs-catalog .strongs-catalog__list {
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--border-width) solid var(--color-separator);
+  list-style: none;
+}
+
+.strongs-catalog__list a {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  min-block-size: 44px;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-block-end: var(--border-width) solid var(--color-separator);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.strongs-catalog__list a:is(:hover, :focus-visible) { background: var(--color-surface-group); }
+.strongs-catalog__list bdi { justify-self: start; color: var(--color-text); font-size: 1.1rem; }
+.strongs-catalog__list span { color: var(--color-text-muted); }
+.strongs-catalog__pages { align-items: center; margin-block-start: var(--space-2); }
+.strongs-catalog__credits { margin-block: var(--space-4) 0; font-size: 0.875rem; }
+.strongs-catalog__dialog h2 { min-inline-size: 0; overflow-wrap: anywhere; }
+.strongs-catalog__dialog h2 bdi { color: var(--color-link); }
+.strongs-catalog__dialog .strongs-catalog__close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  padding: 0;
+}
+.strongs-catalog__close svg { inline-size: 1.125rem; block-size: 1.125rem; }
+.strongs-catalog__dialog .passage-picker__body > :first-child { margin-block-start: 0; }
+.strongs-catalog__dialog .passage-picker__body > :last-child { margin-block-end: 0; }
+
+.strongs-catalog__dialog .strongs-definition__field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.strongs-catalog__dialog .strongs-definition__field > strong {
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.strongs-catalog .passage-picker__occurrences summary { cursor: pointer; }
+
+.strongs-catalog .passage-picker__occurrence-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.strongs-catalog .passage-picker__occurrence-pagination button:disabled { opacity: 0.5; cursor: default; }
+
+.strongs-catalog__occurrence-preview {
+  margin-block: 0.25rem 0.625rem;
+  padding: 0.625rem;
+  border: 1px solid var(--color-control-outline);
+  border-radius: 0.5rem;
+  background: var(--color-surface-group);
+}
+
+.strongs-catalog__occurrence-preview p { margin-block: 0; }
+.strongs-catalog__occurrence-preview > p + button { margin-block-start: 0.5rem; }
+
+.strongs-catalog__occurrence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.875rem;
+  row-gap: 0.25rem;
+  margin-block-end: 0.625rem;
+  font-size: 0.875rem;
+}
+
+.strongs-catalog__occurrence-text {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.strongs-catalog__occurrence-text[data-chapter] {
+  max-block-size: min(16rem, 32dvh);
+  overflow-y: auto;
+}
+
+.strongs-catalog__occurrence-text p + p { margin-block-start: 0.5rem; }
+.strongs-catalog__occurrence-text p[data-cited] {
+  padding-inline-start: 0.5rem;
+  border-inline-start: 2px solid var(--color-accent);
+}
+
+.strongs-catalog__occurrence-text sup { color: var(--color-text-muted); }

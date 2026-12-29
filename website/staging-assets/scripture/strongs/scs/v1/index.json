@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "edition": "kjv",
+  "readingRevision": "v1-c3fb44a9f76fde4c5000297e",
+  "sources": {
+    "reading": {
+      "path": "scripture/kjv/v1-c3fb44a9f76fde4c5000297e/manifest.json",
+      "sha256": "d454d92d9c57c10e476ad6d60911a94b5731eb64dc8a79ff9428360ba7f244be"
+    },
+    "dictionaries": {
+      "greek": {
+        "path": "scripture/strongs/greek.v2.json",
+        "sha256": "6f5f4270a847cea3c7c457aa9a47f1abbae943c21417b5220cbaf9f64633a3df"
+      },
+      "hebrew": {
+        "path": "scripture/strongs/hebrew.v2.json",
+        "sha256": "479b961825add5ed29a0d2b133d13ab8997123574d56e9df65b35acc6172fc0e"
+      }
+    },
+    "concordances": {
+      "greek": {
+        "path": "scripture/strongs/kjv-greek-concordance/v1/index.json",
+        "sha256": "8e32c7df07a9a158d7b0ee726d0b6ca0dfb9faeae2f401d23719451284445f65"
+      },
+      "hebrew": {
+        "path": "scripture/strongs/kjv-hebrew-concordance/v1/index.json",
+        "sha256": "ac9c2cd2ffaa2f49b962c2ada1ca501fe1a0145076b569d4b30f8a1270f17d2c"
+      }
+    },
+    "wordLinks": {
+      "greek": {
+        "path": "scripture/strongs/kjv-greek/v1/index.json",
+        "sha256": "ccfca65b88cb77775f62e7266f664f50337e4c7562a3a27c1900c086189c1c55"
+      },
+      "hebrew": {
+        "path": "scripture/strongs/kjv-hebrew/v1/index.json",
+        "sha256": "fe71585ff4a8025e520dad18f7645915cbd7f450a16689c7473ccf47049b8099"
+      }
+    }
+  },
+  "languages": {
+    "greek": {
+      "path": "scripture/strongs/scs/v1/greek.json",
+      "sha256": "75ae7d8f62cc18285669b930f52c0abc5904eafb63fbeaa647f9d6833eefc5bf",
+      "lexiconEntries": 5523,
+      "linkedEntries": 5473,
+      "taggedOccurrences": 122112,
+      "linkedVerses": 104734
+    },
+    "hebrew": {
+      "path": "scripture/strongs/scs/v1/hebrew.json",
+      "sha256": "deeabca75346275cc8b3a2287de66173838db500e4ad74d5746cf8a9cebd1080",
+      "lexiconEntries": 8674,
+      "linkedEntries": 8574,
+      "taggedOccurrences": 226772,
+      "linkedVerses": 205342
+    }
+  },
+  "bookRowFields": [
+    "book",
+    "taggedOccurrences",
+    "linkedVerses",
+    "exampleChapter",
+    "exampleVerse"
+  ],
+  "revision": "v1-b3d14405c75c424a20bbdf0b"
+}

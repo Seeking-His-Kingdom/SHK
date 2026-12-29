@@ -10,10 +10,11 @@ export type ReaderControl = { kind: "chapter" | "edition" } | { kind: "search"; 
 
 const titles = { chapter: "Choose a passage", edition: "Bible edition", search: "Search by reference" };
 
-export function ReaderModal({ titleId, onClose, children }: {
+export function ReaderModal({ titleId, onClose, children, className = "reader-dialog" }: {
   titleId: string;
   onClose: () => void;
   children: ReactNode;
+  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -26,7 +27,7 @@ export function ReaderModal({ titleId, onClose, children }: {
     };
   }, []);
 
-  return <dialog className="reader-dialog" ref={ref} aria-labelledby={titleId} onCancel={event => {
+  return <dialog className={className} ref={ref} aria-labelledby={titleId} onCancel={event => {
     event.preventDefault();
     onClose();
   }}>
@@ -34,11 +35,12 @@ export function ReaderModal({ titleId, onClose, children }: {
   </dialog>;
 }
 
-export function ReaderDialog({ control, catalog, passage, edition, onClose, onOpen }: {
+export function ReaderDialog({ control, catalog, passage, edition, editions = previewEditions, onClose, onOpen }: {
   control: ReaderControl;
   catalog: PassageCatalog;
   passage: PassageReference;
   edition: string;
+  editions?: typeof previewEditions;
   onClose: () => void;
   onOpen: (edition: string, passages: readonly PassageReference[]) => void;
 }) {
@@ -162,7 +164,7 @@ export function ReaderDialog({ control, catalog, passage, edition, onClose, onOp
             </label>
           </>
         )}
-        {control.kind === "edition" && <TranslationPicker label="Edition" editions={previewEditions}
+        {control.kind === "edition" && <TranslationPicker label="Edition" editions={editions}
           value={chosenEdition} onChange={changeEdition} />}
         {control.kind === "search" && <div className="reader-dialog__search">
           <label>Reference

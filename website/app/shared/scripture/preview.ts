@@ -8,11 +8,15 @@ import { bookNamesFromManifest, keyVerseSelections } from "./preview-references"
 import { readerLocation, requestLocation } from "./reader-location";
 import index from "../../../staging-assets/scripture/index.json";
 import greek from "../../../staging-assets/strongs-greek.json";
+import greekStudy from "../../../staging-assets/greek-study.json";
 import hebrew from "../../../staging-assets/strongs-hebrew.json";
 import kjvGreek from "../../../staging-assets/kjv-greek-strongs.json";
 import kjvHebrew from "../../../staging-assets/kjv-hebrew-strongs.json";
 import hebrewConcordance from "../../../staging-assets/kjv-hebrew-concordance.json";
 import greekConcordance from "../../../staging-assets/kjv-greek-concordance.json";
+import scsPin from "../../../staging-assets/scs-usage.json";
+import { strongsIdForLanguage } from "./strongs-catalog";
+import { scsProperName, type ScsUsage } from "./scs-search";
 
 declare const __SHK_STAGING__: boolean;
 
@@ -73,7 +77,7 @@ export function getSpeechChapterIndex() {
   return speechIndex;
 }
 
-async function readPinnedJson(path: string, expected: string): Promise<unknown> {
+export async function readPinnedJson(path: string, expected: string): Promise<unknown> {
   const bytes = await read(path);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   const sha256 = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
@@ -98,13 +102,9 @@ type StrongsDictionary = {
 };
 const dictionaries = new Map<StrongsLanguage, Promise<StrongsDictionary>>();
 
-export async function getStrongsEntry(language: StrongsLanguage, value: string) {
-  const match = /^([gh])?0*([1-9]\d{0,3})$/i.exec(value.trim());
-  const prefix = language === "greek" ? "G" : "H";
-  const asset = strongsDictionaries[language];
-  if (!match?.[2] || (match[1] && match[1].toUpperCase() !== prefix) || Number(match[2]) > asset.entryCount) return null;
+export async function getStrongsDictionary(language: StrongsLanguage) {
   if (!scripturePreviewEnabled) throw new Error("Scripture preview is unavailable");
-
+  const asset = strongsDictionaries[language];
   let dictionary = dictionaries.get(language);
   if (!dictionary) {
     dictionary = readPinnedJson(asset.path, asset.sha256).then(payload => payload as StrongsDictionary)
@@ -114,11 +114,68 @@ export async function getStrongsEntry(language: StrongsLanguage, value: string) 
       });
     dictionaries.set(language, dictionary);
   }
-  const id = prefix + match[2].padStart(4, "0");
-  const data = await dictionary;
+  return dictionary;
+}
+
+export async function getStrongsEntry(language: StrongsLanguage, value: string) {
+  const id = strongsIdForLanguage(value, language);
+  if (!id || Number(id.slice(1)) > strongsDictionaries[language].entryCount) return null;
+  const data = await getStrongsDictionary(language);
   const entry = data.entries[id];
   const partsOfSpeech = data.partsOfSpeech?.[id];
   return entry && partsOfSpeech ? { ...entry, partsOfSpeech } : entry ?? null;
+}
+
+type ScsAsset = { path: string; sha256: string };
+type ScsManifest = {
+  edition: string;
+  readingRevision: string;
+  revision: string;
+  languages: Record<StrongsLanguage, ScsAsset>;
+  sources: { dictionaries: Record<StrongsLanguage, ScsAsset> };
+};
+
+let scsData: ReturnType<typeof loadScsData> | undefined;
+
+type GreekLexicalEvidence = Readonly<Record<string, { lexicalCodes: readonly string[] } | undefined>>;
+
+async function loadGreekNameEvidence() {
+  const study = await readPinnedJson(greekStudy.path, greekStudy.sha256) as { evidence: ScsAsset };
+  return readPinnedJson(study.evidence.path, study.evidence.sha256) as Promise<GreekLexicalEvidence>;
+}
+
+async function loadScsData() {
+  const index = await readPinnedJson(scsPin.path, scsPin.sha256) as ScsManifest;
+  if (index.edition !== "kjv" || index.revision !== scsPin.revision || index.readingRevision !== kjvGreek.revision ||
+      index.readingRevision !== kjvHebrew.revision) throw new Error("SCS requires the pinned KJV edition");
+  return Promise.all((["greek", "hebrew"] as const).map(async language => {
+    if (index.sources.dictionaries[language].sha256 !== strongsDictionaries[language].sha256) {
+      throw new Error("SCS data does not match its dictionary");
+    }
+    const { path, sha256 } = index.languages[language];
+    const [dictionary, usage, evidence] = await Promise.all([
+      getStrongsDictionary(language),
+      readPinnedJson(path, sha256) as Promise<ScsUsage>,
+      language === "greek" ? loadGreekNameEvidence() : null,
+    ]);
+    const entries = Object.values(dictionary.entries).flatMap(entry => {
+      if (!entry) return [];
+      const labels = dictionary.partsOfSpeech?.[entry.id];
+      // STEPBible's N: prefix marks names, including titles and gentilics.
+      const isName = evidence?.[entry.id]?.lexicalCodes.some(code => /(?:^|[+/]\s*)N:/u.test(code));
+      return [{ ...entry, partsOfSpeech: isName ? [...(labels ?? []), scsProperName] : labels }];
+    });
+    return { language, entries, usage };
+  }));
+}
+
+export function getScsData() {
+  if (!scripturePreviewEnabled) return Promise.reject(new Error("SCS data is unavailable"));
+  scsData ??= loadScsData().catch((error: unknown) => {
+    scsData = undefined;
+    throw error;
+  });
+  return scsData;
 }
 
 export type StrongsConcordanceEntry = {

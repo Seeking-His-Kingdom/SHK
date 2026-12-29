@@ -1,0 +1,23 @@
+import { lazy, Suspense } from "react";
+import { PageHeading } from "../shared/PageHeading";
+import { DestinationPlaceholder } from "../shared/destination-placeholder";
+
+declare const __SHK_STAGING__: boolean;
+
+const Reader = (import.meta.env.DEV || __SHK_STAGING__)
+  ? lazy(() => import("../shared/scripture/BibleReader"))
+  : null;
+
+export default function RedLetterBible() {
+  if (!Reader) return <DestinationPlaceholder heading="Red Letter Bible" />;
+
+  return (
+    <article className="content-page" data-content-width="standard">
+      <title>Red Letter Bible | Seeking His Kingdom</title>
+      <PageHeading>Red Letter Bible</PageHeading>
+      <Suspense fallback={<p role="status">Loading the Bible Reader…</p>}>
+        <Reader wordsOnly />
+      </Suspense>
+    </article>
+  );
+}

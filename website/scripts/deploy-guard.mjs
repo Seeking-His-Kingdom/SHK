@@ -10,9 +10,12 @@ import { actualRoutes } from "./site-map/routes.mjs";
 import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
 import { buildKjvConcordance } from "./kjv-concordance.mjs";
 import { redLetterChapterIndexPath, verifyRedLetterChapterIndex } from "./red-letter-chapters.mjs";
+import { buildScsUsage, scsUsagePinName } from "./scs-usage.mjs";
 import { addGreekStudyAssets } from "./verify-greek-study.mjs";
+import { buildGreekVocabulary, greekAlphabetPath, greekVocabularyPath, serializeGreekVocabulary, validateGreekAlphabet } from "./greek-vocabulary.mjs";
+import { buildHebrewVocabulary, hebrewAlphabetPath, hebrewVocabularyPath, validateHebrewAlphabet } from "./hebrew-vocabulary.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
-import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const website = fileURLToPath(new URL("../", import.meta.url));
 const cf = join(website, ".cloudflare");
@@ -57,8 +60,10 @@ const publicFiles = new Set([
   "icons/arrow-right.svg", "icons/church.svg", "icons/community.svg",
   "icons/compass.svg", "icons/grow.svg", "icons/people.svg",
 ]);
-const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|ConfirmedHub|ContactActions|MissionIndex|NavigationIcon|PlatformLinks|biblical-languages|build|christian-basics|community|contact-feedback|current|daily|daily-games|destination-placeholder|entry\.client|find|find-church|free-bibles|games|group-games|groups|grow|heavenly-father|help|historical-writings|home|HubPage|PageHeading|immersive-bible|involvement|jsx-runtime|legal|lib|literature|manifest|ministries|misc-games|mission|navigation|online-resources|pps|preview-disabled|quiz-games|random-verse|resources|root|salvation|sources-and-attributions|shk-social|start-here|strongs|strongs-greek|strongs-hebrew|study-groups|team|testimony-wall|tools|translations|website-help|word-games)-[A-Za-z0-9_-]+\.js$|^assets\/root-[A-Za-z0-9_-]+\.css$|^assets\/(?:cinzel-600-latin|inter-latin)-[A-Za-z0-9_-]+\.woff2$/u;
+const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|ConfirmedHub|ContactActions|MissionIndex|NavigationIcon|PlatformLinks|biblical-languages|build|christian-basics|community|contact-feedback|current|daily|daily-games|destination-placeholder|entry\.client|find|find-church|free-bibles|games|gospel-parallels|group-games|groups|grow|help|historical-writings|home|HubPage|PageHeading|immersive-bible|involvement|jsx-runtime|legal|lib|literature|manifest|ministries|misc-games|mission|navigation|online-resources|preview-disabled|quiz-games|random-verse|red-letter-bible|resources|root|salvation|sources-and-attributions|shk-social|start-here|strongs|strongs-greek|strongs-hebrew|study-groups|team|testimony-wall|tools|translations|website-help|word-games)-[A-Za-z0-9_-]+\.js$|^assets\/root-[A-Za-z0-9_-]+\.css$|^assets\/(?:cinzel-600-latin|inter-latin)-[A-Za-z0-9_-]+\.woff2$/u;
 const workerAsset = /^bundle\/assets\/(?:fog-of-war|rolldown-runtime|server-build)-[A-Za-z0-9_-]+\.js$|^bundle\/assets\/server-build-[A-Za-z0-9_-]+\.css$/u;
+const strongsRouteAsset = /^assets\/(?:StrongsIndexRoute|strongs-search)-[A-Za-z0-9_-]{8}\.js$/u;
+const learningRouteAsset = /^assets\/(?:language-learning|greek-vocabulary|hebrew-vocabulary)-[A-Za-z0-9_-]{8}\.js$/u;
 
 async function artifactPaths(directory, prefix = "") {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -209,6 +214,43 @@ async function stagingScriptureAssets(files) {
   await addGreekStudyAssets(website, article, checksums, greek, index.editions.find(edition => edition.id === "grctr"));
   const hebrewLinks = await addKjvWordLinks(article, index.editions[0], hebrew.entries, checksums, { language: "hebrew", chapters: 929, spans: 226772, ids: 8574 });
   await addKjvConcordance(article, checksums, "hebrew", hebrewLinks, [8574, 226772, 205342, 87]);
+  const scs = await buildScsUsage(
+    name => json(join(website, "staging-assets", name)),
+    path => {
+      const file = article(path);
+      assert(file, "Missing SCS input: " + path);
+      return file.bytes;
+    },
+  );
+  assert.deepEqual(await json(join(website, "staging-assets", scsUsagePinName)), scs.pin);
+  for (const [path, contents] of scs.files) {
+    const checksum = sha256(contents);
+    assert.equal(article(path)?.sha256, checksum, "Unexpected SCS usage asset: " + path);
+    checksums.set(path, checksum);
+  }
+  const courses = [
+    { build: buildGreekVocabulary, coursePath: greekVocabularyPath, alphabetPath: greekAlphabetPath, validate: validateGreekAlphabet },
+    { build: buildHebrewVocabulary, coursePath: hebrewVocabularyPath, alphabetPath: hebrewAlphabetPath, validate: validateHebrewAlphabet },
+  ];
+  for (const { build, coursePath, alphabetPath, validate } of courses) {
+    const course = await build(
+      name => json(join(website, "staging-assets", name)),
+      path => {
+        const file = article(path);
+        assert(file, "Missing vocabulary input: " + path);
+        return file.bytes;
+      },
+    );
+    const courseChecksum = sha256(serializeGreekVocabulary(course));
+    assert.equal(article(coursePath)?.sha256, courseChecksum, "Unexpected vocabulary course: " + coursePath);
+    checksums.set(coursePath, courseChecksum);
+
+    const alphabet = article(alphabetPath);
+    assert(alphabet, "Missing alphabet guide: " + alphabetPath);
+    assert.equal(alphabet.sha256, sha256(await readFile(join(website, "staging-assets", alphabetPath))));
+    validate(JSON.parse(alphabet.bytes.toString("utf8")));
+    checksums.set(alphabetPath, alphabet.sha256);
+  }
   return checksums;
 }
 
@@ -310,6 +352,7 @@ async function addKjvConcordance(article, checksums, language, { layer, sha256: 
 async function artifactIdentity(commit) {
   const files = await walk(output);
   const scripture = target === "staging" ? await stagingScriptureAssets(files) : new Map();
+  const coloring = new Set(target === "staging" ? coloringFiles : []);
   const expected = await actualRoutes();
   const html = new Set([...expected].map((route) => route === "/" ? "index.html" : route.slice(1) + "/index.html"));
   html.add("404.html");
@@ -329,6 +372,11 @@ async function artifactIdentity(commit) {
     const name = relative.slice(prefix.length);
     if (name.startsWith("assets/")) {
       const asset = name.slice("assets/".length);
+      const picture = coloringSource(target, name);
+      if (picture) {
+        assert(coloring.delete(picture), "Duplicate coloring asset: " + asset);
+        assert.equal(file.sha256, sha256(await readFile(join(website, "app/games", picture))), "Changed coloring asset: " + asset);
+      }
       if (asset === "404.html") {
         const page = bytes.toString("utf8");
         assert.match(page, /class="not-found"/u, "Missing custom 404 content");
@@ -345,7 +393,8 @@ async function artifactIdentity(commit) {
           /^assets\/(?:preview|bible-translation-preference)-[A-Za-z0-9_-]+\.js$/u.test(asset) ||
           /^assets\/TranslationPicker-[A-Za-z0-9_-]+\.(?:js|css)$/u.test(asset)
         );
-        assert(browserAsset.test(asset) || stagingScriptureModule || stagingGameAsset(target, name) || stagingReaderAsset(target, name),
+        assert(browserAsset.test(asset) || strongsRouteAsset.test(asset) || learningRouteAsset.test(asset) || stagingScriptureModule
+          || stagingGameAsset(target, name) || stagingReaderAsset(target, name),
           `Unapproved browser asset: ${asset}`);
         browserAssets++;
       }
@@ -359,6 +408,7 @@ async function artifactIdentity(commit) {
     }
   }
   assert.equal(scripture.size, 0, "Missing Scripture assets: " + [...scripture.keys()].join(", "));
+  assert.equal(coloring.size, 0, "Missing coloring assets: " + [...coloring].join(", "));
   assert.deepEqual(observedHtml, html, "Expected exactly the registered pages and the static 404");
   assert.deepEqual(observedPublic, publicFiles, "Approved static assets missing");
   assert(browserAssets > 0 && workerModules > 0 && files.some((f) => f.relative === prefix + "bundle/index.js"), "Missing browser or Worker runtime files");

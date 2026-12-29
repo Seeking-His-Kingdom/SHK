@@ -173,6 +173,18 @@ test("loads only the chapter chosen by a weighted draw and counts the bridge onc
   assert.equal(reads.length, 2);
 });
 
+test("scopes weighted draws to the chosen book or chapter", async () => {
+  const { lookup, reads, first, last } = fixture();
+  rejectsWith(await lookup.getRandomVerse(0, { book: "EXO" }), "outside-coverage");
+  rejectsWith(await lookup.getRandomVerse(0, { book: "GEN", chapter: 3 }), "outside-coverage");
+  assert.deepEqual(reads, []);
+  assert.equal(value(await lookup.getRandomVerse(0, { book: "GEN", chapter: 2 })).chapter, 2);
+  assert.deepEqual(reads, [last.path]);
+  assert.equal(value(await lookup.getRandomVerse(0.99, { book: "GEN", chapter: 1 })).verse.label, "3a");
+  assert.equal(value(await lookup.getRandomVerse(0.99, { book: "GEN" })).chapter, 2);
+  assert.deepEqual(reads, [last.path, first.path]);
+});
+
 test("rejects wrong file identity, mismatched counts and checksums, and unreadable JSON", async () => {
   for (const options of [{ wrongChapterIdentity: true }, { wrongCount: true }, { badChapterChecksum: true }]) {
     const { lookup, reads } = fixture(options);

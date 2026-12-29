@@ -383,6 +383,17 @@ button[aria-pressed="true"] {
   color: var(--gold-bright);
 }
 
+.navigation-language-glyph {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-group);
+  color: var(--color-link);
+  font: var(--font-weight-regular) 1.2rem/1 var(--font-family-serif);
+}
+
 .hub__group a:is(:hover, :focus-visible, :active) {
   --card-highlight: var(--color-link-hover);
   border-color: var(--card-highlight);
@@ -423,6 +434,50 @@ button[aria-pressed="true"] {
   border-radius: var(--radius-panel);
   background: var(--color-surface-standard);
 }
+
+.content-page .strongs-index-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strongs-index-links li + li {
+  border-block-start: var(--border-width) solid var(--color-separator);
+}
+
+.strongs-index-links a {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 1rem;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 3.25rem;
+  padding-block: var(--space-2);
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
+}
+
+.strongs-index-links a:is(:hover, :focus-visible) {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+
+.strongs-index-links__letter {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-group);
+  color: var(--color-link);
+  font: var(--font-weight-regular) 1.5rem/1 var(--font-family-serif);
+}
+
+.strongs-index-links svg {
+  inline-size: 100%;
+  color: var(--color-link);
+}
+
+.strongs-index-links__letter svg { inline-size: 1.25rem; }
 
 .content-page .social-platforms {
   margin-block: var(--space-2) var(--space-3);
@@ -662,21 +717,6 @@ button[aria-pressed="true"] {
 
 .daily-reader-options summary {
   cursor: pointer;
-}
-
-.random-verse__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.random-verse__controls button {
-  min-block-size: 2.75rem;
-}
-
-.random-verse__result {
-  margin-block: var(--space-6);
 }
 
 .mission-page__goals {

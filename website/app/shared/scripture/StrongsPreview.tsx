@@ -60,23 +60,40 @@ export function StrongsPreview({ language, creditsUrl, onClose, openVerse }: {
   );
 }
 
-export function StrongsDefinition({ entry, heading: Heading = "h3", openVerse }: {
+export function StrongsTitle({ entry }: { entry: StrongsEntry }) {
+  const greek = entry.id.startsWith("G");
+  return (
+    <>{entry.id} <bdi lang={greek ? "grc" : "he"} dir={greek ? "ltr" : "rtl"}>{entry.lemma_unicode}</bdi>
+      {entry.lemma_translit && <> · {entry.lemma_translit}</>}</>
+  );
+}
+
+export function StrongsDefinition({ entry, heading: Heading = "h3", labelDefinition, openVerse, inlineOccurrences }: {
   entry: StrongsEntry;
-  heading?: "h3" | "h4";
+  heading?: "h2" | "h3" | "h4" | false;
+  labelDefinition?: boolean;
   openVerse?: (selection: PassageReference, label: string) => void;
+  inlineOccurrences?: boolean;
 }) {
   const greek = entry.id.startsWith("G");
   return (
     <>
-      <Heading>{entry.id} <bdi lang={greek ? "grc" : undefined} dir={greek ? "ltr" : "rtl"}>{entry.lemma_unicode}</bdi>
-        {entry.lemma_translit && <> · {entry.lemma_translit}</>}</Heading>
+      {Heading && <Heading><StrongsTitle entry={entry} /></Heading>}
       {!!entry.partsOfSpeech?.length && (
-        <p><strong>{entry.partsOfSpeech.length === 1 ? "Part of speech" : "Parts of speech"}</strong>{" "}
-          {entry.partsOfSpeech.join(", ")}</p>
+        <p className="strongs-definition__field">
+          <strong>{entry.partsOfSpeech.length === 1 ? "Part of speech" : "Parts of speech"}</strong>{" "}
+          <span>{entry.partsOfSpeech.join(", ")}</span>
+        </p>
       )}
-      {entry.definition && <p>{entry.definition}</p>}
-      {entry.kjv_def && <p><strong>KJV renderings</strong> {entry.kjv_def}</p>}
-      {openVerse && <StrongsConcordance key={entry.id} id={entry.id} language={greek ? "greek" : "hebrew"} openVerse={openVerse} />}
+      {entry.definition && <p className="strongs-definition__field">
+        {labelDefinition && <><strong>Definition</strong>{" "}</>}
+        <span>{entry.definition}</span>
+      </p>}
+      {entry.kjv_def && <p className="strongs-definition__field">
+        <strong>KJV renderings</strong>{" "}<span>{entry.kjv_def}</span>
+      </p>}
+      {(openVerse || inlineOccurrences) && <StrongsConcordance key={entry.id} id={entry.id}
+        language={greek ? "greek" : "hebrew"} openVerse={openVerse} inlineOccurrences={inlineOccurrences} />}
     </>
   );
 }

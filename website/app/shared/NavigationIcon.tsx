@@ -41,8 +41,13 @@ const iconArtwork = {
   "people": { href: "/icons/people.svg#icon" },
 } as const;
 
-export function NavigationIcon({ name }: { name: keyof typeof iconArtwork | "home" }) {
+export function NavigationIcon({ name }: { name: keyof typeof iconArtwork | "home" | "greek" | "hebrew" }) {
   if (name === "home") return <span className="cross-icon" aria-hidden="true" />;
+  if (name === "greek" || name === "hebrew") {
+    return <span className="navigation-language-glyph" lang={name === "greek" ? "grc" : "he"} aria-hidden="true">
+      {name === "greek" ? "α" : "א"}
+    </span>;
+  }
 
   const artwork = iconArtwork[name];
   return (

@@ -1,5 +1,5 @@
-import { ConfirmedHub } from "../shared/ConfirmedHub";
+import { StrongsIndexRoute } from "../shared/StrongsIndexRoute";
 
 export default function GreekStrongs() {
-  return <ConfirmedHub id="strongs-greek" />;
+  return <StrongsIndexRoute language="greek" />;
 }
