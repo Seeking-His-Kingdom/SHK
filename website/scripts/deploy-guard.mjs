@@ -10,6 +10,7 @@ import { actualRoutes } from "./site-map/routes.mjs";
 import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
 import { buildKjvConcordance } from "./kjv-concordance.mjs";
 import { redLetterChapterIndexPath, verifyRedLetterChapterIndex } from "./red-letter-chapters.mjs";
+import { buildScsUsage, scsUsagePinName } from "./scs-usage.mjs";
 import { addGreekStudyAssets } from "./verify-greek-study.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
 import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
@@ -210,6 +211,20 @@ async function stagingScriptureAssets(files) {
   await addGreekStudyAssets(website, article, checksums, greek, index.editions.find(edition => edition.id === "grctr"));
   const hebrewLinks = await addKjvWordLinks(article, index.editions[0], hebrew.entries, checksums, { language: "hebrew", chapters: 929, spans: 226772, ids: 8574 });
   await addKjvConcordance(article, checksums, "hebrew", hebrewLinks, [8574, 226772, 205342, 87]);
+  const scs = await buildScsUsage(
+    name => json(join(website, "staging-assets", name)),
+    path => {
+      const file = article(path);
+      assert(file, "Missing SCS input: " + path);
+      return file.bytes;
+    },
+  );
+  assert.deepEqual(await json(join(website, "staging-assets", scsUsagePinName)), scs.pin);
+  for (const [path, contents] of scs.files) {
+    const checksum = sha256(contents);
+    assert.equal(article(path)?.sha256, checksum, "Unexpected SCS usage asset: " + path);
+    checksums.set(path, checksum);
+  }
   return checksums;
 }
 

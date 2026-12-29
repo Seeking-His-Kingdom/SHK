@@ -16,6 +16,7 @@ import kjvHebrew from "./staging-assets/kjv-hebrew-strongs.json" with { type: "j
 import hebrewConcordance from "./staging-assets/kjv-hebrew-concordance.json" with { type: "json" };
 import greekConcordance from "./staging-assets/kjv-greek-concordance.json" with { type: "json" };
 import greekStudy from "./staging-assets/greek-study.json" with { type: "json" };
+import scsUsage from "./staging-assets/scs-usage.json" with { type: "json" };
 
 const prefix = "/__shk-scripture-preview/";
 const stagingAssets = fileURLToPath(new URL("./staging-assets/", import.meta.url));
@@ -71,6 +72,9 @@ async function loadLocalAssets() {
     paths.add(pin.path);
     for (const shard of Object.values(concordance.shards)) paths.add(shard.path);
   }
+  const scs = await readLocalAsset<{ languages: Record<string, LocalAsset> }>(root, scsUsage);
+  paths.add(scsUsage.path);
+  for (const language of Object.values(scs.languages)) paths.add(language.path);
   const study = await readLocalAsset<{
     evidence: LocalAsset;
     codeIndex: LocalAsset;
