@@ -47,6 +47,66 @@ export function undoPaint(drawing: Drawing): Drawing {
 
 export type Coloring = "free" | "quick" | "full" | "series";
 
+// The SVG layers overlap, so proximity of number labels doesn't reliably
+// identify neighbors. Keep touching panes and prominent pairs distinct.
+// List each pair once, with the earlier pane on the right.
+const contrast: Record<Picture["detail"], Record<string, string[]>> = {
+  star: {
+    "Upper right sky": ["Upper left sky"],
+    "Left ray": ["Upper left sky"],
+    "Right ray": ["Upper right sky", "Left ray"],
+    "Left sky": ["Left ray"],
+    "Right sky": ["Right ray", "Left sky"],
+    Star: ["Upper left sky", "Upper right sky", "Left ray", "Right ray", "Left sky", "Right sky"],
+    "Left house": ["Left sky"],
+    "Left roof": ["Left house", "Left sky"],
+    "Right house": ["Right sky", "Left house"],
+    "Right roof": ["Right house", "Right sky", "Left roof"],
+    "Tall house": ["Left house", "Right house", "Left roof", "Right roof"],
+    "Round roof": ["Tall house", "Left roof", "Right roof", "Star", "Left sky", "Right sky"],
+    Door: ["Tall house"],
+  },
+  boat: {
+    "Left sky": ["Upper sky"],
+    "Right sky": ["Upper sky", "Left sky"],
+    Sun: ["Upper sky", "Right sky"],
+    "Left shore": ["Left sky", "Upper sky"],
+    "Right shore": ["Right sky", "Upper sky", "Left shore"],
+    "Large sail": ["Upper sky", "Left sky", "Left shore"],
+    "Small sail": ["Upper sky", "Right sky", "Right shore", "Large sail", "Sun"],
+    Boat: ["Left shore", "Right shore", "Upper sky", "Large sail", "Small sail"],
+    "Rolling wave": ["Left shore", "Right shore", "Boat"],
+    "Near wave": ["Rolling wave"],
+  },
+  sheep: {
+    "Left sky": ["Morning sky"],
+    "Right sky": ["Morning sky", "Left sky"],
+    Sun: ["Morning sky", "Left sky"],
+    "Far hill": ["Left sky", "Morning sky"],
+    "High hill": ["Right sky", "Morning sky", "Far hill"],
+    Meadow: ["Far hill", "High hill"],
+    "Left bank": ["Meadow"],
+    "Right bank": ["Meadow", "Left bank"],
+    Fleece: ["Morning sky", "Left sky", "Right sky", "Far hill", "High hill", "Meadow", "Right bank"],
+    "Face and ears": ["Fleece", "Far hill", "Meadow"],
+    "Fluffy curls": ["Face and ears", "Fleece", "Morning sky", "Left sky", "Sun"],
+  },
+};
+
+export function shuffleColors(picture: Picture, random = Math.random): Picture {
+  const assigned = new Map<string, number>();
+  const palette = colors.map((_, i) => i);
+  const panes = picture.panes.map(pane => {
+    const neighbors = contrast[picture.detail][pane.name] ?? [];
+    const avoid = new Set(neighbors.map(name => assigned.get(name)));
+    const choices = palette.filter(color => !avoid.has(color));
+    const sample = choices[Math.floor(random() * choices.length)]!;
+    assigned.set(pane.name, sample);
+    return { ...pane, sample };
+  });
+  return { ...picture, panes };
+}
+
 // Leave five large targets in a nearly finished picture for first-time players.
 const starters = {
   star: ["Star", "Door", "Tall house", "Right roof", "Left house"],

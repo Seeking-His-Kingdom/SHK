@@ -2,7 +2,7 @@ import { useId } from "react";
 import { ArkBoat } from "./ArkArt";
 import { Motif } from "./GlassArt";
 import { colors } from "./glass";
-import { bands, sky } from "./rainbowRound";
+import { bands, sky, type Rainbow } from "./rainbowRound";
 
 export function pigment(id: number) {
   const band = bands[id]!;
@@ -20,13 +20,17 @@ export function Stamp({ id }: { id: number }) {
   </svg>;
 }
 
+function arcPath(id: number) {
+  const r = sky.outer - id * sky.step;
+  return `M${sky.cx-r} ${sky.cy}a${r} ${r} 0 0 1 ${2*r} 0`;
+}
+
 function Stripe({ id, full, active }: { id: number; full: boolean; active: boolean }) {
   const r = sky.outer - id * sky.step;
   const { fill, contrast, paint } = pigment(id);
-  const line = `M${sky.cx-r} ${sky.cy}a${r} ${r} 0 0 1 ${2*r} 0`;
   const count = Math.floor(Math.PI * r / 50);
   return <g className="promise-arc" data-filled={full} data-active={active}>
-    <path d={line} fill="none" stroke={fill} strokeWidth={sky.step - 2} />
+    <path d={arcPath(id)} fill="none" stroke={fill} strokeWidth={sky.step - 2} />
     <g color={full ? contrast : fill} fill="currentColor">
       {Array.from({ length: count }, (_, i) => {
         const angle = (i + .5) * Math.PI / count;
@@ -52,15 +56,21 @@ function PaintGuide({ id }: { id: number }) {
   </g>;
 }
 
-export function RainbowSky({ filled = bands.length, preview = false, cover = false }: {
-  filled?: number; preview?: boolean; cover?: boolean;
+export function RainbowSky({ round, preview = false, cover = false, onBand, hovering }: {
+  round?: Rainbow; preview?: boolean; cover?: boolean;
+  onBand?: (id: number) => void; hovering?: boolean;
 }) {
   const uid = useId();
   const paint = (name: string) => "url(#" + uid + name + ")";
-  const done = filled === bands.length;
+  const next = round?.order[round.filled];
+  const done = next === undefined;
+  const random = round?.mode === "Random Order";
+  const guide = !preview && (!random || round.hint);
+  const active = guide || (!preview && (hovering || !!round?.misses));
   // The 5:3 card adds 60 units of scenery on each side of the 600 × 432 play area.
   const margin = cover ? 60 : 0;
-  return <svg className="promise-landscape" viewBox={cover ? "-60 0 720 432" : "0 0 600 432"} aria-hidden="true">
+  return <svg className="promise-landscape" viewBox={cover ? "-60 0 720 432" : "0 0 600 432"} aria-hidden={onBand ? undefined : true}
+    role={onBand ? "group" : undefined} aria-label={onBand ? "Rainbow bands" : undefined}>
     <defs>
       <linearGradient id={uid + "sky"} x2="0" y2="1">
         <stop stopColor="#53c1f1" /><stop offset=".8" stopColor="#ebfcf9" />
@@ -84,8 +94,10 @@ export function RainbowSky({ filled = bands.length, preview = false, cover = fal
       <path d="M42 102q12-4 21 9 7-17 20-16m-3-30q8-4 14 5 6-11 14-9" />
     </g>
     <path fill="#fffdf4" d="M19 302a281 281 0 0 1 562 0H392a92 92 0 0 0-184 0Z" />
-    {bands.map((_, i) => <Stripe key={i} id={i} full={preview || i < filled} active={!preview && i === filled} />)}
-    {!done && !preview && <PaintGuide id={filled} />}
+    {bands.map((_, i) => <Stripe key={i} id={i}
+      full={preview || !round || round.order.indexOf(i) < round.filled}
+      active={active && i === next} />)}
+    {guide && !done && <PaintGuide id={next} />}
     <g className="promise-clouds" data-clear={done}>
       <g className="promise-west"><use href={"#"+uid+"cloud"} x="-27" y="75" /></g>
       <g className="promise-east"><use href={"#"+uid+"cloud"} x="442" y="110" /></g>
@@ -117,5 +129,22 @@ export function RainbowSky({ filled = bands.length, preview = false, cover = fal
       <use href={"#"+uid+"spark"} x="131" y="89" /><use href={"#"+uid+"spark"} x="448" y="181" />
       <use href={"#"+uid+"spark"} x="322" y="56" /><use href={"#"+uid+"spark"} x="69" y="216" />
     </g>}
+    {onBand && bands.map(({ name }, id) => {
+      const used = round && round.order.indexOf(id) < round.filled;
+      return <path key={id} d={arcPath(id)} className="promise-target" role="button"
+        aria-label={name + " band, " + pigment(id).motif + (used ? ", painted" : "")}
+        aria-disabled={used} tabIndex={used ? -1 : 0}
+        fill="none" stroke="transparent" strokeWidth={sky.step}
+        onClick={event => {
+          // Pointer taps use the same forgiving coordinates as drops.
+          if (event.detail === 0 && !used) onBand(id);
+        }}
+        onKeyDown={event => {
+          if (!used && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            if (!event.repeat) onBand(id);
+          }
+        }} />;
+    })}
   </svg>;
 }

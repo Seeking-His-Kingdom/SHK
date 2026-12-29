@@ -3,10 +3,10 @@ export type ChildGame = {
   reading: "picture" | "book";
 };
 
-export const suggestedAges = Array.from({ length: 10 }, (_, i) => i + 3);
+export type ReadingFilter = "all" | ChildGame["reading"];
 
-export function forAge<T extends Pick<ChildGame, "ages">>(games: readonly T[], age: number | null) {
-  return games.filter(({ ages }) => age === null || (ages[0] <= age && age <= ages[1]));
+export function forReading<T extends ChildGame>(games: readonly T[], filter: ReadingFilter) {
+  return games.filter(game => filter === "all" || game.reading === filter);
 }
 
 export const boardsPerGame = 3;

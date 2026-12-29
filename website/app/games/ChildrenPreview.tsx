@@ -3,6 +3,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { PageHeading } from "../shared/PageHeading";
 import { NavigationIcon } from "../shared/NavigationIcon";
+import { GuessAnimalCover, GuessTheAnimal } from "./GuessTheAnimal";
+import { MemoryCover, MemoryMatch } from "./MemoryMatch";
 import { MendTheNet } from "./MendTheNet";
 import { MendCover } from "./MendArt";
 import { LettersOnTheMove } from "./LettersOnTheMove";
@@ -15,12 +17,14 @@ import { DressCover } from "./DressArt";
 import { JoyCover } from "./JoyArt";
 import { JoyfulNoise } from "./JoyfulNoise";
 import { RainbowCover, RainbowOfPromise } from "./RainbowOfPromise";
+import { PiecesOfLight, PiecesCover } from "./PiecesOfLight";
 import { WindowOfLight, WindowCover } from "./WindowOfLight";
+import { CreationBook, CreationBookCover } from "./TheCreationBook";
 import { CreationHomes, HomesCover } from "./CreationHomes";
 import { FillTheNets, NetsCover } from "./FillTheNets";
 import { ArkPairs } from "./ArkPairs";
 import { ArkScene } from "./ArkArt";
-import { type ChildGame, forAge, suggestedAges } from "./children";
+import { type ChildGame, forReading, type ReadingFilter } from "./children";
 import { anytimeGames, bibleStoryGames, previews } from "./previews";
 import "./children.css";
 import "./scene.css";
@@ -28,9 +32,13 @@ import "./scene.css";
 const cards = {
   [previews.joy.id]: { ages: [3, 6], reading: "picture", artwork: <JoyCover /> },
   [previews.light.id]: { ages: [3, 6], reading: "picture", artwork: <WindowCover /> },
+  [previews.pieces.id]: { ages: [3, 6], reading: "picture", artwork: <PiecesCover /> },
+  [previews.memory.id]: { ages: [3, 10], reading: "picture", artwork: <MemoryCover /> },
   [previews.dress.id]: { ages: [3, 10], reading: "picture", artwork: <DressCover /> },
+  [previews.guess.id]: { ages: [4, 9], reading: "book", artwork: <GuessAnimalCover /> },
   [previews.satchel.id]: { ages: readerAges, reading: "book", artwork: <SatchelCover /> },
   [previews.shuffle.id]: { ages: [7, 12], reading: "book", artwork: <ShuffleCover /> },
+  [previews.creationBook.id]: { ages: [3, 10], reading: "book", artwork: <CreationBookCover /> },
   [previews.homes.id]: { ages: [3, 6], reading: "picture", artwork: <HomesCover /> },
   [previews.ark.id]: { ages: [3, 6], reading: "picture", artwork: <ArkScene cover /> },
   [previews.rainbow.id]: { ages: [3, 6], reading: "picture", artwork: <RainbowCover /> },
@@ -59,35 +67,52 @@ function Cue({ reading }: { reading: ChildGame["reading"] }) {
   </span>;
 }
 
-function Parents({ age, onAge }: { age: number | null; onAge: (age: number | null) => void }) {
+const readingOptions = {
+  all: "All Games",
+  picture: "Picture Games",
+  book: "Reading Games",
+} as const satisfies Record<ReadingFilter, string>;
+
+function Parents({ filter, onFilter }: { filter: ReadingFilter; onFilter: (value: ReadingFilter) => void }) {
   return <div className="kids-parent-body">
-    <p>Children can play at their own pace, ask for a hint and try again as often as they like.
-      Pick an age to see suggestions, or let your child choose a picture.</p>
-    <div className="kids-key">
-      <span><Cue reading="picture" />Little or no reading</span>
-      <span><Cue reading="book" />Independent reading</span>
-    </div>
-    <div className="kids-filter">
-      <label>Suggested age
-        <select value={age ?? ""} onChange={e => onAge(Number(e.target.value) || null)}>
-          <option value="">All ages</option>
-          {suggestedAges.map(age => <option key={age} value={age}>{age}</option>)}
-        </select>
-      </label>
-      <button type="button" onClick={() => onAge(null)}>Show All</button>
+    <p>Children can play at their own pace, ask for a hint and try again as often as they like.</p>
+    <div className="kids-filter" role="radiogroup" aria-label="Filter games by reading level">
+      {(["all", "picture", "book"] as const).map(value => <label key={value}>
+        <input type="radio" name="kids-reading" checked={filter === value} value={value}
+          onChange={() => onFilter(value)} aria-label={readingOptions[value]} />
+        <span>
+          <strong>{readingOptions[value]}</strong>
+          {value !== "all" && <small>{value === "picture" ? "Little or no reading" : "Independent reading"}</small>}
+        </span>
+        {value !== "all" && <Cue reading={value} />}
+      </label>)}
     </div>
   </div>;
 }
 
-// Both views live on the local Games route. Retain collection context in this
-// component only, so a fresh visit never needs a profile or a stored age.
+// Keep the reading filter during play and return, but start a fresh visit with all games.
 export default function ChildrenPreview({ page }: { page: string }) {
   return <KidsSounds page={page}><Collection page={page} /></KidsSounds>;
 }
 
+const layoutKey = "shk.children.compactCards";
+
 function Collection({ page }: { page: string }) {
-  const [age, setAge] = useState<number | null>(null);
+  const [filter, setFilter] = useState<ReadingFilter>("all");
   const [expanded, setExpanded] = useState(false);
+  const [compact, setCompact] = useState(() => {
+    try { return localStorage.getItem(layoutKey) === "on"; }
+    catch { return false; }
+  });
+
+  function toggleCompact() {
+    setCompact(!compact);
+    try {
+      if (compact) localStorage.removeItem(layoutKey);
+      else localStorage.setItem(layoutKey, "on");
+    } catch { /* The switch still works while browsing this collection. */ }
+  }
+
   const grid = useRef<HTMLDivElement>(null);
   const origin = useRef<{ id: string; top: number } | null>(null);
   const inGame = page !== previews.children.id;
@@ -111,10 +136,14 @@ function Collection({ page }: { page: string }) {
     return () => cancelAnimationFrame(frame);
   }, [inGame, page]);
 
+  if (page === previews.guess.id) return <GuessTheAnimal />;
+  if (page === previews.memory.id) return <MemoryMatch />;
   if (page === previews.ark.id) return <ArkPairs />;
   if (page === previews.nets.id) return <FillTheNets />;
+  if (page === previews.creationBook.id) return <CreationBook />;
   if (page === previews.homes.id) return <CreationHomes />;
   if (page === previews.light.id) return <WindowOfLight />;
+  if (page === previews.pieces.id) return <PiecesOfLight />;
   if (page === previews.rainbow.id) return <RainbowOfPromise />;
   if (page === previews.dress.id) return <DressUp />;
   if (page === previews.joy.id) return <JoyfulNoise />;
@@ -122,7 +151,7 @@ function Collection({ page }: { page: string }) {
   if (page === previews.shuffle.id) return <StoryShuffle />;
   if (page === previews.mend.id) return <MendTheNet />;
   if (page === previews.mail.id) return <LettersOnTheMove />;
-  const visible = sections.map(({ title, games }) => ({ title, games: forAge(games, age) }))
+  const visible = sections.map(({ title, games }) => ({ title, games: forReading(games, filter) }))
     .filter(section => section.games.length);
   return <div className="kids-collection games-hub" data-content-width="standard">
     <title>Children’s Games | Seeking His Kingdom</title>
@@ -131,27 +160,48 @@ function Collection({ page }: { page: string }) {
       <button type="button" aria-expanded={expanded} aria-controls="kids-adults" onClick={() => setExpanded(!expanded)}>
         <NavigationIcon name="info" /> For parents <NavigationIcon name="chevron" />
       </button>
+      <button type="button" className="kids-layout" aria-pressed={compact} aria-label="Compact cards"
+        title={compact ? "Show large cards" : "Show compact cards"} onClick={toggleCompact}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+          <rect x="2" y="4" width="7" height="7" rx="1.5" />
+          <rect x="2" y="14" width="7" height="7" rx="1.5" />
+          <path stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" d="M13 7.5h8m-8 10h8" />
+        </svg>
+        Compact
+      </button>
       <SoundButton />
+      {!expanded && filter !== "all" && <div className="kids-active-filter">
+        <button type="button" onClick={() => setFilter("all")} aria-label={"Clear " + readingOptions[filter] + " filter"}>
+          {readingOptions[filter]} <span aria-hidden="true">×</span>
+        </button>
+      </div>}
       <div id="kids-adults" hidden={!expanded}>
-        <Parents age={age} onAge={setAge} />
+        <Parents filter={filter} onFilter={setFilter} />
       </div>
     </div>
     <div ref={grid}>
-      {visible.map(({ title, games }) => <section key={title} className="kids-shelf">
+      {visible.map(({ title, games }) => <section key={title} className={compact ? "kids-shelf hub__group kids-compact" : "kids-shelf"}>
         <h2>{title}</h2>
-        <div className="kids-grid">
-          {games.map(game => <Link to={game.url} key={game.id} data-game={game.id}
-            onClick={() => { origin.current = { id: game.id, top: window.scrollY }; }}>
-            {game.artwork}
-            <Cue reading={game.reading} />
-            <span className="kids-strip">{game.name}<span aria-hidden="true">▶</span></span>
-          </Link>)}
-        </div>
+        <ul className={compact ? undefined : "kids-grid"}>
+          {games.map(game => <li key={game.id}>
+            <Link to={game.url} data-game={game.id}
+              onClick={() => { origin.current = { id: game.id, top: window.scrollY }; }}>
+              {compact ? <span className="hub__artwork" aria-hidden="true">
+                <span className="kids-thumbnail">{game.artwork}</span>
+              </span> : game.artwork}
+              <Cue reading={game.reading} />
+              {compact ? <>
+                <span>{game.name}</span>
+                <NavigationIcon name="arrow-right" />
+              </> : <span className="kids-strip">{game.name}<span aria-hidden="true">▶</span></span>}
+            </Link>
+          </li>)}
+        </ul>
       </section>)}
     </div>
     {!visible.length && <div className="kids-empty">
-      <p role="status">No games for this age yet.</p>
-      <button type="button" onClick={() => setAge(null)}>Show All</button>
+      <p role="status">No games match this filter yet.</p>
+      <button type="button" onClick={() => setFilter("all")}>All Games</button>
     </div>}
   </div>;
 }

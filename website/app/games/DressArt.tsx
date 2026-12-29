@@ -98,15 +98,18 @@ export function Portrait({ child }: { child: Child }) {
   return <svg aria-hidden="true" viewBox="-87 -157 174 185"><Ink><Face child={child}/></Ink></svg>;
 }
 
-type Garment = { style: number; color: string };
+type Garment = { style: number; color: string; overFestivalDress?: boolean };
 
 function Tunic({ style, color }: Garment) {
+  const clip = useId();
   const hem = [220, 168, 212, 224][style]!;
   const width = [79, 57, 70, 94][style]!;
-  const bottom = (offset: number) => `M${-width + offset*.2} ${hem-offset}Q0 ${hem-offset+14} ${width-offset*.2} ${hem-offset}`;
+  const outline = `M-31 76L-46 16Q0-6 46 16L31 76Q${width-19} 145 ${width} ${hem}Q0 ${hem+14} ${-width} ${hem}Q${19-width} 145-31 76Z`;
+  const bottom = (offset: number) => `M${-width} ${hem-offset}Q0 ${hem-offset+14} ${width} ${hem-offset}`;
   return <g>
-    <path fill={color} d={`M-31 76L-46 16Q0-6 46 16L31 76Q${width-19} 145 ${width} ${hem}Q0 ${hem+14} ${-width} ${hem}Q${19-width} 145-31 76Z`}/>
-    <g fill="none" stroke={paper} strokeWidth="5">
+    <defs><clipPath id={clip}><path d={outline}/></clipPath></defs>
+    <path fill={color} stroke="none" d={outline}/>
+    <g clipPath={"url(#" + clip + ")"} fill="none" stroke={paper} strokeWidth="5">
       <path d={bottom(12)}/>
       {style !== 1 && <path d={bottom(22)} stroke={gold}/>}
       {style === 2 && <path d="M-21 17-16 68M21 17 16 68M-19 85-39 188M19 85 39 188M-10 85-18 191M10 85 18 191" strokeWidth="7" opacity=".7"/>}
@@ -115,6 +118,7 @@ function Tunic({ style, color }: Garment) {
         {[-2,-1,0,1,2].map(i=><path key={i} d={`M${i*27} ${173-i*i}l9 10-9 9-9-9Z`} strokeWidth="3" fill={gold}/>)}
       </>}
     </g>
+    <path d={outline} fill="none"/>
     <path d={style === 1 ? "M-20 11Q-15 21-6 20L0 35 6 20Q15 21 20 11" : "M-25 11Q0 40 25 11"}
       fill="none" stroke={paper} strokeWidth="9"/>
     {reflect.map(t=><g key={t} transform={t}>
@@ -125,17 +129,20 @@ function Tunic({ style, color }: Garment) {
   </g>;
 }
 
-function Coat({ style, color }: Garment) {
+function Coat({ style, color, overFestivalDress }: Garment) {
   if (style === 2) return <g>
     <path fill={color} d="M-30 8Q-5 35 31 8Q61 9 73 59Q18 84-19 56L-56 72-71 45Q-58 10-30 8Z"/>
     <path d="M-63 42Q-13 25 6 48Q24 64 67 52M-50 59L-24 49" fill="none" stroke={gold}/>
     <circle cx="15" cy="50" r="10" fill={gold}/><circle cx="15" cy="50" r="4" fill={paper} stroke="none"/>
   </g>;
+  // The festival skirt flares from the waist. Follow it down to the vest hem.
+  const vestSide = overFestivalDress ? "Q61 117 78 165Q46 175 14 171" : "L62 165Q38 174 14 171";
+  const vestTrim = overFestivalDress ? "Q44 168 71 161" : "Q38 168 56 162";
   return <g>
     {reflect.map(t=><g key={t} transform={t}>
-      <path d={style === 1 ? "M13 8Q35 7 60 26L46 53 38 43 33 77 62 165Q38 174 14 171L21 76Z" :
+      <path d={style === 1 ? `M13 8Q35 7 60 26L46 53 38 43 33 77${vestSide}L21 76Z` :
         "M15 9Q43-4 65 29L74 65 45 55 36 75 76 202Q51 218 26 215L16 83Z"} fill={color}/>
-      <path d={style === 1 ? "M18 11 26 75 19 166Q38 168 56 162M48 22 39 41" :
+      <path d={style === 1 ? `M18 11 26 75 19 166${vestTrim}M48 22 39 41` :
         "M21 13 21 80 31 209Q48 210 69 199M37 17Q43 37 66 51"} fill="none" stroke={gold} strokeWidth="5"/>
       {style === 3 && <path d="M24 24Q43 60 55 62" fill="none" stroke={paper} strokeWidth="4"/>}
     </g>)}
@@ -176,10 +183,10 @@ function Hat({ style, color }: Garment) {
     </g>)}
   </g>;
   return <g>
-    <path d="M-52-87-65-145-31-124 0-164 31-124 65-145 52-87Q0-102-52-87Z" fill={color}/>
-    <path d="M-54-100Q0-114 54-100L53-87Q0-101-53-87Z" fill={gold} strokeWidth="3"/>
-    <path d="M0-143 11-127 0-114-11-127Z" fill="#ff796f" strokeWidth="3"/>
-    {[-39,39].map(x=><circle key={x} cx={x} cy="-115" r="5" fill={paper} strokeWidth="2"/>)}
+    <path d="M-69-83-78-153-35-132 0-167 35-132 78-153 69-83Q0-109-69-83Z" fill={color}/>
+    <path d="M-72-100Q0-121 72-100L70-82Q0-106-70-82Z" fill={gold} strokeWidth="3"/>
+    <path d="M0-150 12-133 0-117-12-133Z" fill="#ff796f" strokeWidth="3"/>
+    {[-49,49].map(x=><circle key={x} cx={x} cy="-121" r="6" fill={paper} strokeWidth="2"/>)}
   </g>;
 }
 
@@ -220,23 +227,27 @@ function Extra({ style, color }: Garment) {
 
 const layers = { tunic: Tunic, coat: Coat, sash: Sash, hat: Hat, shoes: Shoes, extra: Extra };
 
-function Layer({ part, style, color }: Garment & { part: Part }) {
-  if (absent(part, style)) return null;
+function Layer({ part, ...garment }: Garment & { part: Part }) {
+  if (absent(part, garment.style)) return null;
   const Draw = layers[part];
-  return <Draw style={style} color={color}/>;
+  return <Draw {...garment}/>;
 }
 
 export function Doll({ child, outfit }: { child: Child; outfit: Outfit }) {
+  const holding = !absent("extra", outfit.extra.style);
   function layer(part: Part) {
     const { style, color } = outfit[part];
-    return <Layer part={part} style={style} color={palette[color]![1]}/>;
+    return <Layer part={part} style={style} color={palette[color]![1]}
+      overFestivalDress={part === "coat" && outfit.tunic.style === 3}/>;
   }
   return <svg aria-hidden="true" className="dress-doll" viewBox="-145 -175 290 474">
     <ellipse cy="276" rx="99" ry="13" fill="#a85226" opacity=".28"/>
     <Ink>
       {reflect.map(t=><g key={t} transform={t} fill={skin}>
         <path d="M18 146H49L46 251H20Z"/>
-        <path d="M46 73 59 109Q57 120 65 132Q71 139 74 126Q83 149 90 129Q94 116 80 99L67 65Z"/>
+        {/* End the arm at the wrist when the gripping hand is drawn over an item. */}
+        <path d={holding && !t ? "M46 73 61 116Q76 123 84 110L67 65Z" :
+          "M46 73 59 109Q57 120 65 132Q71 139 74 126Q83 149 90 129Q94 116 80 99L67 65Z"}/>
       </g>)}
       {layer("shoes")}
       {layer("tunic")}
@@ -246,7 +257,7 @@ export function Doll({ child, outfit }: { child: Child; outfit: Outfit }) {
       <Face child={child}/>
       {layer("hat")}
       {layer("extra")}
-      {outfit.extra.style !== 0 && <path fill={skin} strokeWidth="3.5"
+      {holding && <path fill={skin} strokeWidth="3.5"
         d="M64 105Q71 98 80 106L91 112Q98 119 90 125L78 127Q64 129 62 118" />}
     </Ink>
   </svg>;

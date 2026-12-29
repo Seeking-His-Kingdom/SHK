@@ -238,8 +238,8 @@
   min-width: 0;
   container: music / inline-size;
 }
-.joy-room .joy-free { width: min(100%, 31rem, 67svh); margin-inline: auto; }
-.joy-free .kids-bar { grid-template-columns: auto 1fr; padding-bottom: .55rem; }
+.joy-room .joy-free { width: min(100%, 31rem, max(18rem, 60svh)); margin-inline: auto; }
+.joy-free .kids-bar { grid-template-columns: auto minmax(0,1fr); min-height: 48px; padding-bottom: .55rem; }
 .joy-free .kids-bar p { margin: 0; color: #fff3cc; font-weight: 650; line-height: 1.25; }
 .joy-free .joy-band {
   display: grid;
@@ -313,16 +313,89 @@
     gap: .65rem;
   }
   .game-page[data-expanded] .joy-room .kids-modes { flex-direction: column; }
-  .game-page[data-expanded] .joy-room .joy-free { width: min(100%, 175cqh); }
+  .game-page[data-expanded] .joy-room .joy-free { width: min(100%, 170cqh); }
   .game-page[data-expanded] .joy-free .kids-bar { display: flex; font-size: .95rem; padding-bottom: .2rem; }
   .game-page[data-expanded] .joy-band {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-rows: 1fr;
-    height: 43cqh;
+    height: min(43cqh, calc(51cqh - 3.25rem));
     aspect-ratio: auto;
     padding: 1% 0 2%;
     gap: 0;
   }
-  .game-page[data-expanded] .joy-keys { height: 34cqh; margin-top: 2cqh; }
+  .game-page[data-expanded] .joy-keys { height: min(34cqh, calc(40cqh - 3.25rem)); margin-top: 2cqh; }
   .game-page[data-expanded] .joy .joy-stage { aspect-ratio: 5/3; }
+}
+
+/* Optional examples sit beside the same pads they play. */
+.joy-free .joy-examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: clamp(.3rem, 1.6cqw, .6rem);
+  margin: 0 auto .65rem;
+}
+.joy-free .joy-examples button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .18rem;
+  background: linear-gradient(#fffae6,#ffdfa4);
+  color: #153755;
+  border: 2px solid #ffe6ab;
+  box-shadow: 0 3px #a96336;
+  border-radius: .9rem;
+  padding: .14rem;
+  min-width: 0;
+  touch-action: manipulation;
+}
+.joy-free .joy-examples button[data-playing=true] {
+  border-color: #8ff8d7;
+  background: #a0f7d9;
+  box-shadow: 0 3px #237d75;
+}
+.joy-free .joy-examples button:active { box-shadow: none; }
+.game-page .joy-examples svg.joy-switch { inline-size: min(23%,1.45rem); block-size: auto; }
+.game-page .joy-examples svg.joy-mini-keys, .joy-duo { width: min(68%,5rem); height: clamp(2.15rem,9cqw,2.8rem); }
+.joy-duo { display: flex; align-items: center; justify-content: center; }
+.game-page .joy-duo svg.joy-instrument { inline-size: 56%; block-size: 100%; }
+.joy-duo svg + svg { margin-left: -12%; }
+.joy-score {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: .2rem 0;
+  gap: clamp(.22rem, 1.7cqw, .6rem);
+  list-style: none;
+  margin: 0;
+  min-width: 0;
+}
+.joy-score li {
+  display: grid;
+  place-items: center;
+  color: #162946;
+  background: #fff1cc;
+  border-radius: 28%;
+  width: min(13%, 2.3rem);
+  aspect-ratio: 1;
+  font: 900 clamp(.82rem,4cqw,1.12rem)/1 system-ui,sans-serif;
+}
+.joy-score li[aria-current] { box-shadow: 0 0 0 2px #172040, 0 0 0 4px #ffda58; }
+.game-page .joy-score svg.joy-instrument { inline-size: 95%; block-size: 95%; }
+.joy-free .joy-pad[data-example=true]::before { background: linear-gradient(#fffb9b88, #fff6bd 80%); }
+.joy-free .joy-key[data-example=true] { outline: 3px solid white; outline-offset: -4px; box-shadow: 0 0 12px #ffeaa1; }
+.game-page[data-day] .joy-free .kids-bar p { color: var(--play-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .joy-key[data-lit=true] { translate: none; }
+}
+@container play (min-width: 30rem) and (min-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .joy-free .kids-bar { min-height: 38px; }
+  .game-page[data-expanded] .joy-score li { width: min(12%, 1.9rem); }
+  .game-page[data-expanded] .joy-free .joy-examples { width: min(100%, 25rem); margin-bottom: .45rem; }
+  .game-page[data-expanded] .joy-examples :is(svg.joy-mini-keys, .joy-duo) { height: 2rem; }
+}
+@container play (max-height: 35rem) and (max-aspect-ratio: 6/5) {
+  .game-page[data-expanded] .joy-room .joy-free { width: min(100%, 53cqh); }
+  .game-page[data-expanded] .joy-free .joy-keys { height: 16cqh; margin-top: .5rem; }
+  .game-page[data-expanded] .joy-free .kids-bar { padding-bottom: .2rem; }
+  .game-page[data-expanded] .joy-room:has(.joy-free) .kids-modes { margin-bottom: .25rem; }
 }

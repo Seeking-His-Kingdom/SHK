@@ -357,7 +357,7 @@ button[aria-pressed="true"] {
 }
 
 /* Match the regular row's 3rem content and 1rem padding on both sides. */
-.hub__group a:has(> .hub__artwork) {
+.hub__group :is(a, .hub__inactive-card):has(> .hub__artwork) {
   --picture-size: 5rem;
   grid-template-columns: var(--picture-size) minmax(0, 1fr) 1rem;
   min-block-size: var(--picture-size);

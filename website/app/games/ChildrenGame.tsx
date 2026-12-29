@@ -14,15 +14,21 @@ interface Props {
   help: ReactNode;
   parentNote: ReactNode;
   parentReading?: string;
+  backToPictures?: () => void;
+  backToBook?: () => void;
+  backToSetup?: () => void;
   children: ReactNode;
 }
 
-export function ChildrenGame({ title, help, parentNote, parentReading, children }: Props) {
+export function ChildrenGame({ title, help, parentNote, parentReading, backToPictures, backToSetup, backToBook, children }: Props) {
   const note = <>
     {parentNote}
     {parentReading && <p><ParentReading source={parentReading} /></p>}
   </>;
-  return <GamePage title={title} help={help} parentNote={note} parent={collection}>
+  const parent = backToBook ? { title: "Book", back: backToBook } :
+    backToPictures ? { title: "Pictures", back: backToPictures } :
+    backToSetup ? { title: "Setup", back: backToSetup } : collection;
+  return <GamePage title={title} help={help} parentNote={note} parent={parent}>
     <GameTool><SoundButton /></GameTool>
     <section className="kids-play" aria-label={title}>{children}</section>
   </GamePage>;
@@ -65,15 +71,17 @@ export function RoundBar({ number, complete, hint }: {
   </PictureBar>;
 }
 
-export function PictureBar({ children, hint }: { children: ReactNode; hint?: () => void }) {
-  const tip = hint && <button type="button" onClick={hint} title="Hint" aria-label="Hint">
+export function PictureBar({ children, hint, hintPressed, back }: {
+  children: ReactNode; hint?: () => void; hintPressed?: boolean; back?: ReactNode;
+}) {
+  const tip = hint && <button type="button" onClick={hint} title="Hint" aria-label="Hint" aria-pressed={hintPressed}>
       <svg viewBox="0 0 28 28" aria-hidden="true" fill="currentColor" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
         <path d="M10 19c0-3-3-3-3-8a7 7 0 0 1 14 0c0 5-3 5-3 8Z" stroke="none" />
         <path d="M11 22h6m-5 3h4M1 11h2m22 0h2M4 3l2 2m16 0 2-2M4 18l-2 2m22-2 2 2" />
       </svg><span>Hint</span>
     </button>;
   return <div className="kids-bar">
-    <Link to={collection.to} aria-label="Back to Games" title="Back to Games"><BackPicture /></Link>
+    {back ?? <Link to={collection.to} aria-label="Back to Games" title="Back to Games"><BackPicture /></Link>}
     {children}
     <GameTool inlineUntilExpanded>{tip}</GameTool>
   </div>;
@@ -85,14 +93,15 @@ export function BoardCelebration({ message }: { message: string }) {
   </div>;
 }
 
-export function RoundEnd({ message, replay, changeMode }: {
-  message: string; replay: () => void; changeMode?: () => void;
+export function RoundEnd({ message, replay, changeMode, children }: {
+  message: string; replay: () => void; changeMode?: () => void; children?: ReactNode;
 }) {
   const { stop } = useKidsSound();
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   return <div className="kids-finish">
     <h2 tabIndex={-1} ref={title}><span aria-hidden="true">✦</span> {message} <span aria-hidden="true">✦</span></h2>
+    {children}
     <div className="kids-actions">
       <button type="button" className="kids-gold" onClick={() => { stop(); replay(); }}>
         <svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor">

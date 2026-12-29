@@ -1,7 +1,11 @@
 import { useId } from "react";
+import { AnimalArt } from "./ArkArt";
 import type { Item } from "./satchelRound";
 
-function Drawing({ item, gold, wood }: { item: Item; gold: string; wood: string }) {
+// Story Shuffle uses these additional props outside the satchel rounds.
+export type IllustratedObject = Item | "Olive leaf" | "Coin" | "Staff";
+
+function Drawing({ item, gold, wood }: { item: IllustratedObject; gold: string; wood: string }) {
   switch (item) {
     case "Crown": return <>
       <path fill="#ab453a" d="m15 39 17-16 17 24 19-24 17 17-13 30H24Z"/>
@@ -39,6 +43,15 @@ function Drawing({ item, gold, wood }: { item: Item; gold: string; wood: string 
       <path stroke="#ab5726" fill="none" strokeWidth="2.5" d="M19 58Q50 65 81 58M22 69Q50 77 78 69M33 54l6 27m11-28v28m17-27-6 27"/>
       <path stroke="#f4b34b" d="M12 46Q50 58 88 46" strokeWidth="6"/>
     </>;
+    case "Burning bush": return <>
+      <path fill="#41834a" stroke="#335532" d="M16 76Q2 72 12 57 3 40 23 40 26 24 41 35 53 25 65 36 81 25 82 43 99 44 88 62 95 77 73 79Z"/>
+      <path fill="#ff7725" stroke="#a83221" d="M42 73Q12 61 26 24q2 13 12 15Q33 22 53 6q-3 13 10 25l4 11q9-8 10-18 15 34-17 49Z"/>
+      <path fill="#ffed66" stroke="none" d="M50 72Q27 62 34 46l10 9q-4-14 7-26 0 12 9 20l1 6 10-10Q73 66 50 72Z"/>
+      <path fill="#8ac846" stroke="#31592d" d="M11 73Q2 56 21 55q9-2 13 11 9-9 16 2 8-11 16-2 5-15 19-10 15 8 1 20-8 9-26 5H30Q15 84 11 73Z"/>
+      <path fill="none" stroke="#754228" strokeWidth="6" d="M50 89V56m0 24L23 65m27 15 26-14"/>
+      <path fill="none" stroke="#754228" d="m50 68 10-9M34 71l-2-9m34 10 1-9"/>
+      <path fill="none" stroke="#f5a21e" d="m15 26-5-5m23-5-2-6m53 18 6-6"/>
+    </>;
     case "Staff": return <>
       <path fill={wood} d="m19 86 29-58q5-13 17-15 16-2 20 14 1 13-11 20l-6-9q8-6 4-11t-11 2L29 91Z"/>
       <path fill="none" stroke="#ffe8a2" d="m29 77 28-53q8-10 17-3"/>
@@ -68,12 +81,28 @@ function Drawing({ item, gold, wood }: { item: Item; gold: string; wood: string 
       {[39,65,84].map(y=><rect key={y} x="40" y={y} width="20" height="7" rx="3" fill={gold}/>)}
     </g>;
     case "Ark": return <>
-      <path fill={wood} d="M7 47h86Q91 78 71 79H28Q12 75 7 47Z"/>
-      <path fill="#ffcd78" d="M24 28h52v20H24Z"/>
-      <path fill="#d46536" d="M16 31 36 15h30l18 16Z"/>
-      <path stroke="#492f2e" strokeWidth="6" d="M33 39h1m10 0h1m10 0h1m10 0h1"/>
-      <path fill="none" stroke="#f9bd63" d="M14 55h72m-68 9h64"/>
-      <path fill="#32b2d1" stroke="#225684" d="M8 74q10 9 21 0 11 9 21 0 11 9 21 0 10 9 21 0l-9 11H19Z"/>
+      <path fill="#ffd188" d="M22 23h56v35H22Z"/>
+      <path fill="#b95732" d="M15 26 33 12h34l18 14Z"/>
+      <path fill="#482832" d="M28 32h44v23H28Z"/>
+      <g stroke="none">
+        <g transform="translate(8 20) scale(.43)"><AnimalArt animal="Lion" /></g>
+        <g transform="translate(49 21) scale(.44)"><AnimalArt animal="Elephant" /></g>
+      </g>
+      <path fill={wood} d="M5 55Q50 61 95 55Q91 76 72 82H28Q10 76 5 55Z"/>
+      <path fill="none" stroke="#ffcb80" strokeWidth="3" d="M12 62Q50 68 88 62M20 70Q50 74 80 70"/>
+      <path fill="#32b2d1" stroke="#225684" d="M7 76q10 9 21 0 11 9 22 0 11 9 22 0 10 9 21 0l-9 11H16Z"/>
+    </>;
+    case "Rainbow": return <>
+      <path d="M8 65a42 42 0 0 1 84 0H59a9 9 0 0 0-18 0Z" fill="#542f28"/>
+      {["#ee4656", "#ff912e", "#ffda41", "#58c66b", "#43b9ef", "#4954c8", "#ac68e6"].map((color, i) => {
+        const r = 39 - 4.5 * i;
+        return <path key={color} d={"M" + (50-r) + " 65a" + r + " " + r + " 0 0 1 " + (2*r) + " 0"}
+          fill="none" stroke={color} strokeWidth="5" strokeLinecap="butt"/>;
+      })}
+      {[0, 51].map(x => <g key={x} transform={"translate(" + x + " 0)"}>
+        <path fill="#fffdf4" stroke="#354569" strokeWidth="3" d="M13 79a9 9 0 0 1-1-18 12 12 0 0 1 23 1 9 9 0 0 1 0 17Z"/>
+        <path fill="none" stroke="#b6e1f8" d="M11 72q2 3 7 3h15"/>
+      </g>)}
     </>;
     case "Dove": return <>
       <path fill="#dae9ed" d="m44 46 1-34Q72 24 67 49Z"/>
@@ -96,11 +125,19 @@ function Drawing({ item, gold, wood }: { item: Item; gold: string; wood: string 
       <path stroke="#ffce6f" d="m26 66 48 1"/>
       <path stroke="#225684" fill="#32b2d1" d="M7 76q10 7 21 0t22 0 22 0 21 0l-6 10H17Z"/>
     </>;
-    case "Storm": return <>
-      <path fill="#7089a7" d="M22 54a14 14 0 0 1-2-28q7-24 29-10 19-6 27 13a13 13 0 0 1 0 26Z"/>
-      <path fill="none" stroke="#c3e2f6" d="M26 30q6-17 21-7"/>
-      <path stroke="#2465a7" strokeWidth="6" d="m24 65-6 10m19-11-4 6m45-6-9 16"/>
-      <path fill={gold} d="m52 39 17 1-14 21h11L38 91l8-24H35Z"/>
+    case "Shade plant": return <>
+      <circle cx="72" cy="27" r="15" fill={gold} stroke="#da7b27"/>
+      <path d="M72 5v-3m17 13 4-3m-1 15h5m-8 12 4 3M54 12l-3-3" fill="none" stroke="#e79326" strokeWidth="4"/>
+      <path fill="#efbe73" d="M10 83q12-13 27-9 34-9 52 9-36 11-79 0Z"/>
+      <path d="M29 79Q13 16 64 30" fill="none" stroke="#305b37" strokeWidth="9"/>
+      <path d="M29 79Q13 16 64 30" fill="none" stroke="#8bc74b" strokeWidth="3"/>
+      <g stroke="#23563b">
+        <path fill="#83c63e" d="M32 38Q3 39 9 9q26-1 23 29Z"/>
+        <path fill="#42ad68" d="M28 52Q6 42 5 66q20 5 23-14Z"/>
+        <path fill="#76bd3d" d="M53 29Q45 65 91 54 85 19 53 29Z"/>
+        <path fill="#adcd48" d="M60 30Q39 34 36 58q28 2 24-28Z"/>
+        <path d="M17 19l15 19m-5 14-12 7m57-17-13-11-12 17" fill="none" strokeWidth="3"/>
+      </g>
     </>;
     case "Great fish": return <>
       <path fill="#1698ab" d="M26 40Q69 6 92 49 72 84 26 61L8 76q8-29 0-50Z"/>
@@ -114,6 +151,15 @@ function Drawing({ item, gold, wood }: { item: Item; gold: string; wood: string 
       <path fill="none" stroke="#297486" strokeWidth="2" d="m25 31 48 43M18 42l42 39M14 55l30 26m-4-54-22 32m34-22L28 71m35-25L39 77m35-21L54 79"/>
       <path stroke="#8e5027" fill="none" strokeWidth="6" d="M29 16Q14 29 13 53q27 47 76 10Z"/>
       {[0,1,2,3].map(k=><circle key={k} cx={29+19*k} cy={16+15*k} r="6" fill={gold}/>)}
+    </>;
+    case "Rock": return <>
+      <ellipse cx="51" cy="79" rx="43" ry="7" stroke="none" fill="#d3b483"/>
+      <path fill="#84bc52" stroke="#39653c" strokeWidth="3" d="M18 75Q8 71 5 57l11 6-2-15q12 7 14 23Zm57-4q4-19 13-20l-1 14 10-5q-3 13-15 16Z"/>
+      <path fill="#99a3b4" d="M10 67 23 39 42 22 63 20 82 38 91 68 77 79 33 81 13 75Z"/>
+      <path fill="#646d82" stroke="none" d="M15 74 41 68 59 48 80 39 89 67 76 77 33 79Z"/>
+      <path fill="#dce5eb" stroke="none" d="M16 61 25 40 43 24 61 22 72 33 43 36Z"/>
+      <path fill="none" stroke="#556079" strokeWidth="3" d="m41 69 18-21 20-9M59 48l-7-9m-28 9 10-1-3 10"/>
+      <path fill="none" stroke="#f6f6e8" strokeWidth="4" d="m33 36 12-9 11-1"/>
     </>;
     case "Coin": return <>
       <circle cx="50" cy="52" r="38" fill="#c17a30"/><circle cx="50" cy="48" r="37" fill={gold}/>
@@ -132,7 +178,7 @@ function Drawing({ item, gold, wood }: { item: Item; gold: string; wood: string 
   }
 }
 
-export function ObjectArt({ item }: { item: Item }) {
+export function ObjectArt({ item }: { item: IllustratedObject }) {
   const id = useId();
   return <svg className="satchel-art" viewBox="0 0 100 100" aria-hidden="true"
     stroke="#542f28" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">

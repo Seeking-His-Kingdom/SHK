@@ -6,6 +6,9 @@ import { createScriptureLookup } from "../shared/scripture/lookup.ts";
 import { chapterAddress, readReaderPassages, parseReaderLocation } from "../shared/scripture/reader-location.ts";
 import { stories } from "./satchelRound.ts";
 import { stories as shuffleStories } from "./shuffleRound.ts";
+import { days, animalsIn, opening, read, spread } from "./creationDays.ts";
+import { habitats } from "./homesRound.ts";
+import { animalSets } from "./animalSets.ts";
 import { routes } from "./mailRound.ts";
 import { pictures } from "./glassScenes.ts";
 import { revision } from "./verseSelections.ts";
@@ -171,6 +174,66 @@ async function checkReading(citation, refs) {
   }
 }
 
+test("the seven creation days cover Genesis 1 through 2:3 in order with exact BBE highlights", async () => {
+  const readings = ["GEN.1.1-5", "GEN.1.6-8", "GEN.1.9-13", "GEN.1.14-19", "GEN.1.20-23", "GEN.1.24-31", "GEN.2.1-3"];
+  assert.equal(days.length, readings.length);
+  for (const [index, day] of days.entries()) {
+    await checkReading(day.reference, [readings[index]]);
+  }
+});
+
+test("the book unlocks only the next phrase and requires every action before turning", () => {
+  let state = opening;
+  const sequence = [
+    ["light"], ["clouds", "sky"], ["land", "grass", "plants", "tree"],
+    ["sun", "moon", "stars"], ["seaLife", "birds", "many"], ["animals", "people"], ["rest"],
+  ];
+  const expected = [];
+  for (const [page, steps] of sequence.entries()) {
+    assert.equal(state.page, page);
+    for (const key of steps) {
+      const view = spread(state);
+      assert.equal(view.next, key);
+      assert.equal(view.gallery, undefined);
+      assert.deepEqual([...view.pictures], expected);
+      assert.equal(read(state, "forward"), state);
+      for (const other of sequence.flat()) {
+        if (other !== key) assert.equal(read(state, other), state);
+      }
+      state = read(state, key);
+      expected.push(key);
+    }
+    const end = spread(state);
+    assert.equal(end.complete, true);
+    assert.deepEqual([...end.pictures], expected);
+    assert.deepEqual(end.gallery, page === 4 ? ["Sea", "Sky"] : page === 5 ? ["Land"] : undefined);
+    state = read(state, "forward");
+  }
+  assert.deepEqual(state, opening);
+  assert.equal(spread(state).pictures.size, 0);
+});
+
+test("looking back hides later details and preserves the unfinished page", () => {
+  assert.equal(read(opening, "back"), opening);
+  const state = ["light", "forward", "clouds", "sky", "forward", "land"].reduce(read, opening);
+  assert.equal(spread(state).next, "grass");
+  const previous = read(state, "back");
+  assert.deepEqual([...spread(previous).pictures], ["light", "clouds", "sky"]);
+  assert.equal(read(previous, "sky"), previous);
+  assert.deepEqual(read(previous, "forward"), state);
+  assert.deepEqual([...spread(read(previous, "back")).pictures], ["light"]);
+});
+
+test("the book gallery includes each shared animal once in its own habitat", () => {
+  const seen = new Set();
+  for (const home of habitats) {
+    const names = animalsIn(home);
+    assert.deepEqual(names, animalSets.map(set => set[home]));
+    for (const animal of names) seen.add(animal);
+  }
+  assert.equal(seen.size, animalSets.length * habitats.length);
+});
+
 test("all six deliveries keep the letter and story separate, with exact BBE readings and chapter highlights", async () => {
   const expected = {
     PHP: [["PHP.1.1"], ["ACT.16.12", "ACT.16.23-26"]],
@@ -188,18 +251,18 @@ test("all six deliveries keep the letter and story separate, with exact BBE read
   }
 });
 
-test("each satchel has three exact BBE object readings and a separate extra clue reading", async () => {
+test("each satchel has three exact BBE object readings", async () => {
   const expected = {
-    David: [["2SA.12.30"], ["1SA.16.23"], ["1SA.17.23", "1SA.17.40-49"], ["1SA.17.34"]],
-    Esther: [["EST.9.29"], ["EST.2.17"], ["EST.5.2"], ["EST.5.4-5"]],
-    Moses: [["EXO.2.3-10"], ["EXO.4.2-4"], ["EXO.31.18", "EXO.32.15"], ["EXO.2.10"]],
-    Noah: [["GEN.6.14-22", "GEN.7.17"], ["GEN.8.8-9"], ["GEN.8.10-11"], ["GEN.7.7"]],
-    Jonah: [["JON.1.3"], ["JON.1.4", "JON.1.15"], ["JON.1.17", "JON.2.1"], ["JON.1.3"]],
-    Peter: [["MAT.4.18-19"], ["MAT.17.24-27"], ["MAT.26.74-75"], ["MAT.4.18"]],
+    David: [["2SA.7.8-9"], ["1SA.16.23"], ["1SA.17.23", "1SA.17.40-50"]],
+    Esther: [["EST.2.17", "EST.2.20"], ["EST.4.7-9"], ["EST.4.11", "EST.4.16", "EST.5.1-2", "EST.7.3-4"]],
+    Moses: [["EXO.2.3-10"], ["EXO.3.2-4"], ["EXO.31.18", "DEU.4.13"]],
+    Noah: [["GEN.6.14-22", "GEN.7.7-9"], ["GEN.8.8-9"], ["GEN.9.11-17"]],
+    Jonah: [["JON.1.1-3"], ["JON.4.6"], ["JON.1.17", "JON.2.1"]],
+    Peter: [["MAT.4.18-19"], ["MRK.3.16", "MAT.16.18"], ["MAT.26.69-75"]],
   };
   assert.deepEqual(Object.keys(stories).sort(), Object.keys(expected).sort());
-  for (const [name, { clues, hintRef }] of Object.entries(stories)) {
-    const citations = [...clues.map(clue => clue[3]), hintRef];
+  for (const [name, { clues }] of Object.entries(stories)) {
+    const citations = clues.map(clue => clue[3]);
     assert.equal(citations.length, expected[name].length);
     for (const [i, citation] of citations.entries()) await checkReading(citation, expected[name][i]);
   }

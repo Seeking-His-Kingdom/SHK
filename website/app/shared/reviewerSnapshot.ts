@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 28, 2026";
+export const updated = "Dec 29, 2026";
 
 export interface Candidate {
   letter: string;
@@ -432,6 +432,62 @@ export const targets: Target[] = [
         ]),
         step(32, "AH", "Dress Up", [
           wp(1, "A", "Two characters and a mix-and-match wardrobe"),
+        ]),
+        step(33, "AI", "Pieces of Light", [
+          wp(1, "A", "Fit stained glass into three Bible pictures"),
+        ]),
+        step(34, "AJ", "Joyful Noise Free Play examples", [
+          wp(1, "A", "Play along with three optional examples"),
+        ]),
+        step(35, "AK", "Whose Satchel? clue review", [
+          wp(1, "A", "Noah’s ark, dove and rainbow"),
+          wp(2, "B", "Jonah’s ship, shade plant and great fish"),
+          wp(3, "C", "Keep three illustrated clues and remove the extra hint"),
+          wp(4, "D", "Peter’s rock and rooster"),
+          wp(5, "E", "David’s crown, harp and sling"),
+          wp(6, "F", "Esther’s clues in story order"),
+          wp(7, "G", "Moses’s basket, burning bush and stone tablets"),
+        ]),
+        step(36, "AL", "Shared animal expansion", [
+          wp(1, "A", "More animals for Ark Pairs and Creation Homes"),
+          wp(2, "B", "A prehistoric trio"),
+        ]),
+        step(37, "AM", "Memory Match", [
+          wp(1, "A", "Solo and two-player picture matching"),
+          wp(2, "B", "Alternate turns after every attempt"),
+        ]),
+        step(38, "AO", "Guess the Animal", [
+          wp(1, "A", "Pick the Picture and Pick the Name"),
+        ]),
+        step(39, "AN", "The Creation Book", [
+          wp(1, "A", "Seven illustrated days and an animal gallery"),
+          wp(2, "B", "Build the picture by tapping the story in order"),
+        ]),
+        step(40, "AP", "Children’s shelf and Ark Pairs", [
+          wp(1, "A", "Windows of Light, shelf order and Meadow"),
+          wp(2, "B", "Dress Up crown and festival dress fit"),
+        ]),
+        step(41, "AQ", "Bible in Color", [
+          wp(1, "A", "Creation in Free Color and Color by Number"),
+          wp(2, "B", "Story collections"),
+          wp(3, "C", "The Breath of Life"),
+          wp(4, "D", "The Garden of Eden"),
+          wp(5, "E", "Naming the Animals"),
+          wp(6, "F", "The First Meeting"),
+          wp(7, "G", "The Temptation"),
+          wp(8, "H", "Open Eyes"),
+          wp(9, "I", "Hiding Among the Trees"),
+          wp(10, "J", "The Curse"),
+          wp(11, "K", "East of Eden"),
+          wp(12, "L", "Complete the Garden of Eden collection"),
+          wp(13, "M", "The Farmer"),
+          wp(14, "N", "The Shepherd"),
+          wp(15, "O", "Refine the illustration of The Farmer"),
+          wp(16, "P", "Picture and template downloads"),
+          wp(17, "Q", "Complete Cain and Abel and refresh the galleries"),
+        ]),
+        step(42, "AR", "Bible in Color picture previews", [
+          wp(1, "A", "Creation cover and zoomable picture previews"),
         ]),
       ],
       history: [

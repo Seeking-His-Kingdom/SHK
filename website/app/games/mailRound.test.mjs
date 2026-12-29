@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { books } from "./bookOrder.ts";
-import { deliver, dropSlot, firstLetter, nextLetter, routes } from "./mailRound.ts";
+import { deliver, dropSlot, firstLetter, replayLetters, routes } from "./mailRound.ts";
 
 test("the six envelope titles match SHK’s catalog and have distinct cities and references", () => {
   const expected = { PHP: "Philippi", ROM: "Rome", "1CO": "Corinth", EPH: "Ephesus", COL: "Colossae", "1TH": "Thessalonica" };
@@ -30,7 +30,6 @@ test("six different letters share one stable board, then replay clears all deliv
         assert.ok(!seen.includes(board.letter));
         assert.equal(board.hint, false);
         assert.equal(board.missed, undefined);
-        assert.equal(nextLetter(board), board);
         assert.equal(deliver(board, "unknown"), board);
         for (const id of cities) {
           if (seen.includes(id)) assert.equal(deliver(board, id), board);
@@ -38,20 +37,37 @@ test("six different letters share one stable board, then replay clears all deliv
             board = deliver({ ...board, hint: true }, id);
             assert.equal(board.missed, id);
             assert.equal(board.hint, true);
-            assert.equal(board.solved, false);
+            assert.deepEqual(board.delivered, seen);
           }
         }
-        const solved = deliver(board, board.letter);
-        assert.equal(solved.solved, true);
-        assert.equal(solved.missed, undefined);
-        assert.equal(deliver(solved, cities[0]), solved);
         seen.push(board.letter);
-        board = nextLetter(solved, () => draw);
+        board = deliver(board, board.letter, () => draw);
+        assert.deepEqual(board.delivered, seen);
+        assert.equal(board.missed, undefined);
+        assert.equal(board.hint, false);
+        assert.equal(deliver(board, seen.at(-1)), board);
       }
       assert.deepEqual(seen.sort(), [...cities].sort());
+      for (const city of cities) assert.equal(deliver(board, city), board);
+      board = replayLetters(() => draw);
       assert.equal(board.delivered.length, 0);
     }
   }
+});
+
+test("a new clue keeps the last delivery’s readings until another correct delivery", () => {
+  const next = deliver(firstLetter(), "PHP", () => 0);
+  assert.notEqual(next.letter, "PHP");
+  const retry = deliver({ ...next, hint: true }, "ROM");
+  assert.equal(retry.missed, "ROM");
+  assert.equal(retry.letter, next.letter);
+  const previous = routes[retry.delivered.at(-1)];
+  assert.equal(previous.address, "Philippians 1:1");
+  assert.equal(previous.source, "Acts 16:12, 23–26");
+  const third = deliver(retry, retry.letter);
+  assert.equal(third.delivered.at(-1), retry.letter);
+  assert.equal(third.hint, false);
+  assert.equal(third.missed, undefined);
 });
 
 test("drop targets accommodate both rows and columns and forgive a near miss", () => {

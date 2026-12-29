@@ -34,13 +34,149 @@ function FlyingBird({ kind }: { kind: Bird }) {
   </svg>;
 }
 
+function Face({ x = 50, y = 50, gap = 12 }: { x?: number; y?: number; gap?: number }) {
+  return <g transform={`translate(${x} ${y})`} stroke="none">
+    {[-1, 1].map(side => <g key={side} transform={`translate(${gap * side} 0)`}>
+      <ellipse rx="3.8" ry="5" fill="#273557" />
+      <circle cx="-1" cy="-1.7" r="1.5" fill="white" />
+      <ellipse cx={side * 3} cy="7" rx="4.8" ry="2.6" fill="#ff827e" />
+    </g>)}
+    <path d="M-4 6q4 6 8 0" stroke="#273557" fill="none" strokeLinecap="round" />
+  </g>;
+}
+
+function Owl() {
+  return <>
+    <path fill="#bf713e" d="M35 43Q18 24 3 34Q1 51 12 52Q9 69 23 63L38 69M65 43Q82 24 97 34Q99 51 88 52Q91 69 77 63L62 69" />
+    <path fill="#ffb531" d="M36 80q-7 11 3 12l7-9m18-3q7 11-3 12l-7-9" />
+    <ellipse cx="50" cy="62" rx="28" ry="24" fill="#ffd895" />
+    <path d="M38 68l4 4 4-4m8 0 4 4 4-4m-16 7 4 4 4-4" fill="none" stroke="#bd6635" />
+    <path fill="#9f5333" d="M20 11L35 20Q50 15 65 20L80 11L78 31Q95 65 50 65T22 31Z" />
+    {[36,64].map(x => <g key={x} stroke="none">
+      <circle cx={x} cy="41" r="16" fill="#fff5d4" />
+      <circle cx={x} cy="41" r="10" fill="#29314f" />
+      <circle cx={x-3} cy="38" r="3.5" fill="white" />
+    </g>)}
+    <path fill="#ffb624" d="M44 50L50 58 56 50 50 47Z" />
+  </>;
+}
+
+function Butterfly() {
+  return <>
+    {[-1, 1].map(side => <g key={side} transform={`translate(50 0) scale(${side} 1)`}>
+      <path fill="#9652c5" d="M3 61C13 44 53 45 38 76S6 90 3 61Z" />
+      <path fill="#ff799e" d="M5 38C32 -1 56 13 44 43Q39 60 11 59Z" />
+      <path fill="#ffe881" stroke="none" d="M16 47Q31 23 38 28Q42 43 16 47Z" />
+      <circle fill="#ffaacb" stroke="none" cx="25" cy="71" r="8" />
+      <path fill="none" d="M4 38Q3 15 14 11" />
+      <circle cx="14" cy="11" r="3" fill="#273557" />
+    </g>)}
+    <ellipse cx="50" cy="65" rx="8" ry="20" fill="#664895" />
+    <circle cx="50" cy="44" r="17" fill="#ffe58d" />
+    <Face y={42} gap={8} />
+  </>;
+}
+
+function Bee() {
+  return <>
+    <path fill="#c1f5fc" d="M47 46C-10 14 44 -16 47 46C56 -14 108 22 47 46Z" />
+    <path fill="#fff" stroke="none" d="M32 17q-9 5 3 14Q30 24 32 17M63 19q10 1 4 11Q68 22 63 19" />
+    <path fill="#31334b" d="M15 53L2 58 17 64Z" />
+    <ellipse cx="39" cy="58" rx="29" ry="23" fill="#ffbf27" />
+    <path stroke="none" fill="#31334b" d="M23 39Q14 55 22 76L32 80Q23 56 35 35ZM45 36Q30 57 44 81L54 78Q43 56 56 40Z" />
+    <path fill="none" d="M67 38Q61 16 55 22M78 35Q82 13 91 20" />
+    <circle cx="55" cy="22" r="3" /><circle cx="91" cy="20" r="3" />
+    <circle cx="71" cy="56" r="24" fill="#ffdb4e" />
+    <Face x={71} y={54} />
+  </>;
+}
+
+function Whale() {
+  return <>
+    <path fill="#74dcff" stroke="#2685c1" d="M62 35Q39 13 49 12Q56 9 62 35Q62 2 73 8Q79 12 62 35Z" />
+    <path fill="#4277bf" d="M24 63Q12 63 10 46Q17 44 22 50Q23 38 34 39Q36 55 24 63Z" />
+    <path fill="#5eaff0" d="M20 58Q34 69 36 52C41 14 95 20 95 57Q95 88 59 88Q25 88 20 58Z" />
+    <path stroke="none" fill="#d6f9ff" d="M28 70Q46 78 61 72Q80 67 92 63Q88 86 59 86Q39 86 28 70" />
+    <path fill="#4277bf" d="M49 65Q30 63 35 77Q44 83 53 72" />
+    <Face x={67} y={54} gap={14} />
+  </>;
+}
+
+function Octopus() {
+  return <>
+    {[-1, 1].map(side => <g key={side} transform={`translate(50 0) scale(${side} 1)`}>
+      <path fill="#d74b7a" d="M18 52Q34 64 39 47C41 40 49 43 47 52Q42 73 20 66Z" />
+      <path fill="#eb5988" d="M19 53Q27 71 39 67C47 64 49 74 41 78Q23 86 11 61Z" />
+      <path fill="#ff7794" d="M12 54Q19 67 21 75C25 86 35 75 36 84Q36 93 23 91Q13 89 4 63Z" />
+      <path fill="#ff8ca3" d="M1 59Q-1 70 3 83C7 98 22 92 16 85Q10 78 12 61Z" />
+    </g>)}
+    <path fill="#ff7794" d="M24 54C9 -6 91 -6 76 54Q78 67 50 67T24 54Z" />
+    <path stroke="#ffcfcb" strokeWidth="4" strokeLinecap="round" fill="none" d="M32 28q4-7 12-8" />
+    <Face y={43} gap={14} />
+  </>;
+}
+
+function Dolphin() {
+  return <>
+    <path fill="#407eb2" d="M35 40Q39 22 26 15Q41 12 53 29M19 72Q0 65 3 85Q12 77 19 81Q24 94 35 91Q35 75 19 72Z" />
+    <path fill="#69c6e4" d="M17 76C11 20 69 9 81 40Q107 44 92 54Q85 58 78 57Q66 72 42 64Q27 61 21 78Z" />
+    <path fill="#dbf9ff" stroke="none" d="M21 72Q32 45 57 52Q79 60 94 48Q94 56 77 55Q62 70 43 62Q26 61 21 72" />
+    <path fill="#469aca" d="M43 51Q35 66 50 78Q60 69 56 57" />
+    <path strokeLinecap="round" d="M70 47Q74 54 86 50" fill="none" />
+    <circle cx="62" cy="40" r="6" fill="#273557" />
+    <circle stroke="none" cx="64" cy="38" r="2.5" fill="white" />
+    <ellipse cx="62" cy="50" rx="6" ry="3" fill="#ff9691" stroke="none" />
+  </>;
+}
+
+function Pterodactyl() {
+  return <>
+    <path fill="#ae5487" d="M41 59Q23 44 3 25L12 69Q27 60 43 78L54 71Q70 56 94 59L90 16Q77 40 51 48Z" />
+    <path fill="#f89976" d="M44 63Q30 35 3 25Q15 45 12 69Q28 55 44 73M51 59Q79 36 90 16Q85 37 94 59Q74 48 58 71" />
+    <path fill="none" stroke="#c6566d" d="M9 32L33 59M86 26L67 56" />
+    <path fill="#af5078" d="M43 69L30 82L44 80L50 90L56 71Z" />
+    <path fill="#eb6d63" d="M42 41Q36 36 38 29L28 16Q41 21 56 18Q74 16 75 35L65 45C48 56 75 75 49 78Q31 78 37 59Z" />
+    <path stroke="none" fill="#ffe5ab" d="M58 48Q49 54 55 69Q57 76 48 76Q39 63 49 49Z" />
+    <path fill="#ffc049" d="M62 35L97 48Q59 54 51 41Z" />
+    <path fill="none" strokeLinecap="round" d="M60 42L85 47" />
+    <circle fill="#283454" cx="55" cy="31" r="6" />
+    <circle fill="#fff" stroke="none" cx="57" cy="29" r="2.4" />
+    <ellipse fill="#ffaf88" stroke="none" cx="46" cy="37" rx="5" ry="3" />
+  </>;
+}
+
+function Mosasaurus() {
+  return <>
+    <path fill="#387ca7" d="M34 61Q10 61 13 38Q1 43 6 59L2 72Q13 70 16 64L33 76M56 59Q68 80 78 75L71 57Z" />
+    <path fill="#36b6b8" d="M12 56Q26 65 36 42Q45 21 67 28Q75 30 83 38L94 41Q100 46 95 52Q84 67 62 62Q49 59 40 67Q19 79 12 56Z" />
+    <path fill="#8be1bd" stroke="none" d="M20 65Q31 70 42 58Q52 48 65 52L95 48Q85 64 63 60Q49 57 39 65Q28 72 20 65" />
+    <path fill="#2c607f" stroke="none" d="M39 39L49 46L44 34M48 31L55 40L54 29M30 55L40 57L35 48" />
+    <path fill="#36b6b8" d="M49 57Q32 63 35 82Q47 80 54 64" />
+    <path fill="#285074" d="M63 48Q78 54 96 47Q94 59 76 58Q69 57 63 48Z" />
+    <path fill="white" stroke="none" d="M69 51L73 56L76 52L80 57L84 51L87 55L91 50Q80 53 69 51" />
+    <circle cx="64" cy="39" r="5.5" fill="#273557" />
+    <circle cx="66" cy="37" r="2.3" stroke="none" fill="#fff" />
+    <ellipse cx="56" cy="48" rx="5" ry="3" fill="#ff9490" stroke="none" />
+    <circle cx="85" cy="43" r="1.6" stroke="none" fill="#273557" />
+  </>;
+}
+
+const extraCreatures = { Pterodactyl, Mosasaurus, Owl, Butterfly, Bee, Whale, Octopus, Dolphin };
+
 export function CreatureArt({ animal }: { animal: Creature }) {
   switch (animal) {
-    case "Lion": case "Elephant": case "Rabbit": return <AnimalArt animal={animal} />;
+    case "Lion": case "Elephant": case "Rabbit":
+    case "Brachiosaurus": case "Giraffe": case "Zebra": case "Panda": return <AnimalArt animal={animal} />;
     case "Striped fish": return <LittleFish kind="orange stripes" />;
     case "Spotted fish": return <LittleFish kind="purple spots" />;
     case "Diamond fish": return <LittleFish kind="yellow diamond" />;
-    default: return <FlyingBird kind={animal} />;
+    case "Bluebird": case "Parrot": case "Dove": return <FlyingBird kind={animal} />;
+    default: {
+      const Picture = extraCreatures[animal];
+      return <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g stroke="#273557" strokeWidth="2.5" strokeLinejoin="round"><Picture /></g>
+      </svg>;
+    }
   }
 }
 

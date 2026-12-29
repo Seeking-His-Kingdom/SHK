@@ -1,0 +1,465 @@
+.bic {
+  --bic-gold: var(--play-accent, #ffd48a);
+  --bic-quiet: var(--play-muted, #c3d6e4);
+  --bic-line: var(--play-line, #597388);
+  --bic-panel: var(--play-panel, #152c42);
+  container: coloring / inline-size;
+  color: var(--play-ink, #fff6df);
+  padding: clamp(.55rem, 2vw, 1.5rem);
+  border: 1px solid var(--bic-line);
+  border-radius: 1rem;
+  scroll-margin-block: 4rem 5rem;
+}
+.bic *, .bic { box-sizing: border-box; }
+.bic p, .bic h2 { margin: 0; color: inherit; }
+.bic button:not(.see-scripture), .bic dialog {
+  color: inherit;
+  font: inherit;
+  background: var(--bic-panel);
+  border: 1px solid var(--bic-line);
+  border-radius: .7rem;
+  padding: .55rem .8rem;
+  min-height: 44px;
+}
+.bic button { cursor: pointer; }
+.bic button:disabled { opacity: .52; cursor: default; }
+.bic button:enabled:hover { border-color: var(--bic-gold); }
+.bic :focus-visible { outline: 3px solid var(--bic-gold); outline-offset: 2px; }
+.bic h2:focus { outline: none; }
+.bic button:is(.bic-primary, [aria-pressed=true]):not(.bic-palette *) {
+  background: var(--bic-gold);
+  border-color: var(--bic-gold);
+  color: var(--play-on-accent, #14263c);
+  font-weight: bold;
+}
+.bic dialog::backdrop { background: #030e20bd; }
+.bic dialog p { margin: .75rem; }
+.bic dialog button { margin: .4rem; }
+.bic .bic-intro { display: grid; justify-items: center; gap: .85rem; padding-block: .6rem 1.3rem; }
+.bic-intro h2 {
+  display: flex;
+  gap: .65em;
+  align-items: center;
+  font: 600 clamp(1.25rem, 4cqw, 2rem)/1.16 var(--font-family-brand);
+  color: var(--bic-gold);
+}
+.bic-intro h2::before, .bic-intro h2::after {
+  content: "";
+  width: .33em;
+  height: .33em;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+.bic-intro p { font-size: .92rem; color: var(--bic-quiet); text-wrap: balance; }
+.bic-modes, .bic-nav, .bic-zoom, .bic-actions {
+  display: flex;
+  gap: .38rem;
+  justify-content: center;
+  align-items: center;
+}
+.bic-modes button { min-width: 9rem; }
+.bic-library {
+  display: grid;
+  gap: 1.25rem;
+  padding-block-end: .9rem;
+  justify-items: center;
+}
+.bic-library .bic-cover:not(.see-scripture) {
+  width: min(100%, 44rem);
+  display: grid;
+  grid-template-columns: 48% 1fr;
+  align-items: center;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid #b9935a;
+  box-shadow: 0 10px 30px #06101e54;
+}
+.bic-library .bic-cover:enabled:hover { box-shadow: 0 0 0 2px var(--bic-gold); }
+.bic-binding {
+  display: block;
+  padding: .55rem .55rem .55rem 1.4rem;
+  background: linear-gradient(90deg,#693331,#9c5342 .55rem,#68332f .95rem,#efbc6a 1rem,#48292d 1.1rem,#753733 1.3rem);
+  border-right: 1px solid #bd905a;
+}
+[data-story="eden"] .bic-binding {
+  background: linear-gradient(90deg,#0c3946,#1f6971 .55rem,#0e3b48 .95rem,#efbc6a 1rem,#112e38 1.1rem,#175365 1.3rem);
+}
+.bic-binding svg { outline: 1px solid #e0b776; }
+.bic-summary {
+  display: grid;
+  gap: .35rem;
+  padding: 1rem clamp(1rem, 3cqw, 2.15rem);
+  font-size: .91rem;
+  color: var(--bic-quiet);
+}
+.bic-summary strong { font: 600 clamp(1.6rem,4cqw,2.2rem)/1.2 var(--font-family-brand); color: var(--play-ink,#fff6df); }
+.bic-track {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .35rem;
+  margin-top: .6rem;
+  font-variant-numeric: tabular-nums;
+}
+.bic-steps { grid-column: 1/-1; display: flex; gap: .25rem; }
+.bic-steps > span { flex: 1; height: .38rem; background: var(--bic-line); border-radius: 1rem; }
+.bic-steps [data-progress=started] { background: transparent; border: 1px solid var(--bic-gold); }
+.bic-steps [data-progress=finished] { background: var(--bic-gold); }
+.bic-open { margin-top: .9rem; font-weight: bold; color: var(--bic-gold); }
+.bic-open span { margin-left: .35rem; }
+.bic .bic-up:not(.see-scripture) { color: var(--bic-quiet); padding: .3rem .5rem; border: 0; background: transparent; }
+.bic-up:hover { text-decoration: underline; }
+.bic-intro:has(.bic-up) { position: relative; padding-block-start: .9rem; }
+.bic-up { position: absolute; left: 0; top: .25rem; }
+@container coloring (width < 39rem) {
+  .bic-library .bic-cover:not(.see-scripture) { max-width: 20rem; grid-template-columns: 1fr; }
+  .bic-binding { border-right: none; border-bottom: 1px solid #bd905a; }
+  .bic-summary { padding: .95rem 1.1rem; font-size: .86rem; }
+  .bic-up { position: static; justify-self: start; }
+  .bic-intro:has(.bic-up) { gap: .45rem; padding-block-start: 0; }
+}
+.bic-gallery {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 68rem;
+  margin-inline: auto;
+  gap: 1.25rem 1rem;
+}
+.bic-card { position: relative; display: flex; width: calc((100% - 3rem)/4); }
+.bic-card button[data-picture] {
+  scroll-margin-block: 5rem;
+  width: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  overflow: hidden;
+  border-color: #ba9b60;
+  box-shadow: 0 4px 14px #03071236;
+}
+.bic-card button[data-picture]:hover { box-shadow: 0 0 0 2px var(--bic-gold); }
+.game-page .bic svg.bic-art {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  flex: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.bic-card-title {
+  display: grid;
+  flex: 1;
+  width: 100%;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  gap: .16rem;
+  padding: .7rem .8rem .2rem;
+}
+.bic small { color: var(--bic-gold); text-transform: uppercase; font: 700 .7rem/1.35 system-ui; letter-spacing: .14em; }
+.bic-card-title strong { grid-column: 1/-1; text-wrap: balance; font: bold clamp(1.08rem, 2.1cqw, 1.31rem)/1.18 Georgia,serif; }
+.bic-card-title .bic-ref {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-right: 42px;
+  font-size: .82rem;
+  color: var(--bic-quiet);
+}
+.bic-card .bic-look:not(.see-scripture) {
+  position: absolute;
+  bottom: calc(.2rem + 1px);
+  right: .2rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: var(--bic-gold);
+}
+.game-page .bic-look svg {
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 5px;
+  border: 1px solid var(--bic-line);
+  border-radius: 50%;
+}
+.bic-look:is(:hover,:focus-visible) svg { border-color: currentColor; }
+.bic dialog.bic-viewer {
+  width: min(96vw, 66rem, 100dvh - 7.5rem);
+  max-width: none;
+  max-height: 97dvh;
+  padding: .6rem;
+  margin: auto;
+  overscroll-behavior: contain;
+}
+.bic-viewer[open] { display: grid; gap: .5rem; }
+.bic-viewer header { display: flex; justify-content: space-between; gap: .5rem; align-items: center; }
+.bic .bic-viewer h2 { font: bold 1.15rem/1.15 Georgia,serif; text-align: left; }
+.bic .bic-viewer button { margin: 0; }
+.bic .bic-viewer header button:not(.see-scripture) { min-width: 44px; padding: 0; font-size: 1.5rem; line-height: 1; }
+.bic-original { aspect-ratio: 1; width: 100%; min-width: 0; overflow: hidden; }
+.bic-original .bic-art[data-zoomed] { touch-action: none; cursor: grab; }
+.bic-original .bic-art[data-zoomed]:active { cursor: grabbing; }
+@media (orientation: landscape) and (max-height: 33rem) {
+  .bic dialog.bic-viewer {
+    width: min(97vw, 100dvh + 11rem);
+    grid-template-columns: minmax(0,1fr) 11rem;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+  }
+  .bic-original { grid-area: 1/1/3/2; }
+  .bic-viewer header { align-self: end; flex-direction: column-reverse; }
+  .bic .bic-viewer h2 { text-align: center; }
+  .bic-viewer .bic-zoom { align-self: start; }
+}
+.bic-card-title small { display: flex; align-items: center; min-height: 1.3rem; }
+.bic-badge {
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: #ffce58;
+  color: #382509;
+  font: 900 .92rem/1 system-ui;
+}
+.bic-badge[data-done=true] { color: #07392b; background: #72e2af; }
+.bic-intro .bic-quote { font: italic 1.04rem/1.35 Georgia,serif; text-align: center; }
+.bic-library[data-compact] { gap: .75rem; }
+.bic-library[data-compact] .bic-cover:not(.see-scripture) {
+  width: min(100%,33rem);
+  max-width: none;
+  grid-template-columns: clamp(5rem,29cqw,7.8rem) minmax(0,1fr);
+}
+.bic-library[data-compact] .bic-binding { padding: 0; border: none; }
+.bic-library[data-compact] .bic-summary { gap: .2rem; padding: .6rem clamp(.5rem,2cqw,1.1rem); }
+.bic-library[data-compact] strong { font-size: clamp(1.08rem,4cqw,1.4rem); }
+.bic-library[data-compact] small { font-size: .67rem; letter-spacing: .07em; }
+.bic-library[data-compact] .bic-track { font-size: clamp(.74rem,2.3cqw,.85rem); margin: .1rem 0 0; gap: .22rem; }
+.bic-library[data-compact] .bic-open, .bic-library[data-compact] .bic-summary > span:first-of-type { display: none; }
+.bic-studio {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(17rem, 30%);
+  grid-template-areas: "art title" "art tools";
+  grid-template-rows: auto auto;
+  gap: 1rem clamp(.65rem, 2cqw, 1.8rem);
+  align-items: center;
+  margin-inline: auto;
+  max-width: 72rem;
+}
+.bic-current { grid-area: title; align-self: end; }
+.bic-current h2 { font: bold clamp(1.3rem,3cqw,2rem)/1.1 Georgia,serif; text-wrap: balance; }
+.bic-current small { display: block; margin-bottom: .33rem; }
+.bic button.see-scripture { color: var(--bic-quiet); font-size: .88rem; padding-block: .5rem; }
+.bic-surface {
+  grid-area: art;
+  justify-self: center;
+  width: min(100%, max(22rem, 74svh));
+  box-shadow: 0 4px 15px #0005;
+}
+.bic-surface .bic-art { touch-action: manipulation; cursor: crosshair; }
+.bic-surface .bic-art[data-zoomed] { touch-action: none; cursor: grab; }
+.bic-surface .bic-art[data-zoomed]:active { cursor: grabbing; }
+.bic-controls {
+  grid-area: tools;
+  align-self: start;
+  display: grid;
+  gap: .65rem;
+  font-size: .95rem;
+}
+.bic-count { display: grid; grid-template-columns: 1fr auto; gap: .4rem; text-align: left; font-variant-numeric: tabular-nums; }
+.bic-count progress { grid-column: 1/-1; width: 100%; height: .38rem; accent-color: #65c9b6; }
+.bic-palette { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .2rem .06rem; }
+.bic-palette button:not(.see-scripture) { padding: 2px; background: none; border: 2px solid transparent; border-radius: 50%; aspect-ratio: 1; width: 100%; min-height: unset; }
+.bic-palette button[aria-pressed=true] { border-color: var(--bic-gold); }
+.bic-palette button > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff70;
+  font-weight: bold;
+  height: 100%;
+}
+.bic p.bic-note { margin: 0; color: var(--bic-gold); font-size: .91rem; min-height: 1.35em; }
+.bic-zoom button:not(.see-scripture) { min-width: 44px; font-weight: bold; padding: .4rem; }
+.bic-zoom button:first-child, .bic-zoom button:nth-child(3) { font-size: 1.3rem; }
+.bic-zoom button:nth-child(4) { flex-grow: 1; }
+.bic-actions:empty { display: none; }
+.bic-actions button { flex: 1; }
+.bic-nav { justify-content: space-between; }
+.bic-nav > button:not(.see-scripture) { background: none; border: none; color: var(--bic-quiet); text-decoration: underline; text-underline-offset: .19em; padding: .3rem; }
+.bic-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.game-page[data-expanded] .bic { border: 0; padding: .55rem; }
+.game-page[data-expanded] .bic-surface { width: min(100%, calc(100cqh - 1.2rem)); }
+.game-page[data-expanded] .bic-studio { max-width: 95rem; }
+@container coloring (width < 49rem) {
+  .bic-gallery { gap: 1rem .7rem; }
+  .bic-card { width: calc((100% - 1.4rem)/3); }
+}
+@container coloring (width < 41rem) {
+  .bic-studio { grid-template-areas: "title" "art" "tools"; grid-template-rows: auto auto auto; grid-template-columns: minmax(0,1fr); gap: .45rem; }
+  .bic-current { display: flex; gap: .35rem; align-items: center; text-align: left; justify-content: space-between; }
+  .bic-current h2 { font-size: 1.06rem; }
+  .bic-current small { margin: 0 0 .1rem; }
+  .bic-current button.see-scripture { font-size: .8rem; white-space: nowrap; }
+  .bic-controls { width: min(100%,24rem); justify-self: center; gap: .38rem; font-size: .875rem; }
+  .bic-controls .bic-zoom button { min-height: 40px; padding: .25rem; }
+  .bic-surface { width: min(100%, 53svh); }
+  .game-page[data-expanded] .bic-surface { width: min(100%,max(12rem,calc(100cqh - 23rem))); }
+}
+@container coloring (width < 34rem) {
+  .bic-gallery { gap: .85rem .55rem; }
+  .bic-card { width: calc((100% - .55rem)/2); }
+  .bic-card-title { padding: .6rem .5rem .2rem; }
+  .bic-card-title .bic-ref { font-size: clamp(.72rem,3.2cqw,.82rem); }
+  .bic-card-title strong { font-size: 1rem; }
+  .bic-modes button:not(.see-scripture) { min-width: 0; font-size: .88rem; padding-inline: .58rem; }
+  .bic-intro h2 { font-size: clamp(1rem, 5cqw, 1.3rem); }
+}
+@container play (width >= 32rem) and (height < 31rem) and (orientation: landscape) {
+  .game-page[data-expanded] .bic-studio {
+    grid-template-columns: minmax(0,1fr) minmax(16rem, 40%);
+    grid-template-areas: "art title" "art tools";
+    grid-template-rows: auto auto;
+    gap: .25rem .7rem;
+  }
+  .bic-current h2 { font-size: 1rem; }
+  .bic-current small { display: inline; }
+  .bic-current { display:flex; flex-wrap:wrap; justify-content:space-between; align-items: center; gap:.15rem; }
+  .bic-current button.see-scripture { font-size: .76rem; padding: .2rem 0; }
+  .bic-controls { gap: .2rem; font-size: .83rem; width: min(100%,18rem); justify-self: center; }
+  .bic-controls p.bic-note { font-size: .79rem; }
+  .bic-controls button:not(.see-scripture) { min-height: 35px; padding: .15rem; }
+  .bic-controls .bic-palette button { padding: 2px; min-height: unset; }
+  .bic-controls .bic-zoom button { padding: 0; }
+  .game-page[data-expanded] .bic-studio { max-width: 59rem; }
+  .bic-controls .bic-nav > button { min-height: 30px; }
+  .bic-controls .bic-count { gap: .15rem; }
+  .bic-controls .bic-palette { width: min(100%, 16rem); justify-self: center; }
+}
+
+@container play (width >= 32rem) and (height < 31rem) and (orientation: landscape) {
+  .bic:has(.bic-library) .bic-intro { padding: .1rem 0 .5rem; }
+  .bic:has(.bic-library) h2 { font-size: 1.15rem; }
+  .bic-library { padding: 0; }
+  .bic-library .bic-cover:not(.see-scripture) {
+    width: min(100%, 38rem);
+    max-width: none;
+    grid-template-columns: clamp(11rem, calc(100cqh - 3rem), 48%) 1fr;
+  }
+  .bic-summary { gap: .2rem; padding: .6rem 1rem; font-size: .84rem; }
+  .bic-summary strong { font-size: 1.35rem; }
+  .bic-track, .bic-open { margin-top: .3rem; }
+}
+
+[data-story="cain-and-abel"] .bic-binding {
+  background: linear-gradient(90deg,#352913,#95712d .55rem,#583c15 .95rem,#ffdc87 1rem,#34250b 1.1rem,#795725 1.3rem);
+}
+.bic img.bic-art, .bic-engraving {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.bic-binding img.bic-art { outline: 1px solid #e0b776; }
+.bic-engraving { position: relative; overflow: hidden; background: #fffcf3; }
+.bic-engraving canvas {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.bic-engraving svg { position: relative; }
+.bic-loading { display: grid; height: 100%; place-items: center; color: #263249; }
+.bic-number circle { r: 8.5; fill: #fffdf4; stroke: #6a6150; stroke-width: .6; }
+.bic-number text { font-size: 12px; fill: #4a4337; }
+.bic-target circle { fill: #192d43; stroke: #ffcb53; stroke-width: 1.3; }
+.bic-target text { font-size: 13px; }
+.bic-engraving text { pointer-events: none; }
+@container coloring (width < 41rem) {
+  .bic .bic-studio[data-print] .bic-palette { grid-template-columns: repeat(8,minmax(0,1fr)); }
+  .game-page[data-expanded] .bic-studio[data-print] .bic-surface { width: min(100%,max(12rem,calc(100cqh - 24rem))); }
+}
+@container play (width >= 32rem) and (height < 31rem) and (orientation: landscape) {
+  .game-page[data-expanded] .bic-studio[data-print] .bic-surface { width: min(100%,calc(100cqh - 1.2rem)); }
+  .game-page[data-expanded] .bic-studio[data-print] .bic-palette { width: 100%; grid-template-columns: repeat(8,minmax(0,1fr)); }
+}
+
+@media (max-height: 32rem) and (orientation: landscape) {
+  @container coloring (width >= 41rem) {
+    .bic-studio[data-print] .bic-palette { grid-template-columns: repeat(8,minmax(0,1fr)); }
+    .bic-studio[data-print] .bic-controls { gap: .22rem; }
+    .bic-studio[data-print] .bic-current h2 { font-size: 1.14rem; }
+    .bic-studio[data-print] .bic-current small { display: inline; }
+    .bic-studio[data-print] .bic-current button.see-scripture { padding-block: .25rem; }
+  }
+}
+
+.bic-nav > button.bic-export-trigger:not(.see-scripture) {
+  color: var(--bic-gold);
+  font-weight: bold;
+  text-decoration: none;
+}
+.bic dialog.bic-export {
+  width: min(24rem, 94vw);
+  max-height: 92dvh;
+  padding: 1rem;
+  text-align: center;
+  font-size: .94rem;
+  overscroll-behavior: contain;
+}
+.bic-export header, .bic-export [role="group"], .bic-formats {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.bic-export header { justify-content: space-between; margin-bottom: .7rem; }
+.bic .bic-export h2 { font: bold 1.35rem/1.2 Georgia,serif; }
+.bic .bic-export button:not(.see-scripture), .bic .bic-formats a {
+  margin: 0;
+  padding: .45rem;
+  min-height: 44px;
+  border: 1px solid var(--bic-line);
+  border-radius: .65rem;
+  text-decoration: none;
+}
+.bic .bic-export header button { font-size: 1.4rem; min-width: 44px; line-height: 1; }
+.bic-export [role="group"] button { flex: 1; align-self: stretch; }
+.bic-export .bic-preview { min-height: calc(min(13rem,35dvh) + 12rem); }
+.bic-preview[aria-busy=true] { display: grid; place-items: center; }
+.bic-export img {
+  display: block;
+  width: min(13rem,35dvh,100%);
+  aspect-ratio: 1;
+  margin: 1rem auto 0;
+  box-shadow: 0 3px 12px #0004;
+}
+.bic .bic-export p { margin: .8rem 0; text-wrap: balance; line-height: 1.4; }
+.bic .bic-formats a {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  min-width: 3.25rem;
+  flex-grow: 1;
+}
+.bic .bic-formats a:first-child {
+  background: var(--bic-gold);
+  color: var(--play-on-accent, #14263c);
+  font-weight: bold;
+}
+.bic .bic-formats a:hover { border-color: var(--bic-gold); text-decoration: underline; }
+.bic .bic-export .bic-formats + button { margin-top: .45rem; width: 100%; }
+.bic .bic-preview > span { display: block; margin-top: .7rem; color: var(--bic-quiet); font-size: .85rem; }
+@media (max-height: 30rem) {
+  .bic .bic-export { padding: .65rem; }
+  .bic-export .bic-preview { min-height: 14rem; }
+  .bic-export img { width: 4.5rem; margin-top: .5rem; }
+  .bic .bic-export p { margin: .4rem 0; font-size: .85rem; }
+}

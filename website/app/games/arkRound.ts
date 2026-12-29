@@ -1,6 +1,8 @@
-export const animals = ["Lion", "Elephant", "Rabbit"] as const;
+import { animalSets } from "./animalSets.ts";
+
+export const animals = animalSets.map(set => set.Land);
+export const pairsPerTrip = 3;
 export type Animal = typeof animals[number];
-export type Mode = "Animal Cards" | "Meadow";
 
 export type Round = {
   cards: readonly Animal[];
@@ -10,15 +12,22 @@ export type Round = {
   hint?: Animal;
 };
 
-export function deal(previous?: Round, random = Math.random): Round {
-  const cards = [...animals, ...animals];
-  for (let i = cards.length - 1; i > 0; i--) {
+function shuffle(deck: Animal[], random: () => number) {
+  for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
-    [cards[i], cards[j]] = [cards[j]!, cards[i]!];
+    [deck[i], deck[j]] = [deck[j]!, deck[i]!];
   }
-  // Even the same shuffle should give a child a fresh arrangement on replay.
-  if (previous && cards.every((a, i) => a === previous.cards[i])) cards.push(cards.shift()!);
-  return { cards, aboard: [] };
+  return deck;
+}
+
+export function deal(previous?: Round, random = Math.random, earlier?: Round): Round {
+  // Save the seventh animal a spot on the last trip, alongside a pair from each earlier trip.
+  const trio = shuffle(animals.filter(a =>
+    !previous?.cards.includes(a) && !earlier?.cards.includes(a)), random).slice(0, pairsPerTrip);
+  for (const trip of [earlier, previous]) {
+    if (trip && trio.length < pairsPerTrip) trio.push(trip.cards[Math.floor(random() * trip.cards.length)]!);
+  }
+  return { cards: shuffle([...trio, ...trio], random), aboard: [] };
 }
 
 export function chooseAnimal(round: Round, index: number): Round {

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { usePreviewLocation } from "../shared/site-map/current";
 import { ConfirmedHub } from "../shared/ConfirmedHub";
+import { gameHubArt } from "../games/GameHubArt";
 import { previews } from "../games/previews";
 
 declare const __SHK_STAGING__: boolean;
@@ -20,7 +21,7 @@ function GamesPreview() {
 }
 
 function Games() {
-  return <ConfirmedHub id="games" />;
+  return <ConfirmedHub id="games" artwork={gameHubArt} />;
 }
 
 export default (import.meta.env.DEV || __SHK_STAGING__) ? GamesPreview : Games;

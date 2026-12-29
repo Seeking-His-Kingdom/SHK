@@ -23,7 +23,7 @@ test("game previews resolve to their full trail in development and staging", () 
 test("the children's destinations are reachable from Games without changing its public navigation", () => {
   const live = projectNavigation(snapshot.entries);
   const tree = projectNavigation([...snapshot.entries, ...Object.values(previews)]);
-  for (const id of ["ark-pairs", "fill-the-nets", "creation-homes", "a-window-of-light", "rainbow-of-promise", "joyful-noise", "dress-up", "mend-the-net", "whose-satchel", "story-shuffle", "letters-on-the-move"]) {
+  for (const id of ["ark-pairs", "fill-the-nets", "the-creation-book", "creation-homes", "a-window-of-light", "pieces-of-light", "rainbow-of-promise", "joyful-noise", "memory-match", "dress-up", "guess-the-animal", "mend-the-net", "whose-satchel", "story-shuffle", "letters-on-the-move"]) {
     const path = "/games?preview=" + id;
     assert.deepEqual(findSiteMapTrail(tree, path), ["games","childrens-games",id]);
     assert.deepEqual(findSiteMapTrail(live, path), ["games"]);
@@ -31,9 +31,16 @@ test("the children's destinations are reachable from Games without changing its 
   assert.deepEqual(findSiteMapTrail(tree, "/games?preview=childrens-games"), ["games","childrens-games"]);
 });
 
-test("children’s shelves and the Site Map use the same eleven destinations in story order", () => {
-  const anytime = ["joyful-noise", "a-window-of-light", "dress-up", "whose-satchel", "story-shuffle"];
-  const bible = ["creation-homes", "ark-pairs", "rainbow-of-promise", "mend-the-net", "fill-the-nets", "letters-on-the-move"];
+test("Play anytime lists picture games then reading games alphabetically and preserves the coloring link", () => {
+  const picture = ["Dress Up", "Joyful Noise", "Memory Match", "Pieces of Light", "Windows of Light"];
+  const reading = ["Guess the Animal", "Story Shuffle", "Whose Satchel?"];
+  assert.deepEqual(Object.values(anytimeGames).map(game => game.name), [...picture, ...reading]);
+  assert.equal(previews.light.url, "/games?preview=a-window-of-light");
+});
+
+test("children’s shelves and the Site Map use the same fifteen destinations in story order", () => {
+  const anytime = ["dress-up", "joyful-noise", "memory-match", "pieces-of-light", "a-window-of-light", "guess-the-animal", "story-shuffle", "whose-satchel"];
+  const bible = ["the-creation-book", "creation-homes", "ark-pairs", "rainbow-of-promise", "mend-the-net", "fill-the-nets", "letters-on-the-move"];
   const ids = list => list.map(o => o.id);
   assert.deepEqual(ids(Object.values(anytimeGames)), anytime);
   assert.deepEqual(ids(Object.values(bibleStoryGames)), bible);

@@ -34,7 +34,6 @@
   flex: none;
   transform: rotate(-9deg);
 }
-.mail-envelope:disabled { cursor: default; }
 .mail-envelope:enabled:active { cursor: grabbing; }
 .mail-board .mail-note {
   color: #fff9e7;
@@ -131,16 +130,99 @@
   filter: drop-shadow(1px 4px 5px #11213580);
 }
 .game-page .mail-flying .mail-icon { width: 5.3rem; height: auto; }
-.mail-result {
-  margin: 1rem auto 0;
-  padding: .7rem;
+.mail-previous {
+  margin: .5rem auto .7rem;
+  padding: .4rem .5rem 0;
   max-width: 34rem;
+  border-radius: .75rem;
+  background: #183a50;
+  font-size: .95rem;
+  line-height: 1.3;
+}
+.mail-previous summary {
+  color: #98edbf;
+  font-weight: bold;
+  cursor: pointer;
+}
+.mail-previous p { margin: .45rem 0 0; }
+.mail-references {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: 0 .5rem;
+}
+.mail-references button.see-scripture[data-variant="compact"] {
+  min-height: 44px;
+  min-width: 0;
+  color: #ffdf96;
+  text-wrap: balance;
+}
+.mail-recap {
+  width: min(100%, 45rem);
+  margin-inline: auto;
+  scroll-margin-top: 1rem;
+  color: var(--play-ink, #fff6df);
+}
+.mail-recap .kids-finish { padding-block: .3rem; }
+.mail-recap h2 { margin: 0; }
+.mail-recap .kids-finish > p { margin: .35rem 0 .7rem; }
+.mail-churches {
+  display: grid;
+  gap: .5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.mail-recap .mail-churches button {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .28rem .7rem .28rem .28rem;
+  background: linear-gradient(#fffbee, #ffecc1);
+  border: 1px solid #f6cc7e;
+  border-radius: .8rem;
+  text-align: left;
+  color: #153750;
+  font-size: .92rem;
+  line-height: 1.2;
+}
+.mail-recap .mail-churches button:hover { background: #fff9e9; border-color: white; }
+.mail-churches strong { display: block; font: bold 1.14rem/1.2 Georgia, serif; }
+.mail-recap .mail-churches .mail-town {
+  inline-size: 25%;
+  block-size: auto;
+  border-radius: .55rem;
+}
+.mail-churches button > svg:last-child {
+  margin-inline-start: auto;
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
+  flex: none;
+}
+dialog.mail-result {
+  margin: auto;
+  padding: 1rem;
+  width: min(33rem, 90%);
+  box-sizing: border-box;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
   background: #183a50;
   color: #fff8df;
-  border-radius: .8rem;
+  border-radius: .9rem;
   border: 1px solid #84afc4;
-  line-height: 1.35;
+  line-height: 1.4;
+  text-align: left;
   text-wrap: pretty;
+}
+.mail-result::backdrop { background: #061425b8; }
+.mail-result header { display: flex; justify-content: space-between; align-items: center; }
+.mail-result h3 { margin: 0; color: #ffdf96; font: bold 1.45rem Georgia, serif; }
+.mail-result header button { padding-inline: .8rem; border: 1px solid #84afc4; border-radius: .65rem; }
+.mail-result p { margin: .65rem auto 1rem; }
+@container play (max-height: 26rem) {
+  .mail-recap .kids-finish { padding-block: 0; }
+  .mail-recap .kids-finish > p { margin: .15rem 0 .35rem; }
+  .mail-churches { gap: .28rem; }
+  .mail-recap .mail-churches .mail-town { max-width: 3.7rem; }
 }
 .mail-readings {
   display: grid;
@@ -180,13 +262,10 @@
   }
 }
 
-/* The delivery note and the city grid share the short side of a phone.
-   A delivered letter yields the grid's space to the reading and next action. */
+/* The delivery note and the city grid share the short side of a phone. */
 .game-page[data-expanded] .mail-board {
   width: min(100%, 68rem);
 }
-.game-page[data-expanded] .mail-board:has(.mail-result) .mail-slots { display: none; }
-.game-page[data-expanded] .mail-result { margin-top: .6rem; }
 .game-page[data-expanded] .mail-slots { gap: clamp(.42rem, 1.4cqmin, .9rem); }
 .game-page[data-expanded] .mail-board .mail-slot {
   gap: .25rem;
@@ -238,17 +317,6 @@
     gap: clamp(.35rem, 1cqmin, .85rem);
   }
   .game-page[data-expanded] .mail-window { width: 42%; max-width: 43cqh; }
-  .game-page[data-expanded] .mail-board:has(.mail-result) {
-    grid-template-rows: 1fr 1fr;
-    grid-template-columns: 2fr 3fr;
-    max-width: 57rem;
-  }
-  .game-page[data-expanded] .mail-result { grid-area: 1 / 2; align-self: end; }
-  .game-page[data-expanded] .mail-board > :is(.kids-actions, .kids-finish) {
-    grid-area: 2 / 2;
-    align-self: start;
-    padding-top: .5rem;
-  }
 }
 @container play (min-width: 35rem) and (min-aspect-ratio: 1) and (max-height: 30rem) {
   .game-page[data-expanded] .mail-board .mail-note { font-size: 1rem; }

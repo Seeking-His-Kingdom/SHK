@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { examples, nextBeat, toggleExample } from "./joyExamples.ts";
 import { band, bars, strike } from "./instruments.ts";
 import { advanceCue, instruments, newPattern, repeatExample, tapInstrument } from "./joyRound.ts";
 
@@ -82,4 +83,45 @@ test("free play gives each pad and xylophone key a distinct, short sound without
     signatures.add(samples.slice(1, 36).join(","));
   }
   assert.equal(signatures.size, band.length + bars.length);
+});
+
+test("Free Play examples use only playable instruments with one visual cue per sound", () => {
+  const [tune, rhythm, mixed] = examples;
+  assert.equal(examples.length, 3);
+  assert.ok(tune.beats.every(([name]) => bars.includes(name)));
+  assert.deepEqual(new Set(rhythm.beats.map(([name]) => name)), new Set(["Drum", "Shakers"]));
+  assert.ok(new Set(mixed.beats.map(([name]) => name)).size >= 3);
+  for (const { beats } of examples) {
+    assert.equal(beats.length, 6);
+    for (const [i, [name, ms]] of beats.entries()) {
+      assert.ok([...band, ...bars].includes(name));
+      assert.ok(ms >= 450 && ms <= 1000);
+      assert.notEqual(name, beats[i - 1]?.[0]);
+    }
+  }
+});
+
+test("each example plays once, leaves its guide visible, and can be replayed or stopped", () => {
+  for (const example of examples) {
+    const start = toggleExample(null, example);
+    let player = start;
+    for (let i = 0; i < example.beats.length; i++) {
+      assert.equal(player.index, i);
+      assert.equal(player.example, example);
+      player = nextBeat(player);
+    }
+    assert.equal(player.index, null);
+    assert.equal(player.example, example);
+    assert.equal(nextBeat(player), player);
+    assert.deepEqual(toggleExample(player, example), start);
+    assert.deepEqual(toggleExample(nextBeat(start), example), player);
+  }
+});
+
+test("switching examples starts the new pattern from its first beat", () => {
+  const first = nextBeat(toggleExample(null, examples[0]));
+  const second = toggleExample(first, examples[1]);
+  assert.equal(second.index, 0);
+  assert.equal(second.example, examples[1]);
+  assert.equal(first.index, 1);
 });

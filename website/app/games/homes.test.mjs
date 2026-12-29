@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chooseHome, dropHome, habitats, newScene } from "./homesRound.ts";
+import { animalSets, prehistoric } from "./animalSets.ts";
+import { animals } from "./arkRound.ts";
 import { boardsPerGame } from "./children.ts";
 
 test("the opening demonstration is stable across server and browser renders", () => {
@@ -9,7 +11,7 @@ test("the opening demonstration is stable across server and browser renders", ()
   assert.equal(first.animals[first.order[0]], "Lion");
 });
 
-test("every session shows each animal once and changes the order between scenes", () => {
+test("each session avoids repeats and changes the order between scenes", () => {
   for (const random of [() => 0, () => .9999, Math.random]) {
     const seen = new Set();
     let previous, earlier;
@@ -18,11 +20,9 @@ test("every session shows each animal once and changes the order between scenes"
       assert.deepEqual(new Set(board.order), new Set(habitats));
       assert.notDeepEqual(board.order, previous?.order);
       assert.equal(board.placed, 0);
-      assert.match(board.animals.Sky, /^(Bluebird|Parrot|Dove)$/);
-      assert.match(board.animals.Sea, /fish$/);
-      assert.match(board.animals.Land, /^(Rabbit|Lion|Elephant)$/);
       for (const key of board.order) {
         const animal = board.animals[key];
+        assert.ok(animalSets.some(set => set[key] === animal));
         assert(!seen.has(animal));
         seen.add(animal);
       }
@@ -30,6 +30,43 @@ test("every session shows each animal once and changes the order between scenes"
       previous = board;
     }
     assert.equal(seen.size, 9);
+  }
+});
+
+test("the prehistoric trio appears together right after the opening demonstration", () => {
+  const first = newScene();
+  const second = newScene(first);
+  assert.deepEqual(second.animals, { Land: "Brachiosaurus", Sky: "Pterodactyl", Sea: "Mosasaurus" });
+});
+
+test("replays cover all seven trios and keep prehistoric animals together across resets", () => {
+  assert.deepEqual(animals, animalSets.map(set => set.Land));
+  const all = animalSets.flatMap(set => Object.values(set));
+  assert.equal(new Set(all).size, 21);
+  for (const random of [() => 0, () => .999, Math.random]) {
+    const seen = new Set();
+    let previous, earlier;
+    for (let i = 0; i < animalSets.length * boardsPerGame; i++) {
+      if (i % boardsPerGame === 0) earlier = undefined;
+      let board = newScene(previous, earlier, random);
+      const trio = Object.values(prehistoric);
+      const count = Object.values(board.animals).filter(a => trio.includes(a)).length;
+      assert.ok(count === 0 || count === 3);
+      for (const h of board.order) {
+        const a = board.animals[h];
+        assert.notEqual(a, previous?.animals[h]);
+        assert.notEqual(a, earlier?.animals[h]);
+        seen.add(a);
+        board = chooseHome(board, h);
+      }
+      assert.equal(board.placed, 3);
+      if ((i + 1) % animalSets.length === 0) {
+        assert.deepEqual(seen, new Set(all));
+        seen.clear();
+      }
+      earlier = previous;
+      previous = board;
+    }
   }
 });
 

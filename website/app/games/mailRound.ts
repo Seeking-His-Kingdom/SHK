@@ -60,7 +60,6 @@ export type Delivery = {
   delivered: Letter[];
   hint: boolean;
   missed?: Letter;
-  solved: boolean;
 };
 
 function mix(values: Letter[], draw: () => number) {
@@ -76,25 +75,25 @@ function mix(values: Letter[], draw: () => number) {
 export function firstLetter(): Delivery {
   return {
     letter: "PHP", choices: ["1CO", "PHP", "ROM", "EPH", "1TH", "COL"], delivered: [],
-    hint: false, solved: false,
+    hint: false,
   };
 }
 
-export function deliver(board: Delivery, id: Letter): Delivery {
-  if (board.solved || board.delivered.includes(id) || !board.choices.includes(id)) return board;
+// Commit the delivery and deal the next clue together. The last entry in
+// delivered remains the reading source, independent of hints or retries.
+export function deliver(board: Delivery, id: Letter, draw = Math.random): Delivery {
+  if (board.delivered.includes(id) || !board.choices.includes(id)) return board;
   if (id !== board.letter) return { ...board, missed: id };
-  return { ...board, solved: true, hint: false, missed: undefined };
+  const delivered = [...board.delivered, id];
+  const available = board.choices.filter(city => !delivered.includes(city));
+  const letter = available.length ? available[Math.floor(draw() * available.length)]! : id;
+  return { letter, delivered, choices: board.choices, hint: false };
 }
 
-export function nextLetter(board: Delivery, draw = Math.random): Delivery {
-  if (!board.solved) return board;
-  const completed = [...board.delivered, board.letter];
-  const replay = completed.length === letters.length;
-  const delivered = replay ? [] : completed;
-  const choices = replay ? mix(letters, draw) : board.choices;
-  const available = letters.filter(id => !delivered.includes(id));
-  const letter = available[Math.floor(draw() * available.length)]!;
-  return { letter, delivered, choices, hint: false, solved: false };
+export function replayLetters(draw = Math.random): Delivery {
+  const choices = mix(letters, draw);
+  const letter = letters[Math.floor(draw() * letters.length)]!;
+  return { letter, delivered: [], choices, hint: false };
 }
 
 type Slot = { left: number; top: number; right: number; bottom: number };

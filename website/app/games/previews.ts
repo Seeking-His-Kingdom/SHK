@@ -8,14 +8,20 @@ function preview<Id extends string>(category: string, id: Id, name: string, pare
 
 // Insertion order drives both the illustrated collection and the Site Map rail.
 export const anytimeGames = {
-  joy: /* @__PURE__ */ preview("", "joyful-noise", "Joyful Noise", "childrens-games"),
-  light: /* @__PURE__ */ preview("", "a-window-of-light", "A Window of Light", "childrens-games"),
+  // Picture games A–Z, then reading games A–Z. Keep the original coloring link.
   dress: /* @__PURE__ */ preview("", "dress-up", "Dress Up", "childrens-games"),
-  satchel: /* @__PURE__ */ preview("", "whose-satchel", "Whose Satchel?", "childrens-games"),
+  joy: /* @__PURE__ */ preview("", "joyful-noise", "Joyful Noise", "childrens-games"),
+  memory: /* @__PURE__ */ preview("", "memory-match", "Memory Match", "childrens-games"),
+  pieces: /* @__PURE__ */ preview("", "pieces-of-light", "Pieces of Light", "childrens-games"),
+  light: /* @__PURE__ */ preview("", "a-window-of-light", "Windows of Light", "childrens-games"),
+
+  guess: /* @__PURE__ */ preview("", "guess-the-animal", "Guess the Animal", "childrens-games"),
   shuffle: /* @__PURE__ */ preview("", "story-shuffle", "Story Shuffle", "childrens-games"),
+  satchel: /* @__PURE__ */ preview("", "whose-satchel", "Whose Satchel?", "childrens-games"),
 };
 
 export const bibleStoryGames = {
+  creationBook: /* @__PURE__ */ preview("", "the-creation-book", "The Creation Book", "childrens-games"),
   homes: /* @__PURE__ */ preview("", "creation-homes", "Creation Homes", "childrens-games"),
   ark: /* @__PURE__ */ preview("", "ark-pairs", "Ark Pairs", "childrens-games"),
   rainbow: /* @__PURE__ */ preview("", "rainbow-of-promise", "Rainbow of Promise", "childrens-games"),
@@ -38,5 +44,6 @@ export const previews = /* @__PURE__ */ Object.assign({
   dailyScriptle: /* @__PURE__ */ preview("daily", "daily-scriptle", "Scriptle"),
   order: /* @__PURE__ */ preview("quiz", "book-order", "Book Order Quiz"),
   verse: /* @__PURE__ */ preview("word", "verse-unscramble", "Verse Unscramble"),
+  color: /* @__PURE__ */ preview("miscellaneous", "bible-in-color", "Bible in Color", "misc-games"),
   hangman: /* @__PURE__ */ preview("word", "hangman", "Hangman"),
 });

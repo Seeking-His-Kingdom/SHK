@@ -20,13 +20,12 @@ export function WhoseSatchel() {
   const [board, setBoard] = useState(firstSatchel);
   const { play, stop } = useKidsSound();
   const [mix, setMix] = useState(true);
-  const { person, choices, clue, hint, missed, solved } = board;
+  const { person, choices, clue, missed, solved } = board;
   const story = stories[person];
   const [item, prompt] = story.clues[clue]!;
   const number = board.played.length;
   const last = number === boardsPerGame;
   const panel = useRef<HTMLDivElement>(null);
-  const [extra, setExtra] = useState(false);
   const moveFocus = useRef(false);
 
   useLayoutEffect(() => {
@@ -39,7 +38,6 @@ export function WhoseSatchel() {
   }, [number, solved]);
 
   function inspect(index: number) {
-    setExtra(false);
     setBoard({ ...board, clue: index, missed: undefined });
   }
 
@@ -54,14 +52,13 @@ export function WhoseSatchel() {
   function advance() {
     stop();
     moveFocus.current = true;
-    setExtra(false);
     setBoard(nextSatchel(board, last, mix));
   }
 
   return <ChildrenGame title={previews.satchel.name}
     help={<>
       <p>Three objects tell one person’s story. Tap a picture to read its clue. You can also use the arrows or tap the bag.</p>
-      <p>Choose a name when you’re ready. If you’re unsure, tap Hint for an extra clue. You can try as often as you like.</p>
+      <p>Choose a name when you’re ready. You can try as often as you like.</p>
       <p>After each answer, see how the objects fit together. Choose Next satchel when you’re ready to go on.</p>
     </>}
     parentNote={<>
@@ -71,11 +68,7 @@ export function WhoseSatchel() {
       <ShuffleStories checked={mix} onChange={setMix} />
     </>}>
     <div className="satchel kids-session" ref={panel}>
-      <RoundBar number={number} complete={solved} hint={solved ? undefined :
-        () => {
-          setExtra(!extra);
-          setBoard({ ...board, hint: true, missed: undefined });
-        }} />
+      <RoundBar number={number} complete={solved} />
       {solved ? <>
         <div className="satchel-story">
           <h2 tabIndex={-1}><span aria-hidden="true">✦</span> It’s {person}! <span aria-hidden="true">✦</span></h2>
@@ -87,7 +80,6 @@ export function WhoseSatchel() {
                 <ParentReading source={ref} label={"See Scripture for " + name + ","} />
               </li>)}
           </ul>
-          {hint && <p>Extra clue <ParentReading source={story.hintRef} label="See Scripture for the extra clue," /></p>}
         </div>
         {last ? <RoundEnd message="Three satchels solved!" replay={advance} /> :
           <div className="kids-actions">
@@ -97,7 +89,7 @@ export function WhoseSatchel() {
         <div className="satchel-scene" role="group" aria-label="Tap an object to read its clue">
           <Valley />
           {story.clues.map(([name], index) =>
-            <button key={name} type="button" className="satchel-object" aria-pressed={!extra && clue === index}
+            <button key={name} type="button" className="satchel-object" aria-pressed={clue === index}
               aria-label={"Clue " + (index + 1) + ", " + name} onClick={() => inspect(index)}>
               <ObjectArt item={name} />
             </button>)}
@@ -105,12 +97,12 @@ export function WhoseSatchel() {
             onClick={() => inspect((clue + 1) % story.clues.length)} />
         </div>
         <div className="satchel-clue">
-          <button type="button" aria-label="Previous clue" onClick={() => inspect((clue + 2) % 3)}>‹</button>
+          <button type="button" aria-label="Previous clue" onClick={() => inspect((clue + story.clues.length - 1) % story.clues.length)}>‹</button>
           <div aria-live="polite" aria-atomic="true">
-            <strong>{extra ? "Extra clue" : "Clue " + (clue + 1) + " · " + item}</strong>
-            <p>{extra ? story.hint : prompt}</p>
+            <strong>Clue {clue + 1} · {item}</strong>
+            <p>{prompt}</p>
           </div>
-          <button type="button" aria-label="Next clue" onClick={() => inspect((clue + 1) % 3)}>›</button>
+          <button type="button" aria-label="Next clue" onClick={() => inspect((clue + 1) % story.clues.length)}>›</button>
         </div>
         <h2 aria-live="polite">{missed ? "Try again!" : "Who am I?"}</h2>
         <div className="satchel-answers">

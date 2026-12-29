@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { animals, chooseAnimal, deal, showPair } from "./arkRound.ts";
-import { forAge } from "./children.ts";
+import { forReading } from "./children.ts";
 
 test("each deal has three visible pairs and a replay always changes their positions", () => {
   for (const n of [0, 0.1, 0.49, 0.7, 0.999]) {
@@ -9,10 +9,25 @@ test("each deal has three visible pairs and a replay always changes their positi
     const second = deal(first, () => n);
     assert.notDeepEqual(first.cards, second.cards);
     for (const round of [first, second]) {
-      assert.deepEqual(round.cards.toSorted(), [...animals, ...animals].sort());
+      const pairs = [...new Set(round.cards)];
+      assert.equal(pairs.length, 3);
+      assert.deepEqual(round.cards.toSorted(), [...pairs, ...pairs].sort());
       assert.deepEqual(round.aboard, []);
       assert.equal(round.selected, undefined);
     }
+  }
+});
+
+test("all seven land animals board, with one returning pair from each earlier trip", () => {
+  for (const random of [() => 0, () => .9999, Math.random]) {
+    const first = deal(undefined, random);
+    const second = deal(first, random);
+    const third = deal(second, random, first);
+    assert.equal(new Set([...first.cards, ...second.cards]).size, 6);
+    assert.deepEqual(new Set([...first.cards, ...second.cards, ...third.cards]), new Set(animals));
+    assert.ok(animals.includes("Brachiosaurus"));
+    assert.equal(new Set(third.cards).size, 3);
+    for (const group of [first, second]) assert.ok(third.cards.some(a => group.cards.includes(a)));
   }
 });
 
@@ -44,7 +59,8 @@ test("a hint keeps pointing at the second animal until the pair boards or the ch
 test("matched pairs stay fixed and cannot score again, even after the last match", () => {
   const initial = deal();
   let round = initial;
-  for (const animal of animals) {
+  const trio = [...new Set(round.cards)];
+  for (const animal of trio) {
     const one = round.cards.indexOf(animal);
     const two = round.cards.lastIndexOf(animal);
     round = chooseAnimal(chooseAnimal(round, one), two);
@@ -52,16 +68,19 @@ test("matched pairs stay fixed and cannot score again, even after the last match
     assert.equal(chooseAnimal(round, one), round);
     assert.ok(!round.aboard.includes(showPair(round).hint));
   }
-  assert.deepEqual(round.aboard, animals);
+  assert.deepEqual(round.aboard, trio);
   assert.equal(showPair(round), round);
   assert.equal(chooseAnimal(round, -1), round);
 });
 
-test("the optional age filter is inclusive, supports overlap and can show all after no matches", () => {
-  const titles = [{ ages: [3, 6] }, { ages: [6, 9] }];
-  assert.deepEqual(forAge(titles, 3), [titles[0]]);
-  assert.deepEqual(forAge(titles, 6), titles);
-  assert.deepEqual(forAge(titles, 9), [titles[1]]);
-  assert.deepEqual(forAge(titles, 10), []);
-  assert.deepEqual(forAge(titles, null), titles);
+test("reading filters keep collection order and do not use the suggested ages", () => {
+  const titles = [
+    { ages: [3, 10], reading: "picture" },
+    { ages: [7, 12], reading: "book" },
+    { ages: [3, 6], reading: "picture" },
+  ];
+  assert.deepEqual(forReading(titles, "picture"), [titles[0], titles[2]]);
+  assert.deepEqual(forReading(titles, "book"), [titles[1]]);
+  assert.deepEqual(forReading([titles[0]], "book"), []);
+  assert.deepEqual(forReading(titles, "all"), titles);
 });
