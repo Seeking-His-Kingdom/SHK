@@ -1,27 +1,7 @@
-import { useId, type ReactElement, type ReactNode } from "react";
+import type { ReactElement } from "react";
+import { HubPicture as Picture, Spark } from "../shared/HubPage";
 import { previews } from "./previews";
 import { RolePortrait } from "./RolePortrait";
-
-// The adjacent title is the accessible name. Keep the illustration decorative.
-function Picture({ light, dark, children }: { light: string; dark: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
-      <defs>
-        <radialGradient id={id} cx=".39" cy=".32" r=".8">
-          <stop stopColor={light} />
-          <stop offset="1" stopColor={dark} />
-        </radialGradient>
-      </defs>
-      <path fill={"url(#" + id + ")"} d="M0 0h100v100H0z" />
-      {children}
-    </svg>
-  );
-}
-
-function Spark({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
-  return <path transform={`translate(${x} ${y}) scale(${size})`} fill="#fff6bd" d="M0-7Q1-1 5 0 1 1 0 7-1 1-5 0-1-1 0-7Z" />;
-}
 
 function Disciples() {
   return (
@@ -245,8 +225,6 @@ const pictures = new Map<string, ReactElement>([
   [previews.verse.id, <Verse />],
 ]);
 
-// Only the playable collections import these pictures. The Site Map and
-// category links keep their standard icons and the original destinations.
 export function gameCards(games: readonly (typeof previews)[keyof typeof previews][]) {
   return games.map(game => ({ ...game, artwork: pictures.get(game.id) }));
 }

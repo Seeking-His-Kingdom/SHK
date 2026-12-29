@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useId, type ReactElement, type ReactNode } from "react";
 import { PageHeading } from "./PageHeading";
 import { Link } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
@@ -73,4 +73,25 @@ export function HubPage({ heading, description, groups }: { heading: string; des
       })}
     </div>
   );
+}
+
+// The adjacent title is the accessible name. Keep the illustration decorative.
+export function HubPicture({ light, dark, children }: { light: string; dark: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
+      <defs>
+        <radialGradient id={id} cx=".39" cy=".32" r=".8">
+          <stop stopColor={light} />
+          <stop offset="1" stopColor={dark} />
+        </radialGradient>
+      </defs>
+      <path fill={"url(#" + id + ")"} d="M0 0h100v100H0z" />
+      {children}
+    </svg>
+  );
+}
+
+export function Spark({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
+  return <path transform={`translate(${x} ${y}) scale(${size})`} fill="#fff6bd" d="M0-7Q1-1 5 0 1 1 0 7-1 1-5 0-1-1 0-7Z" />;
 }

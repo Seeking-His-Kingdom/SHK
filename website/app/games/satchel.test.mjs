@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { boardsPerGame, forAge } from "./children.ts";
+import { boardsPerGame } from "./children.ts";
 import { firstSatchel, guess, nextSatchel, readerAges, stories } from "./satchelRound.ts";
 
 test("six distinct story bundles each give three illustrated, sourced clues", () => {
@@ -16,29 +16,78 @@ test("six distinct story bundles each give three illustrated, sourced clues", ()
       assert.ok(answer.includes(name));
       assert.match(source, /\d+:\d+/);
     }
-    assert.ok(!story.hint.includes(name));
-    assert.match(story.hintRef, /\d+:\d+/);
   }
   assert.equal(sets.size, boardsPerGame * 2);
   assert.equal(stories.Jonah.compare, "Noah");
   assert.equal(stories.Noah.compare, "Jonah");
 });
 
-test("retry keeps the inspected object and hint, only a correct answer advances", () => {
-  const board = { ...firstSatchel(() => 0), clue: 2, hint: true };
+test("David’s clues connect the shepherd king, Saul and Goliath to their pictures", () => {
+  const { clues } = stories.David;
+  assert.deepEqual(clues.map(([item]) => item), ["Crown", "Harp", "Sling"]);
+  assert.match(clues[0][1], /shepherd.*king of Israel/i);
+  assert.match(clues[1][1], /harp.*Saul/i);
+  assert.match(clues[2][1], /sling.*defeat Goliath/i);
+});
+
+test("Esther becomes queen, receives Mordecai’s warning and risks her life for her people", () => {
+  const { clues } = stories.Esther;
+  assert.deepEqual(clues.map(([item]) => item), ["Crown", "Letter", "Scepter"]);
+  assert.match(clues[0][1], /queen.*secret.*Jewish/i);
+  assert.match(clues[1][1], /Mordecai.*danger/i);
+  assert.match(clues[2][1], /risked my life.*save my people/i);
+  assert.match(clues[2][2], /scepter.*safe/i);
+});
+
+test("Moses’s clues follow the rescue, God’s call and the Ten Commandments", () => {
+  const { clues } = stories.Moses;
+  assert.deepEqual(clues.map(([item]) => item), ["Basket", "Burning bush", "Stone tablets"]);
+  assert.match(clues[0][1], /Pharaoh’s daughter.*basket.*Nile/i);
+  assert.match(clues[1][1], /God called.*burning bush/i);
+  assert.match(clues[2][1], /Ten Commandments.*two stone tablets/i);
+});
+
+test("Noah names the three pictures and links each moment to its own passage", () => {
+  const { clues } = stories.Noah;
+  assert.deepEqual(clues.map(([item]) => item), ["Ark", "Dove", "Rainbow"]);
+  for (const [item, prompt] of clues) assert.match(prompt, new RegExp("\\b" + item + "\\b", "i"));
+  assert.match(clues[0][1], /boat.*family.*animals/i);
+  assert.match(clues[2][1], /promise/i);
+  assert.deepEqual(clues.map(clue => clue[3]), ["Genesis 6:14–22, 7:7–9", "Genesis 8:8–9", "Genesis 9:11–17"]);
+});
+
+test("Jonah’s clues name the objects without requiring geography", () => {
+  const { clues } = stories.Jonah;
+  assert.deepEqual(clues.map(([item]) => item), ["Ship", "Shade plant", "Great fish"]);
+  assert.match(clues[0][1], /God.*ship/i);
+  assert.match(clues[1][1], /plant.*shade/i);
+  assert.match(clues[2][1], /fish/i);
+  for (const [, prompt] of clues) assert.doesNotMatch(prompt, /Joppa|Tarshish/);
+});
+
+test("Peter’s rock points to his name and the three denials come before the rooster", () => {
+  const { clues } = stories.Peter;
+  assert.deepEqual(clues.map(([item]) => item), ["Fishing net", "Rock", "Rooster"]);
+  assert.match(clues[1][1], /name.*rock/i);
+  assert.match(clues[1][2], /Simon.*Peter.*rock/i);
+  assert.match(clues[2][1], /three times I said I didn’t know Jesus.*rooster/i);
+});
+
+test("retry keeps the inspected object, only a correct answer advances", () => {
+  const board = { ...firstSatchel(() => 0), clue: 2 };
   assert.equal(nextSatchel(board, false), board);
   assert.equal(guess(board, "Esther"), board);
   for (const name of board.choices.filter(p => p !== board.person)) {
     const miss = guess(board, name);
     assert.deepEqual(miss, { ...board, missed: name });
     assert.equal(nextSatchel(miss, true), miss);
+    assert.deepEqual(guess(miss, name), miss);
     const hit = guess(miss, board.person);
     assert.equal(hit.solved, true);
     assert.equal(hit.missed, undefined);
     assert.equal(guess(hit, name), hit);
     const next = nextSatchel(hit, false);
     assert.equal(next.clue, 0);
-    assert.equal(next.hint, false);
     assert.equal(next.solved, false);
   }
 });
@@ -61,10 +110,8 @@ test("a game and replay cover all six people with three different choices each t
   }
 });
 
-test("parent filtering includes independent readers and all ages", () => {
-  const games = [{ ages: readerAges }];
-  assert.deepEqual(forAge(games, 6), []);
-  for (const age of [7, 10, 12, null]) assert.deepEqual(forAge(games, age), games);
+test("the suggested reader age range is retained as internal metadata", () => {
+  assert.deepEqual(readerAges, [7, 12]);
 });
 
 test("turning shuffle off follows Bible order for future satchels", () => {

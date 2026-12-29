@@ -6,6 +6,14 @@
 
 .site-frame__main:has(> .game-page) { padding-block-start: var(--space-4); }
 
+.game-page__heading button.page-back {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.game-page__heading button.page-back:is(:hover,:focus-visible) { background: var(--color-surface-group); }
 .game-page__heading {
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;

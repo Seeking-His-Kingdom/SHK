@@ -15,7 +15,7 @@ import { addGreekStudyAssets } from "./verify-greek-study.mjs";
 import { buildGreekVocabulary, greekAlphabetPath, greekVocabularyPath, serializeGreekVocabulary, validateGreekAlphabet } from "./greek-vocabulary.mjs";
 import { buildHebrewVocabulary, hebrewAlphabetPath, hebrewVocabularyPath, validateHebrewAlphabet } from "./hebrew-vocabulary.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
-import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const website = fileURLToPath(new URL("../", import.meta.url));
 const cf = join(website, ".cloudflare");
@@ -352,6 +352,7 @@ async function addKjvConcordance(article, checksums, language, { layer, sha256: 
 async function artifactIdentity(commit) {
   const files = await walk(output);
   const scripture = target === "staging" ? await stagingScriptureAssets(files) : new Map();
+  const coloring = new Set(target === "staging" ? coloringFiles : []);
   const expected = await actualRoutes();
   const html = new Set([...expected].map((route) => route === "/" ? "index.html" : route.slice(1) + "/index.html"));
   html.add("404.html");
@@ -371,6 +372,11 @@ async function artifactIdentity(commit) {
     const name = relative.slice(prefix.length);
     if (name.startsWith("assets/")) {
       const asset = name.slice("assets/".length);
+      const picture = coloringSource(target, name);
+      if (picture) {
+        assert(coloring.delete(picture), "Duplicate coloring asset: " + asset);
+        assert.equal(file.sha256, sha256(await readFile(join(website, "app/games", picture))), "Changed coloring asset: " + asset);
+      }
       if (asset === "404.html") {
         const page = bytes.toString("utf8");
         assert.match(page, /class="not-found"/u, "Missing custom 404 content");
@@ -402,6 +408,7 @@ async function artifactIdentity(commit) {
     }
   }
   assert.equal(scripture.size, 0, "Missing Scripture assets: " + [...scripture.keys()].join(", "));
+  assert.equal(coloring.size, 0, "Missing coloring assets: " + [...coloring].join(", "));
   assert.deepEqual(observedHtml, html, "Expected exactly the registered pages and the static 404");
   assert.deepEqual(observedPublic, publicFiles, "Approved static assets missing");
   assert(browserAssets > 0 && workerModules > 0 && files.some((f) => f.relative === prefix + "bundle/index.js"), "Missing browser or Worker runtime files");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const sha = "a".repeat(40);
 const targets = ["staging", "rehearsal", "production"];
@@ -87,6 +87,28 @@ test("game code and styles are restricted to staging build outputs", () => {
     "assets/assets/GroupGamesPreview-a.js.map", "assets/assets/Scriptle-data.json",
     "assets/assets/Scriptle-a/b.js", "assets/GamePage-a.js", "bundle/assets/bookOrder-b.css"]) {
     assert(!stagingGameAsset("staging", path));
+  }
+});
+
+test("Bible in Color permits only the staging modules and reviewed browser pictures", () => {
+  for (const root of ["assets/assets/", "bundle/assets/"]) {
+    for (const ext of ["css", "js"]) {
+      const name = root + "MiscGamesPreview-abCd_123." + ext;
+      for (const target of targets) assert.equal(stagingGameAsset(target, name), target === "staging");
+      assert(!stagingGameAsset("staging", name + ".map"));
+    }
+  }
+  assert.equal(new Set(coloringFiles).size, 21);
+  for (const source of coloringFiles) {
+    const file = source.replace(/\.(png|webp|bin)$/u, "-C-z_geW7.$1");
+    const path = "assets/assets/" + file;
+    assert.equal(coloringSource("staging", path), source);
+    for (const target of targets) assert.equal(stagingGameAsset(target, path), target === "staging");
+    assert(!stagingGameAsset("staging", "bundle/assets/" + file));
+  }
+  for (const file of ["cain-extra-abcdefgh.png", "farmer.areas-abcdefgh.png", "farmer-abcdefgh.bin",
+    "farmer-abcdefg.webp", "original/shepherd-abcdefgh.png", "cain-nod.areas-abcdefgh.bin.map"]) {
+    assert(!stagingGameAsset("staging", "assets/assets/" + file));
   }
 });
 

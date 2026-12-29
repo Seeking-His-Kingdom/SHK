@@ -1,6 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { ObjectArt } from "./SatchelArt";
-import type { Item } from "./satchelRound";
+import { ObjectArt, type IllustratedObject } from "./SatchelArt";
 import type { Illustration } from "./shuffleRound";
 
 const teal = "#149991", red = "#d95145", plum = "#865096", blue = "#3778b0";
@@ -49,7 +48,7 @@ function picture(place: Setting, ...layers: ReactNode[]) {
   return <><Sky place={place}/>{layers.map((layer, i) => <g key={i}>{layer}</g>)}</>;
 }
 
-function prop(item: Item, x: number, y: number, width: number) {
+function prop(item: IllustratedObject, x: number, y: number, width: number) {
   return <g transform={"translate(" + x + " " + y + ") scale(" + width / 100 + ")"}><ObjectArt item={item}/></g>;
 }
 

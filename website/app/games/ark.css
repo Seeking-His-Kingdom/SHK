@@ -28,15 +28,10 @@
   border-radius: 4cqmin;
   touch-action: manipulation;
 }
-.ark-grid[data-mode="Animal Cards"] .ark-spot {
-  background: #fff8e2;
-  box-shadow: 0 1cqmin 0 #708c44, inset 0 0 0 .5cqmin #fffdf5;
-}
-.ark-grid[data-mode="Animal Cards"] .ark-empty { background: #7da24e55; box-shadow: inset 0 .7cqmin #7194496b; }
 .game-page .ark-grid .ark-animal { display: block; inline-size: 19cqmin; block-size: 19cqmin; }
-.ark-grid[data-mode=Meadow] .ark-spot:nth-child(odd) { transform: translate(-1cqmin,1.2cqmin); }
-.ark-grid[data-mode=Meadow] .ark-spot:nth-child(even) { transform: translate(1cqmin,-1.2cqmin); }
-.ark-grid[data-mode=Meadow] .ark-spot:not(.ark-empty)::before {
+.ark-grid .ark-spot:nth-child(odd) { transform: translate(-1cqmin,1.2cqmin); }
+.ark-grid .ark-spot:nth-child(even) { transform: translate(1cqmin,-1.2cqmin); }
+.ark-grid .ark-spot:not(.ark-empty)::before {
   content: "";
   position: absolute;
   z-index: -1;

@@ -2,7 +2,7 @@ import { useId } from "react";
 import { colors, type Drawing } from "./glass";
 import type { Picture } from "./glassScenes";
 
-const arch = "M0 400V180a180 180 0 0 1 360 0V400Z";
+import { windowArch as arch } from "./glassPuzzle";
 
 export function Motif({ index }: { index: number }) {
   switch (colors[index]!.motif) {
@@ -19,7 +19,7 @@ export function Motif({ index }: { index: number }) {
   }
 }
 
-function Inlays({ scene }: { scene: Picture["detail"] }) {
+export function Inlays({ scene }: { scene: Picture["detail"] }) {
   if (scene === "star") return <>
     <path d="M180 24 180 121 75 122 139 104 119 68 160 88Z M180 121 289 122 222 141 239 180 198 160 180 201Z" fill="#fffee3" opacity=".4" />
     <path d="M36 357v-29a16 16 0 0 1 32 0v29ZM288 357v-29a16 16 0 0 1 32 0v29Z" fill="#fff1a2" stroke="#142945" strokeWidth="5" />
@@ -59,9 +59,10 @@ type GlassProps = {
   partial?: boolean;
   numbered?: boolean;
   highlight?: number;
+  puzzle?: boolean;
 };
 
-export function GlassArt({ picture, drawing, onFill, partial, numbered, highlight }: GlassProps) {
+export function GlassArt({ picture, drawing, onFill, partial, numbered, highlight, puzzle }: GlassProps) {
   const id = useId();
   const tone = drawing?.tone ?? "bright";
   return <svg viewBox="-19 -19 398 438" className="light-glass"
@@ -69,6 +70,9 @@ export function GlassArt({ picture, drawing, onFill, partial, numbered, highligh
     aria-label={picture.name + " stained glass"}>
     <defs>
       <clipPath id={id+"arch"}><path d={arch} /></clipPath>
+      {puzzle && <mask id={id+"details"}>
+        {picture.panes.map((p, i) => <path key={p.name} d={p.path} fill={drawing?.panes[i] == null ? "black" : "white"} />)}
+      </mask>}
       <linearGradient id={id+"brass"} x2=".7" y2="1">
         <stop stopColor="#ce8031" /><stop offset=".2" stopColor="#fff3ab" />
         <stop offset=".48" stopColor="#d48c39" /><stop offset=".7" stopColor="#ffe28d" /><stop offset="1" stopColor="#aa5e23" />
@@ -89,12 +93,12 @@ export function GlassArt({ picture, drawing, onFill, partial, numbered, highligh
       {picture.panes.map(({ name, path, sample }, index) => {
         const paint = drawing ? drawing.panes[index] : partial && [1,3,5,9,10,11].includes(index) ? null : sample;
         const color = paint == null ? null : colors[paint];
-        const label = name + ", " + (color ? color.name + " " + color.motif : numbered ? "number " + (sample + 1) + ", " + colors[sample]!.name : "clear");
+        const label = puzzle ? name + (color ? ", placed" : ", opening") : name + ", " + (color ? color.name + " " + color.motif : numbered ? "number " + (sample + 1) + ", " + colors[sample]!.name : "clear");
         return <g key={name}>
-          <path d={path} className="light-pane" fill={color?.[tone] ?? "#f5f7ef"}
+          <path d={path} className="light-pane" fill={color?.[tone] ?? (puzzle ? highlight === index ? "#ffdb75" : "#d5e6ef" : "#f5f7ef")}
             role={onFill ? "button" : undefined} tabIndex={onFill ? 0 : undefined}
             aria-label={onFill ? label : undefined}
-            onClick={onFill && (() => onFill(index))}
+            onClick={onFill && (event => { if (!puzzle || !event.detail) onFill(index); })}
             onKeyDown={onFill && (event => {
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
@@ -103,11 +107,11 @@ export function GlassArt({ picture, drawing, onFill, partial, numbered, highligh
             })} />
           <g pointerEvents="none" aria-hidden="true">
             {color && <path d={path} fill={`url(#${id}${paint})`} opacity=".25" />}
-            <path d={path} fill={`url(#${id}facets)`} stroke="#182841" strokeWidth="5" strokeLinejoin="round" />
+            <path d={path} fill={`url(#${id}facets)`} stroke={puzzle && highlight === index ? "#b36a08" : "#182841"} strokeWidth={puzzle && highlight === index ? 8 : 5} strokeLinejoin="round" />
           </g>
         </g>;
       })}
-      <g pointerEvents="none" aria-hidden="true"><Inlays scene={picture.detail} /></g>
+      <g pointerEvents="none" aria-hidden="true" mask={puzzle ? "url(#" + id + "details)" : undefined}><Inlays scene={picture.detail} /></g>
       {numbered && picture.panes.map(({ name, label: [x, y], sample }, i) =>
         drawing?.panes[i] === null && <g key={name} transform={`translate(${x} ${y})`}
           className="light-number" aria-hidden="true" pointerEvents="none">

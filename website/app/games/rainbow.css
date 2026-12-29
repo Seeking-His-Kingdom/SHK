@@ -34,6 +34,19 @@
 .promise-arc[data-filled=true] > path { opacity: 1; }
 .promise-arc[data-filled=true] > g { opacity: .64; }
 .promise-tools { container: tools / inline-size; }
+.promise-tools .kids-modes { margin-block: .25rem 0; color: #fff6df; overflow-anchor: none; }
+.promise-game[data-random=true] .promise-paint { width: clamp(4rem, 27cqw, 6.25rem); }
+.promise-game[data-random=true] .promise-arc[data-filled=false][data-active=false] > path { opacity: .26; }
+.promise-game[data-random=true] .promise-arc[data-filled=false][data-active=false] > g { opacity: .89; }
+.promise-game[data-random=true] .promise-arc[data-active=true] > path { opacity: .6; }
+.promise-game[data-random=true] .promise-arc[data-active=true] > g { opacity: 1; }
+.promise-target { cursor: pointer; }
+.promise-game .promise-target:focus { outline: none; }
+.promise-game .promise-target:focus-visible {
+  stroke: #15354a;
+  stroke-dasharray: 5 8;
+  stroke-width: 6;
+}
 .promise-game .kids-caption {
   margin: .25rem 0 .7rem;
   color: #fff6df;
@@ -134,10 +147,12 @@
   .promise-sky .promise-glints { animation: promise-shine .85s ease-in-out 3; }
   .promise-arc > path, .promise-arc > g { transition: opacity .45s ease; }
   .promise-arc[data-active=true] > path { animation: promise-glow 1.35s .45s ease-in-out 3; }
+  .promise-game[data-random=true] .promise-arc[data-active=true] > path { animation: promise-match 1.1s ease-in-out 3; }
   .promise-again { animation: promise-retry .38s ease-out; }
 }
 @keyframes promise-shine { 50% { opacity: .25; } }
 @keyframes promise-glow { 50% { opacity: .72; } }
+@keyframes promise-match { 50% { opacity: .95; } }
 @keyframes promise-retry { from { transform: rotate(-90deg) scale(.5); } }
 @media (max-height: 34rem) and (min-width: 34rem) {
   .promise-game, .promise-game[data-stage=complete] {
@@ -158,6 +173,8 @@
   .promise-game .promise-paints { max-width: 17rem; gap: .7rem; }
   .promise-game .promise-paint { width: clamp(44px, 15svh, 3.5rem); max-width: none; }
   .promise-game .kids-finish h2 { font-size: 1.3rem; }
+  .promise-game[data-random=true] .promise-paint { width: clamp(3.25rem, 20svh, 5rem); }
+  .promise-game .kids-modes button { font-size: .88rem; }
   .promise-game .kids-actions { flex-direction: column; }
   .promise-game .kids-bar button span { display: none; }
 }

@@ -1,0 +1,185 @@
+import { useId, useRef, useState, type PointerEvent } from "react";
+import { margin, paletteFor, swatch, side, type Scene } from "./colorArt";
+import { lineStyle } from "./colorExport";
+import { Engraving } from "./EngravedPage";
+import { hitArea } from "./engraving";
+import { fit, focus, type Paint } from "./colorBook";
+
+type Props = {
+  scene: Scene;
+  colors: Paint[];
+  numbered?: boolean;
+  outline?: boolean;
+  ink?: Paint;
+  paint?: (index: number) => void;
+  view?: typeof fit;
+  setView?: (view: typeof fit) => void;
+};
+
+function number(scene: Scene, i: number) {
+  return paletteFor(scene).indexOf(scene.pattern[i]!)+1;
+}
+
+// Fine, scattered strands make the paper visible at larger zoom levels.
+function fibers(offset: number) {
+  let lines = "";
+  for (let i=0; i<112; i++) {
+    const angle=i*2.4;
+    const x=(i*31.77+offset)%128, y=(i*i*1.33+offset)%128;
+    const dx=Math.cos(angle)*(i%5+1), dy=Math.sin(angle)*(i%4+1);
+    lines+="M"+x.toFixed(1)+" "+y.toFixed(1)+"q"+dx.toFixed(1)+" "+(dy*.6).toFixed(1)+" "+
+      (dx*1.5).toFixed(1)+" "+(dy*1.6+.3).toFixed(1);
+  }
+  return lines;
+}
+const paleFibers=fibers(1), darkFibers=fibers(42);
+
+// A tiled grain sits below the number markers. The painted path itself is
+// the only interactive part of each cut, even along narrow overlapping edges.
+function PaperGrain({ id }: { id: string }) {
+  return <>
+    <defs>
+      <filter id={id+"-grain"} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".58 .86" numOctaves="3" stitchTiles="stitch"/>
+        <feColorMatrix values="3 0 0 0 -1  3 0 0 0 -1  3 0 0 0 -1  0 0 0 0 1"/>
+      </filter>
+      <pattern id={id+"-paper"} width="128" height="128" patternUnits="userSpaceOnUse">
+        <rect width="128" height="128" filter={"url(#"+id+"-grain)"} />
+        <g fill="none" strokeWidth=".6" strokeLinecap="round">
+          <path d={paleFibers} stroke="white"/>
+          <path d={darkFibers} stroke="black"/>
+        </g>
+      </pattern>
+    </defs>
+    <rect x="-36" y="-36" width={side} height={side} fill={"url(#"+id+"-paper)"}
+      style={{mixBlendMode:"overlay"}} opacity=".13" pointerEvents="none"/>
+  </>;
+}
+
+export function ColorPage({ scene, colors, numbered, outline, ink, paint, view=fit, setView }: Props) {
+  const id = useId();
+  const hitMap=useRef<Uint16Array|null>(null);
+  const [cursor,setCursor] = useState<number | null>(null);
+  const drag = useRef<{ id: number; index: number; x: number; y: number; start: typeof fit; moved: boolean } | null>(null);
+  const size = side/view.zoom;
+  const labels = scene.labels;
+  const freeAreas=numbered ? undefined : scene.engraving?.freeAreas;
+  const stops=freeAreas?.map(group=>group[0]!) ?? null;
+  const stopCount=stops?.length ?? labels.length;
+  const targetAt=(stop:number)=>stops?.[stop] ?? stop;
+  const interactive = !!setView;
+
+  function start(event: PointerEvent<SVGSVGElement>) {
+    if (!interactive || !event.isPrimary || event.button !== 0) return;
+    let index = Number((event.target as Element).closest("[data-field]")?.getAttribute("data-field") ?? -1);
+    if (index<0 && scene.engraving && hitMap.current) {
+      const bounds=event.currentTarget.getBoundingClientRect();
+      const u=(view.x+margin+(event.clientX-bounds.left)*size/bounds.width)/side;
+      const v=(view.y+margin+(event.clientY-bounds.top)*size/bounds.height)/side;
+      index=hitArea(hitMap.current,scene.engraving.width,u,v);
+    }
+    drag.current = { id:event.pointerId, index, x:event.clientX, y:event.clientY, start:view, moved:false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setCursor(null);
+  }
+  function move(event: PointerEvent<SVGSVGElement>) {
+    const handle = drag.current;
+    if (!handle || event.pointerId !== handle.id) return;
+    const dx=event.clientX-handle.x, dy=event.clientY-handle.y;
+    if (!handle.moved && Math.hypot(dx,dy)<6) return;
+    handle.moved=true;
+    if (view.zoom===1) return;
+    const units=size/event.currentTarget.getBoundingClientRect().width;
+    setView?.(focus(handle.start.x+size/2-dx*units,handle.start.y+size/2-dy*units,view.zoom));
+  }
+  function end(event: PointerEvent<SVGSVGElement>) {
+    const handle = drag.current;
+    if (handle?.id !== event.pointerId) return;
+    drag.current=null;
+    if (!handle.moved && handle.index>=0) paint?.(handle.index);
+  }
+  function describe(stop: number) {
+    const i=targetAt(stop);
+    const target = numbered ? ", number "+number(scene,i) : "";
+    return "Area "+(stop+1)+" of "+stopCount+target+", "+(colors[i] ? swatch(scene,colors[i]).name : "unpainted");
+  }
+  function step(direction: number) {
+    const first = cursor ?? (direction > 0 ? -1 : stopCount);
+    const stop = (first+direction+stopCount) % stopCount;
+    const i=targetAt(stop);
+    setCursor(stop);
+    if (view.zoom > 1) setView?.(focus(labels[i]![0]!,labels[i]![1]!,view.zoom));
+  }
+  const print=scene.engraving;
+  // Gallery previews can pan across the original print without loading a paint map.
+  const original = print && !paint && colors===scene.pattern;
+  if (original && !interactive) {
+    return <img className="bic-art" src={print.thumbnail} alt="" loading="lazy"/>;
+  }
+  const artwork=<svg className="bic-art" style={scene.paper ? {isolation:"isolate"} : undefined} viewBox={[view.x,view.y,size,size].join(" ")} aria-hidden={!interactive}
+      tabIndex={paint ? 0 : undefined} role={paint ? "group" : "img"}
+      aria-label={scene.title+(paint ? (scene.title.endsWith("?") ? " " : ". ")+"Arrow keys move between areas. Enter paints." : "")}
+      data-zoomed={view.zoom>1 || undefined}
+      onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={()=>{drag.current=null;}}
+      onBlur={()=>setCursor(null)}
+      onKeyDown={event=>{
+        if (!paint) return;
+        if (event.key==="ArrowRight" || event.key==="ArrowDown") step(1);
+        else if (event.key==="ArrowLeft" || event.key==="ArrowUp") step(-1);
+        else if (event.key==="Enter" || event.key===" ") {
+          if (cursor===null) step(1);
+          else paint(targetAt(cursor));
+        } else return;
+        event.preventDefault();
+      }}>
+      {original && <image href={print.original} x={-margin} y={-margin} width={side} height={side} pointerEvents="none"/>}
+      {!print && <>
+        {!outline && <defs>
+          <linearGradient id={id} x1="10%" y1="0%" x2="90%" y2="100%">
+            <stop stopColor="#fff6cc" stopOpacity=".24"/>
+            <stop offset=".54" stopColor="#fff" stopOpacity="0"/>
+            <stop offset="1" stopColor="#1d0d39" stopOpacity=".2"/>
+          </linearGradient>
+        </defs>}
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {scene.layers.map(({d,area,at,fill,stroke,weight},i)=>{
+            const painted=area===undefined ? null : colors[area];
+            const match=numbered && area!==undefined && !painted && ink===scene.pattern[area];
+            const base=painted ? swatch(scene,painted).hex : match ? "#ffe598" : "#fffcf4";
+            const transform=at ? "translate("+at[0]+" "+at[1]+") rotate("+(at[2]??0)+") scale("+(at[3]??1)+")" : undefined;
+            if (outline) return <path key={i} d={d} transform={transform} {...lineStyle(scene.layers[i]!,!!scene.paper)}/>;
+            if (scene.paper && area!==undefined) {
+              return <g key={i} transform={transform}>
+                <g pointerEvents="none" opacity={painted ? 1 : .48} fill="none" stroke="#210f19" transform="translate(-1 2.8)">
+                  <path d={d} strokeWidth="5" opacity=".09"/>
+                  <path d={d} strokeWidth="2.5" opacity=".16"/>
+                </g>
+                <path d={d} transform="translate(-.5 1.25)" pointerEvents="none" fill="#301621" opacity={painted ? .38 : .2}/>
+                <path d={d} data-field={area} fill={base} stroke={painted ? "#fff7d259" : "#625451"}
+                  strokeWidth={painted ? .68 : 1.2}/>
+              </g>;
+            }
+            return <path key={i} d={d} transform={transform} data-field={area}
+              pointerEvents={area===undefined ? "none" : "visiblePainted"}
+              stroke={stroke??"#222439"} strokeWidth={weight} fill={area===undefined ? fill??"none" : base}/>;
+          })}
+        </g>
+        {!outline && <rect x="-36" y="-36" width={side} height={side} fill={"url(#"+id+")"} pointerEvents="none"/>}
+        {!outline && scene.paper && <PaperGrain id={id}/>}
+      </>}
+      {numbered && labels.map(([x,y],i)=> colors[i] ? null :
+        <g key={i} transform={"translate("+x+" "+y+")"} data-field={i}
+          className={print ? (ink===scene.pattern[i] ? "bic-target" : "bic-number") : undefined}>
+          <circle r="10" fill={ink===scene.pattern[i] ? "#232945" : "#fffdf6"}/>
+          <text y="5" textAnchor="middle" fontWeight="700" fontFamily="system-ui" fontSize="14"
+            fill={ink===scene.pattern[i] ? "#fff" : "#242940"}>{number(scene,i)}</text>
+        </g>)}
+      {cursor!==null && <circle cx={labels[targetAt(cursor)]![0]} cy={labels[targetAt(cursor)]![1]} r="11"
+        fill="none" stroke="#e52254" strokeWidth="4" pointerEvents="none"/>}
+    </svg>;
+  return <>
+    {print && !original ? <Engraving print={print} pattern={scene.pattern} colors={colors} selected={numbered?ink:null} numbered={!!numbered}
+      hitMap={hitMap} view={view} interactive={interactive}>{artwork}</Engraving> : artwork}
+    {paint && <span className="bic-reader" aria-live="polite">{cursor!==null ? describe(cursor) : ""}</span>}
+  </>;
+}

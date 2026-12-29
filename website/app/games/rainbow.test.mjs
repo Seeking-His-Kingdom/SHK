@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bands, colorBand, newRainbow, overRainbow, sky } from "./rainbowRound.ts";
+import { bands, changeOrder, colorBand, nearBand, newRainbow, overRainbow, placePaint, sky } from "./rainbowRound.ts";
 
 test("seven distinct pictures guide one band at a time from red to violet", () => {
   assert.deepEqual(bands.map(b => b.name), ["Red", "Orange", "Yellow", "Green", "Blue", "Indigo", "Violet"]);
@@ -62,4 +62,55 @@ test("replay shuffles the palette without changing the guided order or retaining
   assert.equal(replay.filled, 0);
   assert.equal(replay.hint, false);
   assert.equal(colorBand(replay, 0).filled, 1);
+});
+
+test("random play gives each color once, keeps the mode on replay and can switch without losing paint", () => {
+  const guided = newRainbow();
+  assert.equal(guided.mode, "In Order");
+  for (const random of [() => 0, () => .24, () => .999]) {
+    let r = changeOrder(guided, "Random Order", random);
+    assert.notDeepEqual(r.order, guided.order);
+    assert.deepEqual([...r.order].sort(), guided.order);
+    for (let i = 0; i < bands.length; i++) {
+      const id = r.order[i];
+      const y = sky.cy - sky.outer + id * sky.step;
+      const missed = placePaint(r, sky.cx, id < 3 ? y + 90 : y - 80);
+      assert.equal(missed.filled, i);
+      assert.equal(missed.misses, 1);
+      assert.equal(placePaint(missed, sky.cx, sky.height), missed);
+      assert.equal(placePaint(missed, sky.cx, y + 60).hint, true);
+      const switched = changeOrder(missed, "In Order");
+      assert.deepEqual(switched.order.slice(0, i), r.order.slice(0, i));
+      assert.deepEqual(switched.order.slice(i), guided.order.filter(n => !r.order.slice(0, i).includes(n)));
+      assert.equal(switched.misses, 0);
+      r = placePaint(missed, sky.cx, y);
+      assert.equal(r.filled, i + 1);
+      assert.equal(r.misses, 0);
+      assert.equal(colorBand(r, id), r);
+    }
+    assert.equal(placePaint(r, 300, 40), r);
+    const replay = newRainbow(r, random);
+    assert.equal(replay.filled, 0);
+    assert.equal(replay.mode, "Random Order");
+    assert.equal(replay.hint, false);
+  }
+});
+
+test("random placement forgives both edges of every arc, but asks for another try several colors away", () => {
+  let r = changeOrder(newRainbow(), "Random Order", () => .5);
+  for (const id of r.order) {
+    const radius = sky.outer - id * sky.step;
+    for (const delta of [-24, 0, 24]) {
+      for (let angle = 0; angle <= 180; angle++) {
+        const radians = angle * Math.PI / 180;
+        assert(nearBand(r, sky.cx + (radius + delta) * Math.cos(radians), sky.cy - (radius + delta) * Math.sin(radians)));
+      }
+    }
+    assert(nearBand(r, sky.cx - radius, sky.cy + 21));
+    assert(nearBand(r, sky.cx + radius, sky.cy + 21));
+    assert(!nearBand(r, sky.cx, sky.cy - radius + 50));
+    assert(nearBand({ ...r, misses: 1 }, sky.cx, sky.cy - radius + 32));
+    assert(!nearBand(r, sky.cx, sky.height));
+    r = colorBand(r, id);
+  }
 });

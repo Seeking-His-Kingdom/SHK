@@ -1,51 +1,51 @@
 // The satchel is a story device. The clues are paraphrases, not quotations.
 export const stories = {
   David: {
-    compare: "Esther", hint: "I once looked after my father’s sheep.", hintRef: "1 Samuel 17:34",
+    compare: "Esther",
     clues: [
-      ["Crown", "A gold crown was placed on my head.", "David wore a crown set with precious stones.", "2 Samuel 12:30"],
-      ["Harp", "I played music to help a king feel better.", "David played the harp for King Saul.", "1 Samuel 16:23"],
-      ["Sling", "I chose five smooth stones from a brook.", "David used his sling and one stone to face Goliath.", "1 Samuel 17:23, 40–49"],
+      ["Crown", "I was a shepherd before I wore the crown as king of Israel.", "God chose David to lead Israel and promised to make his name great.", "2 Samuel 7:8–9"],
+      ["Harp", "I played my harp to help King Saul feel better.", "When Saul was troubled, David’s music helped him feel calm.", "1 Samuel 16:23"],
+      ["Sling", "I used my sling and one stone to defeat Goliath.", "David picked five smooth stones from a stream. He needed just one to bring Goliath down.", "1 Samuel 17:23, 40–50"],
     ],
   },
   Esther: {
-    compare: "David", hint: "I invited the king and Haman to a banquet.", hintRef: "Esther 5:4–5",
+    compare: "David",
     clues: [
-      ["Letter", "Mordecai and I wrote about a special holiday.", "Esther and Mordecai wrote a letter about Purim.", "Esther 9:29"],
-      ["Crown", "The king chose me to take Vashti’s place.", "The king placed a crown on Esther and made her queen.", "Esther 2:17"],
-      ["Scepter", "I reached out to touch the tip of this golden rod.", "The king held out his scepter to Esther in the court.", "Esther 5:2"],
+      ["Crown", "I became queen, but I kept it a secret that I was Jewish.", "The king placed a crown on Esther’s head. She kept her secret as Mordecai had asked.", "Esther 2:17, 20"],
+      ["Letter", "Mordecai sent me a message that my people were in danger.", "Mordecai sent Esther a copy of the order against the Jews and asked her to speak to the king.", "Esther 4:7–9"],
+      ["Scepter", "I risked my life to ask the king to save my people.", "When the king held out his golden scepter, Esther knew it was safe to come closer.", "Esther 4:11, 16, 5:1–2, 7:3–4"],
     ],
   },
   Moses: {
-    compare: "Noah", hint: "Pharaoh’s daughter gave me my name.", hintRef: "Exodus 2:10",
+    compare: "Noah",
     clues: [
-      ["Basket", "As a baby, I was hidden among plants by a river.", "A basket of reeds held baby Moses by the river.", "Exodus 2:3–10"],
-      ["Staff", "When I threw my staff down, it turned into a snake!", "God told Moses to take the snake by the tail. It became a staff again.", "Exodus 4:2–4"],
-      ["Stone tablets", "I carried two written stones down a mountain.", "God gave Moses two stone tablets on Mount Sinai.", "Exodus 31:18, 32:15"],
+      ["Basket", "Pharaoh’s daughter found me in a basket by the Nile River.", "Baby Moses was hidden among the reeds. Pharaoh’s daughter saw the basket and had it brought to her.", "Exodus 2:3–10"],
+      ["Burning bush", "God called my name from a burning bush.", "Moses stopped to look because the bush was on fire but didn’t burn up.", "Exodus 3:2–4"],
+      ["Stone tablets", "God gave me the Ten Commandments on two stone tablets.", "On Mount Sinai, God gave Moses two stone tablets with the ten rules for his people.", "Exodus 31:18; Deuteronomy 4:13"],
     ],
   },
   Noah: {
-    compare: "Jonah", hint: "My family came aboard with me.", hintRef: "Genesis 7:7",
+    compare: "Jonah",
     clues: [
-      ["Ark", "I built a boat with rooms inside it.", "Noah built the ark as God told him. The flood lifted it up.", "Genesis 6:14–22, 7:17"],
-      ["Dove", "I sent a bird out to see if the water had gone down.", "At first the dove found nowhere to rest and flew back to Noah.", "Genesis 8:8–9"],
-      ["Olive leaf", "One evening the bird brought me a fresh green clue.", "The olive leaf told Noah that the water was going down.", "Genesis 8:10–11"],
+      ["Ark", "I built an ark, a big boat for my family and the animals.", "Noah built the ark as God told him. His family and the animals went inside with him.", "Genesis 6:14–22, 7:7–9"],
+      ["Dove", "I sent out a dove to see if the water had gone down.", "At first the dove found nowhere to rest and flew back to Noah.", "Genesis 8:8–9"],
+      ["Rainbow", "God put a rainbow in the clouds to show me his promise.", "The rainbow was a sign of God’s promise to Noah never to flood the whole earth again.", "Genesis 9:11–17"],
     ],
   },
   Jonah: {
-    compare: "Noah", hint: "I paid to sail to Tarshish.", hintRef: "Jonah 1:3",
+    compare: "Noah",
     clues: [
-      ["Ship", "I went to Joppa to find a ship sailing far away.", "Jonah boarded a ship to Tarshish to run away from the Lord.", "Jonah 1:3"],
-      ["Storm", "The sea grew calm when the sailors threw me in.", "A storm nearly broke the ship. The waves stopped raging when Jonah went overboard.", "Jonah 1:4, 15"],
+      ["Ship", "God told me to go to a city, but I sailed away on a ship instead.", "God told Jonah to go to Nineveh. Jonah got on a ship going the other way.", "Jonah 1:1–3"],
+      ["Shade plant", "God grew a plant to shade my head.", "Jonah was glad when God made a vine grow over him to give him shade.", "Jonah 4:6"],
       ["Great fish", "I prayed from inside a very big fish!", "Jonah spent three days and three nights inside the fish.", "Jonah 1:17–2:1"],
     ],
   },
   Peter: {
-    compare: "Jonah", hint: "My brother’s name was Andrew.", hintRef: "Matthew 4:18",
+    compare: "Jonah",
     clues: [
       ["Fishing net", "My brother and I were fishing when Jesus called us.", "Peter and Andrew were casting a net in the Sea of Galilee.", "Matthew 4:18–19"],
-      ["Coin", "Jesus told me to look inside a fish’s mouth for money.", "Jesus told Peter how to find a coin to pay for them both.", "Matthew 17:24–27"],
-      ["Rooster", "I heard a rooster and remembered what Jesus had said.", "Peter said he did not know Jesus three times. Then the rooster crowed.", "Matthew 26:74–75"],
+      ["Rock", "Jesus gave me a new name that means “rock.”", "Jesus gave Simon the name Peter, which means “rock.”", "Mark 3:16; Matthew 16:18"],
+      ["Rooster", "Three times I said I didn’t know Jesus. Then I heard a rooster crow.", "When the rooster crowed, Peter remembered that Jesus had told him this would happen.", "Matthew 26:69–75"],
     ],
   },
 } as const;
@@ -62,7 +62,6 @@ export type Satchel = {
   played: Person[];
   remaining: Person[];
   clue: number;
-  hint: boolean;
   missed?: Person;
   solved: boolean;
 };
@@ -92,7 +91,7 @@ function deal(person: Person, pool: Person[], played: Person[], random: () => nu
   choices.splice(Math.floor(random() * 3), 0, person);
   return {
     person, choices, played: [...played, person], remaining: pool.filter(p => p !== person),
-    clue: 0, hint: false, solved: false,
+    clue: 0, solved: false,
   };
 }
 

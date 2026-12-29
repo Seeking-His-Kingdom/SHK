@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { NavigationIcon } from "../shared/NavigationIcon";
 import { SeeScripture } from "../shared/SeeScripture";
 import { ChildrenGame, PictureBar, RoundEnd } from "./ChildrenGame";
 import { useKidsSound } from "./KidsSounds";
 import { celebration } from "./kidsAudio";
 import { Destination, MailIcon } from "./MailArt";
-import { deliver, dropSlot, firstLetter, nextLetter, routes, type Letter } from "./mailRound";
+import { deliver, dropSlot, firstLetter, replayLetters, routes, type Letter } from "./mailRound";
 import { previews } from "./previews";
 import "./letters.css";
 
@@ -14,16 +15,17 @@ export function LettersOnTheMove() {
   const [board, setBoard] = useState(firstLetter);
   const [hideTitles, setHideTitles] = useState(false);
   const [drag, setDrag] = useState<Drag>();
-  const { play, stop } = useKidsSound();
+  const { play } = useKidsSound();
   const panel = useRef<HTMLDivElement>(null);
   const slots = useRef<HTMLDivElement>(null);
   const grab = useRef<{ id: number; x: number; y: number } | null>(null);
   const moveFocus = useRef(false);
-  const { letter, choices, solved, missed, hint } = board;
+  const { letter, choices, delivered, missed, hint } = board;
   const current = routes[letter];
-  const number = board.delivered.length + 1;
-  const last = number === choices.length;
-  const title = hideTitles && !solved ? "Mystery letter" : current.book;
+  const latest = delivered.at(-1);
+  const finished = delivered.length === choices.length;
+  const number = delivered.length + 1;
+  const title = hideTitles ? "Mystery letter" : current.book;
 
   // A short phone may show only the first few cities. Scroll while the
   // envelope is held at an edge and update the target under a still pointer.
@@ -59,11 +61,9 @@ export function LettersOnTheMove() {
   useLayoutEffect(() => {
     if (!moveFocus.current) return;
     moveFocus.current = false;
-    const target = panel.current?.querySelector<HTMLElement>(solved ? ".mail-result" : ".mail-envelope");
-    target?.focus({ preventScroll: true });
-    if (solved) panel.current?.querySelector(".kids-actions")?.scrollIntoView({ block: "nearest", behavior: "instant" });
-    else panel.current?.scrollIntoView({ block: "start", behavior: "instant" });
-  }, [number, solved]);
+    if (!finished) panel.current?.querySelector<HTMLElement>(".mail-envelope")?.focus({ preventScroll: true });
+    panel.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [number, finished]);
 
   function clearDrag() {
     grab.current = null;
@@ -74,8 +74,9 @@ export function LettersOnTheMove() {
     clearDrag();
     const next = deliver(board, id);
     if (next === board) return;
-    moveFocus.current = next.solved;
-    play(next.solved ? celebration(last) : "retry");
+    const correct = next.delivered.length > delivered.length;
+    moveFocus.current = correct;
+    play(correct ? celebration(next.delivered.length === choices.length) : "retry");
     setBoard(next);
   }
 
@@ -111,17 +112,16 @@ export function LettersOnTheMove() {
     else if (!move) readHint();
   }
 
-  function advance() {
-    stop();
+  function replay() {
     moveFocus.current = true;
-    setBoard(nextLetter(board));
+    setBoard(replayLetters());
   }
 
   return <ChildrenGame title={previews.mail.name}
     help={<>
       <p>Read the delivery note. Pick the city whose story matches the clue.</p>
       <p>Tap the city or drag the envelope there. Tap Hint or the envelope for help with the name. You can try again as often as you like.</p>
-      <p>Deliver one letter to each of the six cities. A check mark shows where you’ve been. Play Again shuffles the board.</p>
+      <p>Deliver one letter to each of the six cities. The next letter appears after each delivery. You can still read the last letter and its story. At the end, tap any city to see its story and Bible verses. Play Again shuffles the board.</p>
     </>}
     parentNote={<>
       <p>Children match New Testament letters to six cities using clues about the people who received them. Each delivery includes Bible references to read together.</p>
@@ -131,13 +131,17 @@ export function LettersOnTheMove() {
       </label>
       <p>For a reading challenge, let your child use the clue alone. Hint still gives help with the city name.</p>
     </>}>
-    <div className="mail-board kids-session" ref={panel}>
+    {finished ? <div className="mail-recap kids-session" ref={panel}>
+      <RoundEnd message="All six letters delivered!" replay={replay}>
+        <DeliveryRecap delivered={delivered} />
+      </RoundEnd>
+    </div> : <div className="mail-board kids-session" ref={panel}>
       <div className="mail-task">
-        <PictureBar hint={solved ? undefined : readHint}>
+        <PictureBar hint={readHint}>
           <strong className="mail-progress">Letter {number} of {choices.length}</strong>
         </PictureBar>
-        <button className="mail-envelope" type="button" disabled={solved}
-          aria-label={title + (solved ? " delivered" : " envelope. Tap for a hint or drag to a city.")}
+        <button className="mail-envelope" type="button"
+          aria-label={title + " envelope. Tap for a hint or drag to a city."}
           aria-pressed={hint} onPointerDown={start} onPointerMove={track} onPointerUp={release}
           onLostPointerCapture={clearDrag} onPointerCancel={clearDrag}
           onClick={e => { if (e.detail === 0) readHint(); }}>
@@ -145,22 +149,22 @@ export function LettersOnTheMove() {
         </button>
         <h2 className="mail-note">{current.note}</h2>
         <div className="mail-prompt" role="status" aria-atomic="true">
-          {solved ? "✓ Delivered to " + current.city + "!" :
-            hint ? (missed ? "Try again! " : "") + current.hint :
+          {hint ? (missed ? "Try again! " : "") + current.hint :
             missed ? "Try another city!" : "Tap a city or drag the letter."}
         </div>
+        {latest && <PreviousDelivery key={latest} letter={latest} />}
       </div>
       <div className="mail-slots" ref={slots} role="group" aria-label="Delivery destinations">
         {choices.map(id => {
           const city = routes[id];
-          const arrived = board.delivered.includes(id) || (solved && id === letter);
-          return <button type="button" key={id} disabled={solved || arrived}
+          const arrived = delivered.includes(id);
+          return <button type="button" key={id} disabled={arrived}
             aria-label={arrived ? city.city + ", delivered. " + city.label : undefined}
             data-drop={!arrived && drag?.over === id} data-arrived={arrived} data-retry={missed === id}
             className="mail-slot" onClick={() => send(id)}>
             <span className="mail-window">
               <Destination letter={id}/>
-              {solved && id === letter && <MailIcon/>}
+              {latest === id && <MailIcon/>}
             </span>
             <span className="mail-caption">
               <strong>{city.city}</strong>
@@ -170,20 +174,56 @@ export function LettersOnTheMove() {
           </button>;
         })}
       </div>
-      {solved && <>
-        <div className="mail-result" tabIndex={-1}>
-          <strong>{current.recipient}</strong> {current.detail}
-          <div className="mail-readings">
-            <SeeScripture source={current.address} edition="BBE" label="The letter" />
-            <SeeScripture source={current.source} edition="BBE" label="The story" />
-          </div>
-        </div>
-        {last ? <RoundEnd message="All six letters delivered!" replay={advance}/> :
-          <div className="kids-actions">
-            <button className="kids-gold" type="button" onClick={advance}>Next letter <span aria-hidden="true">→</span></button>
-          </div>}
-      </>}
       {drag && <span aria-hidden="true" className="mail-flying" style={{ left: drag.x, top: drag.y }}><MailIcon/></span>}
-    </div>
+    </div>}
   </ChildrenGame>;
+}
+
+function DeliveryRecap({ delivered }: { delivered: Letter[] }) {
+  const [selected, setSelected] = useState<Letter>();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const city = selected && routes[selected];
+
+  useLayoutEffect(() => {
+    if (selected) dialog.current?.showModal();
+  }, [selected]);
+
+  return <>
+    <p>Tap a city to read about its letter.</p>
+    <div className="mail-churches">
+      {delivered.map(id => {
+        const { city, book } = routes[id];
+        return <button key={id} type="button" aria-haspopup="dialog" onClick={() => setSelected(id)}>
+          <Destination letter={id} />
+          <span><strong>{city}</strong>{book}</span>
+          <NavigationIcon name="bible" />
+        </button>;
+      })}
+    </div>
+    {city && <dialog ref={dialog} className="mail-result" aria-label={city.city} onClose={() => setSelected(undefined)}>
+      <header>
+        <h3>{city.city}</h3>
+        <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+      </header>
+      <p><strong>{city.recipient}</strong> {city.detail}</p>
+      <div className="mail-readings">
+        <SeeScripture source={city.address} edition="BBE" label="The letter" />
+        <SeeScripture source={city.source} edition="BBE" label="The story" />
+      </div>
+    </dialog>}
+  </>;
+}
+
+function PreviousDelivery({ letter }: { letter: Letter }) {
+  const { city, recipient, detail, address, source } = routes[letter];
+  return <div className="mail-previous">
+    <details>
+      <summary>✓ Delivered to {city}</summary>
+      <p><strong>{recipient}</strong> {detail}</p>
+    </details>
+    <div className="mail-references">
+      <SeeScripture source={address} edition="BBE" variant="compact" label="The letter">{address}</SeeScripture>
+      <SeeScripture source={source} edition="BBE" variant="compact" label="The story">{source}</SeeScripture>
+    </div>
+  </div>;
 }

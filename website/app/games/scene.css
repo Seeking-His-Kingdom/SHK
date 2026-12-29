@@ -108,8 +108,7 @@
   inline-size: min(27cqw, 24cqh);
   block-size: min(27cqw, 24cqh);
 }
-.game-page[data-expanded] .ark-grid[data-mode="Animal Cards"] { max-width: 126cqh; }
-.game-page[data-expanded] .ark-grid[data-mode=Meadow] .ark-spot::before {
+.game-page[data-expanded] .ark-grid .ark-spot::before {
   width: min(26cqw, 25cqh);
   height: 4cqmin;
   top: calc(50% + min(10cqw, 36%));

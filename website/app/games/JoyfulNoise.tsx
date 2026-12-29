@@ -5,6 +5,7 @@ import { band, bars, type Voice } from "./instruments";
 import { BackPicture, BoardCelebration, ChildrenGame, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
 import { InstrumentArt, Stage } from "./JoyArt";
 import { advanceCue, instruments, newPattern, repeatExample, tapInstrument, type JoyRound } from "./joyRound";
+import { examples, nextBeat, toggleExample, type Beat, type Example, type Playback } from "./joyExamples";
 import { previews } from "./previews";
 import { celebration } from "./kidsAudio";
 import { useJoySound } from "./useJoySound";
@@ -27,18 +28,19 @@ function Pattern({ round }: { round: JoyRound }) {
 
 // Only the example has a clock. Keep the current cue visible for its full
 // duration when returning from a guide or another tab.
-function useExample(index: number | null, onCue: () => void, advance: () => void) {
+function useExample(cue: number | Beat | null, onCue: () => void, advance: () => void) {
   const sound = useEffectEvent(onCue);
   const next = useEffectEvent(advance);
   useEffect(() => {
-    if (index === null) return;
+    if (cue === null) return;
+    const duration = typeof cue === "number" ? 900 : cue[1];
     let timer: number | undefined;
     const paused = () => document.hidden || !!document.querySelector(".game-page dialog[open]");
     function schedule() {
       window.clearTimeout(timer);
       if (paused()) return;
       sound();
-      timer = window.setTimeout(() => { if (!paused()) next(); }, 900);
+      timer = window.setTimeout(() => { if (!paused()) next(); }, duration);
     }
     function guide(event: Event) {
       if (event.target instanceof HTMLDialogElement) schedule();
@@ -51,12 +53,12 @@ function useExample(index: number | null, onCue: () => void, advance: () => void
       document.removeEventListener("visibilitychange", schedule);
       document.removeEventListener("toggle", guide, true);
     };
-  }, [index]);
+  }, [cue]);
 }
 
 const keys = ["#fb6568", "#ff984b", "#ffd74d", "#8bdf69", "#42d9bf", "#58b6fe", "#b49bff", "#fa91cb"];
 
-function SoundPad({ name, bar, children }: { name: Voice; bar?: number; children: ReactNode }) {
+function SoundPad({ name, bar, playing, children }: { name: Voice; playing: boolean; bar?: number; children: ReactNode }) {
   const { tap } = useJoySound();
   const [hit, setHit] = useState(0);
   const timer = useRef<number>(undefined);
@@ -70,7 +72,7 @@ function SoundPad({ name, bar, children }: { name: Voice; bar?: number; children
   return <button type="button" className={bar === undefined ? "joy-pad" : "joy-key"}
     style={bar === undefined ? undefined : { backgroundColor: keys[bar], height: (100 - bar * 4) + "%" }}
     aria-label={bar === undefined ? name : "Xylophone " + name}
-    data-lit={hit > 0}
+    data-lit={hit > 0 || playing} data-example={playing}
     onPointerDown={event => { if (event.button === 0) play(); }}
     onClick={event => { if (event.detail === 0) play(); }}>
     {children}
@@ -78,20 +80,70 @@ function SoundPad({ name, bar, children }: { name: Voice; bar?: number; children
   </button>;
 }
 
+function ExamplePicture({ example }: { example: Example }) {
+  if (example.name === "Xylophone") return <svg className="joy-mini-keys" viewBox="0 0 84 48" aria-hidden="true">
+    {keys.map((color, i) => <rect key={color} x={2 + 10*i} y={2 + 1.6*i} width="9" height={44 - 3.2*i}
+      rx="3" fill={color} stroke="#29213a" strokeWidth="1.2" />)}
+  </svg>;
+  return <span className="joy-duo">
+    {example.name === "Little band" ? <><InstrumentArt name="Harp" /><InstrumentArt name="Bell" /></> :
+      <><InstrumentArt name="Drum" /><InstrumentArt name="Shakers" /></>}
+  </span>;
+}
+
+function ExampleStrip({ example, index }: Playback) {
+  return <ol className="joy-score" aria-label={example.name + " example"}>
+    {example.beats.map(([name], i) => {
+      const pad = band.find(p => p === name);
+      const color = keys[bars.findIndex(key => key === name)];
+      return <li key={i} aria-current={index === i ? "step" : undefined}
+        aria-label={pad ?? "Xylophone " + name} style={{ backgroundColor: color }}>
+        {pad ? <InstrumentArt name={pad} /> : name}
+      </li>;
+    })}
+  </ol>;
+}
+
 function FreePlay() {
-  const { mode } = useKidsSound();
+  const { mode, stop } = useKidsSound();
+  const { tap } = useJoySound();
+  const [player, setPlayer] = useState<Playback | null>(null);
+  const beat = player && player.index !== null ? player.example.beats[player.index] : undefined;
+  useExample(beat ?? null, () => {
+    if (beat) tap(beat[0]);
+  }, () => {
+    if (player) setPlayer(nextBeat(player));
+  });
+
   return <div className="joy-free kids-session">
     <div className="kids-bar">
       <Link to={previews.children.url} title="Back to Games" aria-label="Back to Games"><BackPicture /></Link>
-      <p role="status">{mode === "on" ? "Tap to play!" :
-        mode === "off" ? "Sound is off. Tap the speaker above." : "Tap the speaker to try sound again."}</p>
+      {player ? <ExampleStrip {...player} /> :
+        <p role="status">{mode === "on" ? "Play a tune or tap below!" :
+          mode === "off" ? "Sound is off. Tap the speaker above." : "Tap the speaker to try sound again."}</p>}
+    </div>
+    <div className="joy-examples" role="group" aria-label="Play along">
+      {examples.map(example => {
+        const active = player?.example === example && player.index !== null;
+        const label = (active ? "Stop " : "Play ") + example.name + " example";
+        return <button type="button" key={example.name} title={label} aria-label={label} data-playing={active}
+          onClick={() => {
+            if (beat) stop();
+            setPlayer(toggleExample(player, example));
+          }}>
+          <svg className="joy-switch" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
+            {active ? <rect x="3" y="3" width="14" height="14" rx="2" /> : <path d="M4 2 18 10 4 18Z" />}
+          </svg>
+          <ExamplePicture example={example} />
+        </button>;
+      })}
     </div>
     <div className="joy-stage joy-band" role="group" aria-label="Play the instruments">
       <Stage />
-      {band.map(name => <SoundPad key={name} name={name}><InstrumentArt name={name} /></SoundPad>)}
+      {band.map(name => <SoundPad key={name} name={name} playing={beat?.[0] === name}><InstrumentArt name={name} /></SoundPad>)}
     </div>
     <div className="joy-keys" role="group" aria-label="Xylophone">
-      {bars.map((name, i) => <SoundPad key={name} name={name} bar={i}>
+      {bars.map((name, i) => <SoundPad key={name} name={name} playing={beat?.[0] === name} bar={i}>
         <span aria-hidden="true">{name.at(-1)}</span>
       </SoundPad>)}
     </div>
@@ -110,6 +162,7 @@ export function JoyfulNoise() {
   return <ChildrenGame title={previews.joy.name}
     help={<>
       <p>In Free Play, tap any instrument or any colored bar on the xylophone. Turn on the speaker to hear them. You can play as long as you like.</p>
+      <p>Tap a play arrow to hear a short example. Follow the lights or try the pictures in order afterward. Tap the square to stop, or the arrow to play it again.</p>
       <p>In Copy Me, watch the instruments light up. When the lights stop, tap the big instruments in the order shown above them.</p>
       <p>Follow the gold ring. A check means you got that tap right. You can try again as often as you like.</p>
       <p>Replay shows the pattern again and keeps your checks. Tap the light bulb to see where to tap next.</p>

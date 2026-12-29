@@ -1,0 +1,192 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { creationScenes as scenes, inks, paletteFor, swatch, side, margin } from "./colorArt.ts";
+import { available, blank, collections, color, fit, focus, nextInk, pageKey, progress, restore, swatchText, undo } from "./colorBook.ts";
+import { previews } from "./previews.ts";
+import { parseCitation } from "../shared/scripture/citation.ts";
+import { days } from "./creationDays.ts";
+
+const playable = collections.flatMap(c=>c.pictures);
+const eden = collections.find(c=>c.id==="eden");
+
+test("numbers and check marks contrast with each scene's actual palette",()=>{
+  const luminance=hex=>{
+    const [r,g,b]=hex.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255)
+      .map(x=>x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4);
+    return .2126*r+.7152*g+.0722*b;
+  };
+  for (const scene of playable) for (const ink of paletteFor(scene)) {
+    const hex=swatch(scene,ink).hex;
+    const bg=luminance(hex), fg=luminance(swatchText(hex));
+    assert.ok((Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)>=4.5,scene.title+" "+ink);
+  }
+});
+
+test("The Garden of Eden keeps Scripture, palettes and progress separate for each picture and mode",()=>{
+  const [first,second,third,fourth,fifth,sixth,seventh,eighth,ninth]=eden.pictures;
+  assert.deepEqual(eden.pictures.map(s=>[s.title,s.reference]),[
+    ["The Breath of Life","Genesis 2:4–7"],
+    ["The Garden of Eden","Genesis 2:8–17"],
+    ["Naming the Animals","Genesis 2:18–20"],
+    ["The First Meeting","Genesis 2:21–25"],
+    ["The Temptation","Genesis 3:1–5"],
+    ["Open Eyes","Genesis 3:6–7"],
+    ["Hiding Among the Trees","Genesis 3:8–13"],
+    ["The Curse","Genesis 3:14–19"],
+    ["East of Eden","Genesis 3:20–24"],
+  ]);
+  assert.equal(eden.cover,eden.pictures[5]);
+  assert.equal(pageKey(eden,first,"number"),"shk.bible-in-color.v1.eden.breath-of-life.number");
+  const keys=new Set();
+  for (const scene of eden.pictures) {
+    assert.ok(parseCitation(scene.reference,"KJV"));
+    assert.deepEqual(Object.keys(scene.paper),inks);
+    for (const mode of ["number","free"]) keys.add(pageKey(eden,scene,mode));
+  }
+  assert.equal(keys.size,2*eden.pictures.length);
+  assert.equal(eden.reference,"Genesis 2:4–3:24");
+  assert.equal(pageKey(eden,fifth,"number"),"shk.bible-in-color.v1.eden.the-temptation.number");
+  assert.equal(pageKey(eden,sixth,"free"),"shk.bible-in-color.v1.eden.open-eyes.free");
+  assert.equal(pageKey(eden,seventh,"number"),"shk.bible-in-color.v1.eden.hiding-among-the-trees.number");
+  assert.deepEqual(eden.pictures.map(s=>s.label),Array.from({length:9},(_,i)=>"Picture "+(i+1)));
+  assert.equal(pageKey(eden,eighth,"free"),"shk.bible-in-color.v1.eden.the-curse.free");
+  assert.equal(pageKey(eden,ninth,"number"),"shk.bible-in-color.v1.eden.east-of-eden.number");
+  const exile=color({drawing:blank(ninth),undo:[]},ninth,"number",0,ninth.pattern[0]).drawing;
+  const thorns=color({drawing:blank(eighth),undo:[]},eighth,"free",0,"rose").drawing;
+  const hidden=color({drawing:blank(seventh),undo:[]},seventh,"number",0,seventh.pattern[0]).drawing;
+  const eyes=color({drawing:blank(sixth),undo:[]},sixth,"free",0,"rose").drawing;
+  const dawn=color({drawing:blank(fourth),undo:[]},fourth,"free",0,"blue").drawing;
+  const numbered=color({drawing:blank(third),undo:[]},third,"number",0,third.pattern[0]).drawing;
+  const drawing=color({drawing:blank(second),undo:[]},second,"free",0,"gold").drawing;
+  const book={
+    [pageKey(eden,ninth,"number")]:restore(ninth,"number",JSON.stringify(exile)),
+    [pageKey(eden,eighth,"free")]:restore(eighth,"free",JSON.stringify(thorns)),
+    [pageKey(eden,seventh,"number")]:restore(seventh,"number",JSON.stringify(hidden)),
+    [pageKey(eden,sixth,"free")]:restore(sixth,"free",JSON.stringify(eyes)),
+    [pageKey(eden,first,"number")]:{colors:first.pattern,finished:true},
+    [pageKey(eden,third,"number")]:restore(third,"number",JSON.stringify(numbered)),
+    [pageKey(eden,fifth,"number")]:restore(fifth,"number",JSON.stringify({colors:fifth.pattern})),
+    [pageKey(eden,fourth,"free")]:restore(fourth,"free",JSON.stringify(dawn)),
+    [pageKey(eden,second,"free")]:restore(second,"free",JSON.stringify(drawing)),
+  };
+  assert.deepEqual(progress(eden,book,"free"),["empty","started","empty","started","empty","started","empty","started","empty"]);
+  assert.deepEqual(progress(eden,book,"number"),["finished","empty","started","empty","finished","empty","started","empty","started"]);
+  assert.ok(progress(collections[0],book,"free").every(state=>state==="empty"));
+});
+
+test("Bible in Color opens in Miscellaneous and follows the seven Genesis passages in order", () => {
+  assert.equal(previews.color.parent_id,"misc-games");
+  assert.equal(previews.color.url,"/games/miscellaneous?preview=bible-in-color");
+  assert.deepEqual(scenes.map(s=>s.reference),days.map(d=>d.reference));
+  for (const scene of scenes) assert.ok(parseCitation(scene.reference,"KJV"));
+});
+
+test("every shape has one numbered target, with non-overlapping centers and a reachable palette color", () => {
+  for (const scene of playable) {
+    assert.equal(scene.pattern.length,scene.labels.length);
+    if (!scene.engraving) assert.deepEqual(scene.layers.filter(l=>l.area!==undefined).map(l=>l.area),scene.pattern.map((_,i)=>i));
+    scene.labels.forEach(([x,y],i)=>{
+      assert.ok(paletteFor(scene).includes(scene.pattern[i]));
+      assert.ok(x>=-margin && y>=-margin && x<side-margin && y<side-margin);
+      for (const [a,b] of scene.labels.slice(0,i)) {
+        assert.ok(Math.hypot(x-a,y-b)>=19,scene.label+", area "+i);
+      }
+    });
+  }
+});
+
+test("all playable numbered drawings can be finished using the suggested color and Find", () => {
+  for (const scene of playable) {
+    let page={drawing:blank(scene),undo:[]};
+    let brush=inks[0];
+    for (let step=0;step<scene.pattern.length;step++) {
+      brush=nextInk(scene,page.drawing,brush);
+      assert.ok(available(scene,page.drawing,brush)>0);
+      const i=scene.pattern.findIndex((ink,n)=>ink===brush && !page.drawing.colors[n]);
+      assert.equal(color(page,scene,"number",i,inks.find(c=>c!==brush)),page);
+      assert.equal(page.drawing.finished,false);
+      page=color(page,scene,"number",i,brush);
+      assert.equal(color(page,scene,"number",i,null),page);
+    }
+    assert.equal(page.drawing.finished,true);
+    assert.deepEqual(page.drawing.colors,scene.pattern);
+    assert.deepEqual(restore(scene,"number",JSON.stringify(page.drawing)),page.drawing);
+  }
+});
+
+test("free painting supports repaint, erasing, undo and finishing a partially colored picture", () => {
+  const scene=scenes[0];
+  const fresh={drawing:blank(scene),undo:[]};
+  const first=color(fresh,scene,"free",0,"pine");
+  const second=color(first,scene,"free",0,"rose");
+  assert.equal(second.drawing.colors[0],"rose");
+  assert.deepEqual(undo(second),first);
+  assert.deepEqual(color(second,scene,"free",0,null).drawing,fresh.drawing);
+  assert.equal(color(first,scene,"free",-1,"aqua"),first);
+  const done={...first.drawing,finished:true};
+  assert.deepEqual(restore(scene,"free",JSON.stringify(done)),done);
+  assert.deepEqual(restore(scene,"number",JSON.stringify(done)),fresh.drawing);
+  assert.deepEqual(restore(scene,"free","corrupt"),fresh.drawing);
+  assert.deepEqual(restore(scene,"free",'{"colors":[]}'),fresh.drawing);
+});
+
+test("the zoomed view reaches the four corners and keeps every number visible when centered", () => {
+  for (const {labels} of playable) for (const [x,y] of labels) {
+    assert.deepEqual(focus(x,y,1),fit);
+    for (const zoom of [2,3,4]) {
+      const view=focus(x,y,zoom);
+      for (const [start,point] of [[view.x,x],[view.y,y]]) {
+        assert.ok(start>=-margin && start+side/zoom<=side-margin);
+        assert.ok(point>=start+10 && point<=start+side/zoom-10);
+      }
+    }
+  }
+});
+
+test("Collections follow Bible order and Creation keeps the original seven illustrations and save keys",()=>{
+  assert.deepEqual(collections.map(c=>c.id),["creation","eden","cain-and-abel"]);
+  const creation=collections[0];
+  assert.equal(creation.pictures.length,7);
+  assert.equal(creation.cover,creation.pictures[6]);
+  for (const [i,scene] of creation.pictures.entries()) {
+    assert.equal(scene.label,"Day "+(i+1));
+    assert.equal(scene.reference,days[i].reference);
+    for (const mode of ["number","free"]) {
+      assert.equal(pageKey(creation,scene,mode),"shk.bible-in-color.v1."+(i+1)+"."+mode);
+    }
+  }
+});
+
+test("Eden drawings saved during art review still open in the collection in either mode",()=>{
+  const original = [
+    ["breath-of-life",95],["garden-of-eden",165],["naming-the-animals",130],
+    ["the-first-meeting",164],["the-temptation",144],["open-eyes",160],
+    ["hiding-among-the-trees",169],["the-curse",102],["east-of-eden",124],
+  ];
+  for (const [i,[id,count]] of original.entries()) {
+    const picture=eden.pictures[i];
+    for (const mode of ["free","number"]) {
+      const key="shk.bible-in-color.v1.eden."+id+"."+mode;
+      assert.equal(pageKey(eden,picture,mode),key);
+      const colors=Array(count).fill(null);
+      colors[0]=mode==="number" ? picture.pattern[0] : "teal";
+      const saved={colors,finished:false};
+      assert.deepEqual(restore(picture,mode,JSON.stringify(saved)),saved);
+    }
+  }
+});
+
+test("progress stays separate by collection and mode and follows pictures when reordered",()=>{
+  const creation=collections[0];
+  const [a,b]=creation.pictures;
+  const other={...creation,id:"test",pictures:[a,b]};
+  const book={
+    [pageKey(creation,a,"free")]:{colors:["rose",...a.pattern.slice(1)],finished:true},
+    [pageKey(creation,b,"free")]:{colors:["blue",...blank(b).colors.slice(1)],finished:false},
+    [pageKey(creation,b,"number")]:{colors:b.pattern,finished:true}
+  };
+  assert.deepEqual(progress(creation,book,"free").slice(0,3),["finished","started","empty"]);
+  assert.deepEqual(progress(creation,book,"number").slice(0,2),["empty","finished"]);
+  assert.deepEqual(progress(other,book,"free"),["empty","empty"]);
+  assert.deepEqual(progress({...creation,pictures:[b,a]},book,"free"),["started","finished"]);
+});

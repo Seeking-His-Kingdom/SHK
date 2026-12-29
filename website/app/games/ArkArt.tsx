@@ -42,6 +42,52 @@ export function AnimalArt({ animal }: { animal: Animal }) {
       <g transform="translate(0 8)"><path fill="#fff" stroke="#a68a7c" d="M46 70v7h8v-7" /><Smile /></g>
       <g stroke="#9b7560" strokeWidth="1.6" strokeLinecap="round"><path d="m9 69 15 3m-12 6 12-2m67-7-15 3m12 6-12-2" /></g>
     </>}
+    {animal === "Brachiosaurus" && <g stroke="#21564a" strokeWidth="2.4" strokeLinejoin="round">
+      <path fill="#5bb87c" d="M7 77Q20 85 29 71Q35 61 54 62L53 30L73 32L76 68Q90 71 89 88L80 88L74 78L61 77L59 89H49L47 81Q23 95 7 77Z" />
+      <path fill="#7ed483" d="M28 91Q26 71 47 65L48 28L73 29L76 69Q85 76 82 91H70L66 82H48L44 91Z" />
+      <path fill="#ffed9e" stroke="none" d="M66 45L72 41L74 72Q79 77 79 83H69Q66 77 56 78Q67 74 66 45Z" />
+      <path fill="#25876b" stroke="none" d="M49 46q13 6 0 11M49 59q11 5-1 10M37 72q7-8 9-1t-9 1" />
+      <path fill="#7ed483" d="M30 31C30 9 50 5 63 9Q82 15 80 36Q80 56 53 55Q23 54 30 31Z" />
+      <path fill="#b5eb95" stroke="none" d="M39 21Q46 9 62 14Q47 15 39 21" />
+      <g stroke="none" transform="translate(4 0)"><Eyes y={28} spread={12} /></g>
+      <ellipse cx="50" cy="46" rx="23" ry="13" fill="#d5ee94" />
+      <path fill="none" strokeLinecap="round" d="M42 41v1m15-1v1M42 48q8 8 16 0" />
+    </g>}
+    {animal === "Giraffe" && <>
+      {[-1, 1].map(side => <g key={side} transform={`translate(50 0) scale(${side} 1)`}>
+        <path fill="#ffbc39" stroke="#944720" strokeWidth="2.5" d="M15 35Q27 13 46 21Q44 43 21 43Z" />
+        <path fill="#ee8052" d="M24 37Q32 24 41 25Q36 37 24 37" />
+        <path stroke="#d17a21" strokeWidth="8" d="M10 31L16 11" />
+        <circle cx="16" cy="10" r="7" fill="#88412a" />
+      </g>)}
+      <path fill="#ffca4e" stroke="#994522" strokeWidth="2.5" d="M50 19Q80 19 80 51L78 74H22L20 51Q20 19 50 19Z" />
+      <path fill="#b45b29" d="M42 20q9-3 16 1l-1 9-10 4-7-6ZM22 42q1-8 7-13l7 7-3 7ZM77 40l-10 1-4-7 6-7q7 5 8 13M44 48l7-8 8 6-3 9-10 1Z" />
+      <Eyes y={51} />
+      <ellipse cx="50" cy="76" rx="32" ry="19" fill="#ffe6a6" stroke="#994522" strokeWidth="2.5" />
+      <path fill="none" stroke="#763321" strokeWidth="3" strokeLinecap="round" d="M37 68l2 3m24-3-2 3M42 80q8 9 16 0" />
+    </>}
+    {animal === "Zebra" && <g stroke="#303048" strokeWidth="2.5">
+      <path fill="#303048" d="M37 30L31 10Q40 9 45 13L44 3Q64 6 65 30" />
+      <path fill="#fffaf2" d="M30 42Q4 38 8 10Q32 13 35 34M70 42Q96 38 92 10Q68 13 65 34" />
+      <path stroke="none" fill="#ffab9e" d="M27 35Q15 33 14 18Q26 22 27 35M73 35Q85 33 86 18Q74 22 73 35" />
+      <path fill="#fffaf2" d="M50 20C10 20 14 56 24 78H76C86 56 90 20 50 20Z" />
+      <path fill="#303048" stroke="none" d="M42 20L50 47 58 20M30 25L42 41 22 35M70 25L58 41 78 35M19 42L31 48 18 51M81 42L69 48 82 51M19 56L32 60 21 66M81 56L68 60 79 66" />
+      <g stroke="none"><Eyes y={51} spread={13} /></g>
+      <ellipse cx="50" cy="77" rx="30" ry="18" fill="#62647f" />
+      <path fill="none" strokeWidth="4" strokeLinecap="round" d="M37 72l2 2m24-2-2 2" />
+      <path stroke="white" strokeLinecap="round" fill="none" d="M43 82q7 7 14 0" />
+    </g>}
+    {animal === "Panda" && <>
+      {[22, 78].map(x => <g key={x}><circle cx={x} cy="24" r="17" fill="#262943" /><circle cx={x} cy="25" r="10" fill="#686186" /></g>)}
+      <path fill="#fffcf3" stroke="#33324b" strokeWidth="3" d="M50 16C19 16 11 36 7 57Q2 91 50 91T93 57C89 36 81 16 50 16Z" />
+      <path fill="#dddeee" d="M9 63Q19 83 50 83T91 63Q89 90 50 90T9 63" />
+      {[-1, 1].map(side => <g key={side} transform={`translate(50 0) scale(${side} 1)`}>
+        <ellipse cx="20" cy="51" rx="13" ry="17" transform="rotate(-34 20 51)" fill="#33324b" />
+        <circle cx="17" cy="50" r="7" fill="white" />
+      </g>)}
+      <Eyes y={50} spread={17} />
+      <g transform="translate(0 2)"><Smile /></g>
+    </>}
     {animal === "Elephant" && <>
       {[0, 1].map(i => <g key={i} transform={i ? "translate(100 0) scale(-1 1)" : undefined}>
         <path fill="#5076a3" d="M40 33Q0 -1 2 42Q-1 93 38 72Z" />

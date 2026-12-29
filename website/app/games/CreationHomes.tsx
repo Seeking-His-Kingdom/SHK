@@ -119,7 +119,7 @@ function prompt(round: HomesRound) {
   if (round.hint) return "Tap the place by the hand";
   const animal = round.animals[home].toLowerCase();
   if (home === "Sky") return "Where can the " + animal + " fly?";
-  if (home === "Sea") return "Where can the fish swim?";
+  if (home === "Sea") return "Where can the " + animal + " swim?";
   return "Where can the " + animal + (animal === "rabbit" ? " hop?" : " walk?");
 }
 
@@ -142,7 +142,7 @@ export function CreationHomes() {
       <p>Find a home for all three animals. Three new friends arrive each round. Use the arrow by the game controller to leave early.</p>
     </>}
     parentReading="Genesis 1:20–25"
-    parentNote={<p>Your child sorts flying birds, land animals and swimming fish into a picture of creation. Showing one animal at a time lets children choose where it moves without reading.</p>}>
+    parentNote={<p>Your child sorts flying creatures, land animals and sea creatures into a picture of creation. Showing one animal at a time lets children choose where it moves without reading.</p>}>
     <div ref={panel} className="homes-round kids-session kids-scene" data-finished={finished}>
       {!finished && <RoundBar number={number} complete={complete}
         hint={complete ? undefined : () => setRound({ ...round, hint: true, missed: undefined })} />}

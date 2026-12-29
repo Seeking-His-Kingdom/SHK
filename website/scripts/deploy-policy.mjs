@@ -67,13 +67,27 @@ const readingStyle = /^bookOrder-[A-Za-z0-9_-]{8}\.css$/u;
 const scriptureReader = /^SeeScripture-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const browserPicker = /^ChoicePicker-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const browserSupport = /^(?:navigation|preload-helper|react-dom)-[A-Za-z0-9_-]+\.js$/u;
+const coloringModule = /^MiscGamesPreview-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
+// Only the seven illustrated prints need external files. The other collections
+// render from code. Resolve Vite's hashed filenames back to the reviewed inputs.
+const prints = ["farmer", "shepherd", "cain-offerings", "cain-warning", "cain-field", "cain-brother", "cain-nod"];
+export const coloringFiles = prints.flatMap(id => [id + ".png", id + ".webp", id + ".areas.bin"]);
+
+export function coloringSource(target, name) {
+  if (target !== "staging") return;
+  const match = /^assets\/assets\/([a-z-]+)(\.areas)?-[A-Za-z0-9_-]{8}\.(png|webp|bin)$/u.exec(name);
+  if (!match) return;
+  const source = match[1] + (match[2] ?? "") + "." + match[3];
+  if (coloringFiles.includes(source)) return source;
+}
+
 export function stagingGameAsset(target, name) {
   if (target !== "staging") return false;
   const match = /^(assets|bundle)\/assets\/([^/]+)$/u.exec(name);
   if (!match) return false;
   const [, root, file] = match;
   return gameCode.test(file) || gameStyle.test(file) || subjectModule.test(file) || readingStyle.test(file) ||
-    scriptureReader.test(file) ||
+    scriptureReader.test(file) || coloringModule.test(file) || !!coloringSource(target, name) ||
     (root === "assets" && (browserSupport.test(file) || bookCatalog.test(file) || browserPicker.test(file)));
 }
 

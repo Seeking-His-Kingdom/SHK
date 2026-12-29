@@ -11,7 +11,7 @@ type Destination = { title: string; to: string };
 type GamePageProps = {
   width?: "narrow" | "standard" | "wide";
   title: string;
-  parent: Destination;
+  parent: Destination | { title: string; back: () => void };
   help: ReactNode;
   children: ReactNode;
 } & (
@@ -65,7 +65,11 @@ export function GamePage({
       data-expanded={expanded || undefined} data-day={(expanded && day) || undefined}>
       <title>{title + " | Seeking His Kingdom"}</title>
       <div className="game-page__heading">
-        <PageBackLink {...parent} />
+        {"back" in parent ?
+          <button className="page-back" type="button" onClick={parent.back}
+            aria-label={"Back to " + parent.title} title={"Back to " + parent.title}>
+            <NavigationIcon name="chevron" />
+          </button> : <PageBackLink {...parent} />}
         <h1 tabIndex={-1}>{title}</h1>
       </div>
       <div className="game-page__guides" role="group" aria-label="Game controls">

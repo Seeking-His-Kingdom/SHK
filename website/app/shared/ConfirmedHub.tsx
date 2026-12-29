@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { HubPage } from "./HubPage";
 import { currentSiteMap, parallelGospelsName } from "./site-map/current";
 
@@ -66,12 +67,12 @@ const hubs = {
   "games": {
     heading: "Games",
     children: [
+      { id: "childrens-games", name: "Children’s Games" },
       { id: "group-games", name: "Group Games" },
       { id: "quiz-games", name: "Quiz Games" },
       { id: "word-games", name: "Word Games" },
       { id: "misc-games", name: "Miscellaneous Games" },
       { id: "daily-games", name: "Daily Games" },
-      { id: "childrens-games", name: "Children’s Games" },
     ],
   },
   "group-games": {
@@ -155,11 +156,12 @@ const hubs = {
 
 const destinationPaths = new Map(currentSiteMap.map(({ id, url }) => [id, url]));
 
-export function ConfirmedHub({ id }: { id: keyof typeof hubs }) {
+export function ConfirmedHub({ id, artwork }: { id: keyof typeof hubs; artwork?: Partial<Record<string, ReactElement>> }) {
   const { heading, children }: Hub = hubs[id];
   const items = children.map((child) => {
     const url = destinationPaths.get(child.id);
-    return url ? { ...child, url } : { ...child, inactive: true as const };
+    const card = { ...child, artwork: artwork?.[child.id] };
+    return url ? { ...card, url } : { ...card, inactive: true as const };
   });
   return <HubPage heading={heading} groups={[{ id, items }]} />;
 }
