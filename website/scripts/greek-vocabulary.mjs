@@ -11,11 +11,11 @@ import { redLetterChapterIndexPath } from "./red-letter-chapters.mjs";
 const directory = "scripture/strongs/greek-vocabulary/v1/";
 export const greekVocabularyPath = directory + "course.json";
 export const greekAlphabetPath = directory + "alphabet.json";
-const unitSize = 20;
+export const unitSize = 20;
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const byText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-const byFrequency = ([a, countA], [b, countB]) => countB - countA || byText(a, b);
-const total = (counts) => [...counts.values()].reduce((sum, count) => sum + count, 0);
+export const byText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+export const byFrequency = ([a, countA], [b, countB]) => countB - countA || byText(a, b);
+export const total = (counts) => [...counts.values()].reduce((sum, count) => sum + count, 0);
 
 // These comparisons need extra care even when their most common English phrases differ.
 const reviewedOverlaps = [
@@ -76,7 +76,7 @@ function addRendering(counts, phrase) {
   if (phrase) counts.set(phrase, (counts.get(phrase) ?? 0) + 1);
 }
 
-function recordVerse(entries, book, chapter, verse, links, speech) {
+export function recordVerse(entries, book, chapter, verse, links, speech) {
   const seen = new Set();
   for (const link of links) {
     assert.equal(new Set(link.ids).size, link.ids.length, "Duplicate ID on a KJV word link");
@@ -84,7 +84,7 @@ function recordVerse(entries, book, chapter, verse, links, speech) {
     const isSpeech = insideSpeech(link, speech);
     for (const id of link.ids) {
       const entry = entries.get(id);
-      assert(entry, "KJV link absent from New Testament usage index: " + id);
+      assert(entry, "KJV link absent from usage index: " + id);
       const row = entry.books.get(book) ?? [book, 0, 0, chapter, verse.label];
       row[1]++;
       if (!seen.has(id)) row[2]++;
@@ -99,7 +99,7 @@ function recordVerse(entries, book, chapter, verse, links, speech) {
   }
 }
 
-function recordContext(entries, reference, verse, links, example) {
+export function recordContext(entries, reference, verse, links, example) {
   const { id, phrase, distractors } = example;
   const matches = links.filter(link => link.ids.length === 1 && link.ids[0] === id
     && normalizeRendering(verse.text.slice(link.start, link.end)) === phrase);
@@ -110,14 +110,14 @@ function recordContext(entries, reference, verse, links, example) {
   entries.get(id).contextBlanks.push({ reference, start, end, distractors });
 }
 
-function studyChoices(renderings, kjvDefinition = "") {
+export function studyChoices(renderings, kjvDefinition = "") {
   const sourcePhrases = new Set(kjvDefinition.replace(/^:--/u, "").replace(/\.$/u, "").split(",")
     .map(phrase => phrase.trim()).filter(phrase => /^[\p{L}]+(?:[ '-][\p{L}]+)*$/u.test(phrase))
     .map(normalizeRendering));
   return renderings.map(([phrase]) => phrase).filter(phrase => sourcePhrases.has(phrase));
 }
 
-function buildUnits(stage, ranked, firstNumber) {
+export function buildUnits(stage, ranked, firstNumber) {
   const units = [];
   for (let start = 0; start < ranked.length; start += unitSize) {
     units.push({ number: firstNumber + units.length, stage,

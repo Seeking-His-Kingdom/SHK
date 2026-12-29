@@ -383,6 +383,17 @@ button[aria-pressed="true"] {
   color: var(--gold-bright);
 }
 
+.navigation-language-glyph {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-group);
+  color: var(--color-link);
+  font: var(--font-weight-regular) 1.2rem/1 var(--font-family-serif);
+}
+
 .hub__group a:is(:hover, :focus-visible, :active) {
   --card-highlight: var(--color-link-hover);
   border-color: var(--card-highlight);

@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import { Link } from "react-router";
-import { batchSize, buildExercises, filterPractice, practiceSample, type AlphabetGuide, type Exercise,
-  type GreekTerm, type GreekUnit, type PracticePool } from "./greek-learning-course";
-import { getGreekVocabulary, type VocabularyData } from "./greek-learning-data";
+import { batchSize, buildExercises, courseDisplay, filterPractice, practiceSample, type AlphabetGuide,
+  type CourseLanguage, type Exercise, type ProgressScope, type VocabularyTerm, type VocabularyUnit,
+  type PracticePool } from "./greek-learning-course";
+import { getVocabulary, type VocabularyData } from "./greek-learning-data";
 import { deferStudyReferences, dueWords, finishBatch, initialProgress, introduce, parseProgress, progressSummary, recordFirstReview,
-  setStartingUnit, storageKey, type GreekProgress } from "./greek-learning-progress";
+  setStartingUnit, type VocabularyProgress } from "./greek-learning-progress";
 import { VocabularyQuiz, type Answer } from "./GreekVocabularyQuiz";
 import "./greek-vocabulary.css";
 
 type Mode = "learn" | "review" | "placement" | "free";
-type Run = { mode: Mode; exercises: Exercise[]; studyOnly: string[]; unit?: GreekUnit };
+type Run = { mode: Mode; exercises: Exercise[]; studyOnly: string[]; unit?: VocabularyUnit };
 type View = { kind: "home" | "alphabet" | "study" | "free" }
   | { kind: "quiz"; run: Run }
   | { kind: "result"; run: Run; answers: Answer[] };
@@ -20,22 +21,43 @@ const pools: { id: PracticePool; label: string }[] = [
   { id: "current-and-learned", label: "Current unit + learned words" },
   { id: "current", label: "Current unit" },
   { id: "learned", label: "Learned words" },
-  { id: "words-of-jesus", label: "Words of Jesus" },
-  { id: "new-testament", label: "Full New Testament" },
 ];
+const settings = {
+  greek: {
+    stages: ["words-of-jesus", "remaining-new-testament"],
+    scopes: ["wordsOfJesus", "newTestament"],
+    pools: [{ id: "words-of-jesus", label: "Words of Jesus" }, { id: "new-testament", label: "Full New Testament" }],
+  },
+  hebrew: {
+    stages: ["torah", "remaining-old-testament"],
+    scopes: ["torah", "oldTestament"],
+    pools: [{ id: "torah", label: "Torah" }, { id: "old-testament", label: "Full Old Testament" }],
+  },
+} as const satisfies Record<CourseLanguage, {
+  stages: readonly VocabularyUnit["stage"][];
+  scopes: readonly ProgressScope[];
+  pools: readonly { id: PracticePool; label: string }[];
+}>;
+const stageLabels: Record<VocabularyUnit["stage"], string> = {
+  "words-of-jesus": "Words of Jesus",
+  "remaining-new-testament": "Remaining New Testament",
+  torah: "Torah",
+  "remaining-old-testament": "Remaining Old Testament",
+};
+const scopeLabels: Record<ProgressScope, string> = {
+  wordsOfJesus: "Words of Jesus", newTestament: "Full New Testament", torah: "Torah", oldTestament: "Full Old Testament",
+};
+const storageKey = (language: CourseLanguage) => "shk." + language + "-vocabulary.progress.v1";
 
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={"greek-study__panel " + className}>{children}</section>;
 }
 
-function ReferenceLink({ term }: { term: GreekTerm }) {
-  return <Link to={"/bible/strongs/greek?entry=" + term.id}>Strong’s {term.id}</Link>;
-}
-
-function WordCard({ term }: { term: GreekTerm }) {
+function WordCard({ term, language }: { term: VocabularyTerm; language: CourseLanguage }) {
+  const { lang, dir } = courseDisplay[language];
   return <li className="greek-study__word">
     <div className="greek-study__word-heading">
-      <strong lang="grc">{term.greek}</strong>
+      <strong lang={lang} dir={dir}>{term.headword}</strong>
       {term.transliteration && <span>{term.transliteration}</span>}
     </div>
     {term.clue && <p>{term.clue}</p>}
@@ -43,33 +65,47 @@ function WordCard({ term }: { term: GreekTerm }) {
       <summary>Meaning and renderings</summary>
       {term.definition && <p>{term.definition}</p>}
       {term.renderings.length > 0 && <p>KJV renderings include {term.renderings.map(([phrase]) => phrase).join(", ")}.</p>}
-      <ReferenceLink term={term} />
+      <Link to={"/bible/strongs/" + language + "?entry=" + term.id}>Strong’s {term.id}</Link>
     </details>
   </li>;
 }
 
 function Alphabet({ guide }: { guide: AlphabetGuide }) {
+  const { name, lang, dir } = courseDisplay[guide.language];
+  const letters = guide.language === "hebrew" ? guide.letters.map(letter => ({
+    ...letter, forms: [letter.form, letter.final].filter(Boolean), transliterations: [letter.transliteration],
+  })) : guide.letters.map(letter => ({
+    ...letter, forms: [letter.uppercase, letter.lowercase, ...(letter.alternateLowercase ?? [])],
+    transliterations: [letter.transliteration, ...(letter.alternateTransliterations ?? [])],
+  }));
   return <Panel>
-    <div className="greek-study__section-heading"><h2>Greek alphabet</h2><p>{guide.pronunciation.convention}</p></div>
+    <div className="greek-study__section-heading"><h2>{name} alphabet</h2><p>{guide.pronunciation.convention}</p></div>
     <ul className="greek-study__alphabet">
-      {guide.letters.map(letter => <li key={letter.uppercase}>
-        <strong lang="grc">{[letter.uppercase, letter.lowercase, ...(letter.alternateLowercase ?? [])].join(" ")}</strong>
+      {letters.map(letter => <li key={letter.name}>
+        <strong lang={lang} dir={dir}>{letter.forms.join(" ")}</strong>
         <div>
           <h3>{letter.name}</h3>
-          <p className="greek-study__muted">Transliteration {[letter.transliteration, ...(letter.alternateTransliterations ?? [])].join(" / ")}</p>
+          <p className="greek-study__muted">Transliteration {letter.transliterations.join(" / ")}</p>
           <p>{letter.sound}</p>
         </div>
       </li>)}
     </ul>
     {guide.notes.map(note => <p key={note}>{note}</p>)}
+    {guide.language === "hebrew" && <div className="greek-study__vowels">
+      <h3>Vowel marks</h3>
+      <ul className="greek-study__alphabet">{guide.vowels.map(vowel => <li key={vowel.name}>
+        <strong lang={lang} dir={dir}>{vowel.form}</strong>
+        <div><h3>{vowel.name}</h3><p>{vowel.sound}</p></div>
+      </li>)}</ul>
+    </div>}
     <p className="greek-study__muted">{guide.pronunciation.note} <a href={guide.pronunciation.source.url}>Pronunciation reference</a></p>
   </Panel>;
 }
 
 function PracticeSetup({ data, unit, progress, start }: {
   data: VocabularyData;
-  unit: GreekUnit;
-  progress: GreekProgress;
+  unit: VocabularyUnit;
+  progress: VocabularyProgress;
   start: (ids: string[], salt: number) => void;
 }) {
   const [pool, setPool] = useState<PracticePool>("current-and-learned");
@@ -81,7 +117,8 @@ function PracticeSetup({ data, unit, progress, start }: {
     <h2>Free Practice</h2>
     <div className="greek-study__filters">
       <label>Word pool<select value={pool} onChange={event => setPool(event.target.value as PracticePool)}>
-        {pools.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
+        {[...pools, ...settings[data.model.language].pools].map(item =>
+          <option value={item.id} key={item.id}>{item.label}</option>)}
       </select></label>
       <label>Book<select value={book} onChange={event => setBook(event.target.value)}>
         <option value="">All books</option>
@@ -104,7 +141,7 @@ function PracticeSetup({ data, unit, progress, start }: {
 
 function readProgress(data: VocabularyData) {
   try {
-    const stored = window.localStorage.getItem(storageKey);
+    const stored = window.localStorage.getItem(storageKey(data.model.language));
     return { progress: stored ? parseProgress(stored, data.model) : initialProgress(data.model.course), warning: "" };
   } catch {
     return { progress: initialProgress(data.model.course), warning: "Saved progress could not be loaded. You can import a backup below." };
@@ -113,28 +150,30 @@ function readProgress(data: VocabularyData) {
 
 function VocabularyLearning({ data }: { data: VocabularyData }) {
   const { model } = data;
-  const { course } = model;
+  const { course, language } = model;
+  const { name } = courseDisplay[language];
+  const { stages, scopes } = settings[language];
   const [saved] = useState(() => readProgress(data));
   const [progress, setProgress] = useState(saved.progress);
   const [changed, setChanged] = useState(false);
   const [message, setMessage] = useState(saved.warning);
   const [view, setView] = useState<View>({ kind: "home" });
-  const [progressScope, setProgressScope] = useState<"wordsOfJesus" | "newTestament">("wordsOfJesus");
+  const [progressScope, setProgressScope] = useState<ProgressScope>(scopes[0]);
   const [now, setNow] = useState(() => Date.now());
   const importInput = useRef<HTMLInputElement>(null);
   const resetLink = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!changed) return;
-    try { window.localStorage.setItem(storageKey, JSON.stringify(progress)); }
+    try { window.localStorage.setItem(storageKey(language), JSON.stringify(progress)); }
     catch { queueMicrotask(() => setMessage("This browser could not save progress. Export a backup to keep it.")); }
-  }, [changed, progress]);
+  }, [changed, language, progress]);
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(interval);
   }, []);
   useEffect(() => { resetLink.current?.focus(); }, [view.kind]);
 
-  function update(next: (previous: GreekProgress) => GreekProgress) {
+  function update(next: (previous: VocabularyProgress) => VocabularyProgress) {
     setChanged(true);
     setProgress(next);
   }
@@ -147,7 +186,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
     const url = URL.createObjectURL(object);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "shk-greek-vocabulary-progress.json";
+    link.download = "shk-" + language + "-vocabulary-progress.json";
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setMessage("Progress exported.");
@@ -163,7 +202,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
       setMessage("Progress restored.");
       goHome();
     } catch {
-      setMessage("Could not import this file. Choose a progress export for this version of the Greek course.");
+      setMessage("Could not import this file. Choose a progress export for this version of the " + name + " course.");
     }
   }
 
@@ -173,9 +212,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
   const batch = unit.ids.slice(progress.batch * batchSize, batchNumber * batchSize);
   const due = dueWords(progress, now);
   const summary = progressSummary(model, progress, progressScope);
-  const stageName = unit.stage === "words-of-jesus" ? "Words of Jesus" : "Remaining New Testament";
-
-  function openRun(mode: Mode, ids: string[], salt = 0, learningUnit?: GreekUnit) {
+  function openRun(mode: Mode, ids: string[], salt = 0, learningUnit?: VocabularyUnit) {
     const questionSet = buildExercises(model, ids, salt, mode === "placement");
     const run: Run = { mode, ...questionSet, unit: learningUnit };
     setView(run.exercises.length ? { kind: "quiz", run } : { kind: "result", run, answers: [] });
@@ -185,7 +222,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
   if (view.kind === "home") return <div className="greek-study">
     <Panel className="greek-study__home">
       <div>
-        <p className="greek-study__stage">{stageName}</p>
+        <p className="greek-study__stage">{stageLabels[unit.stage]}</p>
         <h2>Unit {unit.number} <span>of {course.units.length}</span></h2>
         <p className="greek-study__muted">{unit.ids.length} entries · Study group {batchNumber} of {batchCount}</p>
       </div>
@@ -197,8 +234,8 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
           const selected = Number(event.target.value);
           update(previous => setStartingUnit(previous, selected));
         }}>
-          {(["words-of-jesus", "remaining-new-testament"] as const).map(stage =>
-            <optgroup key={stage} label={stage === "words-of-jesus" ? "Words of Jesus" : "Remaining New Testament"}>
+          {stages.map(stage =>
+            <optgroup key={stage} label={stageLabels[stage]}>
               {course.units.filter(item => item.stage === stage).map(item => <option key={item.number} value={item.number}>
                 Unit {item.number}{progress.completed.includes(item.number) ? " (complete)" : ""}
               </option>)}
@@ -212,14 +249,14 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
         <strong>Review</strong><span>{due.length ? `${due.length} due` : "None due"}</span>
       </button>
       <button type="button" onClick={() => setView({ kind: "free" })}><strong>Free Practice</strong><span>Choose a word pool</span></button>
-      <button type="button" onClick={() => setView({ kind: "alphabet" })}><strong>Alphabet guide</strong><span>24 letters</span></button>
+      <button type="button" onClick={() => setView({ kind: "alphabet" })}><strong>Alphabet guide</strong><span>{data.alphabet.letters.length} letters</span></button>
     </div>
     <Panel>
       <div className="greek-study__section-heading">
         <h2>Your progress</h2>
         <label><select aria-label="Progress scope" value={progressScope} onChange={event =>
-          setProgressScope(event.target.value === "newTestament" ? "newTestament" : "wordsOfJesus")}>
-          <option value="wordsOfJesus">Words of Jesus</option><option value="newTestament">Full New Testament</option>
+          setProgressScope(event.target.value as ProgressScope)}>
+          {scopes.map(scope => <option key={scope} value={scope}>{scopeLabels[scope]}</option>)}
         </select></label>
       </div>
       <dl className="greek-study__progress">
@@ -244,7 +281,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
     start={(ids, salt) => openRun("free", ids, salt)} />;
   else if (view.kind === "study") content = <Panel>
     <div className="greek-study__section-heading"><h2>Unit {unit.number}</h2><p>Study group {batchNumber} of {batchCount}</p></div>
-    <ul className="greek-study__words">{batch.map(id => <WordCard key={id} term={model.terms.get(id)!} />)}</ul>
+    <ul className="greek-study__words">{batch.map(id => <WordCard key={id} term={model.terms.get(id)!} language={language} />)}</ul>
     <button type="button" className="greek-study__primary" onClick={() => openRun("learn", batch, progress.batch, unit)}>Practice these words</button>
   </Panel>;
   else if (view.kind === "quiz") {
@@ -270,7 +307,8 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
       <p role="status">{answers.length ? `${correct} of ${answers.length} correct on the first attempt.` : "No scored questions were available for this selection."}</p>
       {run.studyOnly.length > 0 && <details>
         <summary>Study references ({run.studyOnly.length})</summary>
-        <ul className="greek-study__words">{run.studyOnly.map(id => <WordCard key={id} term={model.terms.get(id)!} />)}</ul>
+        <ul className="greek-study__words">{run.studyOnly.map(id =>
+          <WordCard key={id} term={model.terms.get(id)!} language={language} />)}</ul>
       </details>}
       {run.mode === "review" && run.studyOnly.length > 0 && <button type="button" onClick={() => {
         update(previous => deferStudyReferences(previous, run.studyOnly, Date.now()));
@@ -305,19 +343,20 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
   </div>;
 }
 
-export default function GreekVocabulary() {
+export default function Vocabulary({ language = "greek" }: { language?: CourseLanguage }) {
+  const { name } = courseDisplay[language];
   const [data, setData] = useState<VocabularyData | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    void getGreekVocabulary().then(value => { if (active) setData(value); }, () => { if (active) setError(true); });
+    void getVocabulary(language).then(value => { if (active) setData(value); }, () => { if (active) setError(true); });
     return () => { active = false; };
-  }, [attempt]);
-  if (data) return <VocabularyLearning data={data} />;
+  }, [attempt, language]);
+  if (data?.model.language === language) return <VocabularyLearning key={language} data={data} />;
   return <div className="greek-study"><Panel>
-    {error ? <><p role="alert">Greek vocabulary data could not be loaded.</p>
+    {error ? <><p role="alert">{name} vocabulary data could not be loaded.</p>
       <button type="button" onClick={() => { setError(false); setAttempt(value => value + 1); }}>Try again</button></>
-      : <p role="status">Loading the Greek vocabulary course…</p>}
+      : <p role="status">Loading the {name} vocabulary course…</p>}
   </Panel></div>;
 }

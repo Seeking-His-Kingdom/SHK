@@ -12,6 +12,7 @@ export default [
   route("bible/languages", "routes/biblical-languages.tsx"),
   route("bible/languages/learning", "routes/language-learning.tsx"),
   route("bible/languages/learning/greek", "routes/greek-vocabulary.tsx"),
+  route("bible/languages/learning/hebrew", "routes/hebrew-vocabulary.tsx"),
   route("bible/strongs", "routes/strongs.tsx"),
   route("bible/strongs/greek", "routes/strongs-greek.tsx"),
   route("bible/strongs/hebrew", "routes/strongs-hebrew.tsx"),

@@ -1,6 +1,8 @@
 import { currentSiteMap } from "./site-map/current";
 import { requireDestinationUrl, type NavigationNode } from "./site-map/projection";
 
+declare const __SHK_STAGING__: boolean;
+
 export const contactEmail = "contact@seekinghiskingdom.org";
 export const feedbackFormUrl = "https://forms.gle/UBscseB8BNC2V3W4A";
 
@@ -33,10 +35,13 @@ export const destinations = {
 } as const;
 
 const allDestinations = Object.values(destinations);
+const bibleTab = import.meta.env.DEV || __SHK_STAGING__
+  ? destination("immersive-bible", "Bible", "bible")
+  : destinations.bible;
 
 export const desktopDestinations = [
   destinations.daily,
-  destinations.bible,
+  bibleTab,
   destinations.testimony,
   destinations.games,
 ];
@@ -66,6 +71,8 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
     case "parallel-gospel": return "bible";
     case "red-letter-bible": return "bible";
     case "biblical-languages": return "languages";
+    case "greek-learning": return "greek";
+    case "hebrew-learning": return "hebrew";
     case "translations": return "stack";
     case "historical-writings": return "scroll";
     case "articles": return "pen";
@@ -90,6 +97,6 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
 export const bottomDestinations: typeof desktopDestinations = [
   destinations.games,
   destinations.daily,
-  destinations.bible,
+  bibleTab,
   destinations.testimony,
 ];

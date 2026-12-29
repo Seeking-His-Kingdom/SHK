@@ -1,30 +1,45 @@
-export type GreekUnit = {
+export type CourseLanguage = "greek" | "hebrew";
+export type ProgressScope = "wordsOfJesus" | "newTestament" | "torah" | "oldTestament";
+export type VocabularyUnit = {
   number: number;
-  stage: "words-of-jesus" | "remaining-new-testament";
+  stage: "words-of-jesus" | "remaining-new-testament" | "torah" | "remaining-old-testament";
   ids: string[];
 };
 
 export type ContextBlank = { reference: string; start: number; end: number; distractors: string[] };
 type SourceTerm = {
   id: string;
-  wordsOfJesusOccurrences: number;
-  newTestamentOccurrences: number;
   renderings: [string, number][];
   choiceCandidates: string[];
   contextBlanks?: ContextBlank[];
 };
 
-export type GreekCourse = {
+type UsagePin = { path: string; sha256: string };
+type ScopeTotals = { entries: number; occurrences: number };
+type CourseBase = {
   format: 1;
   revision: string;
   readingRevision: string;
-  units: GreekUnit[];
-  items: SourceTerm[];
-  sources: { greekUsage: { path: string; sha256: string } };
-  totals: Record<"wordsOfJesus" | "newTestament", { entries: number; occurrences: number }>;
+  units: VocabularyUnit[];
   sharedRenderings: Record<string, string[] | undefined>;
   exerciseEvidence: { reviewedOverlaps: string[][] };
 };
+
+export type GreekCourse = CourseBase & {
+  language?: "greek";
+  items: (SourceTerm & { wordsOfJesusOccurrences: number; newTestamentOccurrences: number })[];
+  sources: { greekUsage: UsagePin };
+  totals: Record<"wordsOfJesus" | "newTestament", ScopeTotals>;
+};
+
+export type HebrewCourse = CourseBase & {
+  language: "hebrew";
+  items: (SourceTerm & { torahOccurrences: number; oldTestamentOccurrences: number })[];
+  sources: { hebrewUsage: UsagePin };
+  totals: Record<"torah" | "oldTestament", ScopeTotals>;
+};
+
+export type VocabularyCourse = GreekCourse | HebrewCourse;
 
 type Lexicon = {
   entries: Readonly<Record<string, {
@@ -36,9 +51,10 @@ type Lexicon = {
   partsOfSpeech?: Readonly<Record<string, readonly string[] | undefined>>;
 };
 
-export type GreekUsage = Readonly<Record<string, readonly (readonly [string, number, number, number, string])[] | undefined>>;
-export type GreekTerm = SourceTerm & {
-  greek: string;
+export type VocabularyUsage = Readonly<Record<string, readonly (readonly [string, number, number, number, string])[] | undefined>>;
+export type VocabularyTerm = SourceTerm & {
+  headword: string;
+  weights: Partial<Record<ProgressScope, number>>;
   transliteration: string | null;
   definition: string;
   clue: string;
@@ -49,47 +65,67 @@ export type GreekTerm = SourceTerm & {
 
 export type VocabularyModel = ReturnType<typeof buildVocabularyModel>;
 
-export type AlphabetGuide = {
+type AlphabetBase = {
   pronunciation: { convention: string; note: string; source: { title: string; url: string } };
-  letters: { uppercase: string; lowercase: string; alternateLowercase?: string[]; name: string;
-    transliteration: string; alternateTransliterations?: string[]; sound: string }[];
   notes: string[];
 };
+export type GreekAlphabetGuide = AlphabetBase & {
+  language: "greek";
+  letters: { uppercase: string; lowercase: string; alternateLowercase?: string[]; name: string;
+    transliteration: string; alternateTransliterations?: string[]; sound: string }[];
+};
+export type HebrewAlphabetGuide = AlphabetBase & {
+  language: "hebrew";
+  letters: { form: string; final?: string; name: string; transliteration: string; sound: string }[];
+  vowels: { form: string; name: string; sound: string }[];
+};
+export type AlphabetGuide = GreekAlphabetGuide | HebrewAlphabetGuide;
+
+export const courseDisplay = {
+  greek: { name: "Greek", lang: "grc", dir: "ltr" },
+  hebrew: { name: "Hebrew", lang: "he", dir: "rtl" },
+} as const;
 
 const tidy = (text: string) => text.trim().replace(/\s+/gu, " ");
 const meaningKey = (text: string) => tidy(text.normalize("NFC").toLowerCase().replace(/[’‘]/gu, "'")
   .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ""));
 const greekKey = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ς/gu, "σ");
+const hebrewKey = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "");
 
 function definitionClue(definition: string) {
   const first = tidy(definition).split(";")[0]?.replace(/\([^)]*$/u, "").replace(/[,.: ]+$/u, "") ?? "";
   return first.length > 115 ? "" : first;
 }
 
-export function buildVocabularyModel(course: GreekCourse, dictionary: Lexicon, usage: GreekUsage) {
-  const terms = new Map<string, GreekTerm>();
+export function buildVocabularyModel(course: VocabularyCourse, dictionary: Lexicon, usage: VocabularyUsage) {
+  const language = course.language ?? "greek";
+  const terms = new Map<string, VocabularyTerm>();
   const parts = new Set<string>();
   for (const item of course.items) {
     const entry = dictionary.entries[item.id];
-    if (!entry?.lemma_unicode || terms.has(item.id)) throw new Error("Greek course and dictionary do not agree");
+    if (!entry?.lemma_unicode || terms.has(item.id)) throw new Error("Vocabulary course and dictionary do not agree");
     const definition = tidy(entry.definition ?? "");
     const kjv = (entry.kjv_def ?? "").replace(/^:--/u, "");
-    const clue = item.choiceCandidates.find(phrase => phrase.length > 1) ?? definitionClue(definition);
+    const clue = item.choiceCandidates.find(phrase => phrase.length > 1) ?? (language === "greek" ? definitionClue(definition) : "");
     const meanings = new Set([
       ...item.renderings.map(([phrase]) => phrase), ...item.choiceCandidates, clue,
       ...kjv.split(",").filter(phrase => /^[\p{L} '’.-]+$/u.test(phrase.trim())),
     ].map(meaningKey).filter(Boolean));
     const labels = dictionary.partsOfSpeech?.[item.id] ?? [];
     labels.forEach(label => parts.add(label));
+    const weights: VocabularyTerm["weights"] = "torahOccurrences" in item
+      ? { torah: item.torahOccurrences, oldTestament: item.oldTestamentOccurrences }
+      : { wordsOfJesus: item.wordsOfJesusOccurrences, newTestament: item.newTestamentOccurrences };
     terms.set(item.id, {
-      ...item, greek: entry.lemma_unicode.normalize("NFC"), transliteration: entry.lemma_translit,
-      definition: definition || kjv.trim(), clue, meanings, parts: labels,
+      ...item, headword: entry.lemma_unicode.normalize("NFC"), weights, transliteration: entry.lemma_translit,
+      definition: language === "hebrew" ? kjv.trim() || definition : definition || kjv.trim(),
+      clue, meanings, parts: labels,
       books: (usage[item.id] ?? []).map(([book]) => book),
     });
   }
   const order = course.units.flatMap(unit => unit.ids);
   if (order.length !== terms.size || new Set(order).size !== terms.size || order.some(id => !terms.has(id))) {
-    throw new Error("Greek course units are incomplete");
+    throw new Error("Vocabulary course units are incomplete");
   }
   const overlaps = new Map<string, Set<string>>();
   for (const group of course.exerciseEvidence.reviewedOverlaps) {
@@ -99,11 +135,13 @@ export function buildVocabularyModel(course: GreekCourse, dictionary: Lexicon, u
       overlaps.set(id, related);
     }
   }
-  return { course, terms, order, overlaps, parts: [...parts].sort() };
+  return { course, language, headwordKey: language === "hebrew" ? hebrewKey : greekKey,
+    terms, order, overlaps, parts: [...parts].sort() };
 }
 
-function conflicts(model: VocabularyModel, left: GreekTerm, right: GreekTerm) {
-  if (left.id === right.id || greekKey(left.greek) === greekKey(right.greek) || model.overlaps.get(left.id)?.has(right.id)) return true;
+function conflicts(model: VocabularyModel, left: VocabularyTerm, right: VocabularyTerm) {
+  if (left.id === right.id || model.headwordKey(left.headword) === model.headwordKey(right.headword)
+    || model.overlaps.get(left.id)?.has(right.id)) return true;
   const a = meaningKey(left.clue), b = meaningKey(right.clue);
   return !a || !b || a === b || left.meanings.has(b) || right.meanings.has(a)
     || !!model.course.sharedRenderings[a]?.includes(right.id) || !!model.course.sharedRenderings[b]?.includes(left.id);
@@ -119,7 +157,7 @@ function rotate<T>(items: T[], salt: number) {
   return [...items.slice(at), ...items.slice(0, at)];
 }
 
-function choice(model: VocabularyModel, term: GreekTerm, nearby: string[], salt: number): Exercise | null {
+function choice(model: VocabularyModel, term: VocabularyTerm, nearby: string[], salt: number): Exercise | null {
   if (!term.clue) return null;
   const chosen = [term];
   const fallback = rotate(model.order, Number(term.id.slice(1)) * 17 + salt * 41);
@@ -141,7 +179,7 @@ export function buildExercises(model: VocabularyModel, ids: string[], salt = 0, 
   const exercises: Exercise[] = [];
   const used = new Set<string>();
   if (!multipleChoiceOnly) {
-    const group: GreekTerm[] = [];
+    const group: VocabularyTerm[] = [];
     for (const term of terms) {
       if (term.choiceCandidates.includes(term.clue) && !term.contextBlanks?.length
           && group.every(other => !conflicts(model, term, other))) group.push(term);
@@ -171,7 +209,7 @@ export function buildExercises(model: VocabularyModel, ids: string[], salt = 0, 
 
 export const batchSize = 10;
 
-export type PracticePool = "current-and-learned" | "current" | "learned" | "words-of-jesus" | "new-testament";
+export type PracticePool = "current-and-learned" | "current" | "learned" | "words-of-jesus" | "new-testament" | "torah" | "old-testament";
 
 export function filterPractice(model: VocabularyModel, pool: PracticePool, current: readonly string[],
   learned: ReadonlySet<string>, book: string, part: string) {
@@ -183,8 +221,10 @@ export function filterPractice(model: VocabularyModel, pool: PracticePool, curre
       case "current-and-learned": return ids.has(id) || learned.has(id);
       case "current": return ids.has(id);
       case "learned": return learned.has(id);
-      case "words-of-jesus": return term.wordsOfJesusOccurrences > 0;
-      case "new-testament": return true;
+      case "words-of-jesus": return !!term.weights.wordsOfJesus;
+      case "torah": return !!term.weights.torah && (!book || ["GEN", "EXO", "LEV", "NUM", "DEU"].includes(book));
+      case "new-testament": return !!term.weights.newTestament;
+      case "old-testament": return !!term.weights.oldTestament;
     }
   });
 }

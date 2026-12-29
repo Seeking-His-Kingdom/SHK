@@ -28,7 +28,10 @@ const hubs = {
   },
   "language-learning": {
     heading: "Biblical Language Learning",
-    children: [{ id: "greek-learning", name: "Greek Strong’s Vocabulary" }],
+    children: [
+      { id: "greek-learning", name: "Greek Strong’s Vocabulary" },
+      { id: "hebrew-learning", name: "Hebrew Strong’s Vocabulary" },
+    ],
   },
   "strongs-greek": {
     heading: "Greek Strong’s Index",

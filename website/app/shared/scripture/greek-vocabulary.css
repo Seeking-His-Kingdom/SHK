@@ -94,6 +94,12 @@
 .greek-study__alphabet li > strong { color: var(--gold-metallic-low); word-spacing: 0.08em; }
 .greek-study__alphabet li h3 { font-size: 1rem; }
 .greek-study__alphabet li .greek-study__muted { font-size: 0.82em; }
+.greek-study__vowels { margin-block-start: var(--space-4); }
+.greek-study :lang(he) {
+  font-family: "SBL Hebrew", David, "Times New Roman", serif;
+  line-height: 1.45;
+}
+.greek-study__options :lang(he) { font-size: 1.25em; }
 
 .greek-study__options, .greek-study__match { display: grid; gap: var(--space-2); }
 .greek-study__options { margin-block-start: var(--space-3); }

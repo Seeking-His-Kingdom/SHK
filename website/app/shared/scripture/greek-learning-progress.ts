@@ -1,6 +1,6 @@
-import { batchSize, type GreekCourse, type GreekUnit, type VocabularyModel } from "./greek-learning-course.ts";
+import { batchSize, courseDisplay, type ProgressScope, type VocabularyCourse,
+  type VocabularyUnit, type VocabularyModel } from "./greek-learning-course.ts";
 
-export const storageKey = "shk.greek-vocabulary.progress.v1";
 export const day = 24 * 60 * 60 * 1000;
 const intervals = [1, 3, 7, 14] as const;
 
@@ -14,7 +14,7 @@ export type WordReview = {
   interval: number;
 };
 
-export type GreekProgress = {
+export type VocabularyProgress = {
   format: 1;
   courseRevision: string;
   unit: number;
@@ -23,7 +23,7 @@ export type GreekProgress = {
   words: Record<string, WordReview | undefined>;
 };
 
-export function initialProgress(course: GreekCourse): GreekProgress {
+export function initialProgress(course: VocabularyCourse): VocabularyProgress {
   return { format: 1, courseRevision: course.revision, unit: 1, batch: 0, completed: [], words: {} };
 }
 
@@ -41,27 +41,28 @@ function isReview(value: unknown): value is WordReview {
     && (value.learnedAt === null || Number(value.learnedAt) >= value.introducedAt + day);
 }
 
-export function parseProgress(raw: string, model: VocabularyModel): GreekProgress {
+export function parseProgress(raw: string, model: VocabularyModel): VocabularyProgress {
+  const { name } = courseDisplay[model.language];
   const value: unknown = JSON.parse(raw);
   if (!isRecord(value) || value.format !== 1 || value.courseRevision !== model.course.revision
       || !count(value.unit) || !count(value.batch) || !Array.isArray(value.completed) || !isRecord(value.words)) {
-    throw new Error("Choose a Greek vocabulary progress file for this course version.");
+    throw new Error("Choose a " + name + " vocabulary progress file for this course version.");
   }
   const unit = model.course.units[value.unit - 1];
   if (!unit || value.batch >= Math.ceil(unit.ids.length / batchSize)
       || value.completed.some(number => !count(number) || !model.course.units[number - 1])
       || Object.entries(value.words).some(([id, word]) => !model.terms.has(id) || !isReview(word))) {
-    throw new Error("This Greek vocabulary progress file is incomplete or damaged.");
+    throw new Error("This " + name + " vocabulary progress file is incomplete or damaged.");
   }
   return { format: 1, courseRevision: model.course.revision, unit: value.unit, batch: value.batch,
-    completed: [...new Set(value.completed as number[])], words: value.words as GreekProgress["words"] };
+    completed: [...new Set(value.completed as number[])], words: value.words as VocabularyProgress["words"] };
 }
 
-export function setStartingUnit(progress: GreekProgress, unit: number): GreekProgress {
+export function setStartingUnit(progress: VocabularyProgress, unit: number): VocabularyProgress {
   return { ...progress, unit, batch: 0 };
 }
 
-export function introduce(progress: GreekProgress, ids: string[], now: number, immediate = false): GreekProgress {
+export function introduce(progress: VocabularyProgress, ids: string[], now: number, immediate = false): VocabularyProgress {
   const words = { ...progress.words };
   for (const id of ids) {
     words[id] ??= { introducedAt: now, dueAt: now + (immediate ? 0 : day), lastReviewAt: null,
@@ -70,18 +71,18 @@ export function introduce(progress: GreekProgress, ids: string[], now: number, i
   return { ...progress, words };
 }
 
-export function finishBatch(progress: GreekProgress, unit: GreekUnit, course: GreekCourse): GreekProgress {
+export function finishBatch(progress: VocabularyProgress, unit: VocabularyUnit, course: VocabularyCourse): VocabularyProgress {
   if ((progress.batch + 1) * batchSize < unit.ids.length) return { ...progress, batch: progress.batch + 1 };
   return { ...progress, unit: Math.min(course.units.length, unit.number + 1), batch: 0,
     completed: [...new Set([...progress.completed, unit.number])] };
 }
 
-export function dueWords(progress: GreekProgress, now: number) {
+export function dueWords(progress: VocabularyProgress, now: number) {
   return Object.entries(progress.words).flatMap(([id, word]) => word && word.dueAt <= now ? [{ id, dueAt: word.dueAt }] : [])
     .sort((a, b) => a.dueAt - b.dueAt || a.id.localeCompare(b.id, "en")).map(({ id }) => id);
 }
 
-export function deferStudyReferences(progress: GreekProgress, ids: string[], now: number): GreekProgress {
+export function deferStudyReferences(progress: VocabularyProgress, ids: string[], now: number): VocabularyProgress {
   const words = { ...progress.words };
   for (const id of ids) {
     const word = words[id];
@@ -90,7 +91,7 @@ export function deferStudyReferences(progress: GreekProgress, ids: string[], now
   return { ...progress, words };
 }
 
-export function recordFirstReview(progress: GreekProgress, id: string, correct: boolean, now: number): GreekProgress {
+export function recordFirstReview(progress: VocabularyProgress, id: string, correct: boolean, now: number): VocabularyProgress {
   const word = progress.words[id];
   if (!word || word.dueAt > now) return progress;
   const retained = correct && now >= word.introducedAt + day;
@@ -102,17 +103,19 @@ export function recordFirstReview(progress: GreekProgress, id: string, correct: 
   } } };
 }
 
-export function progressSummary(model: VocabularyModel, progress: GreekProgress, scope: "wordsOfJesus" | "newTestament") {
-  const totals = model.course.totals[scope];
+export function progressSummary(model: VocabularyModel, progress: VocabularyProgress, scope: ProgressScope) {
+  const totals: Partial<Record<ProgressScope, { entries: number; occurrences: number }>> = model.course.totals;
+  const baseline = totals[scope];
+  if (!baseline) throw new Error("Progress scope does not belong to this vocabulary course");
   let words = 0, occurrences = 0, attempts = 0, correct = 0;
   for (const [id, record] of Object.entries(progress.words)) {
     const term = model.terms.get(id);
     if (!term || !record) continue;
-    const weight = scope === "wordsOfJesus" ? term.wordsOfJesusOccurrences : term.newTestamentOccurrences;
+    const weight = term.weights[scope];
     if (!weight) continue;
     attempts += record.firstAttempts;
     correct += record.correct;
     if (record.learnedAt !== null) { words++; occurrences += weight; }
   }
-  return { words, total: totals.entries, coverage: occurrences / totals.occurrences, attempts, correct };
+  return { words, total: baseline.entries, coverage: occurrences / baseline.occurrences, attempts, correct };
 }

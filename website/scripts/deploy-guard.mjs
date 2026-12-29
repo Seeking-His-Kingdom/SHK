@@ -13,6 +13,7 @@ import { redLetterChapterIndexPath, verifyRedLetterChapterIndex } from "./red-le
 import { buildScsUsage, scsUsagePinName } from "./scs-usage.mjs";
 import { addGreekStudyAssets } from "./verify-greek-study.mjs";
 import { buildGreekVocabulary, greekAlphabetPath, greekVocabularyPath, serializeGreekVocabulary, validateGreekAlphabet } from "./greek-vocabulary.mjs";
+import { buildHebrewVocabulary, hebrewAlphabetPath, hebrewVocabularyPath, validateHebrewAlphabet } from "./hebrew-vocabulary.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
 import { checkBuild, checkText, checkWorker, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
 
@@ -62,7 +63,7 @@ const publicFiles = new Set([
 const browserAsset = /^assets\/(?:about|account|articles|beliefs|bible|ConfirmedHub|ContactActions|MissionIndex|NavigationIcon|PlatformLinks|biblical-languages|build|christian-basics|community|contact-feedback|current|daily|daily-games|destination-placeholder|entry\.client|find|find-church|free-bibles|games|gospel-parallels|group-games|groups|grow|help|historical-writings|home|HubPage|PageHeading|immersive-bible|involvement|jsx-runtime|legal|lib|literature|manifest|ministries|misc-games|mission|navigation|online-resources|preview-disabled|quiz-games|random-verse|red-letter-bible|resources|root|salvation|sources-and-attributions|shk-social|start-here|strongs|strongs-greek|strongs-hebrew|study-groups|team|testimony-wall|tools|translations|website-help|word-games)-[A-Za-z0-9_-]+\.js$|^assets\/root-[A-Za-z0-9_-]+\.css$|^assets\/(?:cinzel-600-latin|inter-latin)-[A-Za-z0-9_-]+\.woff2$/u;
 const workerAsset = /^bundle\/assets\/(?:fog-of-war|rolldown-runtime|server-build)-[A-Za-z0-9_-]+\.js$|^bundle\/assets\/server-build-[A-Za-z0-9_-]+\.css$/u;
 const strongsRouteAsset = /^assets\/(?:StrongsIndexRoute|strongs-search)-[A-Za-z0-9_-]{8}\.js$/u;
-const learningRouteAsset = /^assets\/(?:language-learning|greek-vocabulary)-[A-Za-z0-9_-]{8}\.js$/u;
+const learningRouteAsset = /^assets\/(?:language-learning|greek-vocabulary|hebrew-vocabulary)-[A-Za-z0-9_-]{8}\.js$/u;
 
 async function artifactPaths(directory, prefix = "") {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -227,23 +228,29 @@ async function stagingScriptureAssets(files) {
     assert.equal(article(path)?.sha256, checksum, "Unexpected SCS usage asset: " + path);
     checksums.set(path, checksum);
   }
-  const course = await buildGreekVocabulary(
-    name => json(join(website, "staging-assets", name)),
-    path => {
-      const file = article(path);
-      assert(file, "Missing Greek vocabulary input: " + path);
-      return file.bytes;
-    },
-  );
-  const courseChecksum = sha256(serializeGreekVocabulary(course));
-  assert.equal(article(greekVocabularyPath)?.sha256, courseChecksum, "Unexpected Greek vocabulary course");
-  checksums.set(greekVocabularyPath, courseChecksum);
+  const courses = [
+    { build: buildGreekVocabulary, coursePath: greekVocabularyPath, alphabetPath: greekAlphabetPath, validate: validateGreekAlphabet },
+    { build: buildHebrewVocabulary, coursePath: hebrewVocabularyPath, alphabetPath: hebrewAlphabetPath, validate: validateHebrewAlphabet },
+  ];
+  for (const { build, coursePath, alphabetPath, validate } of courses) {
+    const course = await build(
+      name => json(join(website, "staging-assets", name)),
+      path => {
+        const file = article(path);
+        assert(file, "Missing vocabulary input: " + path);
+        return file.bytes;
+      },
+    );
+    const courseChecksum = sha256(serializeGreekVocabulary(course));
+    assert.equal(article(coursePath)?.sha256, courseChecksum, "Unexpected vocabulary course: " + coursePath);
+    checksums.set(coursePath, courseChecksum);
 
-  const alphabet = article(greekAlphabetPath);
-  assert(alphabet, "Missing Greek alphabet guide");
-  assert.equal(alphabet.sha256, sha256(await readFile(join(website, "staging-assets", greekAlphabetPath))));
-  validateGreekAlphabet(JSON.parse(alphabet.bytes.toString("utf8")));
-  checksums.set(greekAlphabetPath, alphabet.sha256);
+    const alphabet = article(alphabetPath);
+    assert(alphabet, "Missing alphabet guide: " + alphabetPath);
+    assert.equal(alphabet.sha256, sha256(await readFile(join(website, "staging-assets", alphabetPath))));
+    validate(JSON.parse(alphabet.bytes.toString("utf8")));
+    checksums.set(alphabetPath, alphabet.sha256);
+  }
   return checksums;
 }
 

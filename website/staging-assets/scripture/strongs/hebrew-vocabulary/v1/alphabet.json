@@ -1,0 +1,197 @@
+{
+  "format": 1,
+  "language": "hebrew",
+  "pronunciation": {
+    "convention": "Modern Israeli classroom pronunciation",
+    "note": "These English sound cues are approximate. Biblical Hebrew pronunciation also varies across reading traditions.",
+    "source": {
+      "title": "Yale University Press · Biblical Hebrew, read and write",
+      "url": "https://drupal.yalebooks.yale.edu/sites/default/files/files/Media/Biblical%20Hebrew/Kittel_readwrite.pdf"
+    }
+  },
+  "letters": [
+    {
+      "form": "א",
+      "name": "Alef",
+      "transliteration": "ʾ",
+      "sound": "Usually quiet by itself. Say the vowel that follows."
+    },
+    {
+      "form": "ב",
+      "name": "Bet",
+      "transliteration": "b / v",
+      "sound": "With a middle dot, b as in book. Without it, v as in voice."
+    },
+    {
+      "form": "ג",
+      "name": "Gimel",
+      "transliteration": "g",
+      "sound": "Hard g as in get."
+    },
+    {
+      "form": "ד",
+      "name": "Dalet",
+      "transliteration": "d",
+      "sound": "D as in day."
+    },
+    {
+      "form": "ה",
+      "name": "He",
+      "transliteration": "h",
+      "sound": "H as in house. At the end of some words it marks a vowel."
+    },
+    {
+      "form": "ו",
+      "name": "Vav",
+      "transliteration": "v",
+      "sound": "V as in voice when it is a consonant. It can also mark an o or u vowel."
+    },
+    {
+      "form": "ז",
+      "name": "Zayin",
+      "transliteration": "z",
+      "sound": "Z as in zero."
+    },
+    {
+      "form": "ח",
+      "name": "Het",
+      "transliteration": "ḥ",
+      "sound": "A rough kh sound, as in Scottish loch."
+    },
+    {
+      "form": "ט",
+      "name": "Tet",
+      "transliteration": "ṭ",
+      "sound": "T as in time in this pronunciation."
+    },
+    {
+      "form": "י",
+      "name": "Yod",
+      "transliteration": "y",
+      "sound": "Y as in yes when it is a consonant. It can also help mark a vowel."
+    },
+    {
+      "form": "כ",
+      "final": "ך",
+      "name": "Kaf",
+      "transliteration": "k / kh",
+      "sound": "With a middle dot, k as in kite. Without it, kh as in loch."
+    },
+    {
+      "form": "ל",
+      "name": "Lamed",
+      "transliteration": "l",
+      "sound": "L as in light."
+    },
+    {
+      "form": "מ",
+      "final": "ם",
+      "name": "Mem",
+      "transliteration": "m",
+      "sound": "M as in moon."
+    },
+    {
+      "form": "נ",
+      "final": "ן",
+      "name": "Nun",
+      "transliteration": "n",
+      "sound": "N as in night."
+    },
+    {
+      "form": "ס",
+      "name": "Samekh",
+      "transliteration": "s",
+      "sound": "S as in sun."
+    },
+    {
+      "form": "ע",
+      "name": "Ayin",
+      "transliteration": "ʿ",
+      "sound": "Many modern speakers give it little or no consonant sound. Some traditions pronounce it in the throat."
+    },
+    {
+      "form": "פ",
+      "final": "ף",
+      "name": "Pe",
+      "transliteration": "p / f",
+      "sound": "With a middle dot, p as in pen. Without it, f as in fine."
+    },
+    {
+      "form": "צ",
+      "final": "ץ",
+      "name": "Tsadi",
+      "transliteration": "ts",
+      "sound": "Ts as in cats."
+    },
+    {
+      "form": "ק",
+      "name": "Qof",
+      "transliteration": "q",
+      "sound": "K as in kite in this pronunciation. The q in transliteration distinguishes it from kaf."
+    },
+    {
+      "form": "ר",
+      "name": "Resh",
+      "transliteration": "r",
+      "sound": "An r sound. Its exact sound varies by tradition."
+    },
+    {
+      "form": "ש",
+      "name": "Shin / Sin",
+      "transliteration": "sh / s",
+      "sound": "A dot at the upper right gives sh as in ship. A dot at the upper left gives s as in sun."
+    },
+    {
+      "form": "ת",
+      "name": "Tav",
+      "transliteration": "t",
+      "sound": "T as in time in this pronunciation."
+    }
+  ],
+  "vowels": [
+    {
+      "form": "בַ",
+      "name": "Patah",
+      "sound": "A sound, roughly as in father."
+    },
+    {
+      "form": "בָ",
+      "name": "Qamats",
+      "sound": "Often an a sound. In some words it is read as o."
+    },
+    {
+      "form": "בֶ",
+      "name": "Segol",
+      "sound": "E sound, roughly as in bed."
+    },
+    {
+      "form": "בֵ",
+      "name": "Tsere",
+      "sound": "An e sound in this pronunciation."
+    },
+    {
+      "form": "בִ",
+      "name": "Hiriq",
+      "sound": "I sound, roughly as in machine."
+    },
+    {
+      "form": "בֹ",
+      "name": "Holam",
+      "sound": "O sound, roughly as in go."
+    },
+    {
+      "form": "בֻ",
+      "name": "Qibbuts",
+      "sound": "U sound, roughly as in rule."
+    },
+    {
+      "form": "בְ",
+      "name": "Sheva",
+      "sound": "Often silent. Where pronounced in this classroom convention, listen for a short e."
+    }
+  ],
+  "notes": [
+    "Read Hebrew from right to left. Five letters have a different shape at the end of a word. The guide shows both forms for those letters.",
+    "Vowel marks are the small dots and strokes around the letters. The vowel examples use bet to show where each mark goes. A dot inside a letter can have a different purpose."
+  ]
+}

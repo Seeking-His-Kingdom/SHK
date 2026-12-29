@@ -52,7 +52,8 @@ async function loadLocalAssets() {
   const root = await realpath(stagingAssets);
   const paths = new Set([index.selections.path, "scripture/red-letter-chapters.v1.json", "scripture/curated/subjects.v1.json",
     "scripture/curated/trivia.v1.json", greek.path, hebrew.path,
-    "scripture/strongs/greek-vocabulary/v1/course.json", "scripture/strongs/greek-vocabulary/v1/alphabet.json"]);
+    "scripture/strongs/greek-vocabulary/v1/course.json", "scripture/strongs/greek-vocabulary/v1/alphabet.json",
+    "scripture/strongs/hebrew-vocabulary/v1/course.json", "scripture/strongs/hebrew-vocabulary/v1/alphabet.json"]);
   for (const edition of index.editions) {
     const path = "scripture/" + edition.id + "/" + edition.revision + "/manifest.json";
     const manifest = await readLocalAsset<{ books: Record<string, { chapters: LocalAsset[] }> }>(

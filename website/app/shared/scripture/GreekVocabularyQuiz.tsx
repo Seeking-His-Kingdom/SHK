@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { buildExercises, type Exercise, type GreekTerm, type VocabularyModel } from "./greek-learning-course";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { buildExercises, courseDisplay, type Exercise, type VocabularyTerm, type VocabularyModel } from "./greek-learning-course";
 import { getBlankText } from "./greek-learning-data";
 
 export type Answer = { id: string; correct: boolean };
 type StepProps = { model: VocabularyModel; onAnswer: (answer: Answer) => void; onNext: () => void };
 type ChoiceExercise = Exclude<Exercise, { kind: "match" }>;
 
-function Feedback({ correct, answer }: { correct: boolean; answer: string }) {
+function Feedback({ correct, answer }: { correct: boolean; answer: ReactNode }) {
   return <p className={"greek-study__feedback " + (correct ? "is-right" : "is-wrong")} role="status">
     {correct ? "Correct." : <>The answer is <strong>{answer}</strong>.</>}
   </p>;
@@ -15,15 +15,16 @@ function Feedback({ correct, answer }: { correct: boolean; answer: string }) {
 function ChoiceButtons({ exercise, model, onAnswer, onNext }: StepProps & { exercise: ChoiceExercise }) {
   const [picked, setPicked] = useState<string | null>(null);
   const term = model.terms.get(exercise.id)!;
-  const greekOptions = exercise.kind === "blank";
-  const label = (item: GreekTerm) => greekOptions ? item.greek : item.clue;
+  const { lang, dir } = courseDisplay[model.language];
+  const label = (item: VocabularyTerm) => exercise.kind === "blank"
+    ? <bdi lang={lang} dir={dir}>{item.headword}</bdi> : item.clue;
   return <>
     <div className="greek-study__options" aria-label="Answer choices">
       {exercise.optionIds.map(id => {
         const item = model.terms.get(id)!;
         const feedback = picked === null ? "" : id === term.id ? " is-right" : id === picked ? " is-wrong" : "";
         return <button type="button" key={id} className={"greek-study__option" + feedback} disabled={picked !== null}
-          lang={greekOptions ? "grc" : undefined} onClick={() => {
+          onClick={() => {
             setPicked(id);
             onAnswer({ id: term.id, correct: id === term.id });
           }}>{label(item)}</button>;
@@ -38,9 +39,10 @@ function ChoiceButtons({ exercise, model, onAnswer, onNext }: StepProps & { exer
 
 function MeaningQuestion(props: StepProps & { exercise: Extract<Exercise, { kind: "choice" }> }) {
   const term = props.model.terms.get(props.exercise.id)!;
+  const { lang, dir } = courseDisplay[props.model.language];
   return <>
-    <p>Which meaning is listed for this word?</p>
-    <p className="greek-study__prompt" lang="grc">{term.greek}</p>
+    <p>{props.model.language === "hebrew" ? "Which KJV rendering is listed for this word?" : "Which meaning is listed for this word?"}</p>
+    <p className="greek-study__prompt"><bdi lang={lang} dir={dir}>{term.headword}</bdi></p>
     <ChoiceButtons {...props} />
   </>;
 }
@@ -60,7 +62,7 @@ function BlankQuestion(props: StepProps & { exercise: Extract<Exercise, { kind: 
       : <><p role="status">This KJV example is unavailable.</p><button type="button" onClick={props.onNext}>Continue</button></>;
   }
   return <>
-    <p>Which Greek word is translated by the missing words?</p>
+    <p>Which {courseDisplay[props.model.language].name} word is translated by the missing words?</p>
     <blockquote className="greek-study__passage">
       {text.before}<span className="greek-study__blank" aria-label="blank">________</span>{text.after}
       <cite>{text.reference} (KJV)</cite>
@@ -74,14 +76,15 @@ function MatchQuestion({ exercise, model, onAnswer, onNext }: StepProps & { exer
   const [completed, setCompleted] = useState<Record<string, boolean>>({});
   const [last, setLast] = useState<Answer | null>(null);
   const finished = Object.keys(completed).length === exercise.ids.length;
+  const { name, lang, dir } = courseDisplay[model.language];
   return <>
-    <p>Choose a Greek word, then choose its meaning.</p>
+    <p>Choose a {name} word, then choose its {model.language === "hebrew" ? "KJV rendering" : "meaning"}.</p>
     <div className="greek-study__match">
-      <div aria-label="Greek words" className="greek-study__options">
-        {exercise.ids.map(id => <button type="button" key={id} lang="grc" aria-pressed={selected === id}
+      <div aria-label={name + " words"} className="greek-study__options">
+        {exercise.ids.map(id => <button type="button" key={id} lang={lang} dir={dir} aria-pressed={selected === id}
           disabled={Object.hasOwn(completed, id)} onClick={() => setSelected(id)}
           className={Object.hasOwn(completed, id) ? completed[id] ? "is-right" : "is-wrong" : ""}>
-          {model.terms.get(id)?.greek}
+          {model.terms.get(id)?.headword}
         </button>)}
       </div>
       <div aria-label="Meanings" className="greek-study__options">
