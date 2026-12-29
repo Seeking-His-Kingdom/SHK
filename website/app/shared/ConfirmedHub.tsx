@@ -1,6 +1,8 @@
 import { HubPage } from "./HubPage";
 import { currentSiteMap, parallelGospelsName } from "./site-map/current";
 
+declare const __SHK_STAGING__: boolean;
+
 type Hub = {
   heading: string;
   children: readonly { id: string; name: string }[];
@@ -51,6 +53,7 @@ const hubs = {
       { id: "random-verse", name: "Random Verse" },
       { id: "parallel-gospel", name: parallelGospelsName },
       { id: "red-letter-bible", name: "Red Letter Bible" },
+      ...((import.meta.env.DEV || __SHK_STAGING__) ? [{ id: "strongs-search", name: "Strong’s Concordance Search" }] : []),
     ],
   },
   "games": {

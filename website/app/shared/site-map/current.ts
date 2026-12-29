@@ -7,14 +7,17 @@ import { createDestinationSearch } from "./search";
 
 declare const __SHK_STAGING__: boolean;
 
-export const currentSiteMap: readonly PortableEntry[] = (import.meta.env.DEV || __SHK_STAGING__)
+const showPreviews = import.meta.env.DEV || __SHK_STAGING__;
+
+export const currentSiteMap: readonly PortableEntry[] = showPreviews
   ? [...snapshot.entries as PortableEntry[], ...Object.values(previews)]
   : snapshot.entries as PortableEntry[];
 
 export const parallelGospelsName = snapshot.entries.find(({ id }) => id === "parallel-gospel")?.name ?? "Parallel Gospels";
 
 export function getSiteNavigation() {
-  return projectNavigation(currentSiteMap);
+  // Keep the canonical path available for links while the tool is in protected review.
+  return projectNavigation(showPreviews ? currentSiteMap : currentSiteMap.filter(entry => entry.id !== "strongs-search"));
 }
 
 let search: ReturnType<typeof createDestinationSearch> | undefined;

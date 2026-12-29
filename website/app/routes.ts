@@ -13,6 +13,7 @@ export default [
   route("bible/strongs", "routes/strongs.tsx"),
   route("bible/strongs/greek", "routes/strongs-greek.tsx"),
   route("bible/strongs/hebrew", "routes/strongs-hebrew.tsx"),
+  route("bible/strongs/search", "routes/strongs-search.tsx"),
   route("bible/translations", "routes/translations.tsx"),
   route("tools", "routes/tools.tsx"),
   route("tools/random-verse", "routes/random-verse.tsx"),

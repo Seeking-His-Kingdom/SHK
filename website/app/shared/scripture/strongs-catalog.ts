@@ -7,7 +7,7 @@ export function strongsIdForLanguage(value: string, language: StrongsLanguage): 
   return prefix + match[2].padStart(4, "0");
 }
 
-function foldWord(text: string) {
+export function foldWord(text: string) {
   return text.normalize("NFKD").replace(/[\p{M}ʻʼ’']/gu, "").toLowerCase();
 }
 

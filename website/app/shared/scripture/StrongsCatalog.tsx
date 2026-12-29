@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
-import { ContextualLink } from "../ContextualLink";
+import { ContextualLink, useContextualOrigin } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
 import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
@@ -15,12 +15,14 @@ type Dictionary = Awaited<ReturnType<typeof getStrongsDictionary>>;
 type CatalogState = { status: "loading" | "error" } | { status: "ready"; dictionary: Dictionary };
 const pageSize = 40;
 const sourcesPath = requireDestinationUrl(currentSiteMap, "sources-and-attributions");
+const concordanceSearchPath = requireDestinationUrl(currentSiteMap, "strongs-search");
 
 export default function StrongsCatalog({ language }: { language: StrongsLanguage }) {
   const greek = language === "greek";
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const origin = useContextualOrigin();
   const headingId = useId();
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<CatalogState>({ status: "loading" });
@@ -57,7 +59,7 @@ export default function StrongsCatalog({ language }: { language: StrongsLanguage
   }
 
   function closeEntry() {
-    if (id && location.state?.strongsIndexEntry === id) {
+    if ((id && location.state?.strongsIndexEntry === id) || origin?.to.split(/[?#]/u, 1)[0] === concordanceSearchPath) {
       void navigate(-1);
     } else {
       void navigate(searchFor(page), { replace: true, preventScrollReset: true });
