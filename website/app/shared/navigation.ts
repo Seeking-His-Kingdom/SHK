@@ -41,6 +41,7 @@ const bibleTab = import.meta.env.DEV || __SHK_STAGING__
 
 export const desktopDestinations = [
   destinations.daily,
+  destinations.tools,
   bibleTab,
   destinations.testimony,
   destinations.games,
@@ -97,6 +98,7 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
 
 export const bottomDestinations: typeof desktopDestinations = [
   destinations.games,
+  destinations.tools,
   destinations.daily,
   bibleTab,
   destinations.testimony,

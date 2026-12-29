@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type Ref } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent, type Ref } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { ContextualLink } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
@@ -14,8 +14,11 @@ import "./testament-connections.css";
 
 const rememberedView = "shk.testament-connections.view.v1";
 const pageSize = 12;
+const arrowRepeatDelay = 650;
+const arrowRepeatInterval = 120;
 type ConnectionScope = "all" | "book" | "chapter" | "verse" | "range";
 type ChapterRange = { from: PassageReference; to: PassageReference };
+type ArrowHold = { pointerId: number; timer?: number; skipClick: boolean };
 const firstChapter = { book: connectionBooks[0]!.id, chapter: "1" };
 const lastBook = connectionBooks[connectionBooks.length - 1]!;
 const lastChapter = { book: lastBook.id, chapter: String(lastBook.chapters[lastBook.chapters.length - 1]) };
@@ -217,6 +220,59 @@ function ConnectionSlider({ edges, index, pair, onSelect }: {
   const id = useId();
   const last = edges.length - 1;
   const ticks = Math.min(last, 10);
+  const hold = useRef<ArrowHold | null>(null);
+  const stopRepeat = useCallback(() => window.clearTimeout(hold.current?.timer), []);
+
+  useEffect(() => {
+    window.addEventListener("blur", stopRepeat);
+    return () => {
+      stopRepeat();
+      window.removeEventListener("blur", stopRepeat);
+    };
+  }, [edges, stopRepeat]);
+
+  function startRepeat(event: PointerEvent<HTMLButtonElement>, direction: -1 | 1) {
+    if (!event.isPrimary || event.button !== 0) return;
+    stopRepeat();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const press: ArrowHold = { pointerId: event.pointerId, skipClick: false };
+    hold.current = press;
+    let next = index + direction;
+
+    function repeat() {
+      const edge = edges[next];
+      if (!edge) return;
+      press.skipClick = true;
+      onSelect(edge);
+      next += direction;
+      if (edges[next]) press.timer = window.setTimeout(repeat, arrowRepeatInterval);
+    }
+
+    press.timer = window.setTimeout(repeat, arrowRepeatDelay);
+  }
+
+  function endRepeat(event: PointerEvent<HTMLButtonElement>) {
+    if (event.pointerId === hold.current?.pointerId) stopRepeat();
+  }
+
+  function arrow(direction: -1 | 1) {
+    return {
+      onPointerDown: (event: PointerEvent<HTMLButtonElement>) => startRepeat(event, direction),
+      onPointerUp: (event: PointerEvent<HTMLButtonElement>) => {
+        endRepeat(event);
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (hold.current && (event.clientX < bounds.left || event.clientX > bounds.right
+          || event.clientY < bounds.top || event.clientY > bounds.bottom)) hold.current.skipClick = true;
+      },
+      onPointerCancel: endRepeat,
+      onLostPointerCapture: endRepeat,
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        const edge = edges[index + direction];
+        if (edge && !(event.detail && hold.current?.skipClick)) onSelect(edge);
+      },
+    };
+  }
+
   return <div className="testament-connections__slider">
     <div className="testament-connections__slider-label">
       <label htmlFor={last ? id : undefined}>Connection</label>
@@ -224,16 +280,19 @@ function ConnectionSlider({ edges, index, pair, onSelect }: {
     </div>
     <output htmlFor={last ? id : undefined}>{pair}</output>
     {last > 0 && <div className="testament-connections__slider-controls">
-      <button type="button" aria-label="Previous connection" disabled={index === 0} onClick={() => onSelect(edges[index - 1]!)}>
+      <button type="button" aria-label="Previous connection" disabled={index === 0} {...arrow(-1)}>
         <NavigationIcon name="chevron" />
       </button>
       <div className="testament-connections__slider-track">
         <input id={id} type="range" min={0} max={last} step={1} value={index}
           aria-valuetext={`${index + 1} of ${edges.length}: ${pair}`}
-          onChange={event => onSelect(edges[event.target.valueAsNumber]!)} />
+          onChange={event => {
+            stopRepeat();
+            onSelect(edges[event.target.valueAsNumber]!);
+          }} />
         <span className="testament-connections__slider-ticks" aria-hidden="true" style={{ backgroundSize: `${100 / ticks}% 100%` }} />
       </div>
-      <button type="button" aria-label="Next connection" disabled={index === last} onClick={() => onSelect(edges[index + 1]!)}>
+      <button type="button" aria-label="Next connection" disabled={index === last} {...arrow(1)}>
         <NavigationIcon name="chevron" />
       </button>
     </div>}

@@ -182,7 +182,7 @@
 }
 .testament-connections__slider output { color: var(--color-link); font-weight: 650; }
 .testament-connections__slider-controls { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; }
-.testament-connections__slider-controls button { inline-size: 2.75rem; }
+.testament-connections__slider-controls button { inline-size: 2.75rem; touch-action: manipulation; user-select: none; }
 .testament-connections__slider-controls button:first-child svg { transform: rotate(180deg); }
 .testament-connections__slider-track { position: relative; }
 .testament-connections__slider-track input[type="range"] {
