@@ -4,7 +4,7 @@ export default function FindAChurch() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Find a Church | Seeking His Kingdom</title>
-      <PageHeading>Find a Church</PageHeading>
+      <PageHeading share>Find a Church</PageHeading>
       <div className="content-page__panel">
         <p>
           Being rooted in a local church community is extremely important for your life and walk

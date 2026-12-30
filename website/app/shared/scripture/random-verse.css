@@ -95,7 +95,7 @@
   font: 600 0.9rem/1.25 var(--font-family-body);
 }
 
-.random-verse__actions button {
+.random-verse__actions button:not(.share-link-button) {
   padding-inline: var(--space-4);
   border: var(--border-width) solid var(--color-selected-edge);
   border-radius: var(--radius-control);
@@ -104,7 +104,7 @@
   cursor: pointer;
 }
 
-.random-verse__actions button:hover { background: var(--gold-standard-high); }
+.random-verse__actions button:not(.share-link-button):hover { background: var(--gold-standard-high); }
 .random-verse__actions svg { inline-size: 1rem; block-size: 1rem; }
 
 @media (max-width: 34rem) {

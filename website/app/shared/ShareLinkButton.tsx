@@ -1,8 +1,14 @@
 import { useId, useState } from "react";
 import { ModalDialog } from "./ModalDialog";
+import { NavigationIcon } from "./NavigationIcon";
 import "./share-link-dialog.css";
 
-export function ShareLinkButton({ path, title }: { path: string; title: string }) {
+export function ShareLinkButton({ path, title, compact = false, label = "Share" }: {
+  path: string;
+  title: string;
+  compact?: boolean;
+  label?: string;
+}) {
   const buttonId = useId();
   const titleId = useId();
   const linkId = useId();
@@ -35,7 +41,11 @@ export function ShareLinkButton({ path, title }: { path: string; title: string }
 
   const close = () => setLink(undefined);
   return <>
-    <button type="button" id={buttonId} aria-haspopup="dialog" onClick={() => void share()}>Share</button>
+    <button type="button" id={buttonId} className="share-link-button" data-compact={compact || undefined}
+      aria-label={compact ? label : undefined} title={label} aria-haspopup="dialog" onClick={() => void share()}>
+      <NavigationIcon name="share" />
+      {!compact && <span>{label}</span>}
+    </button>
     {link && <ModalDialog className="share-link-dialog" titleId={titleId} returnFocusId={buttonId} onClose={close}>
       <h2 id={titleId}>Share</h2>
       <p>{title}</p>

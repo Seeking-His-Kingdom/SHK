@@ -147,7 +147,7 @@ export default function Daily() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Daily | Seeking His Kingdom</title>
-      <PageHeading>Daily</PageHeading>
+      <PageHeading share>Daily</PageHeading>
       <div className="content-page__panel">
         <h2>Daily Verse</h2>
         {dateKey && (

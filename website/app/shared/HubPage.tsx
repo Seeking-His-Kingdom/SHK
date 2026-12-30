@@ -11,7 +11,7 @@ const navigation = getSiteNavigation();
 export function SiteMapHub({ id }: { id: string }) {
   const hub = navigation.find((node) => node.id === id);
   if (!hub) throw new Error(`Missing hub in current Site Map: ${id}`);
-  return <HubPage heading={hub.name} groups={[{ id, items: hub.children }]} />;
+  return <HubPage heading={hub.name} share={false} groups={[{ id, items: hub.children }]} />;
 }
 
 type HubItem = Pick<NavigationNode, "id" | "name" | "url"> & {
@@ -25,12 +25,17 @@ type HubGroup = {
   items: readonly HubItem[];
 };
 
-export function HubPage({ heading, description, groups }: { heading: string; description?: string; groups: readonly HubGroup[] }) {
+export function HubPage({ heading, description, groups, share = true }: {
+  heading: string;
+  description?: string;
+  groups: readonly HubGroup[];
+  share?: boolean;
+}) {
   const games = groups.some(({ id }) => id === "games" || id.endsWith("-games"));
   return (
     <div className={games ? "hub games-hub" : "hub"} data-content-width="standard">
       <title>{heading + " | Seeking His Kingdom"}</title>
-      <PageHeading>{heading}</PageHeading>
+      <PageHeading share={share}>{heading}</PageHeading>
       {description && (
         <>
           <p>{description}</p>

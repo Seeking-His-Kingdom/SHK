@@ -14,9 +14,11 @@ export default function ImmersiveBible() {
   return (
     <article className="content-page" data-content-width="standard">
       <title>Immersive Bible | Seeking His Kingdom</title>
-      <PageHeading>Immersive Bible</PageHeading>
-      <Suspense fallback={<p role="status">Loading the Bible Reader…</p>}>
-        <Reader />
+      <Suspense fallback={<>
+        <PageHeading>Immersive Bible</PageHeading>
+        <p role="status">Loading the Bible Reader…</p>
+      </>}>
+        <Reader pageTitle="Immersive Bible" />
       </Suspense>
     </article>
   );

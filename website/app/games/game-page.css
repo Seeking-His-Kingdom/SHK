@@ -53,6 +53,7 @@
 .game-page svg:not(.city-card, :where(.kids-scenery *)) { inline-size: 1.15em; block-size: 1.15em; }
 .game-page__guides {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2);
 }

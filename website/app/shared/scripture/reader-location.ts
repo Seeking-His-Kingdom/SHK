@@ -85,6 +85,28 @@ export function selectedChapterPassages(chapter: ScriptureChapter, addresses: Re
   return ranges.map(verseRange => ({ ...location, ...verseRange }));
 }
 
+/** Compress selected excerpts without pulling in the verses omitted from the display. */
+export function selectedExcerptPassages(verses: readonly LocatedVerse[], addresses: ReadonlySet<string>): PassageReference[] {
+  const ranges: PassageReference[] = [];
+  const counted = new Set<string>();
+  for (const { book, chapter, verse } of verses) {
+    const address = `${book}.${chapter}.${verse.label}`;
+    if (!addresses.has(address) || counted.has(address)) continue;
+    counted.add(address);
+    const first = verse.covers[0] ?? verse.label;
+    const last = verse.covers.at(-1) ?? first;
+    const previous = ranges.at(-1);
+    const previousLast = previous?.endVerse ?? previous?.verse ?? "";
+    if (previous?.book === book && previous.chapter === String(chapter)
+      && /^\d+$/u.test(first) && /^\d+$/u.test(previousLast) && Number(first) === Number(previousLast) + 1) {
+      ranges[ranges.length - 1] = { ...previous, endVerse: last };
+    } else {
+      ranges.push({ book, chapter: String(chapter), verse: first, endVerse: last === first ? undefined : last });
+    }
+  }
+  return ranges;
+}
+
 export function passageRequest(passage: PassageReference): PassageRequest {
   const { book, chapter, verse, endChapter, endVerse } = passage;
   const reference = chapterAddress(passage);

@@ -11,6 +11,13 @@ import "./passage-verses.css";
 
 export type PassageVerse = Pick<LocatedVerse, "book" | "chapter" | "verse">;
 
+export function selectVerseText(event: MouseEvent<HTMLElement>, address: string, toggle: (address: string) => void) {
+  if (event.target instanceof Element && event.target.closest("button, a")) return;
+  const selection = window.getSelection();
+  if (selection && !selection.isCollapsed && selection.containsNode(event.currentTarget, true)) return;
+  toggle(address);
+}
+
 const wordLinkLanguages = new Map<string, StrongsLanguage>(bibleBookSections.flatMap(({ testament, books }) =>
   books.map(({ id }) => [id, testament === "new" ? "greek" : "hebrew"] as const)));
 
@@ -104,13 +111,6 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
     });
   }
 
-  function selectVerseText(event: MouseEvent<HTMLSpanElement>, address: string) {
-    if (event.target instanceof Element && event.target.closest("button, a")) return;
-    const selection = window.getSelection();
-    if (selection && !selection.isCollapsed && selection.containsNode(event.currentTarget, true)) return;
-    onToggleSelection?.(address);
-  }
-
   useEffect(() => {
     if (!showLinks || !wordLinkLanguage || !loadWordLinks) return;
     let current = true;
@@ -177,7 +177,7 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
                   </span>
                 ) : verseNumber}{" "}
                 <span className={onToggleSelection ? "reader__verse-text" : undefined}
-                  onClick={onToggleSelection ? event => selectVerseText(event, key) : undefined}>
+                  onClick={onToggleSelection ? event => selectVerseText(event, key, onToggleSelection) : undefined}>
                   {spans.map((span, index) => (
                     <Fragment key={span.start}>
                       {verseText(row, redLetter, spans[index - 1]?.end ?? 0, span.start)}

@@ -350,6 +350,21 @@
 }
 
 .reader__speech-verse header span { font-weight: 700; }
+.reader__speech-verse .reader__verse-number {
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-2);
+  color: var(--color-link);
+  font-weight: 700;
+}
+.reader__speech-verse .reader__verse-number:hover { text-decoration: underline; }
+.reader__speech-verse:has(.reader__verse-number) { padding-inline: var(--space-2); }
+.reader__speech-verse[data-selected] {
+  border-radius: var(--radius-control);
+  background: var(--reader-selected-verse-background);
+  box-shadow: inset 3px 0 var(--color-accent);
+}
+.reader__speech-verse [data-selectable] { cursor: pointer; }
 .reader__context-link { color: var(--color-link); text-underline-offset: 0.17em; }
 .reader__speech-verse p {
   margin: var(--space-2) 0 0;

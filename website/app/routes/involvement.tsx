@@ -18,7 +18,7 @@ export default function GetInvolved() {
   return (
     <article className="content-page involvement-page" data-content-width="narrow">
       <title>Get Involved | Seeking His Kingdom</title>
-      <PageHeading>Get Involved</PageHeading>
+      <PageHeading share>Get Involved</PageHeading>
       <div className="content-page__panel">
         <section id="alpha-testing" aria-labelledby="alpha-testing-heading">
           <h2 id="alpha-testing-heading">Alpha testing</h2>

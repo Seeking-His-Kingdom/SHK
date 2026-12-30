@@ -1,8 +1,10 @@
 import { createPortal } from "react-dom";
 import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { PageBackLink } from "../shared/PageHeading";
 import { NavigationIcon } from "../shared/NavigationIcon";
+import { ShareLinkButton } from "../shared/ShareLinkButton";
+import { previews } from "./previews";
 import { useFullScreen } from "./useFullScreen";
 import "./game-page.css";
 
@@ -54,6 +56,10 @@ function Guide({ label, children }: { label: "Help" | "Instructions" | "For pare
 export function GamePage({
   title, parent, help, instructions, parentNote, children, related, width = "standard",
 }: GamePageProps) {
+  const { pathname, search } = useLocation();
+  const previewId = new URLSearchParams(search).get("preview");
+  const gameSharePath = previewId === null ? pathname : Object.values(previews).find(({ id, url }) =>
+    id === previewId && url === `${pathname}?preview=${id}`)?.url;
   const { page, expanded, toggle, changeView } = useFullScreen();
   const [tools, setTools] = useState<HTMLDivElement | null>(null);
   const [day, setDay] = useState(false);
@@ -81,6 +87,7 @@ export function GamePage({
           aria-pressed={day} title={day ? "Use dark appearance" : "Use light appearance"} onClick={() => setDay(!day)}>
           <NavigationIcon name="sun" />
         </button>}
+        {gameSharePath && <ShareLinkButton compact path={gameSharePath} title={title} />}
         <button ref={toggle} className="game-page__expand" type="button"
           aria-label={viewLabel} title={viewLabel} onClick={changeView}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"

@@ -155,7 +155,7 @@ function Collection({ page }: { page: string }) {
     .filter(section => section.games.length);
   return <div className="kids-collection games-hub" data-content-width="standard">
     <title>Children’s Games | Seeking His Kingdom</title>
-    <PageHeading parent={{ to: "/games", title: "Games" }}>{previews.children.name}</PageHeading>
+    <PageHeading parent={{ to: "/games", title: "Games" }} share={{ path: previews.children.url }}>{previews.children.name}</PageHeading>
     <div className="kids-parents">
       <button type="button" aria-expanded={expanded} aria-controls="kids-adults" onClick={() => setExpanded(!expanded)}>
         <NavigationIcon name="info" /> For parents <NavigationIcon name="chevron" />

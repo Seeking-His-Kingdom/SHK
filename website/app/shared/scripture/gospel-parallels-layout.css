@@ -218,10 +218,39 @@
   overflow-wrap: anywhere;
 }
 
-.gospel-layout .passage-picker__verse > p > bdi {
+.gospel-layout .passage-picker__verse > p bdi {
   color: var(--color-accent);
   font: 600 .75rem/1 var(--font-family-body);
   font-variant-numeric: tabular-nums;
+}
+
+.gospel-layout .passage-picker__verse .reader__verse-number {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: end;
+}
+
+.gospel-layout .reader__verse-text { cursor: pointer; }
+.gospel-layout .passage-picker__verse[data-selected] {
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard));
+  box-shadow: inset 3px 0 var(--color-accent);
+}
+.gospel-layout .passage-picker__verse[data-selected] .passage-picker__red-letter { color: var(--scripture-selected-red-letter); }
+
+.gospel-layout__selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.gospel-layout__selection > button {
+  min-block-size: 2.75rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-link);
+  font: 600 .875rem var(--font-family-body);
+  text-decoration: underline;
 }
 
 .gospel-layout__passage + .gospel-layout__passage {

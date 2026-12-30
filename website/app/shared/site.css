@@ -268,6 +268,8 @@ button[aria-pressed="true"] {
   text-wrap: balance;
 }
 
+.page-heading > .share-link-button { margin-inline-start: auto; }
+
 /* One small chevron with the same tap target as the game controls. */
 .page-back {
   display: inline-flex;
@@ -306,6 +308,8 @@ button[aria-pressed="true"] {
   text-align: center;
   font: var(--font-weight-brand) clamp(1.25rem, 6.2vw, 2.4rem)/1.15 var(--font-family-brand);
 }
+
+.games-hub > .page-heading > .share-link-button { grid-column: 3; }
 
 .games-hub .hub__group {
   margin-block-start: var(--space-4);

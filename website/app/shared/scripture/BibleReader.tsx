@@ -2,13 +2,14 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router";
 import { ContextualLink, isPlainLinkClick, takeContextualScroll } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
+import { PageHeading } from "../PageHeading";
 import { ShareLinkButton } from "../ShareLinkButton";
 import { currentSiteMap, parallelGospelsName } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { bookName, type PassageCatalog } from "./PassageBookOptions";
 import { ExternalStudyDialog } from "./ExternalStudyDialog";
 import type { SelectedStudyVerse } from "./external-study-links";
-import { PassageVerses } from "./PassageVerses";
+import { PassageVerses, selectVerseText } from "./PassageVerses";
 import { InterlinearDialog } from "./InterlinearDialog";
 import { supportsInterlinearBook } from "./interlinear-preview";
 import { ReaderDialog, ReaderModal, type ReaderControl } from "./ReaderDialog";
@@ -16,7 +17,7 @@ import { getPreviewEdition, getSpeechChapterIndex, previewEditions, usePreviewEd
 import type { PassageReference } from "./preview-references";
 import {
   adjacentChapter, defaultReaderPassage, parseReaderLocation, readerError, readerLocation,
-  readReaderChapter, readReaderPassages, readReaderResume, saveReaderResume, selectedChapterPassages,
+  readReaderChapter, readReaderPassages, readReaderResume, saveReaderResume, selectedChapterPassages, selectedExcerptPassages,
   type ReaderChapter, type ReaderPassage, type ReaderResume,
 } from "./reader-location";
 import { useRedLetterPreference } from "./red-letter-preference";
@@ -41,6 +42,7 @@ type ReaderView = {
 
 const credits = requireDestinationUrl(currentSiteMap, "sources-and-attributions");
 const readerPath = requireDestinationUrl(currentSiteMap, "immersive-bible");
+const redLetterPath = requireDestinationUrl(currentSiteMap, "red-letter-bible");
 const parallelsPath = requireDestinationUrl(currentSiteMap, "parallel-gospel");
 const connectionsPath = requireDestinationUrl(currentSiteMap, "testament-connections");
 const speechEditions = previewEditions.filter(edition => supportsWordsOfJesus(edition.id));
@@ -214,7 +216,11 @@ function ReaderSettings({ supported, highlighted, wordsOnly, split, onHighlight,
   </ReaderModal>;
 }
 
-export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: ReaderOverlay; wordsOnly?: boolean }) {
+export default function BibleReader({ overlay, wordsOnly = false, pageTitle }: {
+  overlay?: ReaderOverlay;
+  wordsOnly?: boolean;
+  pageTitle?: string;
+}) {
   const { pathname, search: pageSearch, key, state } = useLocation();
   const search = overlay?.search ?? pageSearch;
   const navigate = useNavigate();
@@ -291,12 +297,17 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
     (firstSplitVerse ? heading.current : target)?.scrollIntoView({ block: "start" });
   }, [view, loaded?.forKey, requestKey, search, key, navigationType]);
 
-  if (view === undefined) return <div className="reader__status" role="status">Loading the chapter…</div>;
-  if (view === null) return (
+  const loadingHeading = pageTitle && <PageHeading>{pageTitle}</PageHeading>;
+  if (view === undefined) return <>
+    {loadingHeading}
+    <div className="reader__status" role="status">Loading the chapter…</div>
+  </>;
+  if (view === null) return <>
+    {loadingHeading}
     <div className="reader__status" role="status">
       The Bible reading could not be loaded. <button type="button" onClick={() => setRetry(value => value + 1)}>Retry</button>
     </div>
-  );
+  </>;
 
   const { edition, catalog, passage, message } = view;
   const split = view.kind === "split" ? view.reading : null;
@@ -310,8 +321,17 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
     ? parallelsPath + "?" + new URLSearchParams({ edition: edition.id, ref: readerLocation(passage) })
     : undefined;
   const currentSelection = selection?.forKey === requestKey ? selection : undefined;
-  const selectedLabels = view.kind === "chapter" ? currentSelection?.addresses ?? view.reading.selectedLabels : undefined;
+  const selectedLabels = currentSelection?.addresses ?? (view.kind === "chapter" ? view.reading.selectedLabels : undefined);
   const selectionAnchor = currentSelection?.anchor ?? selectedLabels?.values().next().value;
+  const speechEntries = speech?.entries.map(({ passage, result }) => ({
+    passage, result, excerpts: result.ok ? result.value.flatMap(verse => {
+      const spans = speechExcerpts(verse.verse);
+      return spans.length ? [{ verse, spans, address: `${verse.book}.${verse.chapter}.${verse.verse.label}` }] : [];
+    }) : [],
+  })) ?? [];
+  const selectedSpeech = wordsOnly && selectedLabels?.size
+    ? selectedExcerptPassages(speechEntries.flatMap(entry => entry.excerpts.map(({ verse }) => verse)), selectedLabels) : [];
+  const speechActionEntry = speechEntries.findIndex(entry => entry.excerpts.some(({ address }) => address === selectionAnchor));
   const visibleSelection = view.kind === "chapter" && selectedLabels?.size
     ? view.reading.chapter.verses.filter(verse => selectedLabels.has(`${chapter.book}.${chapter.chapter}.${verse.label}`)) : [];
   const copyableVerses = visibleSelection.filter(verse => !!verse.text);
@@ -414,7 +434,7 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
     verseRow(body.current, address)?.querySelector<HTMLButtonElement>(".reader__verse-number")
       ?.focus({ preventScroll: true });
     setSelection({ forKey: requestKey, addresses: new Set() });
-    if (passage.verse) openPassages(edition.id, [chapter], address);
+    if (view?.kind === "chapter" && passage.verse) openPassages(edition.id, [chapter], address);
   }
 
   function toggleSelection(address: string) {
@@ -444,12 +464,18 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
 
   function sharePassages(selections: readonly PassageReference[]) {
     if (!selections.length) return null;
-    const path = readerPath + passageSearch("", edition.id, selections, null);
+    const path = (wordsOnly ? redLetterPath : readerPath) + passageSearch("", edition.id, selections, null);
     const references = selections.map(selection => displayPassage(selection, catalog)).join("; ");
     return <ShareLinkButton key={path} path={path} title={`${references} (${edition.id.toUpperCase()})`} />;
   }
 
   return <>
+    {pageTitle && <PageHeading share={{
+      path: (wordsOnly ? redLetterPath : readerPath)
+        + passageSearch("", edition.id, [chapter], split ? splitViewMode : speech && !wordsOnly ? wordsOfJesusMode : null),
+      title: `${displayPassage(chapter, catalog)} (${edition.id.toUpperCase()}) · ${pageTitle}`,
+      label: "Share chapter",
+    }}>{pageTitle}</PageHeading>}
     <div className="reader">
       <div className="reader__toolbar" role="group" aria-label="Reader controls">
         {(view.kind === "chapter" || split || speechChapters) && <>
@@ -527,19 +553,28 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
               <button type="button" onClick={() => openPassages("web", [chapter])}>Use WEB</button>
             </div>
           </div>}
-          {view.entries.map(({ passage: selection, result }, index) => {
-            const excerpts = result.ok ? result.value.flatMap(({ book, chapter: number, verse }) => {
-              const spans = speechExcerpts(verse);
-              return spans.length ? [{ location: { book, chapter: String(number), verse: verse.label }, spans }] : [];
-            }) : [];
+          {speechEntries.map(({ passage: selection, result, excerpts }, index) => {
             const title = displayPassage(selection, catalog);
             return <section className="reader__selection" key={`${readerLocation(selection)}-${index}`}>
               {multiple && <h3>{title}</h3>}
-              {excerpts.length ? excerpts.map(({ location, spans }) => {
+              {excerpts.length ? excerpts.map(({ verse, address, spans }) => {
+                const location = { book: verse.book, chapter: String(verse.chapter), verse: verse.verse.label };
                 const reference = displayPassage(location, catalog);
-                return <div className="reader__speech-verse" key={readerLocation(location)}>
-                  <header><span>{reference}</span>{contextLink(location, reference)}</header>
-                  {spans.map((span, part) => <p className="passage-picker__red-letter" lang={edition.language} key={part}>{span}</p>)}
+                const selected = selectedLabels?.has(address);
+                return <div className="reader__speech-verse" data-verse-address={address} data-selected={selected || undefined} key={address}>
+                  <header>
+                    {wordsOnly ? <button type="button" className="reader__verse-number" aria-pressed={!!selected}
+                      onClick={() => toggleSelection(address)}>{reference}</button> : <span>{reference}</span>}
+                    {contextLink(location, reference)}
+                  </header>
+                  {spans.map((span, part) => <p className="passage-picker__red-letter" lang={edition.language} key={part}
+                    data-selectable={wordsOnly || undefined} onClick={wordsOnly
+                      ? event => selectVerseText(event, address, toggleSelection) : undefined}>{span}</p>)}
+                  {index === speechActionEntry && address === selectionAnchor && !!selectedSpeech.length &&
+                    <div className="reader__selection-actions reader__selection-actions--passages" role="group" aria-label="Verse selection">
+                      {sharePassages(selectedSpeech)}
+                      <button type="button" onClick={() => clearSelection(address)}>Clear selection</button>
+                    </div>}
                 </div>;
               }) : <>
                 <p>{!result.ok && result.status !== "unavailable-text" ? readerError(result.status)
@@ -568,7 +603,7 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
           reference={control.reference} onClose={closeDialog} />
         : control?.kind === "external-study" ? <ExternalStudyDialog catalog={catalog} verses={control.verses} onClose={closeDialog} />
         : control && <ReaderDialog control={control} catalog={pickerCatalog}
-        passage={control.kind === "edition" && currentSelection ? chapter : pickerPassage} edition={edition.id}
+        passage={control.kind === "edition" && currentSelection && view.kind === "chapter" ? chapter : pickerPassage} edition={edition.id}
         editions={wordsOnly ? speechEditions : undefined} singleChapter={!!split} onClose={closeDialog} onOpen={openPassages} />}
     </div>
     <p className="reader__credits">

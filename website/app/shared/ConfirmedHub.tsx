@@ -147,6 +147,9 @@ const hubs = {
 } as const satisfies Record<string, Hub>;
 
 const destinationPaths = new Map(currentSiteMap.map(({ id, url }) => [id, url]));
+const shareableHubs = new Set<keyof typeof hubs>([
+  "bible", "biblical-languages", "language-learning", "tools", "games", "community", "about", "help",
+]);
 
 export function ConfirmedHub({ id, artwork }: { id: keyof typeof hubs; artwork?: Partial<Record<string, ReactElement>> }) {
   const { heading, children }: Hub = hubs[id];
@@ -155,5 +158,5 @@ export function ConfirmedHub({ id, artwork }: { id: keyof typeof hubs; artwork?:
     const card = { ...child, artwork: artwork?.[child.id] };
     return url ? { ...card, url } : { ...card, inactive: true as const };
   });
-  return <HubPage heading={heading} groups={[{ id, items }]} />;
+  return <HubPage heading={heading} share={shareableHubs.has(id)} groups={[{ id, items }]} />;
 }

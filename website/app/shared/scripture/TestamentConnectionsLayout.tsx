@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent, type Ref } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { ContextualLink } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
+import { PageHeading } from "../PageHeading";
+import { currentSiteMap } from "../site-map/current";
+import { requireDestinationUrl } from "../site-map/projection";
 import { getPreviewEdition, previewReaderHref } from "./preview";
 import { parsePassageReference, type PassageReference } from "./preview-references";
 import { readReaderPassages, readerLocation, passageRequest } from "./reader-location";
@@ -13,6 +16,7 @@ import {
 import "./testament-connections.css";
 
 const rememberedView = "shk.testament-connections.view.v1";
+const connectionsPath = requireDestinationUrl(currentSiteMap, "testament-connections");
 const pageSize = 12;
 const arrowRepeatDelay = 650;
 const arrowRepeatInterval = 120;
@@ -49,6 +53,10 @@ function rangeKey(range: ChapterRange) {
 
 function pairLabel(edge: TestamentConnection) {
   return passagesInBibleOrder(edge).map(connectionLabel).join(" ↔ ");
+}
+
+function pairKey(edge: TestamentConnection) {
+  return passagesInBibleOrder(edge).map(readerLocation).join("~");
 }
 
 function RangePicker({ id, initial, onApply, onCancel }: {
@@ -300,12 +308,14 @@ function ConnectionSlider({ edges, index, pair, onSelect }: {
   </div>;
 }
 
-function ConnectionBrowser({ passage, book, scope, range, heading, onScope, onRange, onFollow, onBack }: {
+function ConnectionBrowser({ passage, book, scope, range, linkedPair, heading, controls, onScope, onRange, onFollow, onBack }: {
   passage: PassageReference | null;
   book: typeof lastBook;
   scope: ConnectionScope;
   range?: ChapterRange;
+  linkedPair: string | null;
   heading: Ref<HTMLHeadingElement>;
+  controls: ReactNode;
   onScope: (scope: ConnectionScope) => void;
   onRange: (range: ChapterRange) => void;
   onFollow: (passage: PassageReference) => void;
@@ -325,8 +335,12 @@ function ConnectionBrowser({ passage, book, scope, range, heading, onScope, onRa
     return { view, edges: span ? connectionsInRange(anchored, span) : anchored, span, focus };
   }, [book, passage, range, scope]);
   const zoomKey = scope === "range" && range ? rangeKey(range) : undefined;
+  const [sharedView] = useState(() => ({ scope, zoomKey, pair: linkedPair }));
   const saved = zoomKey ? (rangeSelection?.key === zoomKey ? rangeSelection.edge : undefined) : selections[scope];
-  const selectedIndex = Math.max(0, edges.findIndex(edge => edge.id === saved));
+  const sharedPair = sharedView.scope === scope && sharedView.zoomKey === zoomKey ? sharedView.pair : null;
+  const selectedIndex = Math.max(0, saved
+    ? edges.findIndex(edge => edge.id === saved)
+    : sharedPair ? edges.findIndex(edge => pairKey(edge) === sharedPair) : -1);
   const selected = edges[selectedIndex];
   const pair = selected && passagesInBibleOrder(selected);
   const destination = selected && connectionEnds(selected, focus, span)[1];
@@ -334,6 +348,14 @@ function ConnectionBrowser({ passage, book, scope, range, heading, onScope, onRa
   const page = Math.floor(selectedIndex / pageSize);
   const currentChapter = passage && { book: passage.book, chapter: passage.chapter };
   const initialRange = range ?? view ?? (currentChapter ? { from: currentChapter, to: currentChapter } : wholeBible);
+  const shareQuery = new URLSearchParams({ scope });
+  if (passage) shareQuery.set("ref", readerLocation(passage));
+  if (scope === "range" && range) {
+    shareQuery.set("from", readerLocation(range.from));
+    shareQuery.set("to", readerLocation(range.to));
+  }
+  if (selected) shareQuery.set("connection", pairKey(selected));
+  const sharePath = `${connectionsPath}?${shareQuery}`;
 
   function select(edge: TestamentConnection) {
     if (zoomKey) setRangeSelection({ key: zoomKey, edge: edge.id });
@@ -364,7 +386,8 @@ function ConnectionBrowser({ passage, book, scope, range, heading, onScope, onRa
     onScope(next);
   }
 
-  return <>
+  const map = <section className="testament-connections" aria-label="Explore Scripture connections">
+    {controls}
     <header className="testament-connections__map-header">
       <h2 ref={heading} tabIndex={-1}>{focus ? connectionLabel(focus) : scope === "book" ? book.name : view ? "Connections in range" : "All connections"}</h2>
       <div className="testament-connections__map-controls">
@@ -415,6 +438,13 @@ function ConnectionBrowser({ passage, book, scope, range, heading, onScope, onRa
         </div>
       </div>}
     {onBack && <button className="testament-connections__trail" type="button" onClick={onBack}>Back one connection</button>}
+    <p className="testament-connections__source">Cross-Testament references from the World English Bible source notes.</p>
+  </section>;
+
+  const shareTitle = selected ? `${pairLabel(selected)} · Testament Connections` : "Testament Connections";
+  return <>
+    <PageHeading share={{ path: sharePath, title: shareTitle }}>Testament Connections</PageHeading>
+    {map}
   </>;
 }
 
@@ -427,6 +457,7 @@ export default function TestamentConnectionsLayout() {
   const heading = useRef<HTMLHeadingElement>(null);
   const moveFocus = useRef(false);
   const requested = search.get("ref");
+  const linkedPair = search.get("connection");
   const passage = useMemo(() => parseConnectionReference(requested), [requested]);
   const range = useMemo(() => readRange(search), [search]);
   const requestedScope = search.get("scope");
@@ -517,7 +548,7 @@ export default function TestamentConnectionsLayout() {
     browse(match);
   }
 
-  return <section className="testament-connections" aria-label="Explore Scripture connections">
+  const controls = <>
     <div className="testament-connections__controls">
       <form onSubmit={searchReference}>
         <label htmlFor={lookupId}>Find a passage</label>
@@ -550,7 +581,11 @@ export default function TestamentConnectionsLayout() {
     {sourceNumbering && <p className="testament-connections__source">
       Opened at the same verse number in WEB. Numbering can differ from {sourceNumbering}.
     </p>}
-    <ConnectionBrowser key={passage ? readerLocation(passage) : "all"} passage={passage} book={book} scope={scope} range={range} heading={heading}
+  </>;
+
+  return <ConnectionBrowser key={`${passage ? readerLocation(passage) : "all"}:${linkedPair ?? ""}`} passage={passage}
+      book={book} scope={scope} range={range} linkedPair={linkedPair} heading={heading}
+      controls={controls}
       onScope={changeScope} onRange={changeRange}
       onFollow={target => {
         if (passage && readerLocation(passage) === readerLocation(target)) return;
@@ -561,7 +596,5 @@ export default function TestamentConnectionsLayout() {
         moveFocus.current = true;
         setSearch(trail[trail.length - 1]!, { replace: true, state: location.state, preventScrollReset: true });
         setTrail(previous => previous.slice(0, -1));
-      } : undefined} />
-    <p className="testament-connections__source">Cross-Testament references from the World English Bible source notes.</p>
-  </section>;
+      } : undefined} />;
 }

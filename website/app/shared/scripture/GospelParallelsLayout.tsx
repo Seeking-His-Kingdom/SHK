@@ -3,8 +3,10 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import episodeIndex from "../../data/gospel-parallels/gospel-parallels.v1.json";
 import { ContextualLink } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
+import { PageHeading } from "../PageHeading";
+import { ShareLinkButton } from "../ShareLinkButton";
 import { TranslationPicker } from "../TranslationPicker";
-import { currentSiteMap } from "../site-map/current";
+import { currentSiteMap, parallelGospelsName } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { PassageVerses } from "./PassageVerses";
 import { readGospelRange, type GospelRange, type GospelReading } from "./gospel-parallel-readings";
@@ -21,6 +23,7 @@ type Gospel = keyof typeof gospels;
 type GospelPassage = GospelRange & { book: Gospel };
 const books = Object.keys(gospels) as Gospel[];
 const readerPath = requireDestinationUrl(currentSiteMap, "immersive-bible");
+const parallelsPath = requireDestinationUrl(currentSiteMap, "parallel-gospel");
 const sourcesPath = requireDestinationUrl(currentSiteMap, "sources-and-attributions") + "#gospel-parallels";
 const gospelEditionIds = new Set(["kjv", "web", "asv", "bsb", "bbe", "grctr"]);
 const gospelEditions = previewEditions.filter(edition => gospelEditionIds.has(edition.id));
@@ -69,17 +72,60 @@ function label(reference: GospelPassage) {
   return reference.verse === reference.endVerse ? start : `${start}–${reference.endVerse}`;
 }
 
-function Account({ references, text, edition, redLetter }: {
+function gospelShareQuery(edition: string, filters: readonly Gospel[], episode?: Episode, account?: Gospel) {
+  const query = new URLSearchParams({ edition });
+  if (episode) query.set("episode", episode.id);
+  if (account) query.set("account", account);
+  for (const book of filters) query.append("gospel", book);
+  return query;
+}
+
+function Account({ references, text, edition, redLetter, shareQuery, linkedVerses, episode }: {
   references: GospelPassage[];
   text: EpisodeText | null | undefined;
   edition: Edition;
   redLetter: boolean;
+  shareQuery: URLSearchParams;
+  linkedVerses?: readonly string[];
+  episode: Episode;
 }) {
   const navigate = useNavigate();
-  return <div className="gospel-layout__account">
-    {references.map(reference => {
+  const account = useRef<HTMLDivElement>(null);
+  const [selection, setSelection] = useState<ReadonlySet<string>>(() => new Set(linkedVerses));
+  const passages = references.map(reference => ({ reference, reading: text?.readings.get(readerLocation(reference)) }));
+  const verseKeys = passages.map(({ reading }) => new Set(reading?.ok ? reading.value.verses
+    .filter(({ verse }) => verse.text.trim()).map(({ book, chapter, verse }) => `${book}.${chapter}.${verse.label}`) : []));
+  const selectedKeys = [...selection].filter(address => verseKeys.some(keys => keys.has(address)));
+  const anchor = selectedKeys.at(-1);
+  const actionPassage = verseKeys.findIndex(keys => anchor && keys.has(anchor));
+  const selectionQuery = new URLSearchParams(shareQuery);
+  for (const address of selectedKeys) selectionQuery.append("verse", address);
+
+  const linkedAnchor = linkedVerses?.at(0);
+  useEffect(() => {
+    if (!linkedAnchor || !text) return;
+    const row = account.current?.querySelector(`[data-verse-address="${CSS.escape(linkedAnchor)}"]`);
+    if (row?.getClientRects().length) row.scrollIntoView({ block: "center" });
+  }, [linkedAnchor, text]);
+
+  function toggleVerse(address: string) {
+    setSelection(previous => {
+      const next = new Set(previous);
+      if (next.has(address)) next.delete(address);
+      else next.add(address);
+      return next;
+    });
+  }
+
+  function clearSelection(address: string) {
+    account.current?.querySelector<HTMLButtonElement>(`[data-verse-address="${CSS.escape(address)}"] .reader__verse-number`)
+      ?.focus({ preventScroll: true });
+    setSelection(new Set());
+  }
+
+  return <div className="gospel-layout__account" ref={account}>
+    {passages.map(({ reference, reading }, index) => {
       const address = readerLocation(reference);
-      const reading = text?.readings.get(address);
       return <div className="gospel-layout__passage" key={address}>
         <div className="gospel-layout__reference">
           <strong>{label(reference)}</strong>
@@ -94,7 +140,15 @@ function Account({ references, text, edition, redLetter }: {
             </p>}
             {reading.value.verses.length > 0 && (
               <PassageVerses verses={reading.value.verses} bookNames={text.bookNames} language={edition.language}
-                direction="ltr" redLetter={redLetter} followCrossReference={target => void navigate(contextUrl(edition.id, target))} />
+                direction="ltr" redLetter={redLetter} followCrossReference={target => void navigate(contextUrl(edition.id, target))}
+                selectedLabels={selection} onToggleSelection={toggleVerse} selectionActions={anchor && index === actionPassage ? {
+                  address: anchor,
+                  content: <div className="gospel-layout__selection" role="group" aria-label="Verse selection">
+                    <ShareLinkButton path={`${parallelsPath}?${selectionQuery}`}
+                      title={`${gospels[reference.book]} · ${episode.title} · ${parallelGospelsName}`} />
+                    <button type="button" onClick={() => clearSelection(anchor)}>Clear selection</button>
+                  </div>,
+                } : undefined} />
             )}
           </> : <p>{reading && !reading.ok ? readerError(reading.status) : "This passage could not be loaded."}</p>}
       </div>;
@@ -102,8 +156,14 @@ function Account({ references, text, edition, redLetter }: {
   </div>;
 }
 
-function EpisodeReadings({ episode, onlyBook, edition, redLetter }: {
-  episode: Episode; onlyBook?: Gospel; edition: Edition; redLetter: boolean;
+function EpisodeReadings({ episode, onlyBook, edition, redLetter, selectedGospels, sharedAccount, sharedVerses }: {
+  episode: Episode;
+  onlyBook?: Gospel;
+  edition: Edition;
+  redLetter: boolean;
+  selectedGospels: readonly Gospel[];
+  sharedAccount?: string | null;
+  sharedVerses?: readonly string[];
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const [text, setText] = useState<EpisodeText | null>();
@@ -136,7 +196,9 @@ function EpisodeReadings({ episode, onlyBook, edition, redLetter }: {
   return <div className={onlyBook ? undefined : "gospel-layout__grid"} ref={panel}>
     {(onlyBook ? [onlyBook] : books).map(book => {
       const references = episode.passages.filter(reference => reference.book === book);
-      return references.length ? <Account references={references} text={text} edition={edition} redLetter={redLetter} key={book} />
+      return references.length ? <Account references={references} text={text} edition={edition} redLetter={redLetter}
+        key={book} episode={episode} shareQuery={gospelShareQuery(edition.id, selectedGospels, episode, book)}
+        linkedVerses={book === sharedAccount ? sharedVerses : undefined} />
         : <div className="gospel-layout__blank" key={book} />;
     })}
   </div>;
@@ -158,8 +220,10 @@ export default function GospelParallelsLayout() {
   const preferredEdition = usePreviewEdition();
   const linkedRef = search.get("ref");
   const reference = linkedRef ? parseReaderLocation(linkedRef) : null;
-  const initialEpisode = episodeAt(reference);
-  const initialId = episodes[initialEpisode]?.id;
+  const linkedEpisode = search.get("episode");
+  const linkedAccount = search.get("account");
+  const linkedVerses = search.getAll("verse");
+  const initialId = episodes.find(item => item.id === linkedEpisode)?.id ?? episodes[episodeAt(reference)]?.id;
   const linkedEdition = search.get("edition");
   const edition = gospelEditions.find(item => item.id === linkedEdition)
     ?? gospelEditions.find(item => item.id === preferredEdition)
@@ -169,7 +233,8 @@ export default function GospelParallelsLayout() {
   const showRedLetter = supportsRedLetter && redLetter;
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set(initialId ? [initialId] : []));
   const [activeEpisodeId, setActiveEpisodeId] = useState(() => initialId ?? episodes[0]!.id);
-  const [gospel, setGospel] = useState<Gospel>(() => books.find(book => book === reference?.book) ?? "MAT");
+  const [gospel, setGospel] = useState<Gospel>(() => books.find(book => book === linkedAccount)
+    ?? books.find(book => book === reference?.book) ?? "MAT");
   const requestedGospels = search.getAll("gospel");
   const selectedGospels = books.filter(book => requestedGospels.includes(book));
   const matchingEpisodes = episodes.filter(item => selectedGospels.every(book =>
@@ -180,6 +245,8 @@ export default function GospelParallelsLayout() {
   const episode = matchingEpisodes[activeIndex];
   const available = new Set(episode?.passages.map(passage => passage.book));
   const activeBook = available.has(gospel) ? gospel : episode?.passages[0]?.book ?? gospel;
+  const shareQuery = gospelShareQuery(edition.id, selectedGospels, episode, episode && activeBook);
+  const sharePath = `${parallelsPath}?${shareQuery}`;
 
   useEffect(() => {
     if (!initialId) return;
@@ -196,12 +263,15 @@ export default function GospelParallelsLayout() {
   }
 
   function changeEdition(id: string) {
+    if (id === edition.id) return;
     const next = new URLSearchParams(search);
     next.set("edition", id);
+    next.delete("verse");
     setSearch(next, { replace: true, preventScrollReset: true, state });
   }
 
   function toggleEpisode(id: string) {
+    if (!expanded.has(id)) setActiveEpisodeId(id);
     setExpanded(current => {
       const next = new Set(current);
       if (next.has(id)) next.delete(id);
@@ -210,7 +280,7 @@ export default function GospelParallelsLayout() {
     });
   }
 
-  return <div className="gospel-layout">
+  const comparison = <div className="gospel-layout">
     <div className="gospel-layout__controls">
       <div className="gospel-layout__edition">
         <TranslationPicker editions={gospelEditions} label="Bible edition" value={edition.id} onChange={changeEdition} />
@@ -268,7 +338,9 @@ export default function GospelParallelsLayout() {
             <NavigationIcon name="chevron" /><span>{item.title}</span>
           </button></h2>
           <div className="gospel-layout__episode-panel" id={panelId} hidden={!open}>
-            {open && <EpisodeReadings key={edition.id} episode={item} edition={edition} redLetter={showRedLetter} />}
+            {open && <EpisodeReadings key={edition.id} episode={item} edition={edition} redLetter={showRedLetter}
+              selectedGospels={selectedGospels} sharedAccount={item.id === linkedEpisode ? linkedAccount : undefined}
+              sharedVerses={linkedVerses} />}
           </div>
         </section>;
       })}
@@ -277,7 +349,8 @@ export default function GospelParallelsLayout() {
       {episode && <>
         <h2>{episode.title}</h2>
         <EpisodeReadings key={`${edition.id}-${episode.id}-${activeBook}`} episode={episode} onlyBook={activeBook}
-          edition={edition} redLetter={showRedLetter} />
+          edition={edition} redLetter={showRedLetter} selectedGospels={selectedGospels}
+          sharedAccount={episode.id === linkedEpisode ? linkedAccount : undefined} sharedVerses={linkedVerses} />
       </>}
     </div>
     <div className="gospel-layout__filter" id={filterId} popover="auto">
@@ -303,4 +376,10 @@ export default function GospelParallelsLayout() {
       Episode index by <Link to={sourcesPath}>{episodeIndex.source.name}</Link>
     </p>
   </div>;
+
+  const shareTitle = episode ? `${episode.title} · ${parallelGospelsName}` : parallelGospelsName;
+  return <>
+    <PageHeading share={{ path: sharePath, title: shareTitle }}>{parallelGospelsName}</PageHeading>
+    {comparison}
+  </>;
 }

@@ -14,9 +14,11 @@ export default function RedLetterBible() {
   return (
     <article className="content-page" data-content-width="standard">
       <title>Red Letter Bible | Seeking His Kingdom</title>
-      <PageHeading>Red Letter Bible</PageHeading>
-      <Suspense fallback={<p role="status">Loading the Bible Reader…</p>}>
-        <Reader wordsOnly />
+      <Suspense fallback={<>
+        <PageHeading>Red Letter Bible</PageHeading>
+        <p role="status">Loading the Bible Reader…</p>
+      </>}>
+        <Reader pageTitle="Red Letter Bible" wordsOnly />
       </Suspense>
     </article>
   );

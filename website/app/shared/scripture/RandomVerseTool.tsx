@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useLocation, useNavigationType } from "react-router";
 import { ContextualLink, isPlainLinkClick } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
+import { ShareLinkButton } from "../ShareLinkButton";
 import { TranslationPicker } from "../TranslationPicker";
 import type { LocatedVerse, PassageRequest, RandomVerseScope, ScriptureResult } from "./lookup";
 import { bookName, BookOptions, type PassageCatalog } from "./PassageBookOptions";
@@ -245,6 +246,8 @@ export default function RandomVerseTool() {
           {readerHref && <ContextualLink to={readerHref} onClick={event => {
             if (result && isPlainLinkClick(event)) lastReaderDraw = { key, result };
           }}>Read in Context <NavigationIcon name="arrow-right" /></ContextualLink>}
+          {readerHref && rendered && <ShareLinkButton label="Share verse" path={readerHref}
+            title={`${rendered.reference} (${edition.toUpperCase()})`} />}
         </div>
       </div>
 

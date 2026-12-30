@@ -14,8 +14,10 @@ export default function GospelParallels() {
 
   return <article className="content-page" data-content-width="wide">
     <title>{parallelGospelsName + " | Seeking His Kingdom"}</title>
-    <PageHeading>{parallelGospelsName}</PageHeading>
-    <Suspense fallback={<p role="status">Loading {parallelGospelsName}…</p>}>
+    <Suspense fallback={<>
+      <PageHeading>{parallelGospelsName}</PageHeading>
+      <p role="status">Loading {parallelGospelsName}…</p>
+    </>}>
       <Comparison />
     </Suspense>
   </article>;

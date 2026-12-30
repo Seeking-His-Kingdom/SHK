@@ -13,8 +13,10 @@ export default function TestamentConnections() {
 
   return <article className="content-page" data-content-width="wide">
     <title>Testament Connections | Seeking His Kingdom</title>
-    <PageHeading>Testament Connections</PageHeading>
-    <Suspense fallback={<p role="status">Loading Testament Connections…</p>}>
+    <Suspense fallback={<>
+      <PageHeading>Testament Connections</PageHeading>
+      <p role="status">Loading Testament Connections…</p>
+    </>}>
       <Explorer />
     </Suspense>
   </article>;

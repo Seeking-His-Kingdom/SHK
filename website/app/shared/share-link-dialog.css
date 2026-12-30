@@ -1,3 +1,24 @@
+.share-link-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-control-outline);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-standard);
+  color: var(--color-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.share-link-button[data-compact] { inline-size: 2.75rem; padding: 0; }
+.share-link-button svg { inline-size: 1.125rem; block-size: 1.125rem; flex: none; }
+.share-link-button:hover { background: var(--color-surface-group); }
+
 .share-link-dialog {
   box-sizing: border-box;
   inline-size: min(100% - var(--space-6), 30rem);

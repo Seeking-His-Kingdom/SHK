@@ -11,7 +11,7 @@ export default function RandomVerse() {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Random Verse | Seeking His Kingdom</title>
-      <PageHeading>Random Verse</PageHeading>
+      <PageHeading share={!!RandomVerseTool}>Random Verse</PageHeading>
       <Suspense fallback={<p role="status">Loading a verse…</p>}>
         {RandomVerseTool ? <RandomVerseTool /> : (
           <div className="content-page__panel"><p>Verse text is unavailable in this preview.</p></div>
