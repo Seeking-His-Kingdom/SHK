@@ -93,6 +93,14 @@ html:has(.passage-picker[open]) { overflow: hidden; }
 
 .passage-picker .passage-picker__linked-word { white-space: normal; }
 .passage-picker .passage-picker__linked-word[aria-expanded="true"] { background: var(--color-surface-group); }
+.passage-picker.reader-word-study .passage-picker__linked-word { min-block-size: 32px; }
+.passage-picker.reader-word-study .passage-picker__linked-word[aria-expanded="true"] {
+  background: var(--color-selected);
+  color: var(--color-text-on-action);
+}
+.passage-picker.reader-word-study .passage-picker__linked-word[aria-expanded="true"] .passage-picker__red-letter {
+  color: inherit;
+}
 .passage-picker .passage-picker__word-toggle { display: flex; align-items: center; gap: 0.5rem; }
 .passage-picker .passage-picker__word-toggle input { min-block-size: 0; inline-size: 1.125rem; block-size: 1.125rem; }
 .passage-picker__word-definitions { padding-inline: 0.75rem; border-inline-start: 2px solid var(--color-control-outline); }

@@ -402,12 +402,6 @@
 .reader-word-study header { flex: none; }
 .reader-word-study__reference { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: 0.875rem; }
 .reader-word-study .passage-picker__body { scrollbar-width: thin; }
-.reader-word-study .passage-picker__linked-word { min-block-size: 32px; }
-.reader-word-study .passage-picker__linked-word[aria-expanded="true"] {
-  background: var(--color-selected);
-  color: var(--color-text-on-action);
-}
-.reader-word-study .passage-picker__linked-word[aria-expanded="true"] .passage-picker__red-letter { color: inherit; }
 
 .reader-dialog.interlinear {
   inline-size: min(45rem, calc(100% - var(--space-4)));
