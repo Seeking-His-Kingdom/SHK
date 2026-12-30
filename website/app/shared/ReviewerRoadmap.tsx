@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ModalCloseButton } from "./ModalDialog";
 import { future, targets, updated, type Candidate, type FutureTarget, type Target, type Work } from "./reviewerSnapshot";
 
 function progress(rows: Work[], unit: string) {
@@ -147,12 +148,12 @@ export function ReviewerRoadmap({ trigger, onClose }: RoadmapProps) {
   return (
     <dialog ref={dialog} className="review-roadmap" aria-labelledby="roadmap-title"
       onCancel={(event) => { event.preventDefault(); onClose(); }}>
-      <header>
+      <header className="modal-heading">
         <div>
           <h2 id="roadmap-title">Development roadmap</h2>
           <p>Updated {updated}</p>
         </div>
-        <button type="button" aria-label="Close roadmap" onClick={onClose}>×</button>
+        <ModalCloseButton label="Close roadmap" onClose={onClose} />
       </header>
       <div className="roadmap-body" tabIndex={0} role="region" aria-label="Roadmap details">
         {active.map(target => <RoadmapTarget key={target.version} target={target} />)}

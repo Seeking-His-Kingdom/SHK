@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ModalDialog } from "../ModalDialog";
-import { NavigationIcon } from "../NavigationIcon";
+import { ModalCloseButton, ModalDialog } from "../ModalDialog";
 import { TranslationPicker } from "../TranslationPicker";
 import { bookName, BookOptions, type PassageCatalog } from "./PassageBookOptions";
 import { resolveTranslationSwitch } from "./lookup";
@@ -165,10 +164,10 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
   return (
     <ReaderModal titleId={headingId} onClose={onClose} className={allowWordingSearch ? "reader-dialog reader-dialog--search" : undefined}>
       <form onSubmit={event => void openSelection(event)}>
-        {allowWordingSearch ? <div className="reader-dialog__search-header">
-          <h2 id={headingId}>Search Scripture</h2>
-          <button type="button" aria-label="Close search" onClick={onClose}><NavigationIcon name="close" /></button>
-        </div> : <h2 id={headingId}>{titles[control.kind]}</h2>}
+        <div className="modal-heading">
+          <h2 id={headingId}>{allowWordingSearch ? "Search Scripture" : titles[control.kind]}</h2>
+          <ModalCloseButton label={control.kind === "search" ? "Close search" : `Close ${control.kind} picker`} onClose={onClose} />
+        </div>
         {control.kind === "chapter" && (
           <>
             <label>Book
@@ -209,7 +208,6 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
         </div>}
         <p className="reader-dialog__message" role="status">{busy ? "Checking passage…" : message}</p>
         {!allowWordingSearch && <div className="reader-dialog__actions">
-          <button type="button" onClick={onClose}>Cancel</button>
           <button type="submit" disabled={busy}>
             {control.kind === "edition" ? (offer ? "Open chapter only" : "Use edition")
               : control.kind === "search" ? "Open passage" : "Open chapter"}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { ModalCloseButton } from "./ModalDialog";
 import { NavigationIcon } from "./NavigationIcon";
 import { destinationIcon, destinations } from "./navigation";
 import { searchDestinations } from "./site-map/current";
@@ -102,7 +103,7 @@ function SearchPanel({ close }: { close: () => void }) {
               setActive(event.key === "ArrowDown" ? (active + 1) % results.length : active <= 0 ? last : active - 1);
             }
           }} />
-        <button type="button" aria-label="Close search" onClick={close}><NavigationIcon name="close" /></button>
+        <ModalCloseButton label="Close search" onClose={close} />
       </div>
       <div role="status" className={results.length ? "search-count" : "search-message"}>
         {results.length ? results.length + (results.length === 1 ? " result" : " results")

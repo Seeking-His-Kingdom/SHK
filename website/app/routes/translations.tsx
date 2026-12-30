@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import attributions from "../data/scripture-attributions.v1.json";
 import { ContextualLink } from "../shared/ContextualLink";
-import { ModalDialog } from "../shared/ModalDialog";
+import { ModalCloseButton, ModalDialog } from "../shared/ModalDialog";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { PageHeading } from "../shared/PageHeading";
 import { currentSiteMap } from "../shared/site-map/current";
@@ -88,9 +88,9 @@ function EditionDetails({ edition, onClose }: { edition: Edition; onClose: () =>
 
   return <ModalDialog className="translation-entry" titleId={titleId}
     returnFocusId={"translation-" + edition.id} onClose={onClose}>
-    <header>
+    <header className="modal-heading">
       <h2 id={titleId}>{edition.name}</h2>
-      <button type="button" onClick={onClose} aria-label="Close translation details"><NavigationIcon name="close" /></button>
+      <ModalCloseButton label="Close translation details" onClose={onClose} />
     </header>
     {"note" in edition && <p>{edition.note}</p>}
     <dl className="translation-entry__facts">

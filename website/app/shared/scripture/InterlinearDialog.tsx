@@ -1,12 +1,16 @@
 import { Fragment, useEffect, useId, useState } from "react";
-import type { InterlinearGroup, InterlinearRange } from "./interlinear-alignment";
-import { loadInterlinear } from "./interlinear-preview";
+import { ModalCloseButton } from "../ModalDialog";
+import { NavigationIcon } from "../NavigationIcon";
+import { interlinearWordsForGroup, type InterlinearGroup, type InterlinearRange, type InterlinearWord } from "./interlinear-alignment";
+import { loadInterlinear, loadInterlinearWords } from "./interlinear-preview";
 import { bookName, type PassageCatalog } from "./PassageBookOptions";
 import { ReaderModal } from "./ReaderDialog";
 import { parseReaderLocation } from "./reader-location";
+import { LinkedStrongsDefinitions } from "./StrongsPreview";
 
 type Result = Awaited<ReturnType<typeof loadInterlinear>>;
 type LinkedText = { range: InterlinearRange; groups: readonly number[] };
+type WordDetails = { phrase: string; ids: readonly string[]; forms: ReadonlyMap<string, readonly string[]>; partial: boolean };
 
 function greekLinks(groups: readonly InterlinearGroup[]): LinkedText[] {
   const words = new Map<number, { range: InterlinearRange; groups: number[] }>();
@@ -58,9 +62,13 @@ export function InterlinearDialog({ catalog, reference, onClose }: {
   onClose: () => void;
 }) {
   const titleId = useId();
+  const wordDetailsId = useId();
   const [result, setResult] = useState<Result | null>();
   const [retry, setRetry] = useState(0);
   const [active, setActive] = useState<readonly number[]>([]);
+  const [details, setDetails] = useState<WordDetails | null>(null);
+  const [wordAttempt, setWordAttempt] = useState(0);
+  const [tags, setTags] = useState<{ reading: Result["greek"]; attempt: number; words: InterlinearWord[] | null }>();
 
   useEffect(() => {
     let current = true;
@@ -71,8 +79,30 @@ export function InterlinearDialog({ catalog, reference, onClose }: {
     return () => { current = false; };
   }, [catalog, reference, retry]);
 
+  const greekReading = result?.alignment?.groups.length ? result.greek : null;
+  useEffect(() => {
+    if (!greekReading) return;
+    let current = true;
+    void loadInterlinearWords(greekReading).then(
+      words => { if (current) setTags({ reading: greekReading, attempt: wordAttempt, words }); },
+      () => { if (current) setTags({ reading: greekReading, attempt: wordAttempt, words: null }); },
+    );
+    return () => { current = false; };
+  }, [greekReading, wordAttempt]);
+
   function toggle(groups: readonly number[]) {
     setActive(current => groups.length === current.length && groups.every(group => current.includes(group)) ? [] : groups);
+  }
+
+  function openDetails(index: number, greek: string, phrase: string, words: readonly InterlinearWord[], rangeCount: number) {
+    const forms = new Map<string, string[]>();
+    for (const { id, range: [start, end] } of words) {
+      const form = greek.slice(start, end);
+      const current = forms.get(id) ?? [];
+      if (!current.includes(form)) forms.set(id, [...current, form]);
+    }
+    setActive([index]);
+    setDetails({ phrase, ids: [...forms.keys()], forms, partial: words.length < rangeCount });
   }
 
   const displayed = readingLabel(result?.reference ?? reference, catalog);
@@ -80,16 +110,15 @@ export function InterlinearDialog({ catalog, reference, onClose }: {
   const english = result?.kjv?.verse.text;
   const greek = result?.greek?.verse.text;
   const groups = result?.alignment?.groups ?? [];
+  const words = tags?.reading === greekReading && tags.attempt === wordAttempt ? tags.words : undefined;
 
-  return <ReaderModal titleId={titleId} onClose={onClose} className="reader-dialog interlinear">
+  return <><ReaderModal titleId={titleId} onClose={onClose} className="reader-dialog interlinear">
     <header className="interlinear__header">
       <div>
         <h2 id={titleId}>Interlinear</h2>
         <p>{displayed}</p>
       </div>
-      <div className="reader-dialog__actions">
-        <button type="button" onClick={onClose}>Close</button>
-      </div>
+      <ModalCloseButton label="Close Interlinear" onClose={onClose} />
     </header>
     {result === undefined && <p role="status">Loading the verse…</p>}
     {result === null && <div className="reader-dialog__actions interlinear__error" role="status">
@@ -123,14 +152,27 @@ export function InterlinearDialog({ catalog, reference, onClose }: {
       {!groups.length && <p className="interlinear__notice">Word alignment is unavailable for this verse.</p>}
       {english && greek && !!groups.length && <section className="interlinear__pairs">
         <h3>Word and phrase matches</h3>
+        {words === null && <div className="reader-dialog__actions interlinear__error" role="status">
+          <p>Greek word details could not be loaded.</p>
+          <button type="button" onClick={() => setWordAttempt(value => value + 1)}>Retry</button>
+        </div>}
         <div className="interlinear__pair-labels"><span>KJV</span><span>Greek TR</span></div>
         <ol>
-          {groups.map(([[start, end], ranges], index) => <li key={start}>
-            <button type="button" aria-pressed={active.includes(index)} onClick={() => toggle([index])}>
-              <span>{english.slice(start, end)}</span>
-              <span lang="grc">{greekPhrase(greek, ranges)}</span>
-            </button>
-          </li>)}
+          {groups.map(([[start, end], ranges], index) => {
+            const translation = english.slice(start, end);
+            const phrase = greekPhrase(greek, ranges);
+            const linked = words ? interlinearWordsForGroup(ranges, words) : [];
+            return <li className="interlinear__pair-row" key={start}>
+              <button className="interlinear__pair-match" type="button" aria-pressed={active.includes(index)} onClick={() => toggle([index])}>
+                <span>{translation}</span>
+                <span lang="grc">{phrase}</span>
+              </button>
+              {!!linked.length && <button type="button" className="interlinear__word-details" aria-label={`Word details for ${translation} (${phrase})`}
+                title="Word details" aria-haspopup="dialog" onClick={() => openDetails(index, greek, phrase, linked, ranges.length)}>
+                <NavigationIcon name="info" />
+              </button>}
+            </li>;
+          })}
         </ol>
       </section>}
       <footer className="interlinear__credits">
@@ -143,5 +185,20 @@ export function InterlinearDialog({ catalog, reference, onClose }: {
         </>}
       </footer>
     </>}
-  </ReaderModal>;
+  </ReaderModal>
+    {details && <ReaderModal titleId={wordDetailsId} onClose={() => setDetails(null)}
+      className="passage-picker strongs-catalog strongs-catalog__dialog reader-word-study">
+      <header>
+        <div>
+          <h2 id={wordDetailsId}>Word details</h2>
+          <p className="reader-word-study__reference"><bdi lang="grc">{details.phrase}</bdi> · {displayed}</p>
+        </div>
+        <ModalCloseButton label="Close word details" onClose={() => setDetails(null)} />
+      </header>
+      <div className="passage-picker__body">
+        {details.partial && <p className="passage-picker__hint">Some Greek words in this row have no verified Strong’s link.</p>}
+        <LinkedStrongsDefinitions ids={details.ids} forms={details.forms} language="greek" inlineOccurrences />
+      </div>
+    </ReaderModal>}
+  </>;
 }

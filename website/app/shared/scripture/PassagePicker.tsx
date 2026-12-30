@@ -2,6 +2,7 @@ import { TranslationPicker } from "../TranslationPicker";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ContextualLink } from "../ContextualLink";
+import { ModalCloseButton } from "../ModalDialog";
 import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { parsePassageReference } from "./preview-references";
@@ -175,7 +176,7 @@ export function PassagePicker({ trigger, onClose }: { trigger: HTMLButtonElement
       onCancel={event => { event.preventDefault(); onClose(); }}>
       <header>
         <h2 id="passage-picker-title">Scripture Preview</h2>
-        <button type="button" onClick={onClose}>Close</button>
+        <ModalCloseButton label="Close Scripture Preview" onClose={onClose} />
       </header>
       <div className="passage-picker__body">
         <form onSubmit={submit}>

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import episodeIndex from "../../data/gospel-parallels/gospel-parallels.v1.json";
 import { ContextualLink } from "../ContextualLink";
+import { ModalCloseButton } from "../ModalDialog";
 import { NavigationIcon } from "../NavigationIcon";
 import { PageHeading } from "../PageHeading";
 import { ShareLinkButton } from "../ShareLinkButton";
@@ -216,6 +217,8 @@ export default function GospelParallelsLayout() {
   const [search, setSearch] = useSearchParams();
   const { state } = useLocation();
   const filterId = useId();
+  const filterPanel = useRef<HTMLDivElement>(null);
+  const filterHeadingId = filterId + "-heading";
   const episodeId = useId();
   const preferredEdition = usePreviewEdition();
   const linkedRef = search.get("ref");
@@ -353,9 +356,12 @@ export default function GospelParallelsLayout() {
           sharedAccount={episode.id === linkedEpisode ? linkedAccount : undefined} sharedVerses={linkedVerses} />
       </>}
     </div>
-    <div className="gospel-layout__filter" id={filterId} popover="auto">
-      <fieldset>
-        <legend>Filter episodes by Gospel</legend>
+    <div className="gospel-layout__filter" id={filterId} ref={filterPanel} popover="auto">
+      <div className="modal-heading gospel-layout__filter-heading">
+        <span id={filterHeadingId}>Filter episodes by Gospel</span>
+        <ModalCloseButton label="Close Gospel filters and settings" onClose={() => filterPanel.current?.hidePopover()} />
+      </div>
+      <fieldset aria-labelledby={filterHeadingId}>
         {books.map(book => <label key={book}>
           <input type="checkbox" checked={selectedGospels.includes(book)} onChange={() => changeGospelFilter(book)} />
           {gospels[book]}

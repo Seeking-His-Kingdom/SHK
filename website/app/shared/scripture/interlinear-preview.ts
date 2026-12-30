@@ -1,8 +1,8 @@
 import indexPin from "../../../staging-assets/interlinear.json";
-import { parseInterlinearVerse } from "./interlinear-alignment";
+import { parseInterlinearVerse, parseInterlinearWords } from "./interlinear-alignment";
 import type { LocatedVerse, ScriptureResult } from "./lookup";
 import type { PassageCatalog } from "./PassageBookOptions";
-import { getPreviewEdition, readPinnedJson } from "./preview";
+import { getGreekStudyIndex, getPreviewEdition, readPinnedJson } from "./preview";
 import { resolveKjvAnchor } from "./reader-reference-map";
 
 type Asset = { path: string; sha256: string };
@@ -60,4 +60,25 @@ export async function loadInterlinear(source: PassageCatalog, original: string) 
   const greek = exactVerse(greekResult, anchor.reference);
   const alignment = kjv && greek ? await getGroups(kjv, greek).catch(() => null) : null;
   return { ...anchor, kjv, greek, alignment };
+}
+
+export async function loadInterlinearWords(greek: LocatedVerse) {
+  const [index, catalog] = await Promise.all([getGreekStudyIndex(), getPreviewEdition("grctr")]);
+  const { book, chapter, verse } = greek;
+  const edition = index?.editions?.grctr;
+  const asset = edition?.chapters?.[`${book}.${chapter}`];
+  const reading = catalog.books[book]?.chapters.find(({ number }) => number === chapter);
+  if (!asset || !reading || greek.edition !== "grctr" || greek.revision !== catalog.lookup.revision
+    || index.format !== 1 || index.offsetUnit !== "utf16" || edition.edition !== "grctr") return null;
+  const study = await readPinnedJson(asset.path, asset.sha256) as {
+    edition: string;
+    revision: string;
+    book: string;
+    chapter: number;
+    readingChapterSha256: string;
+    verses: Record<string, unknown>;
+  };
+  if (study?.edition !== "grctr" || study.revision !== edition.revision || study.book !== book || study.chapter !== chapter
+    || study.readingChapterSha256 !== reading.sha256) return null;
+  return parseInterlinearWords(study.verses?.[verse.label], verse.text);
 }

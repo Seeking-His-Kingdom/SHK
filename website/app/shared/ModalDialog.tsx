@@ -1,4 +1,11 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { NavigationIcon } from "./NavigationIcon";
+
+export function ModalCloseButton({ label, onClose }: { label: string; onClose: () => void }) {
+  return <button type="button" className="modal-close-button" aria-label={label} onClick={onClose}>
+    <NavigationIcon name="close" />
+  </button>;
+}
 
 export function ModalDialog({ titleId, returnFocusId, onClose, children, className }: {
   titleId: string;

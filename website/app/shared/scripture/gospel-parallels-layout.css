@@ -38,9 +38,9 @@
   padding: 0;
 }
 
-.gospel-layout__filter legend {
+.gospel-layout__filter-heading {
   margin-block-end: var(--space-2);
-  padding: 0 var(--space-2);
+  padding-inline-start: var(--space-2);
   font-weight: 700;
 }
 

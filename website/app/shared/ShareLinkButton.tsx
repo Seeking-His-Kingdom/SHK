@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { ModalDialog } from "./ModalDialog";
+import { ModalCloseButton, ModalDialog } from "./ModalDialog";
 import { NavigationIcon } from "./NavigationIcon";
 import "./share-link-dialog.css";
 
@@ -47,13 +47,15 @@ export function ShareLinkButton({ path, title, compact = false, label = "Share" 
       {!compact && <span>{label}</span>}
     </button>
     {link && <ModalDialog className="share-link-dialog" titleId={titleId} returnFocusId={buttonId} onClose={close}>
-      <h2 id={titleId}>Share</h2>
+      <div className="modal-heading">
+        <h2 id={titleId}>Share</h2>
+        <ModalCloseButton label="Close share dialog" onClose={close} />
+      </div>
       <p>{title}</p>
       <label htmlFor={linkId}>Link</label>
       <input id={linkId} type="url" readOnly value={link} onFocus={event => event.currentTarget.select()} />
       <div className="share-link-dialog__actions">
         <button type="button" onClick={() => void copyLink(link)}>Copy link</button>
-        <button type="button" onClick={close}>Close</button>
       </div>
       <p role="status">{copyStatus}</p>
     </ModalDialog>}

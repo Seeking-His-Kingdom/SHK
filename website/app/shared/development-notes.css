@@ -29,17 +29,16 @@ html:has(.dev-notes[open]) { overflow: hidden; }
 }
 
 .dev-notes::backdrop { background: rgb(8 8 6 / 65%); }
-.dev-notes header, .notes-actions, .notes-switch {
+.notes-actions, .notes-switch {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
 
-.dev-notes header { justify-content: space-between; flex-wrap: nowrap; }
 .dev-notes h2 { margin: 0; font-size: 1.25rem; }
 .dev-notes h2:focus { outline: none; }
-.dev-notes :is(button, select, textarea) {
+.dev-notes :is(button:not(.modal-close-button), select, textarea) {
   box-sizing: border-box;
   min-height: 2.75rem;
   font: inherit;
@@ -50,21 +49,14 @@ html:has(.dev-notes[open]) { overflow: hidden; }
   padding: 0.5rem 0.75rem;
 }
 
-.dev-notes button {
+.dev-notes button:not(.modal-close-button) {
   cursor: pointer;
   font-weight: 600;
   font-size: 0.875rem;
   flex: 1;
 }
 .dev-notes button:disabled { opacity: 0.55; cursor: default; }
-.dev-notes button:enabled:hover { box-shadow: inset 0 0 0 1px currentColor; }
-.dev-notes header button {
-  flex: 0 0 2.75rem;
-  font-size: 1.5rem;
-  background: transparent;
-  border: none;
-  padding: 0;
-}
+.dev-notes button:not(.modal-close-button):enabled:hover { box-shadow: inset 0 0 0 1px currentColor; }
 
 .dev-notes .notes-primary {
   width: 100%;

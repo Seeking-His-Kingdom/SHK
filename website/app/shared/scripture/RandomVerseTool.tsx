@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocation, useNavigationType } from "react-router";
 import { ContextualLink, isPlainLinkClick } from "../ContextualLink";
+import { ModalCloseButton } from "../ModalDialog";
 import { NavigationIcon } from "../NavigationIcon";
 import { ShareLinkButton } from "../ShareLinkButton";
 import { TranslationPicker } from "../TranslationPicker";
@@ -132,7 +133,10 @@ function DrawOptions({ kind, edition, catalog, scope, onClose, onEdition, onScop
         else onScope(book ? { book, chapter: chapter ? Number(chapter) : undefined } : undefined);
         onClose();
       }}>
-        <h2 id={heading}>{kind === "edition" ? "Bible translation" : "Choose a passage"}</h2>
+        <div className="modal-heading">
+          <h2 id={heading}>{kind === "edition" ? "Bible translation" : "Choose a passage"}</h2>
+          <ModalCloseButton label={kind === "edition" ? "Close translation picker" : "Close passage picker"} onClose={onClose} />
+        </div>
         {kind === "edition" ? <TranslationPicker editions={previewEditions} value={chosenEdition} onChange={chooseEdition} />
           : catalog && <>
             <label>Book
@@ -149,7 +153,6 @@ function DrawOptions({ kind, edition, catalog, scope, onClose, onEdition, onScop
             </label>
           </>}
         <div className="reader-dialog__actions">
-          <button type="button" onClick={onClose}>Cancel</button>
           <button type="submit">{kind === "edition" ? "Use translation" : "Set passage"}</button>
         </div>
       </form>

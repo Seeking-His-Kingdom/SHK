@@ -92,12 +92,12 @@ export function stagingGameAsset(target, name) {
 }
 
 const readerModule = /^(?:assets|bundle)\/assets\/(?:BibleReader|bible-reader|GospelParallelsLayout|GreekVocabulary|RandomVerseTool|ScsTool|StrongsCatalog|TestamentConnectionsLayout|testament-connections-model|testament-connections)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
-const concordanceSharedAsset = /^(?:(?:assets|bundle)\/assets\/strongs-catalog-[A-Za-z0-9_-]{8}\.css|assets\/assets\/StrongsOccurrencePreview-[A-Za-z0-9_-]{8}\.js)$/u;
+const readerSharedAsset = /^(?:(?:assets|bundle)\/assets\/(?:passage-picker|strongs-catalog)-[A-Za-z0-9_-]{8}\.css|assets\/assets\/StrongsOccurrencePreview-[A-Za-z0-9_-]{8}\.js)$/u;
 const passageModules = /^assets\/assets\/(?:PassageBookOptions|PassageVerses)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const browserReaderLogicModule = /^assets\/assets\/(?:StrongsPreview|citationChapter)-[A-Za-z0-9_-]{8}\.js$/u;
 const readerLogicModule = /^(?:assets|bundle)\/assets\/(?:ReaderChapterButton|ReaderDialog|red-letter-preference|words-of-jesus)-[A-Za-z0-9_-]{8}\.js$/u;
 
 export function stagingReaderAsset(target, name) {
-  return target === "staging" && (readerModule.test(name) || concordanceSharedAsset.test(name) || passageModules.test(name)
+  return target === "staging" && (readerModule.test(name) || readerSharedAsset.test(name) || passageModules.test(name)
     || readerLogicModule.test(name) || browserReaderLogicModule.test(name));
 }

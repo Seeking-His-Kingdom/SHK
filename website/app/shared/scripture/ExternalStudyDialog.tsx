@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { ModalCloseButton } from "../ModalDialog";
 import { bookName, type PassageCatalog } from "./PassageBookOptions";
 import { ReaderModal } from "./ReaderDialog";
 import { externalStudyLinks, studyAddresses, type SelectedStudyVerse, type StudyAddress } from "./external-study-links";
@@ -45,7 +46,10 @@ export function ExternalStudyDialog({ catalog, verses, onClose }: {
   }, [catalog, verses]);
 
   return <ReaderModal titleId={titleId} onClose={onClose} className="reader-dialog reader-study">
-    <h2 id={titleId}>Open in</h2>
+    <div className="modal-heading">
+      <h2 id={titleId}>Open in</h2>
+      <ModalCloseButton label="Close external study links" onClose={onClose} />
+    </div>
     {!links ? <p role="status">Finding study links…</p>
       : !links.some(provider => provider.links.length) ? <p role="status">No study links are available for this selection.</p>
       : <ul className="reader-study__providers">
@@ -64,8 +68,5 @@ export function ExternalStudyDialog({ catalog, verses, onClose }: {
           </ul>}
         </li>)}
       </ul>}
-    <div className="reader-dialog__actions">
-      <button type="button" onClick={onClose} autoFocus>Close</button>
-    </div>
   </ReaderModal>;
 }

@@ -45,7 +45,7 @@ type PreviewData = {
 };
 type PreviewManifest = {
   readonly bookOrder: readonly string[];
-  readonly books: Readonly<Record<string, { readonly chapters: readonly { readonly number: number }[] }>>;
+  readonly books: Readonly<Record<string, { readonly chapters: readonly { readonly number: number; readonly sha256: string }[] }>>;
 };
 
 const noPreference = () => null;
@@ -161,9 +161,22 @@ type ScsManifest = {
 let scsData: ReturnType<typeof loadScsData> | undefined;
 
 type GreekLexicalEvidence = Readonly<Record<string, { lexicalCodes: readonly string[] } | undefined>>;
+type GreekStudyIndex = {
+  format: number;
+  offsetUnit: string;
+  evidence: ScsAsset;
+  editions: { grctr: { edition: string; revision: string; chapters: Readonly<Record<string, ScsAsset | undefined>> } };
+};
+let greekStudyIndex: Promise<GreekStudyIndex> | undefined;
+
+export function getGreekStudyIndex() {
+  greekStudyIndex ??= readPinnedJson(greekStudy.path, greekStudy.sha256).then(value => value as GreekStudyIndex)
+    .catch((error: unknown) => { greekStudyIndex = undefined; throw error; });
+  return greekStudyIndex;
+}
 
 async function loadGreekNameEvidence() {
-  const study = await readPinnedJson(greekStudy.path, greekStudy.sha256) as { evidence: ScsAsset };
+  const study = await getGreekStudyIndex();
   return readPinnedJson(study.evidence.path, study.evidence.sha256) as Promise<GreekLexicalEvidence>;
 }
 

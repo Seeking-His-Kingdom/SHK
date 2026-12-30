@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router";
 import { ContextualLink, isPlainLinkClick, takeContextualScroll } from "../ContextualLink";
+import { ModalCloseButton } from "../ModalDialog";
 import { NavigationIcon } from "../NavigationIcon";
 import { PageHeading } from "../PageHeading";
 import { ShareLinkButton } from "../ShareLinkButton";
@@ -12,6 +13,7 @@ import { ExternalStudyDialog } from "./ExternalStudyDialog";
 import type { SelectedStudyVerse } from "./external-study-links";
 import { PassageVerses, type PassageVerse } from "./PassageVerses";
 import { InterlinearDialog } from "./InterlinearDialog";
+import { WordStudyDialog } from "./WordStudyDialog";
 import { supportsInterlinearBook } from "./interlinear-preview";
 import { ReaderDialog, ReaderModal, type ReaderControl } from "./ReaderDialog";
 import { ChapterButton } from "./ReaderChapterButton";
@@ -52,6 +54,7 @@ const parallelsPath = requireDestinationUrl(currentSiteMap, "parallel-gospel");
 const connectionsPath = requireDestinationUrl(currentSiteMap, "testament-connections");
 const speechEditions = previewEditions.filter(edition => supportsWordsOfJesus(edition.id));
 type ReaderPanel = ReaderControl | { kind: "settings" } | { kind: "interlinear"; reference: string }
+  | { kind: "word-study"; selection: PassageVerse }
   | { kind: "external-study"; verses: readonly SelectedStudyVerse[] };
 type ReadingMode = typeof splitViewMode | typeof wordsOfJesusMode | typeof favoriteVersesMode | null;
 type StandaloneReading = typeof wordsOfJesusMode | typeof favoriteVersesMode;
@@ -194,7 +197,10 @@ function ReaderSettings({ supported, highlighted, wordsOnly, favoriteFilter, spl
   const availabilityId = `${titleId}-availability`;
 
   return <ReaderModal titleId={titleId} onClose={onClose}>
-    <h2 id={titleId}>Reading settings</h2>
+    <div className="modal-heading">
+      <h2 id={titleId}>Reading settings</h2>
+      <ModalCloseButton label="Close reading settings" onClose={onClose} />
+    </div>
     <label className="reader-settings__option">
       <input type="checkbox" checked={supported && highlighted} disabled={!supported}
         aria-describedby={supported ? undefined : availabilityId}
@@ -222,9 +228,6 @@ function ReaderSettings({ supported, highlighted, wordsOnly, favoriteFilter, spl
         Open one New Testament chapter to use Split View.
       </p>}
     </>}
-    <div className="reader-dialog__actions reader-settings__actions">
-      <button type="button" onClick={onClose}>Done</button>
-    </div>
   </ReaderModal>;
 }
 
@@ -385,10 +388,11 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
     : chapter));
   const selectedPassages = !overlay && view.kind === "selections" && view.entries.every(({ result }) => result.ok && result.value.length)
     ? view.entries.flatMap(({ result }) => result.ok ? result.value : []) : [];
-  const interlinearReference = !overlay && selectedVerse && supportsInterlinearBook(selectedVerse.book)
-    && (!passage.endVerse || currentSelection) && selectedVerse.verse.covers.length === 1
-    && selectedVerse.verse.covers[0] === selectedVerse.verse.label
-    ? [selectedVerse.book, selectedVerse.chapter, selectedVerse.verse.label].join(".") : null;
+  const studyVerse = !overlay && selectedVerse && (!passage.endVerse || currentSelection)
+    && selectedVerse.verse.covers.length === 1 && selectedVerse.verse.covers[0] === selectedVerse.verse.label ? selectedVerse : null;
+  const interlinearReference = studyVerse && supportsInterlinearBook(studyVerse.book)
+    ? [studyVerse.book, studyVerse.chapter, studyVerse.verse.label].join(".") : null;
+  const wordStudySelection = !standalone && catalog.getWordLinks ? studyVerse : null;
   const previous = favorites ? favorites.chapters[favorites.index - 1]?.passage : view.kind === "chapter" || split ? adjacentChapter(catalog, chapter, -1)
     : speechChapters && !multiple ? adjacentSpeechChapter(speechChapters, catalog.bookOrder, chapter, -1) : null;
   const next = favorites ? favorites.chapters[favorites.index + 1]?.passage : view.kind === "chapter" || split ? adjacentChapter(catalog, chapter, 1)
@@ -541,6 +545,8 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
       {!overlay && !!copyableVerses.length && sharePassages(selectionPassages, speech && !wordsOnly ? wordsOfJesusMode : null)}
       {!overlay && !!copyableVerses.length && <button type="button" aria-haspopup="dialog"
         onClick={() => showDialog({ kind: "external-study", verses: visibleSelection })}>Open in</button>}
+      {wordStudySelection && <button type="button" aria-haspopup="dialog"
+        onClick={() => showDialog({ kind: "word-study", selection: wordStudySelection })}>Word Study</button>}
       {interlinearReference && <button type="button" aria-haspopup="dialog"
         onClick={() => showDialog({ kind: "interlinear", reference: interlinearReference })}>Interlinear</button>}
       {(speech || favorites) && selectionPassages.length > 0 && contextLink(selectionPassages)}
@@ -652,6 +658,8 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
         onFilter={enabled => openPassages(edition.id, requests, undefined, enabled ? wordsOfJesusMode : null)} onClose={closeDialog} />
         : control?.kind === "interlinear" ? <InterlinearDialog key={control.reference} catalog={catalog}
           reference={control.reference} onClose={closeDialog} />
+        : control?.kind === "word-study" ? <WordStudyDialog selection={control.selection} catalog={catalog}
+          redLetter={redLetter} onClose={closeDialog} onOpenReference={reference => openPassages(edition.id, [reference], undefined, null)} />
         : control?.kind === "external-study" ? <ExternalStudyDialog catalog={catalog} verses={control.verses} onClose={closeDialog} />
         : control && <ReaderDialog control={control} catalog={pickerCatalog}
         passage={control.kind === "edition" && currentSelection && view.kind === "chapter" ? chapter : pickerPassage} edition={edition.id}

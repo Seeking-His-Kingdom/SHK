@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ContextualLink } from "../ContextualLink";
 import { StrongsConcordance } from "./StrongsConcordance";
@@ -68,10 +68,11 @@ export function StrongsTitle({ entry }: { entry: StrongsEntry }) {
   );
 }
 
-export function StrongsDefinition({ entry, heading: Heading = "h3", labelDefinition, openVerse, inlineOccurrences }: {
+export function StrongsDefinition({ entry, heading: Heading = "h3", labelDefinition, forms, openVerse, inlineOccurrences }: {
   entry: StrongsEntry;
   heading?: "h2" | "h3" | "h4" | false;
   labelDefinition?: boolean;
+  forms?: readonly string[];
   openVerse?: (selection: PassageReference, label: string) => void;
   inlineOccurrences?: boolean;
 }) {
@@ -79,6 +80,9 @@ export function StrongsDefinition({ entry, heading: Heading = "h3", labelDefinit
   return (
     <>
       {Heading && <Heading><StrongsTitle entry={entry} /></Heading>}
+      {!!forms?.length && <p className="strongs-definition__field">
+        <strong>In this verse</strong>{" "}<bdi lang={greek ? "grc" : "he"}>{forms.join(" · ")}</bdi>
+      </p>}
       {!!entry.partsOfSpeech?.length && (
         <p className="strongs-definition__field">
           <strong>{entry.partsOfSpeech.length === 1 ? "Part of speech" : "Parts of speech"}</strong>{" "}
@@ -96,4 +100,44 @@ export function StrongsDefinition({ entry, heading: Heading = "h3", labelDefinit
         language={greek ? "greek" : "hebrew"} openVerse={openVerse} inlineOccurrences={inlineOccurrences} />}
     </>
   );
+}
+
+export function LinkedStrongsDefinitions({ ids, language, forms, openVerse, inlineOccurrences = false }: {
+  ids: readonly string[];
+  language: StrongsLanguage;
+  forms?: ReadonlyMap<string, readonly string[]>;
+  openVerse?: (selection: PassageReference, label: string) => void;
+  inlineOccurrences?: boolean;
+}) {
+  const name = lookupLabels[language].name;
+  const [result, setResult] = useState<{ ids: readonly string[]; language: StrongsLanguage; entries: (StrongsEntry | null)[] | null }>();
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let current = true;
+    void Promise.all(ids.map(id => getStrongsEntry(language, id))).then(
+      entries => { if (current) setResult({ ids, language, entries }); },
+      () => { if (current) setResult({ ids, language, entries: null }); },
+    );
+    return () => { current = false; };
+  }, [ids, language, attempt]);
+
+  const entries = result?.ids === ids && result.language === language ? result.entries : undefined;
+  return <>
+    {entries === undefined && <p role="status">Loading {name} definition…</p>}
+    {entries === null && <p role="status">The definition could not be loaded. <button type="button" onClick={() => {
+      setResult(undefined);
+      setAttempt(value => value + 1);
+    }}>Retry</button></p>}
+    {entries?.map((entry, index) => {
+      const id = ids[index]!;
+      const content = entry
+        ? <StrongsDefinition entry={entry} heading={inlineOccurrences ? "h3" : "h4"}
+          forms={forms?.get(id)} labelDefinition={inlineOccurrences} openVerse={openVerse} inlineOccurrences={inlineOccurrences} />
+        : <p>{id} is unavailable in the {name} dictionary.</p>;
+      return entries.length > 1
+        ? <div key={id} className="strongs-definition__card">{content}</div>
+        : <Fragment key={id}>{content}</Fragment>;
+    })}
+  </>;
 }

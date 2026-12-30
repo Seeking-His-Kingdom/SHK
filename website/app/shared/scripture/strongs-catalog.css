@@ -68,13 +68,6 @@
 .strongs-catalog__credits { margin-block: var(--space-4) 0; font-size: 0.875rem; }
 .strongs-catalog__dialog h2 { min-inline-size: 0; overflow-wrap: anywhere; }
 .strongs-catalog__dialog h2 bdi { color: var(--color-link); }
-.strongs-catalog__dialog .strongs-catalog__close {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  padding: 0;
-}
-.strongs-catalog__close svg { inline-size: 1.125rem; block-size: 1.125rem; }
 .strongs-catalog__dialog .passage-picker__body > :first-child { margin-block-start: 0; }
 .strongs-catalog__dialog .passage-picker__body > :last-child { margin-block-end: 0; }
 

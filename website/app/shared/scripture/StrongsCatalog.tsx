@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { ContextualLink, useContextualOrigin } from "../ContextualLink";
-import { NavigationIcon } from "../NavigationIcon";
+import { ModalCloseButton } from "../ModalDialog";
 import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { getStrongsDictionary, type StrongsEntry, type StrongsLanguage } from "./preview";
@@ -118,9 +118,7 @@ export default function StrongsCatalog({ language }: { language: StrongsLanguage
         <ReaderModal key={entryParam} className="passage-picker strongs-catalog__dialog" titleId={headingId} onClose={closeEntry}>
           <header>
             <h2 id={headingId}>{entry?.lemma_unicode ? <StrongsTitle entry={entry} /> : "Entry unavailable"}</h2>
-            <button type="button" className="strongs-catalog__close" aria-label="Close entry" onClick={closeEntry}>
-              <NavigationIcon name="close" />
-            </button>
+            <ModalCloseButton label="Close entry" onClose={closeEntry} />
           </header>
           <div className="passage-picker__body">
             {entry?.lemma_unicode ? <>

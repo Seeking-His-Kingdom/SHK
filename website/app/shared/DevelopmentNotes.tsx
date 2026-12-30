@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ModalCloseButton } from "./ModalDialog";
 import {
   categories, contextLabel, openNotesText, readNotes, saveNotes,
   type Category, type Note, type NoteContext,
@@ -100,11 +101,11 @@ export function DevelopmentNotes({ request, onClose }: { request: NotesRequest; 
   return (
     <dialog ref={dialog} className="dev-notes" aria-labelledby="dev-notes-title"
       onCancel={(event) => { event.preventDefault(); dismiss(); }}>
-      <header>
+      <header className="modal-heading">
         <h2 id="dev-notes-title" ref={heading} tabIndex={-1}>
           {editing ? "Edit Note" : adding ? "Add Note" : "Development Notes"}
         </h2>
-        <button type="button" onClick={dismiss} aria-label="Close notes">×</button>
+        <ModalCloseButton label="Close notes" onClose={dismiss} />
       </header>
       <p className="notes-hint">Saved only in this browser for this site. Anyone using this profile can read notes.
         Clearing site data removes them. Avoid sensitive details.</p>
