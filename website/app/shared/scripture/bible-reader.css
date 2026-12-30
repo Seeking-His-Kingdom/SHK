@@ -38,7 +38,7 @@
   background: var(--color-surface-group);
 }
 
-.reader button:disabled { opacity: 0.5; cursor: default; }
+:is(.reader, .reader-dialog) button:disabled { opacity: 0.5; cursor: default; }
 
 .reader__toolbar svg, .reader__arrow svg {
   display: block;
@@ -514,7 +514,7 @@
   font-weight: 600;
 }
 
-.reader-dialog label > :is(input:not([type="checkbox"]), select), .reader__word-search-form input {
+.reader-dialog label > :is(input:not([type="checkbox"]), select) {
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: 44px;
@@ -530,32 +530,29 @@
 .reader-dialog__message:empty { margin-block-start: calc(-1 * var(--space-3)); }
 .reader-dialog__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 
-.reader__word-search {
-  box-sizing: border-box;
-  max-inline-size: 43rem;
-  margin-inline: auto;
-  padding: clamp(0.75rem, 3vw, 1.5rem);
-  overflow-wrap: anywhere;
+.reader-dialog--search[open] {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(var(--space-4), 4vw, var(--space-6));
 }
 
-.reader__word-search-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--space-2);
-  margin-block-end: var(--space-4);
+.reader-dialog--search form { flex: none; }
+.reader__word-search {
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-3);
+  padding-inline-end: var(--space-1);
+  min-block-size: min(7rem, 25dvh);
+  border-block-start: var(--border-width) solid var(--color-separator);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
 }
-.reader__word-search-form label { display: grid; gap: var(--space-1); font-weight: 600; }
-.reader__word-search-form label span, .reader__word-search-pages span {
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-}
-.reader__word-search-form button, .reader__word-search-status button { min-block-size: 44px; }
-.reader__word-search-form > p { grid-column: 1 / -1; margin: 0; }
-.reader__word-search-count { margin: 0; font-size: 1rem; scroll-margin-block-start: 5rem; }
+.reader__word-search > p, .reader__word-search-status p { margin: 0; }
+.reader__word-search-status { flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.reader__word-search-count { margin: 0; font-size: 1rem; }
 .reader__word-search-results { margin: 0; padding: 0; list-style: none; }
 .reader__word-search-results li { padding-block: var(--space-3); border-block-end: var(--border-width) solid var(--color-separator); }
-.reader__word-search-results h3 { margin: 0 0 var(--space-1); font-size: 1rem; }
+.reader__word-search-results h4 { margin: 0 0 var(--space-1); font-size: 1rem; }
 .reader__word-search-results p { margin: 0; font: 1.1rem/1.55 var(--font-family-serif); }
 .reader__word-search-results mark {
   border-radius: 0.15rem;
@@ -563,6 +560,7 @@
   color: var(--color-text-on-action);
 }
 .reader__word-search-pages { align-items: center; text-align: center; }
+.reader__word-search-pages span { color: var(--color-text-muted); font-size: 0.875rem; }
 
 .reader-settings__option {
   display: flex;

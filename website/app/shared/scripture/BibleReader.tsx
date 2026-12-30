@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { createPath, Link, useLocation, useNavigate, useNavigationType } from "react-router";
-import { ContextualLink, isPlainLinkClick, rememberContextualScroll, takeContextualScroll } from "../ContextualLink";
+import { Link, useLocation, useNavigate, useNavigationType } from "react-router";
+import { ContextualLink, isPlainLinkClick, takeContextualScroll } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
 import { PageHeading } from "../PageHeading";
 import { ShareLinkButton } from "../ShareLinkButton";
@@ -27,7 +27,7 @@ import { SplitViewReading } from "./SplitViewReading";
 import { readSplitView, splitViewMode, supportsSplitViewBook, type SplitReading } from "./split-view-readings";
 import { adjacentSpeechChapter, speechExcerpts, supportsWordsOfJesus, verifiedSpeechChapters, wordsOfJesusMode } from "./words-of-jesus";
 import { connectionEdition, connectionForVerse, connectionSearch, parseConnectionReference, supportsConnectionGutter } from "./testament-connections-model";
-import { ScriptureSearchResults, scriptureQueryParam, scriptureWordingSearch } from "./ScriptureSearchResults";
+import { scriptureQueryParam, withoutScriptureSearch } from "./ScriptureSearchResults";
 import "./bible-reader.css";
 
 type ReaderView = {
@@ -229,8 +229,7 @@ function ReaderSettings({ supported, highlighted, wordsOnly, favoriteFilter, spl
 }
 
 export function ImmersiveBibleReader() {
-  const { search } = useLocation();
-  return new URLSearchParams(search).has(scriptureQueryParam) ? <ScriptureSearchResults /> : <BibleReader pageTitle="Immersive Bible" />;
+  return <BibleReader pageTitle="Immersive Bible" />;
 }
 
 export default function BibleReader({ overlay, standalone, pageTitle }: {
@@ -258,6 +257,13 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
   const favoriteOnly = standalone === favoriteVersesMode;
   const allowSplit = !overlay && !standalone;
   const entryParams = new URLSearchParams(search);
+  const linkedQuery = allowSplit ? entryParams.get(scriptureQueryParam) : null;
+  const linkedSearch: ReaderControl | null = linkedQuery === null ? null : {
+    kind: "search", wording: { query: linkedQuery.trim(), page: Number(entryParams.get("page")) },
+  };
+  const searchResultsReturn: unknown = state?.searchResultsReturn;
+  const searchResultsParent = allowSplit && typeof searchResultsReturn === "string" && searchResultsReturn.startsWith(pathname + "?")
+    ? { to: searchResultsReturn, title: "search results" } : undefined;
   const resumeOnEntry = allowSplit && !["edition", "ref", "mode"].some(param => entryParams.has(param));
 
   useEffect(() => {
@@ -316,7 +322,7 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
     (firstSplitVerse ? heading.current : target)?.scrollIntoView({ block: "start" });
   }, [view, loaded?.forKey, requestKey, search, key, navigationType, favoriteOnly]);
 
-  const loadingHeading = pageTitle && <PageHeading>{pageTitle}</PageHeading>;
+  const loadingHeading = pageTitle && <PageHeading parent={searchResultsParent}>{pageTitle}</PageHeading>;
   if (view === undefined) return <>
     {loadingHeading}
     <div className="reader__status" role="status">{favoriteOnly ? "Loading favorite verses…" : "Loading the chapter…"}</div>
@@ -395,9 +401,14 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
     : view.entries.flatMap(({ result }) => result.ok ? result.value.map(({ verse }) => verse.label) : []);
   const longestVerseLabel = labels.reduce((length, verse) => Math.max(length, verse.length), 0);
   const readingStyle = { "--reader-verse-label-length": longestVerseLabel } as CSSProperties;
-  const control = dialog?.forKey === requestKey ? dialog.control : null;
+  const control = dialog?.forKey === requestKey ? dialog.control : linkedSearch;
   const showDialog = (newControl: ReaderPanel) => setDialog({ forKey: requestKey, control: newControl });
-  const closeDialog = () => setDialog(null);
+  const closeDialog = () => {
+    setDialog(null);
+    if (linkedSearch) {
+      void navigate({ pathname, search: withoutScriptureSearch(search) }, { replace: true, preventScrollReset: true, state });
+    }
+  };
   const requests = speech ? speech.selections : view.kind === "selections" ? view.entries.map(entry => entry.passage) : [passage];
   const pickerCatalog = control?.kind === "chapter" && indexedChapters ? chapterPickerCatalog(catalog, indexedChapters) : catalog;
   const pickerPassage = control?.kind === "chapter" && indexedChapters
@@ -424,7 +435,7 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
     mode: ReadingMode = readingMode) {
     setDialog(null);
     const nextSearch = favoriteOnly && selections[0] ? favoriteChapterSearch(selections[0])
-      : passageSearch(search, nextEdition, selections, mode, split?.returnEdition);
+      : passageSearch(allowSplit ? withoutScriptureSearch(search) : search, nextEdition, selections, mode, split?.returnEdition);
     if (nextSearch === search) return;
     if (clearFrom && view?.kind === "chapter") {
       const row = verseRow(body.current, clearFrom);
@@ -523,13 +534,6 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
     return <ShareLinkButton key={path} path={path} title={`${references} (${edition.id.toUpperCase()})`} />;
   }
 
-  function openWordingSearch(query: string) {
-    rememberContextualScroll(key);
-    void navigate({ pathname, search: scriptureWordingSearch(query) }, {
-      state: { contextualOrigin: { to: createPath({ pathname, search: pageSearch }), title: "reading" } },
-    });
-  }
-
   const selectionActions = selectionAnchor ? {
     address: selectionAnchor,
     content: <div className="reader__selection-actions" role="group" aria-label="Verse selection">
@@ -546,7 +550,7 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
   } : undefined;
 
   return <>
-    {pageTitle && <PageHeading share={{
+    {pageTitle && <PageHeading parent={searchResultsParent} share={{
       path: favoriteOnly ? favoritesPath + favoriteChapterSearch(chapter)
         : (wordsOnly ? redLetterPath : readerPath) + passageSearch("", edition.id, [chapter], readingMode),
       title: `${displayPassage(chapter, catalog)} (${edition.id.toUpperCase()}) · ${pageTitle}`,
@@ -652,7 +656,7 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
         : control && <ReaderDialog control={control} catalog={pickerCatalog}
         passage={control.kind === "edition" && currentSelection && view.kind === "chapter" ? chapter : pickerPassage} edition={edition.id}
         editions={wordsOnly ? speechEditions : undefined} singleChapter={!!split} onClose={closeDialog} onOpen={openPassages}
-        onSearchText={allowSplit && control.kind === "search" ? openWordingSearch : undefined} />}
+        allowWordingSearch={allowSplit && control.kind === "search"} />}
     </div>
     <p className="reader__credits">
       {split ? <><ContextualLink to={credits + "#kjv"} returnLabel="Reader">KJV source</ContextualLink>

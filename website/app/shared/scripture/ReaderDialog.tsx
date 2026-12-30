@@ -7,8 +7,10 @@ import { getPreviewEdition, previewEditions } from "./preview";
 import { parsePassageReference, type PassageReference } from "./preview-references";
 import { chapterAddress, parseReaderLocation, passageRequest, readerError, readReaderChapter, requestLocation } from "./reader-location";
 import { hasScriptureSearchWords } from "./scripture-text-search";
+import { ScriptureSearchResults } from "./ScriptureSearchResults";
 
-export type ReaderControl = { kind: "chapter" | "edition" } | { kind: "search"; input?: string };
+export type ReaderControl = { kind: "chapter" | "edition" }
+  | { kind: "search"; input?: string; wording?: { query: string; page: number } };
 
 const titles = { chapter: "Choose a passage", edition: "Bible edition", search: "Search by reference" };
 
@@ -21,7 +23,8 @@ export function ReaderModal({ titleId, onClose, children, className = "reader-di
   return <ModalDialog titleId={titleId} onClose={onClose} className={className}>{children}</ModalDialog>;
 }
 
-export function ReaderDialog({ control, catalog, passage, edition, editions = previewEditions, singleChapter = false, onClose, onOpen, onSearchText }: {
+export function ReaderDialog({ control, catalog, passage, edition, editions = previewEditions, singleChapter = false,
+  onClose, onOpen, allowWordingSearch = false }: {
   control: ReaderControl;
   catalog: PassageCatalog;
   passage: PassageReference;
@@ -30,7 +33,7 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
   singleChapter?: boolean;
   onClose: () => void;
   onOpen: (edition: string, passages: readonly PassageReference[]) => void;
-  onSearchText?: (query: string) => void;
+  allowWordingSearch?: boolean;
 }) {
   const pending = useRef<AbortController | null>(null);
   const headingId = useId();
@@ -39,8 +42,10 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
   const [chapter, setChapter] = useState(passage.chapter);
   const [chosenEdition, setChosenEdition] = useState(edition);
   const [reference, setReference] = useState(control.kind === "search" ? control.input ?? "" : "");
-  const [textQuery, setTextQuery] = useState("");
-  const [textSearch, setTextSearch] = useState(false);
+  const wording = control.kind === "search" ? control.wording : undefined;
+  const [textQuery, setTextQuery] = useState(wording?.query ?? "");
+  const [textSearch, setTextSearch] = useState(!!wording);
+  const [submittedSearch, setSubmittedSearch] = useState(() => wording && hasScriptureSearchWords(wording.query) ? wording : undefined);
   const [message, setMessage] = useState("");
   const [offer, setOffer] = useState<PassageReference | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,9 +64,15 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
     if (control.kind === "chapter") return onOpen(edition, [{ book, chapter }]);
     if (control.kind === "edition" && chosenEdition === edition) return onClose();
     if (offer) return onOpen(chosenEdition, [offer]);
-    if (control.kind === "search" && textSearch && onSearchText) {
-      if (hasScriptureSearchWords(textQuery)) onSearchText(textQuery.trim());
-      else setMessage("Enter a word or phrase to search.");
+    if (control.kind === "search" && textSearch && allowWordingSearch) {
+      if (!hasScriptureSearchWords(textQuery)) {
+        setMessage("Enter a word or phrase to search.");
+        return;
+      }
+      setMessage("");
+      setSubmittedSearch({ query: textQuery.trim(), page: 1 });
+      // Dismiss the touch keyboard when the search was submitted from the input.
+      event.currentTarget.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus({ preventScroll: true });
       return;
     }
 
@@ -146,13 +157,13 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
   function chooseSearchMode(next: boolean) {
     setTextSearch(next);
     setMessage("");
-    searchInput.current?.focus();
+    if (!next || !submittedSearch) searchInput.current?.focus();
   }
 
   return (
-    <ReaderModal titleId={headingId} onClose={onClose}>
+    <ReaderModal titleId={headingId} onClose={onClose} className={allowWordingSearch ? "reader-dialog reader-dialog--search" : undefined}>
       <form onSubmit={event => void openSelection(event)}>
-        <h2 id={headingId}>{control.kind === "search" && onSearchText ? "Search Scripture" : titles[control.kind]}</h2>
+        <h2 id={headingId}>{allowWordingSearch ? "Search Scripture" : titles[control.kind]}</h2>
         {control.kind === "chapter" && (
           <>
             <label>Book
@@ -174,7 +185,7 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
         {control.kind === "edition" && <TranslationPicker label="Edition" editions={editions}
           value={chosenEdition} onChange={changeEdition} />}
         {control.kind === "search" && <div className="reader-dialog__search">
-          {onSearchText && <div className="reader-dialog__search-modes" role="group" aria-label="Search method">
+          {allowWordingSearch && <div className="reader-dialog__search-modes" role="group" aria-label="Search method">
             <button type="button" aria-pressed={!textSearch} disabled={busy} onClick={() => chooseSearchMode(false)}>Reference</button>
             <button type="button" aria-pressed={textSearch} disabled={busy} onClick={() => chooseSearchMode(true)}>Word or phrase</button>
           </div>}
@@ -190,13 +201,14 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
         </div>}
         <p className="reader-dialog__message" role="status">{busy ? "Checking passage…" : message}</p>
         <div className="reader-dialog__actions">
-          <button type="button" onClick={onClose}>Cancel</button>
+          <button type="button" onClick={onClose}>{allowWordingSearch ? "Close" : "Cancel"}</button>
           <button type="submit" disabled={busy}>
             {control.kind === "edition" ? (offer ? "Open chapter only" : "Use edition")
               : control.kind === "search" ? textSearch ? "Search KJV" : "Open passage" : "Open chapter"}
           </button>
         </div>
       </form>
+      {submittedSearch && <ScriptureSearchResults search={submittedSearch} hidden={!textSearch} />}
     </ReaderModal>
   );
 }

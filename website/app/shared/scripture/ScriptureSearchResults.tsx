@@ -1,43 +1,22 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { createPath, Link, useLocation, useNavigate, useNavigationType } from "react-router";
-import { isPlainLinkClick, rememberContextualScroll, takeContextualScroll } from "../ContextualLink";
-import { PageHeading } from "../PageHeading";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
 import { bibleBookSections } from "./book-catalog";
 import { displayPassage } from "./PassageBookOptions";
 import { getKjvSearchCorpus, previewReaderHref } from "./preview";
 import { parseReaderLocation, passageRequest } from "./reader-location";
-import { hasScriptureSearchWords, searchScriptureText, type ScriptureSearchHit } from "./scripture-text-search";
+import { searchScriptureText, type ScriptureSearchHit } from "./scripture-text-search";
 
 export const scriptureQueryParam = "q";
 const pageSize = 25;
 const catalog = { bookNames: new Map<string, string>(bibleBookSections.flatMap(({ books }) => books.map(({ id, name }) => [id, name] as const))) };
 const formatCount = new Intl.NumberFormat("en-US");
 
-export function scriptureWordingSearch(query: string, page = 1) {
-  const params = new URLSearchParams({ [scriptureQueryParam]: query });
-  if (page > 1) params.set("page", String(page));
-  return "?" + params;
-}
-
-function WordingSearchForm({ query, onSearch }: { query: string; onSearch: (next: string) => void }) {
-  const [text, setText] = useState(query);
-  const [message, setMessage] = useState("");
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!hasScriptureSearchWords(text)) return setMessage("Enter a word or phrase to search.");
-    setMessage("");
-    onSearch(text.trim());
-  }
-
-  return <form className="reader__word-search-form" role="search" aria-label="Search KJV Scripture" onSubmit={submit}>
-    <label>Word or phrase <span>King James Version (KJV)</span>
-      <input type="search" autoComplete="off" placeholder="In the beginning" value={text}
-        onChange={event => { setText(event.currentTarget.value); setMessage(""); }} />
-    </label>
-    <button type="submit">Search KJV</button>
-    {message && <p role="status">{message}</p>}
-  </form>;
+export function withoutScriptureSearch(search: string) {
+  const params = new URLSearchParams(search);
+  if (!params.has(scriptureQueryParam)) return search;
+  params.delete(scriptureQueryParam);
+  params.delete("page");
+  return params.size ? "?" + params : "";
 }
 
 function HighlightedVerse({ text, matches }: Pick<ScriptureSearchHit, "text" | "matches">) {
@@ -52,20 +31,16 @@ function HighlightedVerse({ text, matches }: Pick<ScriptureSearchHit, "text" | "
   </span>)}{text.slice(ranges.at(-1)?.end ?? 0)}</p>;
 }
 
-export function ScriptureSearchResults() {
+export function ScriptureSearchResults({ search, hidden }: { search: { query: string; page: number }; hidden: boolean }) {
+  const { query } = search;
   const location = useLocation();
-  const navigate = useNavigate();
-  const navigationType = useNavigationType();
-  const params = new URLSearchParams(location.search);
-  const query = (params.get(scriptureQueryParam) ?? "").trim();
-  const validQuery = hasScriptureSearchWords(query);
-  const requestedPage = Number(params.get("page"));
   const [attempt, setAttempt] = useState(0);
+  const [pageSelection, setPageSelection] = useState({ search, page: search.page });
   const [response, setResponse] = useState<{ query: string; attempt: number; hits: ScriptureSearchHit[] | null }>();
+  const region = useRef<HTMLElement>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (!validQuery) return;
     let current = true;
     void getKjvSearchCorpus().then(corpus => {
       if (current) setResponse({ query, attempt, hits: searchScriptureText(corpus, query) });
@@ -73,64 +48,58 @@ export function ScriptureSearchResults() {
       if (current) setResponse({ query, attempt, hits: null });
     });
     return () => { current = false; };
-  }, [query, validQuery, attempt]);
+  }, [query, attempt]);
 
   const hits = response?.query === query && response.attempt === attempt ? response.hits : undefined;
   const pageCount = Math.max(1, Math.ceil((hits?.length ?? 0) / pageSize));
+  const requestedPage = pageSelection.search === search ? pageSelection.page : search.page;
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, pageCount) : 1;
   const start = (page - 1) * pageSize;
   const results = hits?.slice(start, start + pageSize);
+  const returnParams = new URLSearchParams(withoutScriptureSearch(location.search));
+  returnParams.set(scriptureQueryParam, query);
+  if (page > 1) returnParams.set("page", String(page));
+  const returnTo = location.pathname + "?" + returnParams;
 
   useEffect(() => {
-    if (!hits) return;
-    if (navigationType === "POP") {
-      const savedPosition = takeContextualScroll(location.key);
-      if (savedPosition !== undefined) {
-        window.scrollTo({ top: savedPosition, behavior: "instant" });
-        return;
-      }
-    }
-    resultsHeading.current?.focus({ preventScroll: true });
-  }, [hits, location.key, navigationType]);
+    if (region.current) region.current.scrollTop = 0;
+  }, [search]);
 
-  function show(next: string, nextPage?: number) {
-    const search = scriptureWordingSearch(next, nextPage);
-    if (search !== location.search) void navigate({ pathname: location.pathname, search }, { replace: true, state: location.state });
+  function showPage(nextPage: number) {
+    setPageSelection({ search, page: nextPage });
+    if (region.current) region.current.scrollTop = 0;
+    resultsHeading.current?.focus({ preventScroll: true });
   }
 
-  return <>
-    <PageHeading parent={{ to: location.pathname, title: "Immersive Bible" }}>Search Scripture</PageHeading>
-    <section className="reader reader__word-search" aria-label="KJV search results">
-      <WordingSearchForm key={query} query={query} onSearch={next => show(next)} />
-      {!validQuery ? <p role="status">Enter a word or phrase to search the KJV.</p>
-        : hits === undefined ? <p role="status">Searching the KJV…</p>
-        : hits === null ? <div className="reader__word-search-status">
+  return (
+    <section className="reader__word-search" aria-label="KJV search results" ref={region} hidden={hidden}>
+      {hits === undefined ? <p role="status">Searching the KJV…</p>
+        : hits === null ? <div className="reader__word-search-status reader-dialog__actions">
           <p role="status">The KJV search data couldn’t be loaded.</p>
           <button type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button>
         </div>
         : !hits.length ? <p role="status">No KJV verses found for “{query}”.</p>
         : <>
-          <h2 tabIndex={-1} ref={resultsHeading} className="reader__word-search-count">
+          <h3 tabIndex={-1} ref={resultsHeading} className="reader__word-search-count">
             {formatCount.format(hits.length)} {hits.length === 1 ? "verse" : "verses"} found
-          </h2>
+          </h3>
           <ul className="reader__word-search-results">
             {results?.map(hit => {
               const reference = parseReaderLocation(hit.reference);
               const path = reference && previewReaderHref(hit.edition, passageRequest(reference));
               const label = reference ? displayPassage(reference, catalog) : hit.reference;
               return <li key={hit.reference}>
-                <h3>{path ? <Link to={path} state={{ contextualOrigin: { to: createPath(location), title: "search results" } }}
-                  onClick={event => { if (isPlainLinkClick(event)) rememberContextualScroll(location.key); }}>{label}</Link> : label}</h3>
+                <h4>{path ? <Link to={path} preventScrollReset state={{ searchResultsReturn: returnTo }}>{label}</Link> : label}</h4>
                 <HighlightedVerse text={hit.text} matches={hit.matches} />
               </li>;
             })}
           </ul>
           {pageCount > 1 && <nav className="reader__chapter-nav reader__word-search-pages" aria-label="Search result pages">
-            <button type="button" disabled={page === 1} onClick={() => show(query, page - 1)}>Previous</button>
+            <button type="button" disabled={page === 1} onClick={() => showPage(page - 1)}>Previous</button>
             <span>Page {formatCount.format(page)} of {formatCount.format(pageCount)}</span>
-            <button type="button" disabled={page === pageCount} onClick={() => show(query, page + 1)}>Next</button>
+            <button type="button" disabled={page === pageCount} onClick={() => showPage(page + 1)}>Next</button>
           </nav>}
         </>}
     </section>
-  </>;
+  );
 }
