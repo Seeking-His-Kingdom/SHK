@@ -1,0 +1,194 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { URL } from "node:url";
+import { buildExercises, buildVocabularyModel } from "../../app/shared/scripture/greek-learning-course.ts";
+import { dailyReviewTarget, initialPractice, localVocabularyDay, practiceCourse, practiceReviewIds, practiceSummary,
+  readPracticeProgress, recordDailyAnswer, recordStudyAnswer, remainingInRound, settlePracticeDays, startDailyReview,
+  startStudyRound } from "../../app/shared/scripture/vocabulary-practice.ts";
+
+const read = async path => JSON.parse(await readFile(new URL("../../staging-assets/scripture/strongs/" + path, import.meta.url), "utf8"));
+const [greek, hebrew] = await Promise.all(["greek", "hebrew"].map(async language => {
+  const [course, dictionary, usage] = await Promise.all([
+    read(language + "-vocabulary/v1/course.json"), read(language + ".v2.json"), read("scs/v1/" + language + ".json"),
+  ]);
+  return practiceCourse(buildVocabularyModel(course, dictionary, usage));
+}));
+
+const date = localVocabularyDay(new Date(2026, 11, 30, 12).getTime());
+const when = new Date(2026, 11, 20, 12).getTime();
+const roundTrip = (state, course, at = date) => readPracticeProgress(JSON.stringify(state), course, at);
+
+function oldSave(course, learned, unit = 1, batch = 0) {
+  return {
+    format: 1, courseRevision: course.model.course.revision, unit, batch, completed: [],
+    words: Object.fromEntries(learned.map(id => [id, {
+      introducedAt: when - 86_400_000, dueAt: when + 86_400_000, lastReviewAt: when, learnedAt: when,
+      firstAttempts: 3, correct: 2, interval: 1,
+    }])),
+  };
+}
+
+function completeDaily(course, state, correct = true) {
+  let next = state;
+  for (const id of state.daily.ids) {
+    if (!Object.hasOwn(state.daily.answers, id)) next = recordDailyAnswer(course, next, state.date, state.daily.date, id, correct);
+  }
+  return next;
+}
+
+test("both courses keep study references reachable and only use scorable words in active practice", () => {
+  for (const [catalog, count, scope] of [[greek, 46, "newTestament"], [hebrew, 1852, "oldTestament"]]) {
+    const progress = initialPractice(catalog, date);
+    assert.equal(catalog.references.length, count);
+    assert.equal(progress.study.length, 20);
+    assert.equal(practiceSummary(catalog, progress, scope).scorable, catalog.model.order.length - count);
+    assert(progress.study.every(id => buildExercises(catalog.model, [id]).exercises.length === 1));
+    assert.equal(dailyReviewTarget(catalog, progress), 0);
+    assert.equal(startDailyReview(catalog, progress, date).daily, null);
+
+    const savedReference = roundTrip(oldSave(catalog, [catalog.references[0]]), catalog);
+    const summary = practiceSummary(catalog, savedReference, scope);
+    assert.equal(summary.learned, 1);
+    assert.equal(summary.scorableLearned, 0);
+    assert(summary.coverage > 0);
+    assert.equal(summary.scorableCoverage, 0);
+    assert.equal(dailyReviewTarget(catalog, savedReference), 0);
+    assert.equal(settlePracticeDays(catalog, savedReference, date + 10).changes.missedDays, 0);
+  }
+});
+
+test("a persisted study round scores each word once and uses the latest ten answers", () => {
+  const ids = greek.model.order.filter(id => greek.scorable.has(id)).slice(0, 3);
+  const catalog = practiceCourse({ ...greek.model, order: ids });
+  let progress = initialPractice(catalog, date);
+  const practiced = ids[0];
+  progress = startStudyRound(catalog, progress, date);
+  const serial = progress.round.serial;
+  progress = recordStudyAnswer(catalog, progress, date, serial, practiced, false);
+  assert.equal(recordStudyAnswer(catalog, progress, date, serial, practiced, true), progress);
+  progress = roundTrip(progress, catalog);
+  assert.equal(startStudyRound(catalog, progress, date), progress);
+  assert.equal(remainingInRound(progress.round), ids[1]);
+
+  while (progress.words[practiced].attempts < 11) {
+    progress = startStudyRound(catalog, progress, date);
+    for (const id of progress.round.ids) {
+      if (Object.hasOwn(progress.round.answers, id)) continue;
+      const correct = id === practiced && (progress.words[id]?.attempts ?? 0) >= 2;
+      progress = recordStudyAnswer(catalog, progress, date, progress.round.serial, id, correct);
+    }
+    if (progress.words[practiced].attempts === 10) assert.equal(progress.words[practiced].reviewScore, null);
+  }
+  assert.equal(progress.words[practiced].reviewScore, 90);
+  assert.equal(progress.words[practiced].recent.length, 10);
+  assert.equal(progress.words[practiced].recent.filter(Boolean).length, 9);
+  assert(!progress.study.includes(practiced));
+  assert.deepEqual(progress.changes.learned, [practiced]);
+  assert.equal(dailyReviewTarget(catalog, progress), 1);
+});
+
+test("legacy backups preserve position and learned status without inventing a ten-answer record", () => {
+  for (const catalog of [greek, hebrew]) {
+    const [id] = catalog.scorable;
+    const legacy = oldSave(catalog, [id], 3, 1);
+    const progress = roundTrip(legacy, catalog);
+    assert.equal(progress.study[0], catalog.model.course.units[2].ids[10]);
+    assert.deepEqual(progress.words[id], { attempts: 3, correct: 2, recent: [], reviewScore: 90,
+      lastReviewed: localVocabularyDay(when), reviewMisses: 0 });
+    assert.deepEqual(progress.changes.lapsed, []);
+    assert.equal(progress.date, date);
+    assert.deepEqual(roundTrip(progress, catalog), progress);
+    assert.throws(() => roundTrip(legacy, catalog === greek ? hebrew : greek), /progress file/);
+    assert.throws(() => roundTrip({ ...progress, study: [id] }, catalog), /valid progress/);
+  }
+});
+
+test("finishing the last available study word does not refill the pool with learned words", () => {
+  const order = [...hebrew.scorable].slice(0, 3);
+  const catalog = practiceCourse({ ...hebrew.model, order });
+  const finalWord = order[2];
+  let progress = roundTrip(oldSave(catalog, order.slice(0, 2)), catalog);
+  for (let index = 0; index < 10; index++) {
+    progress = startStudyRound(catalog, progress, date);
+    assert.deepEqual(progress.round.ids, [finalWord]);
+    progress = recordStudyAnswer(catalog, progress, date, progress.round.serial, finalWord, true);
+  }
+  assert.equal(progress.study.length, 0);
+  assert.equal(progress.waiting.length, 0);
+  assert.equal(startStudyRound(catalog, progress, date), progress);
+  assert.equal(dailyReviewTarget(catalog, progress), 3);
+});
+
+test("a saved 20-word daily set resumes in order and protects unchecked words on completion", () => {
+  const learned = [...greek.scorable].slice(0, 25);
+  let progress = startDailyReview(greek, roundTrip(oldSave(greek, learned), greek), date);
+  assert.equal(progress.daily.ids.length, 20);
+  const { ids } = progress.daily;
+  progress = recordDailyAnswer(greek, progress, date, date, ids[0], true);
+  assert.equal(recordDailyAnswer(greek, progress, date, date, ids[0], false), progress);
+  assert.equal(recordDailyAnswer(greek, progress, date, date, ids[2], true), progress);
+  progress = roundTrip(progress, greek);
+  assert.deepEqual(startDailyReview(greek, progress, date).daily.ids, ids);
+  assert.equal(remainingInRound(progress.daily), ids[1]);
+
+  const incomplete = settlePracticeDays(greek, progress, date + 1);
+  assert.equal(incomplete.changes.missedDays, 1);
+  assert(learned.every(id => incomplete.words[id].reviewScore === 89));
+  assert.equal(recordDailyAnswer(greek, incomplete, date + 1, date, ids[1], true), incomplete);
+
+  const done = completeDaily(greek, progress);
+  assert.equal(remainingInRound(done.daily), undefined);
+  assert.equal(startDailyReview(greek, done, date), done);
+  const tomorrow = startDailyReview(greek, done, date + 1);
+  assert(tomorrow.daily.ids.slice(0, 5).every(id => !ids.includes(id)));
+  assert(learned.every(id => tomorrow.words[id].reviewScore === 90));
+  assert.equal(tomorrow.changes.missedDays, 0);
+});
+
+test("small rounds protect the pool and only consecutive misses on separate days return a word early", () => {
+  const [id] = hebrew.scorable;
+  const seed = roundTrip(oldSave(hebrew, [id]), hebrew);
+  let progress = completeDaily(hebrew, startDailyReview(hebrew, seed, date), false);
+  assert.equal(progress.daily.ids.length, 1);
+  assert.equal(progress.words[id].reviewMisses, 1);
+  assert.equal(progress.words[id].reviewScore, 90);
+  assert.equal(recordDailyAnswer(hebrew, progress, date, date, id, false), progress);
+
+  const recovered = completeDaily(hebrew, startDailyReview(hebrew, progress, date + 1));
+  assert.equal(recovered.words[id].reviewMisses, 0);
+  assert.deepEqual(practiceReviewIds(hebrew, recovered), [id]);
+
+  progress = completeDaily(hebrew, startDailyReview(hebrew, progress, date + 1), false);
+  assert.equal(progress.words[id].reviewScore, null);
+  assert.equal(progress.study[0], id);
+  assert.deepEqual(progress.changes.returned, [id]);
+  assert.deepEqual(progress.changes.lapsed, []);
+  assert.equal(roundTrip(progress, hebrew, date + 1).words[id].attempts, 5);
+});
+
+test("missed calendar days apply once and send excess relearning ahead of displaced study words", () => {
+  const learned = [...hebrew.scorable].slice(0, 25);
+  const seed = roundTrip(oldSave(hebrew, learned), hebrew);
+  let progress = startStudyRound(hebrew, seed, date);
+  const displaced = progress.study[0];
+  progress = recordStudyAnswer(hebrew, progress, date, progress.round.serial, displaced, false);
+
+  const afterFour = settlePracticeDays(hebrew, progress, date + 4);
+  assert(learned.every(id => afterFour.words[id].reviewScore === 86));
+  const afterFive = settlePracticeDays(hebrew, progress, date + 5);
+  assert.equal(afterFive.study.length, 20);
+  assert.equal(afterFive.waiting.length, 25);
+  assert.equal(new Set([...afterFive.study, ...afterFive.waiting]).size, 45);
+  assert([...afterFive.study, ...afterFive.waiting.slice(0, 5)].every(id => learned.includes(id)));
+  assert.deepEqual(afterFive.words[displaced].recent, []);
+  assert.equal(afterFive.words[displaced].attempts, 1);
+  assert.equal(afterFive.changes.lapsed.length, 25);
+  assert.deepEqual(roundTrip(afterFive, hebrew, date + 5), afterFive);
+  assert.equal(settlePracticeDays(hebrew, afterFive, date + 5), afterFive);
+  assert.equal(settlePracticeDays(hebrew, progress, date + 40).changes.missedDays, 5);
+
+  const beforeMidnight = new Date(2026, 11, 31, 23, 59);
+  const afterMidnight = new Date(2027, 0, 1, 0, 1);
+  assert.equal(localVocabularyDay(afterMidnight.getTime()) - localVocabularyDay(beforeMidnight.getTime()), 1);
+});

@@ -147,6 +147,11 @@ function conflicts(model: VocabularyModel, left: VocabularyTerm, right: Vocabula
     || !!model.course.sharedRenderings[a]?.includes(right.id) || !!model.course.sharedRenderings[b]?.includes(left.id);
 }
 
+export function canScoreVocabularyWord(model: VocabularyModel, term: VocabularyTerm) {
+  return !!term.contextBlanks?.length || !!term.clue
+    && model.order.some(id => !conflicts(model, term, model.terms.get(id)!));
+}
+
 export type Exercise =
   | { kind: "choice"; id: string; optionIds: string[] }
   | { kind: "blank"; id: string; optionIds: string[]; blank: ContextBlank }

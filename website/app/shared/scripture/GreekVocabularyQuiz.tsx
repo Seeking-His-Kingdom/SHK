@@ -106,10 +106,11 @@ function MatchQuestion({ exercise, model, onAnswer, onNext }: StepProps & { exer
   </>;
 }
 
-export function VocabularyQuiz({ model, initial, retryMisses, onFirstAnswer, onFinish }: {
+export function VocabularyQuiz({ model, initial, retryMisses, questionLabel, onFirstAnswer, onFinish }: {
   model: VocabularyModel;
   initial: Exercise[];
   retryMisses: boolean;
+  questionLabel?: string;
   onFirstAnswer: (answer: Answer) => void;
   onFinish: (answers: Answer[]) => void;
 }) {
@@ -140,7 +141,7 @@ export function VocabularyQuiz({ model, initial, retryMisses, onFirstAnswer, onF
   const key = `${retry}-${index}`;
   return <>
     <p className="greek-study__question-number" ref={heading} tabIndex={-1}>
-      {retry ? "Try again" : "Exercise"} {index + 1} of {queue.length}
+      {questionLabel ?? `${retry ? "Try again" : "Exercise"} ${index + 1} of ${queue.length}`}
     </p>
     {exercise.kind === "match" ? <MatchQuestion key={key} {...props} exercise={exercise} />
       : exercise.kind === "blank" ? <BlankQuestion key={key} {...props} exercise={exercise} />
