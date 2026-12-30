@@ -18,6 +18,7 @@ import greekConcordance from "./staging-assets/kjv-greek-concordance.json" with 
 import greekStudy from "./staging-assets/greek-study.json" with { type: "json" };
 import scsUsage from "./staging-assets/scs-usage.json" with { type: "json" };
 import interlinear from "./staging-assets/interlinear.json" with { type: "json" };
+import { buildKjvSearchCorpus, kjvSearchSource } from "./scripts/kjv-search-corpus.ts";
 
 const prefix = "/__shk-scripture-preview/";
 const stagingAssets = fileURLToPath(new URL("./staging-assets/", import.meta.url));
@@ -39,10 +40,14 @@ function send(response: ServerResponse, status: number, body: string | Buffer) {
 
 type LocalAsset = { path: string; sha256: string };
 
-async function readLocalAsset<T>(root: string, asset: LocalAsset): Promise<T> {
-  const file = await realpath(resolve(root, asset.path));
+async function readLocalBytes(root: string, name: string) {
+  const file = await realpath(resolve(root, name));
   if (!inside(root, file)) throw new Error("Unexpected Scripture asset location");
-  const bytes = await readFile(file);
+  return readFile(file);
+}
+
+async function readLocalAsset<T>(root: string, asset: LocalAsset): Promise<T> {
+  const bytes = await readLocalBytes(root, asset.path);
   if (createHash("sha256").update(bytes).digest("hex") !== asset.sha256) {
     throw new Error("Local Scripture asset differs from its reviewed export");
   }
@@ -98,6 +103,8 @@ async function loadLocalAssets() {
 
 function scripturePreviewPlugin(): Plugin {
   let assets: ReturnType<typeof loadLocalAssets> | undefined;
+  let searchCorpus: ReturnType<typeof buildKjvSearchCorpus> | undefined;
+  const { pin, path } = kjvSearchSource(index);
   async function handle(request: IncomingMessage, response: ServerResponse, name: string) {
     if (!localRequest(request)) return send(response, 403, "{}");
     if (request.method !== "GET") return send(response, 405, "{}");
@@ -107,6 +114,13 @@ function scripturePreviewPlugin(): Plugin {
         throw error;
       });
       const { root, paths } = await assets;
+      if (name === path) {
+        searchCorpus ??= buildKjvSearchCorpus(pin, asset => readLocalBytes(root, asset)).catch((error: unknown) => {
+          searchCorpus = undefined;
+          throw error;
+        });
+        return send(response, 200, await searchCorpus);
+      }
       if (!paths.has(name)) return send(response, 404, "{}");
       const file = await realpath(resolve(root, name));
       if (!inside(root, file)) return send(response, 404, "{}");

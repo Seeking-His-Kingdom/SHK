@@ -1,8 +1,9 @@
 import { constants } from "node:fs";
-import { copyFile, mkdir, readdir } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { join } from "node:path";
+import { buildKjvSearchCorpus, kjvSearchSource } from "./kjv-search-corpus.ts";
 import { prepareScriptureAttributions } from "./scripture-attributions.mjs";
 
 async function collect(input, output) {
@@ -21,10 +22,14 @@ async function collect(input, output) {
 
 if (process.env.SHK_DEPLOY_TARGET === "staging") {
   await prepareScriptureAttributions();
-  const input = fileURLToPath(new URL("../staging-assets/scripture/", import.meta.url));
-  const output = fileURLToPath(new URL("../.cloudflare/output/v1/workers/default/assets/scripture/", import.meta.url));
-  const files = await collect(input, output);
+  const assets = fileURLToPath(new URL("../staging-assets/", import.meta.url));
+  const artifact = fileURLToPath(new URL("../.cloudflare/output/v1/workers/default/assets/", import.meta.url));
+  const files = await collect(join(assets, "scripture"), join(artifact, "scripture"));
   for (let start = 0; start < files.length; start += 96) {
     await Promise.all(files.slice(start, start + 96).map(([source, target]) => copyFile(source, target, constants.COPYFILE_EXCL)));
   }
+  const readAsset = (name) => readFile(join(assets, name));
+  const release = JSON.parse((await readAsset("scripture/index.json")).toString("utf8"));
+  const { pin, path } = kjvSearchSource(release);
+  await writeFile(join(artifact, path), await buildKjvSearchCorpus(pin, readAsset), { flag: "wx" });
 }

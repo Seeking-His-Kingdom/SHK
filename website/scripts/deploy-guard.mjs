@@ -9,6 +9,7 @@ import { fileURLToPath, URL } from "node:url";
 import { actualRoutes } from "./site-map/routes.mjs";
 import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
 import { buildKjvConcordance } from "./kjv-concordance.mjs";
+import { buildKjvSearchCorpus, kjvSearchSource } from "./kjv-search-corpus.ts";
 import { redLetterChapterIndexPath, verifyRedLetterChapterIndex } from "./red-letter-chapters.mjs";
 import { buildScsUsage, scsUsagePinName } from "./scs-usage.mjs";
 import { addGreekStudyAssets } from "./verify-greek-study.mjs";
@@ -161,11 +162,18 @@ async function stagingScriptureAssets(files) {
   }
   assert.equal(checksums.size, 9354, "Expected 9343 chapters, nine manifests, selections and the release index");
 
-  await verifyRedLetterChapterIndex(index, async (path) => {
+  const readScriptureAsset = async (path) => {
     const asset = article(path);
-    assert(asset, "Missing red-letter data input: " + path);
+    assert(asset, "Missing Scripture data input: " + path);
     return asset.bytes;
-  });
+  };
+  const search = kjvSearchSource(index);
+  const searchCorpus = await readScriptureAsset(search.path);
+  assert(searchCorpus.equals(await buildKjvSearchCorpus(search.pin, readScriptureAsset)),
+    "KJV search corpus differs from the pinned Scripture chapters");
+  checksums.set(search.path, sha256(searchCorpus));
+
+  await verifyRedLetterChapterIndex(index, readScriptureAsset);
   checksums.set(redLetterChapterIndexPath, sha256(await readFile(join(website, "staging-assets", redLetterChapterIndexPath))));
 
   const selections = JSON.parse(article(index.selections.path).bytes.toString("utf8"));
