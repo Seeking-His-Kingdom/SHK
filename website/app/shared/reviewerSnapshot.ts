@@ -566,8 +566,92 @@ export const targets: Target[] = [
               idea("D", "Add Tools entries for both reading views", "Promoted to WP4"),
             ],
           },
+          {
+            id: "S5", from: "E", title: "Investigate an interlinear Bible mode", state: "Complete",
+            revisions: [
+              "Interlinear and KJV–Greek TR Split View are approved for v0.3 and deployed together to protected staging",
+            ],
+            children: [
+              wp(1, "A", "Verify and reconcile the KJV and TR alignment data", [
+                "Verified 124,299 word links against the pinned Reader editions using CrossWire’s 2016 archive",
+                "Recorded the reuse notice and saved the verified local dataset",
+              ]),
+              wp(2, "B", "Build the single-verse Interlinear dialog", [
+                "Accepted the KJV–Greek TR popup, match highlighting, and theme colors",
+                "Saved the approved popup in the local Website checkout",
+              ]),
+              wp(3, "C", "Build the KJV and TR Split View", [
+                "Approved aligned verse rows with a narrower left gutter and gold dividers on narrow screens",
+                "Saved the approved Split View in the local Website checkout",
+              ]),
+            ],
+          },
+          {
+            id: "S6", from: "F", title: "Open selected verses in external study sites", state: "Complete",
+            revisions: ["Approved for v0.3 and deployed to protected staging"],
+            children: [
+              wp(1, undefined, "Add and verify the Reader’s external study links", [
+                "Open selected verses in Bible Gateway, Blue Letter Bible, or YouVersion",
+                "Verified verse ranges and edition fallbacks and saved the approved links locally",
+              ]),
+            ],
+          },
+          step(7, "G", "Testament Connections", [
+            wp(1, undefined, "Confirm the design and initial data scope"),
+            wp(2, undefined, "Build the standalone tool and Reader links", [
+              "Explore 408 WEB cross-Testament connections from Tools or Immersive Bible",
+              "Book and range views, paired passage previews, and press-and-hold arrows approved on protected staging",
+              "Tools restored to both primary navigation bars",
+            ]),
+          ]),
+          step(8, "H", "Resume Bible reading", [
+            wp(1, undefined, "Remember and restore the last Reader chapter", ["Verified across tabs in the same browser and approved locally"]),
+          ]),
+          step(9, "I", "Share Bible passages, pages, tools and games", [
+            wp(1, undefined, "Build and review passage sharing in the Reader", ["Approved locally"]),
+            wp(2, undefined, "Share pages, tool views and games", [
+              "Page, game and verse selection sharing approved locally",
+            ]),
+          ]),
+          step(10, "J", "SHK’s Favorite Verses", [
+            wp(1, undefined, "Build and review SHK’s Favorite Verses", [
+              "Approved the Favorites tool and Immersive Bible filter locally",
+              "Verified the shared verse layout and selection controls in Favorite Verses and Red Letter Bible",
+            ]),
+          ]),
+          {
+            id: "S11", title: "Search Scripture by word or phrase", state: "Complete", from: "K",
+            children: [
+              wp(1, undefined, "Build and validate the KJV search data and matcher", [
+                "Approved the KJV corpus and exact word and phrase matches in Bible order locally",
+              ]),
+              wp(2, undefined, "Build and review Scripture search in Immersive Bible", [
+                "Verified reference search, highlighted KJV matches, exact verse links, and return to results",
+                "Approved the compact Search popup with both modes and independently scrolling results on protected staging",
+              ]),
+            ],
+          },
+          {
+            id: "S12", title: "Word Study from a verse", state: "Complete", from: "L",
+            children: [
+              wp(1, undefined, "Build and review KJV Word Study in Immersive Bible", [
+                "Word Study and the shared popup close controls reviewed on protected staging",
+                "Selected-word contrast approved on a phone on protected staging",
+              ]),
+            ],
+          },
         ],
-        history: [idea("D", "Parallel Gospels mode", "Promoted to Step 4")],
+        history: [
+          idea("D", "Parallel Gospels mode", "Promoted to Step 4"),
+          idea("E", "Investigate an interlinear Bible mode", "Promoted to Step 5"),
+          idea("F", "Open selected verses in external study sites", "Promoted to Step 6"),
+          idea("G", "Interactive Scripture cross-references", "Promoted to Step 7"),
+          idea("H", "Resume Bible reading", "Promoted to Step 8"),
+          idea("I", "Share passages, tools and games", "Promoted to Step 9"),
+          idea("J", "Browse Key Scripture", "Promoted to Step 10 as SHK’s Favorite Verses"),
+          idea("K", "Search Scripture by word or phrase", "Promoted to Step 11"),
+          idea("L", "Word Study from a verse", "Promoted to Step 12"),
+        ],
       },
       {
         id: "P6", title: "Biblical Languages and Strong’s Concordance", state: "Complete", from: "F",
@@ -598,10 +682,26 @@ export const targets: Target[] = [
               idea("D", "Build the Hebrew vocabulary course and learning interface", "Promoted to WP3"),
             ],
           },
+          {
+            id: "S5", title: "Vocabulary practice and review redesign", state: "Complete", from: "F",
+            children: [
+              wp(1, "A", "Build shared vocabulary progress and daily review", [
+                "Greek and Hebrew study pools, daily review, and saved progress accepted on protected staging",
+              ]),
+              wp(2, "B", "Build the vocabulary tank and session interface", [
+                "Vocabulary home, daily review, and varied study questions approved on protected staging after phone review",
+              ]),
+            ],
+            history: [
+              idea("A", "Build shared vocabulary progress and daily review", "Promoted to WP1"),
+              idea("B", "Build the vocabulary tank and session interface", "Promoted to WP2"),
+            ],
+          },
         ],
         history: [
           idea("D", "Plan and rebuild the Strong’s Concordance Search dataset", "Promoted to Step 3"),
           idea("E", "Biblical Language Learning", "Promoted to Step 4"),
+          idea("F", "Vocabulary practice and review redesign", "Promoted to Step 5"),
         ],
       },
     ],
