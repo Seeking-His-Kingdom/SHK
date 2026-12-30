@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router";
 import { ContextualLink, isPlainLinkClick, takeContextualScroll } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
+import { ShareLinkButton } from "../ShareLinkButton";
 import { currentSiteMap, parallelGospelsName } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { bookName, type PassageCatalog } from "./PassageBookOptions";
@@ -15,7 +16,8 @@ import { getPreviewEdition, getSpeechChapterIndex, previewEditions, usePreviewEd
 import type { PassageReference } from "./preview-references";
 import {
   adjacentChapter, defaultReaderPassage, parseReaderLocation, readerError, readerLocation,
-  readReaderChapter, readReaderPassages, readReaderResume, saveReaderResume, type ReaderChapter, type ReaderPassage, type ReaderResume,
+  readReaderChapter, readReaderPassages, readReaderResume, saveReaderResume, selectedChapterPassages,
+  type ReaderChapter, type ReaderPassage, type ReaderResume,
 } from "./reader-location";
 import { useRedLetterPreference } from "./red-letter-preference";
 import { SplitViewReading } from "./SplitViewReading";
@@ -440,6 +442,13 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
     }
   }
 
+  function sharePassages(selections: readonly PassageReference[]) {
+    if (!selections.length) return null;
+    const path = readerPath + passageSearch("", edition.id, selections, null);
+    const references = selections.map(selection => displayPassage(selection, catalog)).join("; ");
+    return <ShareLinkButton key={path} path={path} title={`${references} (${edition.id.toUpperCase()})`} />;
+  }
+
   return <>
     <div className="reader">
       <div className="reader__toolbar" role="group" aria-label="Reader controls">
@@ -474,6 +483,7 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
             {canOpenConnections && <p><ContextualLink to={connectionsPath + (connectionAnchor ? connectionSearch(connectionAnchor) : "")}
               returnLabel="Reader">Testament Connections</ContextualLink></p>}
             {!!selectedPassages.length && <div className="reader__selection-actions reader__selection-actions--passages">
+              {sharePassages(requests)}
               <button type="button" aria-haspopup="dialog" onClick={() => showDialog({ kind: "external-study", verses: selectedPassages })}>Open in</button>
             </div>}
           </div>
@@ -492,6 +502,8 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
                 address: selectionAnchor,
                 content: <div className="reader__selection-actions" role="group" aria-label="Verse selection">
                   <button type="button" disabled={!copyableVerses.length} onClick={() => void copySelection()}>Copy</button>
+                  {!overlay && !!copyableVerses.length && sharePassages(currentSelection
+                    ? selectedChapterPassages(view.reading.chapter, currentSelection.addresses) : [passage])}
                   {!overlay && !!copyableVerses.length && <button type="button" aria-haspopup="dialog"
                     onClick={() => showDialog({ kind: "external-study", verses: visibleSelection.map(verse => ({
                       book: chapter.book, chapter: Number(chapter.chapter), verse,

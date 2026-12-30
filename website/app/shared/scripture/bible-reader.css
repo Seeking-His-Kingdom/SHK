@@ -284,7 +284,7 @@
   font-size: 0.8125rem;
 }
 
-.reader__selection-actions button {
+.reader__selection-actions > button {
   min-block-size: 2rem;
   padding: 0;
   border: 0;

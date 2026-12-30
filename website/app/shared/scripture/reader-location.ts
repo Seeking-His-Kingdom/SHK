@@ -63,6 +63,28 @@ export function readerLocation(passage: PassageReference) {
   return `${chapter}.${verse}-${endChapter ? endChapter + "." : ""}${endVerse}`;
 }
 
+export function selectedChapterPassages(chapter: ScriptureChapter, addresses: ReadonlySet<string>) {
+  const location = { book: chapter.book, chapter: String(chapter.chapter) };
+  const address = chapterAddress(location);
+  const ranges: { verse: string; endVerse?: string }[] = [];
+  let range: (typeof ranges)[number] | undefined;
+  for (const verse of chapter.verses) {
+    if (!addresses.has(`${address}.${verse.label}`)) {
+      range = undefined;
+      continue;
+    }
+    const first = verse.covers[0] ?? verse.label;
+    const last = verse.covers.at(-1) ?? verse.label;
+    if (range) {
+      range.endVerse = last;
+    } else {
+      range = { verse: first, endVerse: last === first ? undefined : last };
+      ranges.push(range);
+    }
+  }
+  return ranges.map(verseRange => ({ ...location, ...verseRange }));
+}
+
 export function passageRequest(passage: PassageReference): PassageRequest {
   const { book, chapter, verse, endChapter, endVerse } = passage;
   const reference = chapterAddress(passage);
