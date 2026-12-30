@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ModalDialog } from "../ModalDialog";
+import { NavigationIcon } from "../NavigationIcon";
 import { TranslationPicker } from "../TranslationPicker";
 import { bookName, BookOptions, type PassageCatalog } from "./PassageBookOptions";
 import { resolveTranslationSwitch } from "./lookup";
@@ -52,6 +53,7 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
   const example = singleChapter ? "John 1:1" : catalog.books.GEN ? "Genesis 1:1; Gen 1:3–5"
     : catalog.books.JHN ? "John 1:1; Jn 1:3–5" : `${bookName(passage.book, catalog)} ${passage.chapter}`;
   const hintId = `${headingId}-reference-hint`;
+  const inputId = `${headingId}-search-input`;
 
   useEffect(() => {
     const request = pending;
@@ -163,7 +165,10 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
   return (
     <ReaderModal titleId={headingId} onClose={onClose} className={allowWordingSearch ? "reader-dialog reader-dialog--search" : undefined}>
       <form onSubmit={event => void openSelection(event)}>
-        <h2 id={headingId}>{allowWordingSearch ? "Search Scripture" : titles[control.kind]}</h2>
+        {allowWordingSearch ? <div className="reader-dialog__search-header">
+          <h2 id={headingId}>Search Scripture</h2>
+          <button type="button" aria-label="Close search" onClick={onClose}><NavigationIcon name="close" /></button>
+        </div> : <h2 id={headingId}>{titles[control.kind]}</h2>}
         {control.kind === "chapter" && (
           <>
             <label>Book
@@ -187,26 +192,29 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
         {control.kind === "search" && <div className="reader-dialog__search">
           {allowWordingSearch && <div className="reader-dialog__search-modes" role="group" aria-label="Search method">
             <button type="button" aria-pressed={!textSearch} disabled={busy} onClick={() => chooseSearchMode(false)}>Reference</button>
-            <button type="button" aria-pressed={textSearch} disabled={busy} onClick={() => chooseSearchMode(true)}>Word or phrase</button>
+            <button type="button" aria-pressed={textSearch} disabled={busy} onClick={() => chooseSearchMode(true)}>Word or phrase (KJV)</button>
           </div>}
-          <label>{textSearch ? "Word or phrase" : "Reference"}
-            <input ref={searchInput} required autoComplete="off" placeholder={textSearch ? "In the beginning" : example}
-              aria-describedby={hintId} value={textSearch ? textQuery : reference} disabled={busy} onChange={event => {
-                (textSearch ? setTextQuery : setReference)(event.currentTarget.value);
-                setMessage("");
-              }} />
-          </label>
-          <p className="reader-dialog__hint" id={hintId}>{textSearch ? "Searches the wording of the King James Version (KJV)." : singleChapter
-            ? "Enter a New Testament chapter or verse reference." : "Separate multiple references with semicolons."}</p>
+          {!allowWordingSearch && <label htmlFor={inputId}>Reference</label>}
+          <input id={inputId} ref={searchInput} required autoComplete="off" placeholder={textSearch ? "In the beginning" : example}
+            aria-label={allowWordingSearch ? (textSearch ? "Word or phrase (KJV)" : "Reference") : undefined}
+            aria-describedby={textSearch ? undefined : hintId} value={textSearch ? textQuery : reference} disabled={busy} onChange={event => {
+              (textSearch ? setTextQuery : setReference)(event.currentTarget.value);
+              setMessage("");
+            }} />
+          {allowWordingSearch && <button className="reader-dialog__search-submit" type="submit" disabled={busy}>
+            {textSearch ? "Search KJV" : "Open passage"}
+          </button>}
+          {!textSearch && <p className="reader-dialog__hint" id={hintId}>{singleChapter
+            ? "Enter a New Testament chapter or verse reference." : "Separate multiple references with semicolons."}</p>}
         </div>}
         <p className="reader-dialog__message" role="status">{busy ? "Checking passage…" : message}</p>
-        <div className="reader-dialog__actions">
-          <button type="button" onClick={onClose}>{allowWordingSearch ? "Close" : "Cancel"}</button>
+        {!allowWordingSearch && <div className="reader-dialog__actions">
+          <button type="button" onClick={onClose}>Cancel</button>
           <button type="submit" disabled={busy}>
             {control.kind === "edition" ? (offer ? "Open chapter only" : "Use edition")
-              : control.kind === "search" ? textSearch ? "Search KJV" : "Open passage" : "Open chapter"}
+              : control.kind === "search" ? "Open passage" : "Open chapter"}
           </button>
-        </div>
+        </div>}
       </form>
       {submittedSearch && <ScriptureSearchResults search={submittedSearch} hidden={!textSearch} />}
     </ReaderModal>
