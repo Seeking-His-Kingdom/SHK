@@ -1,3 +1,4 @@
+import { noah } from "./noahArt";
 import { reviewGames } from "./reviewGames";
 import { useMemo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CompactCards } from "./CompactCards";
@@ -22,7 +23,7 @@ import {
 } from "./colorBook";
 import "./bible-color.css";
 
-const collections=reviewGames ? [...released,(await import("./noahArt")).noah] : released;
+const collections=reviewGames ? [...released,noah] : released;
 const parent = { title:"Miscellaneous Games", to:"/games/miscellaneous" };
 const game = previews.color;
 const covers = { [previews.light.id]: <WindowCover/>, [previews.pieces.id]: <PiecesCover/> };

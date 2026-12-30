@@ -361,7 +361,7 @@ export const targets: Target[] = [
         ],
       },
       {
-      id: "P4", from: "E", title: "Games development", state: "In progress",
+      id: "P4", from: "E", title: "Games development", state: "Complete",
       children: [
         { id: "S1", from: "A", title: "Initial gameplay review", state: "Complete" },
         step(2, "B", "Disciples and Pharisees · Shared game page", [
@@ -497,7 +497,7 @@ export const targets: Target[] = [
           wp(4, "D", "Share artwork and export three picture versions"),
         ]),
         {
-          id: "S45", from: "AU", title: "Game data and illustration expansion", state: "Awaiting closure",
+          id: "S45", from: "AU", title: "Game data and illustration expansion", state: "Complete",
           children: [
             wp(1, "A", "Shared subjects for Twenty Questions, Passphrase and Hangman"),
             wp(2, "B", "Scriptle roster and rotation"),

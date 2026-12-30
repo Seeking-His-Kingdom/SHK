@@ -122,6 +122,9 @@ test("game hubs leave the catalogs and celebrations to the games that need them"
   // pulling the interactive games into the coloring book.
   const coloring = dependencies("BibleInColor.tsx");
   assert(coloring.includes("GlassCovers.tsx"));
+  // Gallery metadata travels with the game. Only the selected page loads pane definitions.
+  assert(coloring.includes("noahArt.ts"));
+  assert(!coloring.some(name => /^noah-[a-z]+\.ts$/.test(name)));
   for (const module of ["WindowOfLight.tsx", "PiecesOfLight.tsx", "ChildrenPreview.tsx", "KidsSounds.tsx"]) {
     assert(!coloring.includes(module), "Bible in Color imports " + module);
   }

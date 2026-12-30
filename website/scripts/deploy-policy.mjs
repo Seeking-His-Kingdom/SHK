@@ -62,13 +62,13 @@ const gameCode = /^(?:ChildrenPreview|DailyGamesPreview|GroupGamesPreview|QuizGa
 const gameStyle = /^(?:ChildrenPreview|GroupGamesPreview|QuizGamesPreview|WordGamesPreview|GamePage|Scriptle|useTimerSound)-[A-Za-z0-9_-]+\.css$/u;
 // Dedicated game downloads have a standard eight-character Vite hash.
 // Keep shared logic, sounds and framework code out of the stylesheet list.
-const onDemandGame = /^(?:instruments|story-shuffle|GlassCovers|HangmanGame|VerseUnscramble|MostMentioned|TriviaGame|PassphraseGame|TwentyQuestions)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
-const gameScript = /^(?:reviewGames|SatchelArt|colorArt|colorTotals|GameArt|relatedGames|lazyGame|useCover|triviaRound|satchelRound|MemoryMatch|StoryShuffleGame|WhoseSatchel|celebrationClips)-[A-Za-z0-9_-]{8}\.js$/u;
+const onDemandGame = /^(?:GlassCovers|HangmanGame|VerseUnscramble|MostMentioned|TriviaGame|PassphraseGame|TwentyQuestions)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
+const gameScript = /^(?:reviewGames|GameArt|relatedGames|lazyGame|useCover|triviaRound|satchelRound|MemoryMatch|StoryShuffleGame|WhoseSatchel|celebrationClips)-[A-Za-z0-9_-]{8}\.js$/u;
 const workerRuntime = /^(?:react|router)-[A-Za-z0-9_-]{8}\.js$/u;
 const bookCatalog = /^book-catalog-[A-Za-z0-9_-]{8}\.js$/u;
 // Vite splits the subject data and shared reader styles out of the game hubs.
 const subjectModule = /^(?:gameSubjects|subjects\.v1)-[A-Za-z0-9_-]{8}\.js$/u;
-const readingStyle = /^(?:bookOrder|satchel)-[A-Za-z0-9_-]{8}\.css$/u;
+const readingStyle = /^bookOrder-[A-Za-z0-9_-]{8}\.css$/u;
 const scriptureReader = /^SeeScripture-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const browserPicker = /^ChoicePicker-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const browserSupport = /^(?:navigation|preload-helper|react-dom)-[A-Za-z0-9_-]+\.js$/u;
@@ -84,8 +84,8 @@ export const coloringFiles = [
   ...glass.flatMap(id => [id + ".svg", id + ".texture.bin"]),
 ];
 function glassModule(file) {
-  const page = /^(noahArt|noah-[a-z]+)-[A-Za-z0-9_-]{8}\.js$/u.exec(file);
-  return !!page && (page[1] === "noahArt" || glass.includes(page[1]));
+  const page = /^(noah-[a-z]+)-[A-Za-z0-9_-]{8}\.js$/u.exec(file);
+  return !!page && glass.includes(page[1]);
 }
 
 export function coloringSource(target, name) {
