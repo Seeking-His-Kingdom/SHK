@@ -266,6 +266,7 @@ function ConnectionSlider({ edges, index, pair, onSelect }: {
       },
       onPointerCancel: endRepeat,
       onLostPointerCapture: endRepeat,
+      onContextMenu: (event: MouseEvent<HTMLButtonElement>) => event.preventDefault(),
       onClick: (event: MouseEvent<HTMLButtonElement>) => {
         const edge = edges[index + direction];
         if (edge && !(event.detail && hold.current?.skipClick)) onSelect(edge);
