@@ -114,10 +114,36 @@ export const stories = [
   },
 ] as const;
 
-export type Story = typeof stories[number];
-export type Illustration = Story["scenes"][number][0];
+export type Illustration = typeof stories[number]["scenes"][number][0];
+type SceneArt = Illustration | { image: string; description: string };
+export type Story = {
+  id: string;
+  title: string;
+  scenes: readonly (readonly [SceneArt, string, string])[];
+};
+
+export type StoryPreview = { after: Record<string, string[]>; stories: Story[] };
+
+export function storyCatalog(preview?: StoryPreview): readonly Story[] {
+  if (!preview) return stories;
+  const additions = new Map(preview.stories.map(story => [story.id, story]));
+  const catalog = stories.flatMap((original): Story[] => {
+    const extra = (preview.after[original.id] ?? []).map(id => {
+      const story = additions.get(id);
+      if (!story) throw Error("Missing Story Shuffle entry " + id);
+      return story;
+    });
+    return [original, ...extra];
+  });
+  if (catalog.length !== stories.length + preview.stories.length ||
+      new Set(catalog.map(s => s.id)).size !== catalog.length) {
+    throw Error("Regenerate the Story Shuffle preview for the current story list");
+  }
+  return catalog;
+}
 
 export type Board = {
+  catalog: readonly Story[];
   story: Story;
   deck: number[];
   finished: Story[];
@@ -129,24 +155,24 @@ export type Board = {
 };
 
 // The preview route selects the game after hydration. Deal once per visit.
-export function opening(random = Math.random) {
-  return shuffled(stories[Math.floor(random() * stories.length)]!, [], stories, random);
+export function opening(random = Math.random, catalog: readonly Story[] = stories) {
+  return shuffled(catalog[Math.floor(random() * catalog.length)]!, { catalog, finished: [], unseen: catalog }, random);
 }
 
-function shuffled(story: Story, finished: Story[], unseen: readonly Story[], random: () => number): Board {
+function shuffled(story: Story, rotation: Pick<Board, "catalog" | "finished" | "unseen">, random: () => number): Board {
   const deck = story.scenes.map((_, i) => i);
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [deck[i], deck[j]] = [deck[j]!, deck[i]!];
   }
   if (deck.every((value, i) => value === i)) deck.push(deck.shift()!);
-  return { story, deck, finished, unseen, count: 0, hint: false, missed: undefined };
+  return { ...rotation, story, deck, count: 0, hint: false, missed: undefined };
 }
 
 export function changeStory(board: Board, id: string, random = Math.random) {
-  const story = stories.find(s => s.id === id);
+  const story = board.catalog.find(s => s.id === id);
   if (board.count || !story || story === board.story || board.finished.includes(story)) return board;
-  return shuffled(story, board.finished, board.unseen, random);
+  return shuffled(story, board, random);
 }
 
 export function complete(board: Board) {
@@ -169,10 +195,11 @@ export function advance(board: Board, replay: boolean, mix = true, random = Math
   const played = [...board.finished, board.story];
   // Count only solved stories, so changing the picker never spends a turn.
   const remaining = board.unseen.filter(story => story !== board.story);
-  const unseen = remaining.length ? remaining : stories;
-  const next = stories.indexOf(board.story) + 1;
-  const candidates = mix ? unseen : [...stories.slice(next), ...stories.slice(0, next)];
+  const { catalog } = board;
+  const unseen = remaining.length ? remaining : catalog;
+  const next = catalog.indexOf(board.story) + 1;
+  const candidates = mix ? unseen : [...catalog.slice(next), ...catalog.slice(0, next)];
   const pool = candidates.filter(story => !played.includes(story));
   const story = pool[mix ? Math.floor(random() * pool.length) : 0]!;
-  return shuffled(story, replay ? [] : played, unseen, random);
+  return shuffled(story, { catalog, finished: replay ? [] : played, unseen }, random);
 }

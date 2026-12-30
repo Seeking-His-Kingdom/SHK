@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { PageBackLink } from "../shared/PageHeading";
 import { NavigationIcon } from "../shared/NavigationIcon";
@@ -15,15 +15,27 @@ type GamePageProps = {
   title: string;
   parent: Destination | { title: string; back: () => void };
   help: ReactNode;
+  shortcut?: ReactNode;
+  /** Keep a stable toolbar mount across game views. Active views can host the settings in their own menu. */
+  primaryTools?: "active" | "idle";
   children: ReactNode;
 } & (
-  | { instructions: ReactNode; parentNote?: never; related: readonly (Destination & { playable: boolean })[] }
+  | { instructions: ReactNode; parentNote?: never; related: readonly { name: string; url: string; artwork?: ReactNode }[] }
   | { parentNote: ReactNode; instructions?: never; related?: never }
 );
 
-const PlayTools = createContext<{ tools: HTMLDivElement | null; expanded: boolean }>({
+const PlayTools = createContext<{ tools: HTMLDivElement | null; expanded: boolean; settings?: ReactNode }>({
   tools: null, expanded: false,
 });
+
+export function useGameExpanded() {
+  return useContext(PlayTools).expanded;
+}
+
+// On a narrow toolbar the game provides a home for the general settings.
+export function useCompactGameSettings() {
+  return useContext(PlayTools).settings;
+}
 
 // Keep the control connected to its game state while showing it in the common row.
 export function GameTool({ children, inlineUntilExpanded = false }: {
@@ -34,7 +46,7 @@ export function GameTool({ children, inlineUntilExpanded = false }: {
   return tools && createPortal(children, tools);
 }
 
-function Guide({ label, children }: { label: "Help" | "Instructions" | "For parents"; children: ReactNode }) {
+function Guide({ label, children, showLabel }: { showLabel?: boolean; label: "Help" | "Instructions" | "For parents"; children: ReactNode }) {
   const panel = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const heading = useId();
@@ -42,7 +54,7 @@ function Guide({ label, children }: { label: "Help" | "Instructions" | "For pare
   return (
     <>
       <button type="button" ref={trigger} aria-label={label} title={label} aria-haspopup="dialog" onClick={() => panel.current?.showModal()}>
-        <NavigationIcon name={label === "Help" ? "question" : label === "For parents" ? "info" : "bible"} />
+        <NavigationIcon name={label === "Help" ? "question" : label === "For parents" ? "info" : "bible"} />{showLabel && <span>{label}</span>}
       </button>
       <dialog ref={panel} aria-labelledby={heading} onClose={() => trigger.current?.focus()}>
         <h2 id={heading}>{label}</h2>
@@ -54,7 +66,7 @@ function Guide({ label, children }: { label: "Help" | "Instructions" | "For pare
 }
 
 export function GamePage({
-  title, parent, help, instructions, parentNote, children, related, width = "standard",
+  title, parent, help, shortcut, instructions, parentNote, children, related, width = "standard", primaryTools,
 }: GamePageProps) {
   const { pathname, search } = useLocation();
   const previewId = new URLSearchParams(search).get("preview");
@@ -63,11 +75,48 @@ export function GamePage({
   const { page, expanded, toggle, changeView } = useFullScreen();
   const [tools, setTools] = useState<HTMLDivElement | null>(null);
   const [day, setDay] = useState(false);
+  const hasToolbar = primaryTools !== undefined;
+  const priority = expanded && hasToolbar;
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const frame = page.current;
+    if (!expanded || !hasToolbar || !frame) return;
+    // Use the width inside safe-area insets, including on landscape phones.
+    const observer = new ResizeObserver(([entry]) => setNarrow(entry!.contentRect.width < 600));
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [expanded, hasToolbar, page]);
+  const compact = priority && primaryTools === "active" && narrow;
+  const guides = <>
+    <Guide showLabel={compact} label="Help">{help}</Guide>
+    {parentNote !== undefined ? <Guide showLabel={compact} label="For parents">{parentNote}</Guide> :
+      <Guide showLabel={compact} label="Instructions">{instructions}</Guide>}
+  </>;
+  const light = expanded && <button type="button" className="game-page__light" aria-label="Light appearance"
+    aria-pressed={day} title={day ? "Use dark appearance" : "Use light appearance"} onClick={() => setDay(!day)}>
+    <NavigationIcon name="sun" />{compact && <span>{day ? "Dark appearance" : "Light appearance"}</span>}
+  </button>;
   const viewLabel = expanded ? "Exit full screen" : "Full screen";
-  const links = related?.filter((game) => game.playable);
+  const share = gameSharePath && <ShareLinkButton compact path={gameSharePath} title={title} />;
+  const controls = (
+    <div className="game-page__guides" role="group" aria-label="Game controls">
+      {!expanded && shortcut}
+      {!compact && guides}
+      {!hasToolbar && <div className="game-page__tools" ref={setTools} />}
+      {!compact && light}
+      {expanded && (!priority || !narrow) && share}
+      <button ref={toggle} className="game-page__expand" type="button"
+        aria-label={viewLabel} title={viewLabel} onClick={changeView}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={expanded ? "M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3" : "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"} />
+        </svg>
+      </button>
+    </div>
+  );
 
   return (
-    <div ref={page} className="game-page" data-content-width={width}
+    <div ref={page} className="game-page" data-priority-tools={priority || undefined} data-content-width={width}
       data-expanded={expanded || undefined} data-day={(expanded && day) || undefined}>
       <title>{title + " | Seeking His Kingdom"}</title>
       <div className="game-page__heading">
@@ -77,36 +126,28 @@ export function GamePage({
             <NavigationIcon name="chevron" />
           </button> : <PageBackLink {...parent} />}
         <h1 tabIndex={-1}>{title}</h1>
+        {!expanded && share}
       </div>
-      <div className="game-page__guides" role="group" aria-label="Game controls">
-        <Guide label="Help">{help}</Guide>
-        {parentNote !== undefined ? <Guide label="For parents">{parentNote}</Guide> :
-          <Guide label="Instructions">{instructions}</Guide>}
+      {hasToolbar ? <div className="game-page__bar">
         <div className="game-page__tools" ref={setTools} />
-        {expanded && <button type="button" className="game-page__light" aria-label="Light appearance"
-          aria-pressed={day} title={day ? "Use dark appearance" : "Use light appearance"} onClick={() => setDay(!day)}>
-          <NavigationIcon name="sun" />
-        </button>}
-        {gameSharePath && <ShareLinkButton compact path={gameSharePath} title={title} />}
-        <button ref={toggle} className="game-page__expand" type="button"
-          aria-label={viewLabel} title={viewLabel} onClick={changeView}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={expanded ? "M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3" : "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"} />
-          </svg>
-        </button>
-      </div>
-      <PlayTools.Provider value={{ tools, expanded }}>
+        {controls}
+      </div> : controls}
+      <PlayTools.Provider value={{ tools, expanded, settings: compact ? <>{guides}{light}</> : null }}>
         <div className="game-page__play">{children}</div>
       </PlayTools.Provider>
-      {links && (links.length > 0 || import.meta.env.DEV) && (
-        <section className="game-page__related">
+      {related && related.length > 0 && (
+        <nav className="game-page__related" aria-label="Related Games">
           <h2>Related Games</h2>
-          {links.length === 0 && <small>[Preview placeholder]</small>}
-          {links.map((game) => (
-            <Link key={game.to} to={game.to}>{game.title}<NavigationIcon name="chevron" /></Link>
-          ))}
-        </section>
+          <div>
+            {related.map(({ name, url, artwork }) => (
+              <Link key={url} to={url}>
+                {artwork && <span className="game-page__thumb" aria-hidden="true">{artwork}</span>}
+                <span>{name}</span>
+                <NavigationIcon name="chevron" />
+              </Link>
+            ))}
+          </div>
+        </nav>
       )}
     </div>
   );

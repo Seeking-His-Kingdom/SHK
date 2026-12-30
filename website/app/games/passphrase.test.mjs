@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { categories, eligibleSubjects } from "./gameSubjects.ts";
+import { categories, createSubjectPools } from "./gameSubjects.ts";
 import { advance, startMatch } from "./passphrase.ts";
 
 const begin = (shared=true,target=5) => startMatch({shared,seconds:10,target},["Paul","Ruth","Lydia"]);
+const eligibleSubjects = createSubjectPools().bind(null, "passphrase");
+
 test("shared countdown covers handoff and credits the team that passed before expiry",()=>{
   const start = advance(begin(),"reveal",500);
   const passed = advance(start,"correct",10499);

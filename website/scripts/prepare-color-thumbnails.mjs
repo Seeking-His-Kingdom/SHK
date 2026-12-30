@@ -4,7 +4,8 @@ import { fileURLToPath, URL } from "node:url";
 import sharp from "sharp";
 import { cainPictures } from "../app/games/cainArt.ts";
 
-for (const scene of cainPictures) {
+for (const picture of cainPictures) {
+  const scene=await picture.load();
   const {original,thumbnail}=scene.engraving;
   const output=fileURLToPath(new URL(thumbnail));
   if (!output.endsWith(".webp")) throw Error("Expected a gallery thumbnail");

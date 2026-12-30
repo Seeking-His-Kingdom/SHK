@@ -1,7 +1,10 @@
+import type { PortableEntry } from "../shared/site-map/projection";
+
 // Shared by the local game hubs and Site Map. Only register playable previews.
-function preview<Id extends string>(category: string, id: Id, name: string, parent = category + "-games") {
+function preview<Id extends string>(category: string, id: Id, name: string, parent = category + "-games",
+  url = "/games" + (category ? "/" + category : "") + "?preview=" + id) {
   return {
-    id, name, parent_id: parent, url: "/games" + (category ? "/" + category : "") + "?preview=" + id,
+    id, name, parent_id: parent, url,
     type: "page", navigation_visibility: "visible", searchable: true, aliases: [], keywords: [],
   } as const;
 }
@@ -38,12 +41,27 @@ export const previews = /* @__PURE__ */ Object.assign({
   disciples: /* @__PURE__ */ preview("group", "bible-mafia", "Disciples and Pharisees"),
   questions: /* @__PURE__ */ preview("group", "twenty-questions", "Twenty Questions"),
   passphrase: /* @__PURE__ */ preview("group", "passphrase", "Passphrase"),
-  trivia: /* @__PURE__ */ preview("quiz", "trivia", "Trivia"),
-  mentioned: /* @__PURE__ */ preview("quiz", "most-mentioned", "Most Mentioned"),
-  scriptle: /* @__PURE__ */ preview("quiz", "scriptle", "Scriptle"),
-  dailyScriptle: /* @__PURE__ */ preview("daily", "daily-scriptle", "Scriptle"),
   order: /* @__PURE__ */ preview("quiz", "book-order", "Book Order Quiz"),
-  verse: /* @__PURE__ */ preview("word", "verse-unscramble", "Verse Unscramble"),
-  color: /* @__PURE__ */ preview("miscellaneous", "bible-in-color", "Bible in Color", "misc-games"),
+  trivia: /* @__PURE__ */ preview("quiz", "trivia", "Trivia"),
+  scriptle: /* @__PURE__ */ preview("quiz", "scriptle", "Scriptle"),
+  mentioned: /* @__PURE__ */ preview("quiz", "most-mentioned", "Most Mentioned"),
   hangman: /* @__PURE__ */ preview("word", "hangman", "Hangman"),
+  verse: /* @__PURE__ */ preview("word", "verse-unscramble", "Verse Unscramble"),
+  color: /* @__PURE__ */ preview("miscellaneous", "bible-in-color", "Bible in Color", "misc-games", "/games/bible-in-color"),
+  dailyScriptle: /* @__PURE__ */ preview("daily", "daily-scriptle", "Scriptle"),
+  dailyTrivia: /* @__PURE__ */ preview("daily", "daily-trivia", "Trivia"),
 });
+
+// The hub cards and Site Map read the same ordered list for each category.
+export function gamesFor(hub: string) {
+  return Object.values(previews).filter(game => game.parent_id === hub);
+}
+
+// Insert previews beside their parents, keeping the published map untouched.
+export function withGamePreviews(entries: readonly PortableEntry[]): PortableEntry[] {
+  return entries.flatMap(entry => {
+    if (entry.id === "games") return [entry, previews.children, ...gamesFor(previews.children.id)];
+    if (entry.parent_id === "games") return [entry, ...gamesFor(entry.id)];
+    return [entry];
+  });
+}

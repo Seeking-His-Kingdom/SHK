@@ -52,17 +52,34 @@ export const stories = {
 
 export type Person = keyof typeof stories;
 export type Item = (typeof stories)[Person]["clues"][number][0];
-// Order the stories, never the three answer buttons.
-const people: Person[] = ["Noah", "Moses", "David", "Jonah", "Esther", "Peter"];
-export const readerAges = [7, 12] as const;
+const originals: Person[] = ["Noah", "Moses", "David", "Jonah", "Esther", "Peter"];
+export { satchelReaderAges as readerAges } from "./children.ts";
+
+export type SatchelClue = {
+  label: string;
+  prompt: string;
+  source: string;
+  detail?: string;
+  description?: string;
+} & ({ item: Item | "Lion" } | { image: string });
+
+type Round = { person: string; clues: SatchelClue[] };
+type Draft = Round & { id: string; choices: string[] };
+
+export type SatchelPreview = {
+  order: string[];
+  rounds: Draft[];
+};
 
 export type Satchel = {
-  person: Person;
-  choices: Person[];
-  played: Person[];
-  remaining: Person[];
+  person: string;
+  clues: SatchelClue[];
+  choices: string[];
+  played: string[];
+  remaining: string[];
+  avoid: string[];
   clue: number;
-  missed?: Person;
+  missed?: string;
   solved: boolean;
 };
 
@@ -70,32 +87,56 @@ function pick<T>(list: T[], random: () => number) {
   return list[Math.floor(random() * list.length)]!;
 }
 
-export function firstSatchel(random = Math.random) {
-  return deal(pick(people, random), people, [], random);
+export function satchelGame(preview?: SatchelPreview) {
+  const rounds = new Map<string, Draft | (Round & { compare: Person })>();
+  for (const person of originals) {
+    const { compare, clues } = stories[person];
+    rounds.set(person, {
+      person, compare,
+      clues: clues.map(([item, prompt, detail, source]) => ({ item, label: item, prompt, detail, source })),
+    });
+  }
+  for (const round of preview?.rounds ?? []) rounds.set(round.person, round);
+  const people = preview?.order ?? originals;
+  if (people.length !== rounds.size || new Set(people).size !== people.length || people.some(p => !rounds.has(p))) {
+    throw Error("Regenerate the local Satchel order for the current stories");
+  }
+
+  function deal(person: string, pool: string[], played: string[], avoid: string[], random: () => number): Satchel {
+    const round = rounds.get(person)!;
+    // Draft distractors can be people without their own satchel. Only deal playable people.
+    const choices = "choices" in round
+      ? round.choices.filter(name => name !== person)
+      : [round.compare, pick(originals.filter(p => p !== person && p !== round.compare), random)];
+    if (random() >= .5) choices.reverse();
+    choices.splice(Math.floor(random() * 3), 0, person);
+    return {
+      person, clues: round.clues, choices, played: [...played, person],
+      remaining: pool.filter(p => p !== person), avoid, clue: 0, solved: false,
+    };
+  }
+
+  function firstSatchel(random = Math.random) {
+    return deal(pick(people, random), people, [], [], random);
+  }
+
+  function nextSatchel(board: Satchel, replay: boolean, mix = true, random = Math.random): Satchel {
+    if (!board.solved) return board;
+    // Keep the unused deck across three-satchel games. At a deck boundary, hold
+    // the last trio back for one game so Play Again still gives three new people.
+    const pool = board.remaining.length ? board.remaining : people;
+    const avoid = replay ? (board.remaining.length ? [] : board.played) : board.avoid;
+    const available = pool.filter(name => !avoid.includes(name));
+    const next = people.indexOf(board.person) + 1;
+    const person = mix ? pick(available, random) :
+      [...people.slice(next), ...people.slice(0, next)].find(name => available.includes(name))!;
+    return deal(person, pool, replay ? [] : board.played, avoid, random);
+  }
+
+  return { firstSatchel, nextSatchel };
 }
 
-export function nextSatchel(board: Satchel, replay: boolean, mix = true, random = Math.random): Satchel {
-  if (!board.solved) return board;
-  // On Play Again use the other three stories before returning to this set.
-  const pool = replay ? people.filter(p => !board.played.includes(p)) : board.remaining;
-  const next = people.indexOf(board.person) + 1;
-  const person = mix ? pick(pool, random) :
-    [...people.slice(next), ...people.slice(0, next)].find(name => pool.includes(name))!;
-  return deal(person, pool, replay ? [] : board.played, random);
-}
-
-function deal(person: Person, pool: Person[], played: Person[], random: () => number): Satchel {
-  const compare = stories[person].compare;
-  const another = pick(people.filter(p => p !== person && p !== compare), random);
-  const choices: Person[] = random() < .5 ? [compare, another] : [another, compare];
-  choices.splice(Math.floor(random() * 3), 0, person);
-  return {
-    person, choices, played: [...played, person], remaining: pool.filter(p => p !== person),
-    clue: 0, solved: false,
-  };
-}
-
-export function guess(board: Satchel, name: Person): Satchel {
+export function guess(board: Satchel, name: string): Satchel {
   if (board.solved || !board.choices.includes(name)) return board;
   return name === board.person
     ? { ...board, solved: true, missed: undefined }

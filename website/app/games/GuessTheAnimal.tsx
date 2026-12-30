@@ -116,7 +116,6 @@ export function GuessTheAnimal() {
     parentNote={<p>For a child who’s learning to read, start with Pick the Picture and read the name aloud. Then try Pick the Name together. Use Play Again twice to meet all 21 animals.</p>}>
     <div className="guess-game kids-session" ref={panel}>
       {!quiz ? <>
-        <PictureBar><span /></PictureBar>
         <ModeChoice modes={modes} picture={sample} onChoose={start} />
       </> : finished ? <RoundEnd message="All seven!" replay={() => start(quiz.mode)} changeMode={setup}>
         <div className="guess-last"><Animal name={quiz.animal} /></div>

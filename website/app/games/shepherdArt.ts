@@ -1,5 +1,5 @@
-import { margin, side, type Ink, type Scene } from "./colorArt.ts";
-import { continuous, fields } from "./shepherdFields.ts";
+import { margin, side, type Ink } from "./colorArt.ts";
+import { picture } from "./colorCard.ts";
 
 export const daylight = {
   aqua:    { name: "clear sky", hex: "#97d8fc" },
@@ -28,22 +28,25 @@ export const daylight = {
   wool:    { name: "wool", hex: "#fff9eb" },
 };
 
-const width=1254;
-// Keep every numbered stop. Join only touching parts of the same surface
-// for Free Color, including the ink seams, keyboard stops and undo history.
-const joined=new Set(continuous.flat());
-const freeAreas=[...continuous,...fields.flatMap((_,i)=>joined.has(i)?[]:[[i]])]
-  .sort((a,b)=>a[0]!-b[0]!);
-export const shepherd: Scene = {
-  id:"the-shepherd", title:"The Shepherd", label:"Picture 2", reference:"Genesis 4:2",
-  layers:[], pattern:fields.map(([ink])=>ink),
-  labels:fields.map(([,x,y])=>[(x+.5)*side/width-margin,(y+.5)*side/width-margin]),
-  engraving:{
-    width, palette:daylight, freeAreas,
-    splitFrom:[1,2,0,1,2,43,251,257,249,0,3,189,268,20],
-    inks:Object.keys(daylight) as Ink[],
-    thumbnail:new URL("./shepherd.webp",import.meta.url).href,
-    original:new URL("./shepherd.png",import.meta.url).href,
-    map:new URL("./shepherd.areas.bin",import.meta.url).href,
-  },
-};
+const thumbnail=new URL("./shepherd.webp",import.meta.url).href;
+export const shepherd=picture({id:"the-shepherd", title:"The Shepherd", label:"Picture 2", reference:"Genesis 4:2"},async()=>{
+  const {continuous,fields}=await import("./shepherdFields.ts");
+  const width=1254;
+  // Keep every numbered stop. Join only touching parts of the same surface
+  // for Free Color, including the ink seams, keyboard stops and undo history.
+  const joined=new Set(continuous.flat());
+  const freeAreas=[...continuous,...fields.flatMap((_,i)=>joined.has(i)?[]:[[i]])]
+    .sort((a,b)=>a[0]!-b[0]!);
+  return {
+    pattern:fields.map(([ink])=>ink),
+    labels:fields.map(([,x,y])=>[(x+.5)*side/width-margin,(y+.5)*side/width-margin]),
+    engraving:{
+      width, palette:daylight, freeAreas,
+      splitFrom:[1,2,0,1,2,43,251,257,249,0,3,189,268,20],
+      inks:Object.keys(daylight) as Ink[],
+      thumbnail,
+      original:new URL("./shepherd.png",import.meta.url).href,
+      map:new URL("./shepherd.areas.bin",import.meta.url).href,
+    },
+  };
+},thumbnail);

@@ -1,4 +1,4 @@
-import { Plate, type Scene, type Ink, type Placement } from "./colorArt.ts";
+import { Plate, type Artwork, type Ink, type Placement } from "./colorArt.ts";
 
 const paper = {
   indigo: { name: "deep forest", hex: "#073640" },
@@ -329,9 +329,8 @@ star(261,461,.59);
 
 
 
-export const hiding: Scene = {
-  id:"hiding-among-the-trees", label:"Picture 7", title:"Hiding Among the Trees", reference:"Genesis 3:8–13",
-  paper, layers:b.layers, pattern:b.pattern,
+export const hiding: Artwork = {
+  palette:paper, paper:true, layers:b.layers, pattern:b.pattern,
   labels: [
     [343,64],[424,116],[293,122],[310,165],[219,172],[297,204],[310,230],[163,243],
     [161,289],[200,272],[132,336],[115,390],[95,413],[196,421],[351,287],[543,179],

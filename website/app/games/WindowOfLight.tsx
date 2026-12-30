@@ -1,24 +1,14 @@
-import { GlassBar, GlassFinish } from "./GlassNavigation";
+import { GlassBar, GlassFinish, GlassReadings } from "./GlassNavigation";
 import { useKidsSound } from "./KidsSounds";
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChildrenGame, GuideHand, ParentReading } from "./ChildrenGame";
+import { ChildrenGame, GuideHand } from "./ChildrenGame";
 import { GlassArt, Motif } from "./GlassArt";
 import { colors, firstOpen, matchNumber, shuffleColors, startDrawing, type Coloring, paintPane, undoPaint, type Drawing, type Paint } from "./glass";
-import { pictures, type Picture } from "./glassScenes";
+import type { Picture } from "./glassScenes";
+import { pictures } from "./lightCatalog";
 import { previews } from "./previews";
 
 type View = "pictures" | "paint" | "finished";
-
-export function WindowCover() {
-  return <span className="light-cover" aria-hidden="true">
-    <GlassArt picture={pictures[0]!} partial />
-    <span className="light-cover-paints">
-      {[2,0,6,5,4,3].map(i => <span key={i} style={{ background: colors[i]!.bright }}>
-        <svg viewBox="0 0 24 24" fill="currentColor"><Motif index={i} /></svg>
-      </span>)}
-    </span>
-  </span>;
-}
 
 function newPage(original: Picture, mode: Coloring, shuffle: boolean, previous?: Drawing) {
   const picture = shuffle && mode !== "free" ? shuffleColors(original) : original;
@@ -75,7 +65,7 @@ function ChooseWindow({ pages, mode, shuffle, changeShuffle, change, choose, ser
       })}
     </div>
     {mode !== "free" && <button type="button" className="light-series" onClick={series}>
-      All three pictures · {pictures.reduce((n, p) => n + p.panes.length, 0)} pieces <span aria-hidden="true">▶</span>
+      All {pictures.length === 3 ? "three" : pictures.length} pictures · {pictures.reduce((n, p) => n + p.panes.length, 0)} pieces <span aria-hidden="true">▶</span>
     </button>}
   </div>;
 }
@@ -124,7 +114,9 @@ function ColorWindow({ picture, drawing, update, show, mode, number }: {
     setAnnouncement("Undid the change to " + picture.panes[last.pane]!.name);
   }
 
-  const guide = picture.detail === "star" ? [50, 33] : picture.detail === "sheep" ? [45, 25] : [36, 40];
+  const [x, y] = picture.panes[Math.max(0, firstOpen(picture, drawing))]!.label;
+  const guide = picture.panel ? [100 * (x + 19) / 398, 100 * (y + 19) / 438] :
+    picture.detail === "star" ? [50, 33] : picture.detail === "sheep" ? [45, 25] : [36, 40];
   return <>
     <GlassBar back={() => show("pictures")} hint={() => setHint(!hint)} hintPressed={hint}>
       {picture.name}{mode === "series" && <small> · {number}/{pictures.length}</small>}
@@ -239,14 +231,11 @@ export function WindowOfLight() {
     <p>Free Color lets you pick any paint. Tap a piece of glass to color it. Use the eraser or undo arrow to change it. Tap Done whenever you like.</p>
     <p>In Color by Number, tap a piece with the same number as your paint. You can pick another number anytime. A gold ring shows a match if you need help.</p>
     <p>Check Shuffle Colors to try surprise colors. Play Again gives you a new mix. Uncheck it to go back to the original colors.</p>
-    <p>Finish five pieces, fill a whole picture or try all three in order. The last match lights up your window!</p>
+    <p>Finish five pieces, fill a whole picture or try all the pictures in order. The last match lights up your window!</p>
     <p>Pictures keeps your work in each mode until you leave the game. Play Again starts that activity over.</p>
   </>} parentNote={<>
     <p>Use Free Color for open-ended painting or match the numbers together. Try five pieces first, then a whole window.</p>
-    <ul className="light-readings">{pictures.map(picture => <li key={picture.name}>
-      <strong>{picture.name}</strong>
-      <ParentReading source={picture.reference} />
-    </li>)}</ul>
+    <GlassReadings pictures={pictures} />
   </>}>
     <div className="light-studio kids-session" ref={panel}>
       {view === "pictures" && <GlassBar />}
@@ -260,7 +249,7 @@ export function WindowOfLight() {
       {view === "paint" && <ColorWindow picture={picture} drawing={drawing} update={update}
         mode={mode} number={index + 1} show={setView} />}
       {view === "finished" && <GlassFinish
-        message={mode !== "series" ? "Your window" : more ? picture.name + " complete!" : "All three windows!"}
+        message={mode !== "series" ? "Your window" : more ? picture.name + " complete!" : "All windows complete!"}
         back={back} next={more} play={more ? () => open("series", index + 1) : again}
         resume={mode === "free" ? () => setView("paint") : undefined}>
         <GlassArt picture={picture} drawing={drawing} />

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ChoicePicker } from "../shared/ChoicePicker";
 import { SeeScripture } from "../shared/SeeScripture";
 import { categories, eligibleSubjects, searchSubjects, type Subject } from "./gameSubjects";
@@ -28,7 +28,7 @@ export function TwentyQuestions() {
   const [number, setNumber] = useState(1);
   const [solved, setSolved] = useState(false);
   const panel = useRef<HTMLElement>(null);
-  const entries = eligibleSubjects(allowed);
+  const entries = useMemo(() => eligibleSubjects("twenty", allowed), [allowed]);
   const matches = stage==="choose" && method==="Browse" ? searchSubjects(entries,query) : [];
   const rounds = teams ? players*2 : players;
   const {answerer, guessing} = turn(teams, scores.length);

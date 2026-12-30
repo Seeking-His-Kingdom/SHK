@@ -3,3 +3,4 @@
 *.md   text eol=lf
 *.py   text eol=lf
 website/app/data/gospel-parallels/LICENSE text eol=lf
+website/app/games/noah-*.svg text eol=lf

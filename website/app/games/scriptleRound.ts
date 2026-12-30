@@ -91,31 +91,78 @@ export type Person = Profile & {
 export type Round = { answer: Person; guesses: Person[] };
 export const guessLimit = 6;
 
-export function makeRoster(sections: { name: string; books: string[] }[]): Person[] {
+export type ScriptlePreview = { originalIds: string[]; profiles: Profile[] };
+
+export function makeRoster(sections: { name: string; books: string[] }[], preview?: ScriptlePreview): Person[] {
   const firstNew = sections.findIndex(s => s.books.includes("Matthew"));
   if (firstNew < 0) throw Error("Missing Gospel section");
-  return profiles.map(p => {
+  if (preview && (preview.originalIds.length !== profiles.length ||
+    profiles.some((p, i) => preview.originalIds[i] !== p.id))) {
+    throw Error("Scriptle preview does not match the pilot order");
+  }
+  const ids = new Set<string>();
+  const roster = [...profiles, ...(preview?.profiles ?? [])].map((p): Person => {
     const book = p.story.slice(0, p.story.lastIndexOf(" "));
     const index = sections.findIndex(s => s.books.includes(book));
     if (index < 0) throw Error("Unknown story book " + book);
     // Use the displayed name, ignoring spaces and parenthetical qualifiers.
     const letters = p.label.split("(")[0]!.match(/\p{L}/gu)?.length ?? 0;
-    return { ...p, letters, frequency: frequencyBand(p.verses), section: sections[index]!.name, testament: index < firstNew ? "Old" : "New" };
+    const section = sections[index]!.name;
+    const frequency = frequencyBand(p.verses);
+    if (!letters || !p.role || !eras.includes(p.era) || !["Man", "Woman"].includes(p.gender)) {
+      throw Error("Incomplete Scriptle clues for " + p.id);
+    }
+    if (ids.has(p.id)) throw Error("Duplicate Scriptle identity: " + p.id);
+    ids.add(p.id);
+    return { ...p, letters, frequency, section, testament: index < firstNew ? "Old" : "New" };
   });
+  // Distinct displayed names are essential for a directional clue. Never
+  // sort the roster itself, since its order also determines the Daily answer.
+  const sorted = [...roster].sort(compareNames);
+  for (let i = 1; i < sorted.length; i++) {
+    if (compareNames(sorted[i - 1]!, sorted[i]!) === 0) {
+      throw Error("Duplicate Scriptle name: " + sorted[i]!.label);
+    }
+  }
+  return roster;
+}
+
+// Resolve against the full roster, including previous guesses. Guessing one
+// Mary should never silently select another the next time "Mary" is typed.
+export function resolveName(people: Person[], query: string, pickedId?: string) {
+  const typed = query.trim().toLowerCase();
+  const exact = people.filter(p => [p.label, ...p.aliases ?? []].some(s => s.toLowerCase() === typed));
+  const selected = pickedId ? exact.find(p => p.id === pickedId) : exact.length === 1 ? exact[0] : undefined;
+  return { selected, exact };
+}
+
+// The arrow follows the same English A–Z list as the picker, including
+// qualifiers for namesakes. Aliases only help a player find a person.
+const byName = new Intl.Collator("en", { sensitivity: "base" });
+export function compareNames(a: Person, b: Person) {
+  return byName.compare(a.label, b.label);
+}
+
+export function initial(person: Person) {
+  return person.label.charAt(0).toUpperCase();
+}
+
+export function eraGap(guess: Person, answer: Person) {
+  return eras.indexOf(answer.era) - eras.indexOf(guess.era);
 }
 
 export function compare(guess: Person, answer: Person) {
-  const eraGap = eras.indexOf(answer.era) - eras.indexOf(guess.era);
+  const gap = eraGap(guess, answer);
   return {
-    section: guess.section === answer.section ? "match" :
-      guess.testament === answer.testament ? "partial" : "different",
-    role: guess.role === answer.role ? "match" : "different",
-    era: eraGap === 0 ? "match" : eraGap < 0 ? "earlier" : "later",
-    frequency: guess.frequency.min === answer.frequency.min ? "match" :
-      guess.frequency.min < answer.frequency.min ? "higher" : "lower",
-    gender: guess.gender === answer.gender ? "match" : "different",
+    name: guess.id === answer.id ? "match" : compareNames(answer, guess) < 0 ? "earlier" : "later",
     length: answer.letters === guess.letters ? "match" :
       answer.letters < guess.letters ? "fewer" : "more",
+    gender: guess.gender === answer.gender ? "match" : "different",
+    section: guess.section === answer.section ? "match" :
+      guess.testament === answer.testament ? "partial" : "different",
+    era: gap === 0 ? "match" : gap < 0 ? "earlier" : "later",
+    frequency: guess.frequency.min === answer.frequency.min ? "match" :
+      guess.frequency.min < answer.frequency.min ? "higher" : "lower",
   } as const;
 }
 
@@ -129,13 +176,25 @@ export function submitGuess(round: Round, person: Person): Round {
   return { ...round, guesses: [...round.guesses, person] };
 }
 
-// Step by five through the 13 stable pilot IDs to cover every person before repeating.
+// Keep the original step of five when it visits everyone. Otherwise
+// advance to the first step with no common factor with the roster size.
+export function dailyStep(size: number) {
+  if (!Number.isSafeInteger(size) || size < 1) throw Error("Empty Scriptle roster");
+  for (let step = 5; ; step++) {
+    let a = size, b = step;
+    while (b) [a, b] = [b, a % b];
+    if (a === 1) return step;
+  }
+}
+
 export function dailyRound(people: Person[], day: number): Round {
-  const index = ((day * 5) % people.length + people.length) % people.length;
+  const size = people.length;
+  const index = ((day * dailyStep(size)) % size + size) % size;
   return { answer: people[index]!, guesses: [] };
 }
 
 export function randomRound(people: Person[], previous?: Person, random = Math.random): Round {
-  const options = people.filter(p => p.id !== previous?.id);
+  if (!people.length) throw Error("Empty Scriptle roster");
+  const options = previous && people.length > 1 ? people.filter(p => p.id !== previous.id) : people;
   return { answer: options[Math.floor(random() * options.length)]!, guesses: [] };
 }

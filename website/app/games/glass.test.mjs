@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { clearWindow, colors, firstOpen, matchNumber, paintPane, shuffleColors, startDrawing, undoPaint } from "./glass.ts";
-import { pictures } from "./glassScenes.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { URL } from "node:url";
+import { glassCatalog, pictures } from "./glassScenes.ts";
+import { dealPieces, fitPiece, puzzlePicture, windowFrame } from "./glassPuzzle.ts";
+
+const extraPath = new URL("../../staging-assets/games/light.v1.json", import.meta.url);
+const extra = existsSync(extraPath) ? JSON.parse(readFileSync(extraPath, "utf8")) : [];
+const playable = glassCatalog(extra);
 
 test("each scene has distinct named panes, an illustration palette and a parent reference", () => {
   assert.equal(pictures.length, 3);
@@ -15,7 +22,7 @@ test("each scene has distinct named panes, an illustration palette and a parent 
 });
 
 test("any color can go anywhere, including recoloring the same pane and erasing", () => {
-  for (const { panes } of pictures) {
+  for (const { panes } of playable) {
     const start = clearWindow(panes.length);
     for (let i = 0; i < panes.length; i++) {
       let board = start;
@@ -57,7 +64,7 @@ test("the picture chooser and parent readings start at Bethlehem and follow the 
 
 test("every numbered window accepts just its matching color and finishes on the last piece", () => {
   for (const mode of ["quick", "full", "series"]) {
-    for (const picture of pictures) {
+    for (const picture of playable) {
       const size = mode === "quick" ? 5 : picture.panes.length;
       const original = startDrawing(picture, mode);
       let board = original;
@@ -128,7 +135,7 @@ test("even repeated random draws separate neighboring panes and formerly identic
 
 test("shuffled five-piece, whole and series drawings use the same key for prefills, hints and completion", () => {
   for (const mode of ["quick", "full", "series"]) {
-    for (const original of pictures) {
+    for (const original of playable) {
       const picture = shuffleColors(original, () => .25);
       let drawing = startDrawing(picture, mode);
       assert.equal(drawing.panes.filter(p => p === null).length, mode === "quick" ? 5 : picture.panes.length);
@@ -146,3 +153,43 @@ test("shuffled five-piece, whole and series drawings use the same key for prefil
     }
   }
 });
+
+test("local Light panels keep their frame, labels, colors and quick targets in both games",
+  { skip: !existsSync(extraPath) && "No local Light export" }, () => {
+    assert.deepEqual(extra.map(p => [p.detail, p.panes.length]), [
+      ["light-01", 20], ["light-02", 12], ["light-03", 16], ["light-04", 10],
+      ["light-05", 15], ["light-18", 19], ["light-23", 17],
+    ]);
+    assert.deepEqual(glassCatalog(extra).map(p => p.detail), [
+      "light-01", "light-02", "light-03", "light-04", "light-05", "star", "boat", "light-18", "sheep", "light-23",
+    ]);
+    assert.deepEqual(glassCatalog(), pictures);
+    for (const picture of extra) {
+      const puzzle = puzzlePicture(picture);
+      assert.equal(windowFrame(picture), "M0 20H360V380H0Z");
+      assert.equal(new Set(picture.panes.map(p => p.name)).size, picture.panes.length);
+      assert.ok(picture.panel.caption.trim() && picture.panel.lookFor.trim());
+      let game = dealPieces(puzzle);
+      for (const [i, pane] of picture.panes.entries()) {
+        assert.equal(puzzle.panes[i].path, pane.path);
+        assert(pane.name.trim() && colors[pane.sample]);
+        const [x, y] = pane.label;
+        assert(x >= 14 && x <= 346 && y >= 34 && y <= 366);
+        for (const { label: [a, b] } of picture.panes.slice(0, i)) {
+          assert(Math.hypot(x - a, y - b) >= 28, pane.name);
+        }
+        const piece = game.tray.find(p => p !== null);
+        game = fitPiece(game, piece, true);
+      }
+      assert.equal(new Set(game.placed).size, picture.panes.length);
+      for (const draw of [0, .5, .9999]) {
+        const mixed = shuffleColors(picture, () => draw);
+        const index = new Map(mixed.panes.map(p => [p.name, p.sample]));
+        for (const pane of mixed.panes) for (const other of pane.neighbors) {
+          assert(index.has(other));
+          assert.notEqual(index.get(other), pane.sample);
+        }
+        assert.equal(startDrawing(mixed, "quick").panes.filter(c => c === null).length, 5);
+      }
+    }
+  });

@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 28, 2026";
+export const updated = "Dec 30, 2026";
 
 export interface Candidate {
   letter: string;
@@ -12,7 +12,7 @@ export interface Candidate {
 export interface Work {
   id: string;
   title: string;
-  state: "Complete" | "Awaiting closure" | "In progress" | "Current" | "Planned" | "Cancelled";
+  state: "Complete" | "Awaiting closure" | "In progress" | "Current" | "Planned" | "Cancelled" | "Superseded";
   from?: string;
   children?: Work[];
   history?: Candidate[];
@@ -170,7 +170,7 @@ export const targets: Target[] = [
     ],
   },
   {
-    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Curated snapshots and shared Scripture for Games",
+    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Games and Website integration review",
     phases: [
       { id: "P1", title: "Preparation", state: "Complete", from: "A",
         children: [
@@ -260,28 +260,28 @@ export const targets: Target[] = [
           { letter: "D", title: "Literature and translation page families", outcome: "Deferred" },
           { letter: "E", title: "Represent protected launch-intended interfaces", outcome: "Deferred" },
           { letter: "H", title: "About pages", outcome: "Split" },
-          { letter: "J", title: "Beliefs" },
-          { letter: "K", title: "Team" },
-          { letter: "L", title: "Get Involved" },
-          { letter: "M", title: "Start Here" },
+          { letter: "J", title: "Beliefs", outcome: "First version accepted" },
+          { letter: "K", title: "Team", outcome: "First version accepted" },
+          { letter: "L", title: "Get Involved", outcome: "First version accepted" },
+          { letter: "M", title: "Start Here", outcome: "First version accepted" },
           { letter: "N", title: "Salvation", outcome: "Deferred" },
-          { letter: "O", title: "Contact & Feedback" },
-          { letter: "P", title: "Find a Church" },
-          { letter: "Q", title: "SHK Social Media" },
+          { letter: "O", title: "Contact & Feedback", outcome: "First version accepted" },
+          { letter: "P", title: "Find a Church", outcome: "First version accepted" },
+          { letter: "Q", title: "SHK Social Media", outcome: "First version accepted" },
           { letter: "R", title: "Free Bibles", outcome: "Deferred" },
-          { letter: "S", title: "Daily", outcome: "Deferred" },
-          { letter: "T", title: "Random Verse", outcome: "Deferred" },
-          { letter: "U", title: "Find" },
-          { letter: "V", title: "Grow" },
-          { letter: "W", title: "Build" },
+          { letter: "S", title: "Daily", outcome: "Completed in Phase 3" },
+          { letter: "T", title: "Random Verse", outcome: "Completed in Phase 3" },
+          { letter: "U", title: "Find", outcome: "Starter index accepted" },
+          { letter: "V", title: "Grow", outcome: "Starter index accepted" },
+          { letter: "W", title: "Build", outcome: "Starter index accepted" },
           { letter: "X", title: "Christian Basics", outcome: "Deferred" },
         ],
       },
-      { id: "P3", title: "Shared Scripture and starter game datasets", state: "In progress", from: "C",
+      { id: "P3", title: "Shared Scripture and starter game datasets", state: "Complete", from: "C",
         children: [
           { id: "S1", title: "Website data storage and publishing", state: "Complete", from: "F",
             children: [
-              { id: "WP1", title: "Drive folder organization and storage locations", state: "Planned", from: "A" },
+              { id: "WP1", title: "Drive folder organization and storage locations", state: "Superseded", from: "A" },
               { id: "WP2", title: "Review and reorganize existing Website files", state: "Complete", from: "F" },
               { id: "WP3", title: "Editable sources and approvals", state: "Complete", from: "B" },
               { id: "WP4", title: "Git and delivery storage", state: "Complete", from: "C" },
@@ -344,24 +344,24 @@ export const targets: Target[] = [
               { id: "WP14", title: "Finish the English and Textus Receptus verse map", state: "Complete", from: "N" },
               { id: "WP15", title: "Resolve the 27 Hebrew verse map exceptions", state: "Complete", from: "O" },
               { id: "WP16", title: "Review Greek Brenton and English LXX2012 verse mappings", state: "Complete", from: "P" },
-              { id: "WP17", title: "Prepare the Gospel parallels index", state: "Complete", from: "Q" },
+              { id: "WP17", title: "Prepare the Parallel Gospels index", state: "Complete", from: "Q" },
             ],
           },
-          { id: "S6", title: "Curated collections and website snapshots", state: "In progress", from: "E",
+          { id: "S6", title: "Curated collections and website snapshots", state: "Complete", from: "E",
             children: [
               { id: "WP1", title: "Refresh the four private collection snapshots", state: "Complete" },
             ],
           },
         ],
         history: [
-          { letter: "B", title: "Convert the Tools experiences" },
+          { letter: "B", title: "Convert the Tools experiences", outcome: "Random Verse complete. Remaining tools deferred." },
           { letter: "C", title: "Convert Biblical Languages at the agreed depth", outcome: "Deferred" },
-          { letter: "D", title: "Convert the Daily experience" },
+          { letter: "D", title: "Convert the Daily experience", outcome: "Initial Daily page complete. Follow-ups deferred." },
           { letter: "E", title: "Plan the starter game datasets" },
         ],
       },
       {
-      id: "P4", from: "E", title: "Games development", state: "In progress",
+      id: "P4", from: "E", title: "Games development", state: "Complete",
       children: [
         { id: "S1", from: "A", title: "Initial gameplay review", state: "Complete" },
         step(2, "B", "Disciples and Pharisees · Shared game page", [
@@ -489,6 +489,33 @@ export const targets: Target[] = [
         step(42, "AR", "Bible in Color picture previews", [
           wp(1, "A", "Creation cover and zoomable picture previews"),
         ]),
+        step(43, "AS", "Bible in Color · Noah and the Flood", []),
+        step(44, "AT", "Games performance and coloring tools", [
+          wp(1, "A", "Review game loading and responsiveness"),
+          wp(2, "B", "Improve loading and reuse illustrated covers"),
+          wp(3, "C", "Review shared coloring architecture"),
+          wp(4, "D", "Share artwork and export three picture versions"),
+        ]),
+        {
+          id: "S45", from: "AU", title: "Game data and illustration expansion", state: "Complete",
+          children: [
+            wp(1, "A", "Shared subjects for Twenty Questions, Passphrase and Hangman"),
+            wp(2, "B", "Scriptle roster and rotation"),
+            wp(3, "F", "Scriptle name clue and tile order"),
+            wp(4, "C", "Trivia question pool"),
+            wp(5, "G", "Daily Trivia and related games"),
+            wp(6, "H", "Game hub artwork"),
+            wp(7, "I", "Bible in Color gallery progress"),
+            wp(8, "D", "Whose Satchel? clues and illustrations"),
+            wp(9, "J", "Story Shuffle stories and illustrations"),
+            wp(10, "E", "Memory Match artwork"),
+            wp(11, "K", "New window shapes"),
+            wp(12, "L", "Ten pictures for both Light games"),
+            wp(13, "M", "Bible in Color navigation and layout"),
+            wp(14, "N", "Game controls and Site Map order"),
+            wp(15, "O", "Prepare Games for the combined review"),
+          ],
+        },
       ],
       history: [
         idea("D", "Verse Telephone", "Deferred"),
@@ -496,10 +523,89 @@ export const targets: Target[] = [
         idea("W", "Verse Detective", "Deferred pending passage and answer review"),
       ],
       },
+      {
+        id: "P5", title: "Bible Reader conversion", state: "Complete", from: "D",
+        children: [
+          {
+            id: "S1", title: "Confirm the Reader design and retained behavior", state: "Complete", from: "A",
+            children: [wp(1, "A", "Reader design and interaction review")],
+          },
+          {
+            id: "S2", title: "Implement and validate the Reader", state: "Complete", from: "B",
+            children: [
+              wp(1, "A", "Reader components and reading navigation", ["Local Reader approved"]),
+              wp(2, "B", "Reader integration and user review", ["Protected staging approved on phone"]),
+            ],
+          },
+          {
+            id: "S3", title: "Red-letter reading", state: "Complete", from: "C",
+            children: [
+              wp(1, "A", "Highlight native speech in the Reader", ["KJV and WEB approved on protected staging", "Reader refinements approved on phone"]),
+              wp(2, "B", "Prepare a speech chapter index", ["KJV and WEB chapter index deployed with the Reader"]),
+              wp(3, "C", "Build and review Words of Jesus", ["Reading settings and filter approved on phone"]),
+            ],
+            history: [
+              idea("B", "Prepare a speech chapter index", "Promoted to WP2"),
+              idea("C", "Build and review Words of Jesus", "Promoted to WP3"),
+            ],
+          },
+          {
+            id: "S4", title: "Parallel Gospels mode", state: "Complete", from: "D",
+            children: [
+              wp(1, "A", "Review the tool entry points and Gospel comparison layout", ["Desktop and phone layout approved", "Local Tools and Bible links verified"]),
+              wp(2, "B", "Connect the verified episode index and attribution", ["406 ranges verified in six editions", "Protected staging approved on phone"]),
+              wp(3, "C", "Build and verify Parallel Gospels in the Reader", ["Protected staging approved on phone", "KJV and WEB red-letter highlighting shares the Reader preference"]),
+              wp(4, "D", "Finish v0.3 Tools discovery", [
+                "Tools entries and Red Letter Bible contrast approved",
+                "Random Verse translation and passage controls, automatic draw, and one-tap reset deployed to protected staging",
+              ]),
+            ],
+            history: [
+              idea("B", "Connect the verified episode index and attribution", "Promoted to WP2"),
+              idea("C", "Build and verify Parallel Gospels in the Reader", "Promoted to WP3"),
+              idea("D", "Add Tools entries for both reading views", "Promoted to WP4"),
+            ],
+          },
+        ],
+        history: [idea("D", "Parallel Gospels mode", "Promoted to Step 4")],
+      },
+      {
+        id: "P6", title: "Biblical Languages and Strong’s Concordance", state: "Complete", from: "F",
+        children: [
+          step(1, "A", "Review the Greek and Hebrew Strong’s datasets", []),
+          step(2, "B", "Build the first Strong’s reference catalog", [
+            wp(1, "A", "Greek and Hebrew indexes and shared word entry"),
+          ]),
+          step(3, "D", "Build Strong’s Concordance Search", [
+            wp(1, "A", "Define the first SCS features and data requirements"),
+            wp(2, "B", "Rebuild and validate the SCS data"),
+            wp(3, "C", "Build the first Strong’s Concordance Search tool"),
+          ], [idea("C", "Build the first Strong’s Concordance Search tool", "Promoted to WP3")]),
+          {
+            id: "S4", from: "E", title: "Biblical Language Learning", state: "Complete",
+            children: [
+              wp(1, "B", "Build and validate the complete Greek vocabulary course data", ["Course and alphabet guide approved locally"]),
+              wp(2, "C", "Build the Greek Strong’s Vocabulary learning experience", ["First course accepted for v0.3"]),
+              wp(3, "D", "Build the Hebrew vocabulary course and learning interface", [
+                "Torah-first course accepted for v0.3",
+                "Language icons and the direct Bible shortcut published to protected staging",
+              ]),
+            ],
+            history: [
+              idea("A", "Define the first Greek and Hebrew learning experience", "Planning complete"),
+              idea("B", "Build and validate the complete Greek vocabulary course data", "Promoted to WP1"),
+              idea("C", "Build the Greek Strong’s Vocabulary learning experience", "Promoted to WP2"),
+              idea("D", "Build the Hebrew vocabulary course and learning interface", "Promoted to WP3"),
+            ],
+          },
+        ],
+        history: [
+          idea("D", "Plan and rebuild the Strong’s Concordance Search dataset", "Promoted to Step 3"),
+          idea("E", "Biblical Language Learning", "Promoted to Step 4"),
+        ],
+      },
     ],
-    history: [
-      { letter: "D", title: "Bible Reader conversion" },
-    ],
+    history: [],
   },
 ];
 

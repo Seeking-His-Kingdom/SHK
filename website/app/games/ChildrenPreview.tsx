@@ -1,33 +1,41 @@
+import { CompactCards } from "./CompactCards";
 import { KidsSounds, SoundButton } from "./KidsSounds";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { PageHeading } from "../shared/PageHeading";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { GuessAnimalCover, GuessTheAnimal } from "./GuessTheAnimal";
-import { MemoryCover, MemoryMatch } from "./MemoryMatch";
+import { MemoryCover } from "./MemoryArt";
 import { MendTheNet } from "./MendTheNet";
 import { MendCover } from "./MendArt";
 import { LettersOnTheMove } from "./LettersOnTheMove";
 import { MailCover } from "./MailArt";
-import { ShuffleCover, StoryShuffle } from "./StoryShuffleGame";
-import { SatchelCover, WhoseSatchel } from "./WhoseSatchel";
-import { readerAges } from "./satchelRound";
+import { ShuffleCover } from "./StoryArt";
+import "./story-shuffle.css";
+import { SatchelCover } from "./SatchelArt";
+import "./satchel.css";
+import { lazyGame } from "./lazyGame";
 import { DressUp } from "./DressUpGame";
 import { DressCover } from "./DressArt";
 import { JoyCover } from "./JoyArt";
 import { JoyfulNoise } from "./JoyfulNoise";
 import { RainbowCover, RainbowOfPromise } from "./RainbowOfPromise";
-import { PiecesOfLight, PiecesCover } from "./PiecesOfLight";
-import { WindowOfLight, WindowCover } from "./WindowOfLight";
+import { WindowCover, PiecesCover } from "./GlassCovers";
+import { PiecesOfLight } from "./PiecesOfLight";
+import { WindowOfLight } from "./WindowOfLight";
 import { CreationBook, CreationBookCover } from "./TheCreationBook";
 import { CreationHomes, HomesCover } from "./CreationHomes";
 import { FillTheNets, NetsCover } from "./FillTheNets";
 import { ArkPairs } from "./ArkPairs";
 import { ArkScene } from "./ArkArt";
-import { type ChildGame, forReading, type ReadingFilter } from "./children";
+import { type ChildGame, satchelReaderAges, forReading, type ReadingFilter } from "./children";
 import { anytimeGames, bibleStoryGames, previews } from "./previews";
 import "./children.css";
 import "./scene.css";
+
+const StoryShuffle = lazyGame(() => import("./StoryShuffleGame").then(m => m.StoryShuffle));
+const WhoseSatchel = lazyGame(() => import("./WhoseSatchel").then(m => m.WhoseSatchel));
+const MemoryMatch = lazyGame(() => import("./MemoryMatch").then(m => m.MemoryMatch));
 
 const cards = {
   [previews.joy.id]: { ages: [3, 6], reading: "picture", artwork: <JoyCover /> },
@@ -36,7 +44,7 @@ const cards = {
   [previews.memory.id]: { ages: [3, 10], reading: "picture", artwork: <MemoryCover /> },
   [previews.dress.id]: { ages: [3, 10], reading: "picture", artwork: <DressCover /> },
   [previews.guess.id]: { ages: [4, 9], reading: "book", artwork: <GuessAnimalCover /> },
-  [previews.satchel.id]: { ages: readerAges, reading: "book", artwork: <SatchelCover /> },
+  [previews.satchel.id]: { ages: satchelReaderAges, reading: "book", artwork: <SatchelCover /> },
   [previews.shuffle.id]: { ages: [7, 12], reading: "book", artwork: <ShuffleCover /> },
   [previews.creationBook.id]: { ages: [3, 10], reading: "book", artwork: <CreationBookCover /> },
   [previews.homes.id]: { ages: [3, 6], reading: "picture", artwork: <HomesCover /> },
@@ -160,15 +168,7 @@ function Collection({ page }: { page: string }) {
       <button type="button" aria-expanded={expanded} aria-controls="kids-adults" onClick={() => setExpanded(!expanded)}>
         <NavigationIcon name="info" /> For parents <NavigationIcon name="chevron" />
       </button>
-      <button type="button" className="kids-layout" aria-pressed={compact} aria-label="Compact cards"
-        title={compact ? "Show large cards" : "Show compact cards"} onClick={toggleCompact}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-          <rect x="2" y="4" width="7" height="7" rx="1.5" />
-          <rect x="2" y="14" width="7" height="7" rx="1.5" />
-          <path stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" d="M13 7.5h8m-8 10h8" />
-        </svg>
-        Compact
-      </button>
+      <CompactCards compact={compact} onToggle={toggleCompact} />
       <SoundButton />
       {!expanded && filter !== "all" && <div className="kids-active-filter">
         <button type="button" onClick={() => setFilter("all")} aria-label={"Clear " + readingOptions[filter] + " filter"}>
@@ -186,9 +186,10 @@ function Collection({ page }: { page: string }) {
           {games.map(game => <li key={game.id}>
             <Link to={game.url} data-game={game.id}
               onClick={() => { origin.current = { id: game.id, top: window.scrollY }; }}>
-              {compact ? <span className="hub__artwork" aria-hidden="true">
-                <span className="kids-thumbnail">{game.artwork}</span>
-              </span> : game.artwork}
+              {/* Keep the same illustration mounted when only its frame changes. */}
+              <span className={compact ? "hub__artwork" : "kids-cover-wrap"} aria-hidden="true">
+                <span className={compact ? "kids-thumbnail" : "kids-cover-wrap"}>{game.artwork}</span>
+              </span>
               <Cue reading={game.reading} />
               {compact ? <>
                 <span>{game.name}</span>

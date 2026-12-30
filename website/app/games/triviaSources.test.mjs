@@ -2,30 +2,67 @@ import snapshot from "../../staging-assets/scripture/curated/trivia.v1.json" wit
 import assert from "node:assert/strict";
 import test from "node:test";
 import { books } from "./bookOrder.ts";
-import { aiQuestions } from "./triviaAI.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { URL } from "node:url";
+import { aiQuestions, questionsWithPreview } from "./triviaAI.ts";
 import { humanQuestions } from "./triviaHuman.ts";
 import { templateQuestions } from "./triviaTemplates.ts";
 import { playable, correct, dailySet, findChoices } from "./triviaRound.ts";
 
-const pool = includeAI => playable(humanQuestions, templateQuestions, aiQuestions, includeAI);
+const pool = playable(humanQuestions, templateQuestions, aiQuestions);
+const path = new URL("../../staging-assets/games/trivia-extra.v1.json", import.meta.url);
+const preview = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
+const combined = playable(humanQuestions, templateQuestions, questionsWithPreview(preview));
 
-test("AI drafts require opt-in and human submissions require approval", () => {
+test("Trivia requires the matching base revision for local additions", () => {
+  assert.throws(() => questionsWithPreview({ baseSha256: "stale", questions: [] }), /Regenerate/);
+  assert.deepEqual(questionsWithPreview(), snapshot.ai);
+});
+
+test("the combined playtest serves all four formats without private draft links", { skip: !preview }, () => {
+  assert.equal(preview.questions.length, 240);
+  assert.equal(combined.length, 450);
+  assert.deepEqual(["Multiple choice", "Select multiple", "True or false", "Search"]
+    .map(format => combined.filter(q => q.format === format).length), [391, 23, 21, 15]);
+  for (const q of preview.questions) {
+    assert.equal(q.origin, "AI");
+    assert.equal(q.review, "pending");
+    assert.ok(!("draft_subject" in q));
+  }
+});
+
+test("the expanded Daily cycle uses five books per day and all 450 questions in 90 days", { skip: !preview }, () => {
+  const days = Array.from({ length: 90 }, (_, i) => dailySet(combined, 20800 + i));
+  for (const day of days) {
+    assert.equal(new Set(day.map(q => q.source.split(/ \d+:/)[0].replace(/^Psalm$/, "Psalms"))).size, 5);
+  }
+  assert.equal(new Set(days.flat().map(q => q.id)).size, 450);
+  assert.deepEqual(dailySet(combined, 20890), days[0]);
+});
+
+test("one pool includes every eligible source and preserves its review status", () => {
   assert.equal(templateQuestions.length, 10);
   assert.equal(aiQuestions.length, snapshot.ai.length);
   assert.ok(aiQuestions.every(q => q.origin === "AI" && (snapshot.metadata.deploymentTarget === "staging" || q.review === "approved")));
   assert.ok(templateQuestions.every(q => q.origin === "Template"));
   assert.ok(humanQuestions.every(q => q.origin === "Human"));
-  assert.equal(pool(true).length - pool(false).length, aiQuestions.length);
-  assert.ok(pool(false).every(q => q.origin !== "AI"));
+  assert.deepEqual(pool, [
+    ...humanQuestions.filter(q => q.review === "approved"),
+    ...templateQuestions,
+    ...snapshot.ai,
+  ]);
+});
+
+test("pending submissions and misplaced rows stay out even when the export has no AI questions", () => {
   const pending = { ...templateQuestions[0], origin: "Human", review: "pending" };
   const approved = { ...pending, id: "approved", review: "approved" };
-  for (const enabled of [true, false]) {
-    assert.deepEqual(playable([pending, approved, aiQuestions[0]], [aiQuestions[0]], [], enabled), [approved]);
-  }
+  const misplaced = { ...approved, id: "misplaced", origin: "AI" };
+  assert.deepEqual(playable([pending, approved, misplaced], [misplaced], [pending]), [approved]);
+  assert.deepEqual(playable([pending], templateQuestions, []), templateQuestions);
 });
 
 test("each playtest question has a KJV passage, unique choices and a working key", () => {
-  const items = [...templateQuestions, ...aiQuestions];
+  const items = combined;
   assert.equal(new Set(items.map(q => q.id)).size, items.length);
   assert.equal(new Set(items.map(q => q.prompt)).size, items.length);
   const covered = new Set();
@@ -55,12 +92,11 @@ test("each playtest question has a KJV passage, unique choices and a working key
   if (aiQuestions.length === 200) assert.equal(covered.size, books.length);
 });
 
-test("Daily cycles through every eligible question before repeating", () => {
-  for (const enabled of [false, true, false]) {
-    const items = pool(enabled);
-    const cycle = Array.from({ length: Math.ceil(items.length / 5) }, (_, i) =>
-      dailySet(items, 20800 + i)).flat().slice(0, items.length);
-    assert.equal(new Set(cycle.map(q => q.id)).size, items.length);
-    if (!enabled) assert.ok(cycle.every(q => q.origin !== "AI"));
-  }
+test("Daily replays the same five and cycles through the entire pool before repeating", () => {
+  const days = Array.from({ length: Math.ceil(pool.length / 5) }, (_, i) => dailySet(pool, 20800 + i));
+  assert.ok(days.every(day => day.length === 5));
+  assert.deepEqual(dailySet(pool, 20800), days[0]);
+  const cycle = days.flat().slice(0, pool.length);
+  assert.equal(new Set(cycle.map(q => q.id)).size, pool.length);
+  assert.deepEqual(new Set(cycle), new Set(pool));
 });

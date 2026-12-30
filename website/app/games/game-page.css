@@ -21,16 +21,17 @@
   margin-block-end: var(--space-3);
 }
 
-/* Keep short titles centered. Give the opposite gutter to long titles first. */
+/* Reserve matching space for Back and Share without crowding the play controls. */
 .game-page:not([data-expanded]) .game-page__heading {
   display: flex;
 }
-.game-page:not([data-expanded]) .game-page__heading::after {
+.game-page:not([data-expanded]) .game-page__heading:not(:has(.share-link-button))::after {
   content: "";
   flex: 0 1 2.75rem;
 }
 .game-page:not([data-expanded]) h1 {
-  flex: none;
+  flex: 0 1 auto;
+  min-inline-size: 0;
   max-inline-size: calc(100% - 2.75rem);
   margin-inline: auto;
 }
@@ -50,11 +51,10 @@
   font: inherit;
 }
 
-.game-page svg:not(.city-card, :where(.kids-scenery *)) { inline-size: 1.15em; block-size: 1.15em; }
+.game-page svg:not(.city-card, :where(.kids-scenery *, .game-page__thumb *)) { inline-size: 1.15em; block-size: 1.15em; }
 .game-page__guides {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-end;
   gap: var(--space-2);
 }
 
@@ -67,7 +67,17 @@
 }
 
 .game-page__guides button { cursor: pointer; }
-.game-page__tools { display: contents; }
+.game-page__tools, .game-page[data-expanded] .game-page__bar { display: contents; }
+.game-page:not([data-expanded]) .game-page__bar {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.game-page__bar > .game-page__tools {
+  display: block;
+  flex: 1;
+  min-inline-size: 0;
+}
 .game-page__guides button:not(dialog *) {
   box-sizing: border-box;
   flex: none;
@@ -100,14 +110,66 @@
 }
 
 .game-page__related {
-  border-block-start: 1px solid var(--color-separator);
-  padding-block-start: var(--space-4);
+  container-type: inline-size;
   display: grid;
-  gap: var(--space-2);
-  justify-items: center;
+  gap: .6rem;
 }
+.game-page__related h2 {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: .95rem;
+  font-weight: var(--font-weight-strong);
+}
+.game-page__related h2::before,
+.game-page__related h2::after {
+  content: "";
+  flex: 1;
+  block-size: 1px;
+  background: var(--color-separator);
+}
+.game-page__related > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+}
+.game-page__related a {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  gap: .45rem;
+  padding: .25rem .5rem .25rem .3rem;
+  font-size: .875rem;
+  font-weight: var(--font-weight-strong);
+  line-height: 1.2;
+  text-decoration: none;
+}
+.game-page__related a:not(:has(.game-page__thumb)) { padding-inline-start: .8rem; }
+.game-page__related a:is(:hover, :focus-visible) { border-color: var(--gold-bright); }
+.game-page__related a > svg { flex: none; color: var(--color-text-muted); }
+.game-page__thumb {
+  flex: none;
+  inline-size: 2rem;
+  border-radius: .3rem;
+  overflow: hidden;
+}
+.game-page .game-page__thumb > svg { display: block; inline-size: 100%; block-size: auto; }
 
-.game-page__related small { color: var(--color-text-muted); }
+@container (max-width: 36rem) {
+  .game-page__related > div { gap: .375rem; }
+  .game-page__related a {
+    /* Keep a centered third card the same width as the pair above it. */
+    flex: 1 1 8.25rem;
+    max-inline-size: clamp(8.25rem, (100% - .375rem) / 2, 11rem);
+    justify-content: flex-start;
+    gap: .375rem;
+    padding: .3rem .4rem;
+    font-size: .825rem;
+    text-align: start;
+    text-wrap: balance;
+  }
+  .game-page__related a > svg { display: none; }
+}
 
 /* Keep the main action above the fixed mobile navigation on short screens. */
 @media (max-height: 46rem) {
@@ -258,7 +320,7 @@ html:has(.game-page[data-expanded]) {
 
 /* Keep dark cards and controls legible against a light play surface. */
 .game-page[data-day] :is(.deal button, .round__totals li, .round__signal, .twenty-board span,
-    .trivia-sources, .verse-line, .mm button, .mm-row, .mm-other, .scriptle-modes, .scriptle-menu,
+    .verse-line, .mm button, .mm-row, .mm-other, .scriptle-modes, .scriptle-menu,
     .scriptle-input, .kids-actions > *, .kids-caption button, .kids-option, .story-picker, .story-prompt button),
 .game-page[data-day] :where(.trivia, .order-game, .verse-game, .hangman, .scriptle) :where(button, input:not([type=checkbox]), select) {
   color: #fff5df;
@@ -273,7 +335,7 @@ html:has(.game-page[data-expanded]) {
 .game-page[data-day] :is(.deal__label, .deal__counts, .deal__specials legend,
     .round__note strong, .round__optional, .round__optional .round__help, .twenty h2, .order-game h2,
     .order-bar time, .order-line button, .hangman h2, .hangman-word, .verse-game small,
-    .trivia-flag, .trivia-result, .trivia-reveal .trivia-source, .scriptle-heading, .scriptle-heading h2,
+    .trivia-result, .trivia-reveal .trivia-source, .scriptle-heading, .scriptle-heading h2,
     .scriptle-history h3, .mm p.mm-kicker, .mm-options legend, .mm-header p, .mm-caption,
     .mm-header .mm-end, .mm-line button, .mm-build > p strong, .mm-question > p strong) {
   color: var(--play-accent);
@@ -285,3 +347,46 @@ html:has(.game-page[data-expanded]) {
 .game-page[data-day] .scriptle-input input:not(:focus):has(+ .scriptle-picked) { color: transparent; }
 .game-page[data-day] .scriptle-menu button[aria-pressed=true] { color: #ffda92; }
 .game-page[data-day] .game-page__play .order-placed button { color: #143955; }
+
+/* A full-screen game with a primary toolbar gets the middle of the row.
+   Keep the exit button at the right edge, including inside the safe area. */
+.game-page[data-priority-tools] { container: game-frame / inline-size; }
+.game-page[data-priority-tools] .game-page__heading {
+  grid-area: 1 / 1;
+  justify-self: start;
+  border: 0;
+}
+.game-page[data-priority-tools] .game-page__tools {
+  display: grid;
+  align-items: center;
+  grid-area: 1 / 1 / 2 / -1;
+  min-width: 0;
+  padding: .32rem 218px;
+  border-bottom: 1px solid var(--play-line);
+}
+.game-page[data-priority-tools] .game-page__guides {
+  grid-area: 1 / 2;
+  padding-inline: 0 6px;
+  gap: 6px;
+  border: 0;
+}
+@container game-frame (width < 860px) {
+  .game-page[data-priority-tools] .game-page__heading {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+  }
+  .game-page[data-priority-tools] .game-page__tools {
+    grid-column: 1;
+    padding-inline: 4px 6px;
+  }
+  .game-page[data-priority-tools] .game-page__guides {
+    border-bottom: 1px solid var(--play-line);
+  }
+}
+@container game-frame (width < 400px) {
+  .game-page[data-priority-tools] .game-page__guides { padding-inline-end: 3px; }
+  .game-page[data-priority-tools] .game-page__tools { padding-inline: 3px; }
+}

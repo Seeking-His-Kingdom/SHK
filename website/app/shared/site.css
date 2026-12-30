@@ -416,6 +416,13 @@ button[aria-pressed="true"] {
   aspect-ratio: 1;
 }
 
+/* Inset the square within its existing column so labels stay aligned. */
+.games-hub .hub__artwork {
+  margin-inline: .375rem;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
 .hub__artwork svg {
   display: block;
 }

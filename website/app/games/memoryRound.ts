@@ -7,7 +7,7 @@ export const sizes = [6, 12, 20] as const;
 export type Size = typeof sizes[number];
 export type Players = 1 | 2;
 type Player = 0 | 1;
-export type Picture =
+type Original =
   | { kind: "animal"; name: AnimalSet[keyof AnimalSet] }
   | { kind: "instrument"; name: Pad }
   | { kind: "portrait"; name: Child }
@@ -15,13 +15,35 @@ export type Picture =
 
 // A crown occurs in two stories. Dove and harp already have their own pictures.
 const objects = new Set(Object.values(stories).flatMap(story => story.clues.map(([item]) => item)));
-const pictures: Picture[] = [
+const pictures: Original[] = [
   ...animalSets.flatMap(set => Object.values(set).map(name => ({ kind: "animal" as const, name }))),
   ...band.map(name => ({ kind: "instrument" as const, name })),
   { kind: "portrait", name: "Girl" }, { kind: "portrait", name: "Boy" },
   ...[...objects].filter(name => name !== "Dove" && name !== "Harp")
     .map(name => ({ kind: "object" as const, name })),
 ];
+
+type Face = { id: string; name: string; family: string };
+export type MemoryPreview = { faces: (Face & { image: string })[] };
+export type Picture = Face & (Original | { kind: "illustration"; image: string });
+
+export function memoryCatalog(preview?: MemoryPreview) {
+  const groups = new Map<string, Picture[]>();
+  function add(card: Picture) {
+    const group = groups.get(card.family);
+    if (group) group.push(card);
+    else groups.set(card.family, [card]);
+  }
+  for (const card of pictures) {
+    // Keep the two woven baskets off the same board.
+    const family = card.name === "Basket" ? "object-hanging-basket" : card.name;
+    add({ ...card, id: card.name, family });
+  }
+  for (const face of preview?.faces ?? []) add({ ...face, kind: "illustration" });
+  return [...groups.values()];
+}
+
+const originals = memoryCatalog();
 
 export type Board = {
   deck: readonly Picture[];
@@ -33,7 +55,7 @@ export type Board = {
   open: readonly number[];
 };
 
-function shuffle(cards: Picture[], random: () => number) {
+function shuffle<T>(cards: T[], random: () => number) {
   for (let i = cards.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [cards[i], cards[j]] = [cards[j]!, cards[i]!];
@@ -41,12 +63,13 @@ function shuffle(cards: Picture[], random: () => number) {
   return cards;
 }
 
-export function deal(size: Size, players: Players, previous?: Board, random = Math.random): Board {
+export function deal(size: Size, players: Players, previous?: Board, random = Math.random, catalog = originals): Board {
   const starter = players === 2 && previous?.players === 2 && previous.starter === 0 ? 1 : 0;
-  const choices = shuffle([...pictures], random);
-  // Prefer new pictures on Play Again, even with a tiny board.
-  const last = new Set(previous?.deck.map(card => card.name));
-  const pairs = choices.filter(card => !last.has(card.name)).slice(0, size / 2);
+  // Draw families first so a six-scene story gets the same chance as a single object.
+  const last = new Set(previous?.deck.map(card => card.family));
+  const choices = catalog.filter(group => !last.has(group[0]!.family));
+  const pairs = shuffle(choices, random).slice(0, size / 2)
+    .map(group => group[Math.floor(random() * group.length)]!);
   return { players, starter, turn: starter, scores: [0, 0], found: [], open: [],
     deck: shuffle([...pairs, ...pairs], random) };
 }
@@ -58,12 +81,12 @@ function endTurn(board: Board): Board {
 export function flip(board: Board, index: number): Board {
   const { deck, open, found, scores, turn } = board;
   const card = deck[index];
-  if (!card || found.includes(card.name) || open.includes(index) || open.length === 2) return board;
+  if (!card || found.includes(card.id) || open.includes(index) || open.length === 2) return board;
   if (open.length === 0) return { ...board, open: [index] };
-  if (deck[open[0]!]!.name !== card.name) return { ...board, open: [...open, index] };
+  if (deck[open[0]!]!.id !== card.id) return { ...board, open: [...open, index] };
   const next: Board["scores"] = [...scores];
   next[turn]++;
-  return endTurn({ ...board, found: [...found, card.name], scores: next });
+  return endTurn({ ...board, found: [...found, card.id], scores: next });
 }
 
 export function coverMiss(board: Board): Board {

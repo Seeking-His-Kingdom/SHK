@@ -5,16 +5,14 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import test from "node:test";
-import { farmer } from "./farmerArt.ts";
 import { margin, paletteFor, side, swatch } from "./colorArt.ts";
-import { collections, blank, color, focus, nextInk, pageKey, paintProgress, progress, restore, swatchText, undo } from "./colorBook.ts";
+import { collections, blank, color, focus, nextInk, pageKey, paintProgress, progress, restore, swatchText, undo } from "./colorFixtures.mjs";
 import { decodeAreas, hitArea, printPlate } from "./engraving.ts";
 import { parseCitation } from "../shared/scripture/citation.ts";
 
-import { shepherd } from "./shepherdArt.ts";
 
 const story=collections.find(c=>c.id==="cain-and-abel");
-const [,,offerings,warning,field,brother,nod]=story.pictures;
+const [farmer,shepherd,offerings,warning,field,brother,nod]=story.pictures;
 for(const [scene,count,hash] of [
   [farmer,321,"c511e95a433b947b2ec87425187188056e18842792ca8bc107b67513ebe37a93"],
   [shepherd,314,"60b9ba364cb06a7b4c2d2c3438b96fbaf4b83bc19cd944aa62256b7c5568ac4e"],

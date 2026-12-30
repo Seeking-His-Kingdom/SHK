@@ -309,3 +309,11 @@ export function Valley() {
     </g>
   </svg>;
 }
+
+export function SatchelCover() {
+  return <span className="satchel-scene satchel-cover" aria-hidden="true">
+    <Valley />
+    {(["Crown", "Harp", "Sling"] as const).map(item =>
+      <span className="satchel-object" key={item}><ObjectArt item={item} /></span>)}
+  </span>;
+}

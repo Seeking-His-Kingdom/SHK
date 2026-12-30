@@ -1,17 +1,26 @@
+import { reviewGames } from "./reviewGames.ts";
+import staged from "../../staging-assets/games/scriptle.v1.json" with { type: "json" };
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { SeeScripture } from "../shared/SeeScripture";
 import { GamePage } from "./GamePage";
 import { sections } from "./bookOrder";
-import { previews } from "./previews";
+import { relatedCards } from "./GameArt";
 import { findChoices, localDay, type Mode } from "./triviaRound";
 import {
-  compare, dailyRound, eras, frequencyBands, guessLimit, makeRoster, outcome, randomRound, submitGuess,
-  type Person, type Round,
+  compare, compareNames, dailyRound, eraGap, eras, frequencyBands, guessLimit, initial, makeRoster,
+  outcome, randomRound, resolveName, submitGuess,
+  type Person, type Round, type ScriptlePreview,
 } from "./scriptleRound";
 import "./scriptle.css";
 
-const people = makeRoster(sections);
-const alphabetical = [...people].sort((a, b) => a.label.localeCompare(b.label));
+async function localProfiles() {
+  const files = import.meta.glob<ScriptlePreview>("../../local-preview/scriptle.v1.json", { import: "default" });
+  return Object.values(files)[0]?.();
+}
+
+const local = import.meta.env?.DEV ? await localProfiles() : undefined;
+const people = makeRoster(sections, local ?? (reviewGames ? staged as ScriptlePreview : undefined));
+const alphabetical = [...people].sort(compareNames);
 const modes: Mode[] = ["Unlimited", "Daily"];
 
 export function Scriptle({ dailyEntry = false }: { dailyEntry?: boolean }) {
@@ -19,21 +28,24 @@ export function Scriptle({ dailyEntry = false }: { dailyEntry?: boolean }) {
     { title: "Quiz Games", to: "/games/quiz" };
   return <GamePage parent={parent} title="Scriptle"
     help={<>
-      <p>Each tile describes your guess. Green means a match. Yellow means the same testament but a different section. Red means a different testament, role or gender.</p>
-      <p><strong>Story era</strong> uses the selected passage. Follow ← for an earlier era or → for a later one. The order is {eras.join(" → ")}.</p>
+      <p>Each tile describes your guess. Green means a match. Arrows point toward the answer.</p>
+      <p><strong>Name</strong> shows the first letter of the displayed name. Yellow means the same initial. Red means a different one. Follow ↑ for a name earlier in the A–Z list or ↓ for a later one, even when the initials match.</p>
       <p><strong>Name length</strong> counts letters in the displayed name. Skip spaces and anything in parentheses. Follow ↑ for more letters or ↓ for fewer.</p>
+      <p><strong>Gender</strong> is green for a match and red for a difference.</p>
+      <p><strong>Section</strong> uses the book of the selected story. Yellow means the same testament but a different section. Red means the other testament.</p>
+      <p><strong>Story era</strong> uses the selected passage. Yellow means one era away. Follow ← for an earlier era or → for a later one. The order is {eras.join(" → ")}.</p>
       <p><strong>Frequency</strong> counts distinct verses that BibleData links to each person, including alternate names and titles. Each verse counts once. Arrows point to a higher or lower group. A green tile means the same group.</p>
       <ul className="scriptle-bands">
         {frequencyBands.map(band => <li key={band.min}><strong>{band.label}</strong> {band.range} verses</li>)}
       </ul>
-      <p>For example, Peter and Paul are both apostles. If you guess Peter and the answer is Paul, look for a later era and fewer letters.</p>
+      <p>If you guess Peter and the answer is Paul, the P is yellow. The arrow points up because Paul comes before Peter.</p>
       <p>People and verse counts adapted from <a href="https://doi.org/10.5281/zenodo.19539956">BibleData 1.0</a> by Brady Stephenson, with Dan Raby and Fernando Falci, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. SHK selected the names, roles and passages for this playtest.</p>
     </>}
     instructions={<>
       <p>Find the hidden person in six guesses. Pick a name or search for one, then tap Guess. Use the six clues to narrow your next choice. Arrows point toward the answer. Your newest guess appears first.</p>
       <p>Unlimited gives you a new person each round. Daily uses your device’s date. You can switch between the two rounds without losing your guesses on this page.</p>
     </>}
-    related={[previews.trivia, previews.order, previews.mentioned].map(g => ({ title: g.name, to: g.url, playable: true }))}>
+    related={relatedCards(dailyEntry ? "dailyScriptle" : "scriptle")}>
     <Board initialMode={dailyEntry ? "Daily" : "Unlimited"} />
   </GamePage>;
 }
@@ -81,7 +93,7 @@ function Board({ initialMode }: { initialMode: Mode }) {
       </div>
     </div>
     {playing ? <>
-      {!guesses.length && <p className="scriptle-intro">Compare section, role, era, name length, frequency and gender. Arrows point toward the answer.</p>}
+      {!guesses.length && <p className="scriptle-intro">Compare name, length, gender, section, era and frequency. The first arrow points up or down the A–Z list.</p>}
       <Picker key={mode+guesses.length} guesses={guesses}
         onGuess={person => update(submitGuess(round, person))} />
     </> : <>
@@ -118,11 +130,13 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
   const submit = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const available = alphabetical.filter(p => !guesses.some(g => g.id === p.id));
-  const matches = view === "filter" ? findChoices(available, query.replace(/[^a-z0-9]+/gi, " ")) : available;
+  const [pickedId, setPickedId] = useState<string>();
   const typed = query.trim().toLowerCase();
-  const selected = alphabetical.find(p =>
-    [p.label, ...p.aliases ?? []].some(name => name.toLowerCase() === typed));
+  const { selected, exact } = resolveName(alphabetical, query, pickedId);
+  const ambiguous = view === "filter" && exact.length > 1;
+  const choices = ambiguous ? exact : alphabetical;
+  const available = choices.filter(p => !guesses.some(g => g.id === p.id));
+  const matches = view === "filter" && !ambiguous ? findChoices(available, query.replace(/[^a-z0-9]+/gi, " ")) : available;
   const repeated = guesses.some(p => p.id === selected?.id);
   const showMatch = view === "filter" && selected && selected.label.toLowerCase() !== typed;
   const dropdown = open && !grid;
@@ -164,7 +178,8 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
     return () => controller.abort();
   }, [dropdown, query, view]);
 
-  function choose(label: string) {
+  function choose(id: string, label: string) {
+    setPickedId(id);
     setQuery(label);
     setView("closed");
     requestAnimationFrame(() => submit.current?.focus({ preventScroll: true }));
@@ -185,7 +200,7 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
       const down = e.key === "ArrowDown";
       if (e.target === input.current) {
         e.preventDefault();
-        if (!open) setView("browse");
+        if (!open) setView(query.trim() ? "filter" : "browse");
         const selector = down ? "button:first-child" : "button:last-child";
         requestAnimationFrame(() => list.current?.querySelector<HTMLButtonElement>(selector)?.focus());
       } else if (list.current?.contains(e.target as Node)) {
@@ -202,6 +217,7 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
           aria-controls={open ? names : undefined} aria-description={selected?.label}
           spellCheck={false} type="search" enterKeyHint="go" placeholder="Search"
           value={query} onChange={e => {
+            setPickedId(undefined);
             setQuery(e.target.value);
             setView(e.target.value.trim() ? "filter" : initial);
           }} />
@@ -220,9 +236,10 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
     {open && <div key={view + query} ref={list} id={names} role="group" aria-label="Available people"
       className={grid ? "scriptle-names" : "scriptle-menu"}>
       {view === "filter" && repeated ? <small role="status">Already guessed {selected?.label}. Try another name.</small> :
+        ambiguous && !matches.length ? <small role="status">Already guessed. Try another name.</small> :
         !matches.length ? <small role="status">No matching names. Try another spelling.</small> :
         matches.map(p => <button type="button" key={p.id} aria-pressed={selected?.id === p.id}
-          onClick={() => choose(p.label)}>
+          onClick={() => choose(p.id, p.label)}>
           {showMatch && selected.id === p.id && "Your guess · "}{p.label}
         </button>)}
     </div>}
@@ -231,38 +248,43 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
 
 function ClueRow({ id, person, answer, number }: { id?: string; person: Person; answer: Person; number: number }) {
   const clue = compare(person, answer);
+  const sameInitial = initial(person) === initial(answer);
+  const adjacent = Math.abs(eraGap(person, answer)) === 1;
   return <li id={id}>
     <h3><span>{number}</span>{person.label}</h3>
     <div className="scriptle-clues">
-      <div data-clue={clue.section}>
-        <strong>{person.section}</strong>
-        <small>{person.testament} Testament</small>
-        <b>{clue.section === "match" ? "✓ Same section" :
-          clue.section === "partial" ? "≈ Same testament" : "× Other testament"}</b>
-      </div>
-      <div data-clue={clue.role}>
-        <strong>{person.role}</strong>
-        <b>{clue.role === "match" ? "✓ Same role" : "× Different role"}</b>
-      </div>
-      <div data-clue={clue.era}>
-        <strong>{person.era}</strong>
-        <b>{clue.era === "match" ? "✓ Same era" :
-          clue.era === "earlier" ? "← Earlier era" : "→ Later era"}</b>
+      <div data-clue={clue.name === "match" ? "match" : sameInitial ? "partial" : "different"}>
+        <strong className="scriptle-initial">{initial(person)}</strong>
+        {clue.name !== "match" && <small>{sameInitial ? "Same initial" : "Other initial"}</small>}
+        <b>{clue.name === "match" ? "✓ Right person" :
+          clue.name === "earlier" ? "↑ Earlier in A–Z" : "↓ Later in A–Z"}</b>
       </div>
       <div data-clue={clue.length}>
         <strong>{person.letters} letters</strong>
         <b>{clue.length === "match" ? "✓ Same length" :
           clue.length === "more" ? "↑ More letters" : "↓ Fewer letters"}</b>
       </div>
+      <div data-clue={clue.gender}>
+        <strong>{person.gender}</strong>
+        <b>{clue.gender === "match" ? "✓ Same gender" : "× Other gender"}</b>
+      </div>
+      <div data-clue={clue.section}>
+        <strong>{person.section}</strong>
+        <small>{person.testament} Testament</small>
+        <b>{clue.section === "match" ? "✓ Same section" :
+          clue.section === "partial" ? "≈ Same testament" : "× Other testament"}</b>
+      </div>
+      <div data-clue={adjacent ? "partial" : clue.era}>
+        <strong>{person.era}</strong>
+        {adjacent && <small>One era away</small>}
+        <b>{clue.era === "match" ? "✓ Same era" :
+          clue.era === "earlier" ? "← Earlier era" : "→ Later era"}</b>
+      </div>
       <div data-clue={clue.frequency}>
         <strong>{person.frequency.label}</strong>
         <small>{person.frequency.range} verses</small>
         <b>{clue.frequency === "match" ? "✓ Same range" :
           clue.frequency === "higher" ? "↑ More frequent" : "↓ Less frequent"}</b>
-      </div>
-      <div data-clue={clue.gender}>
-        <strong>{person.gender}</strong>
-        <b>{clue.gender === "match" ? "✓ Same gender" : "× Other gender"}</b>
       </div>
     </div>
   </li>;

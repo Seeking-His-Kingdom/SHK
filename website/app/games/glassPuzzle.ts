@@ -2,6 +2,12 @@ import type { Picture } from "./glassScenes";
 
 export const windowArch = "M0 400V180a180 180 0 0 1 360 0V400Z";
 
+// Keep the same coordinate system for taps, cropped pieces and drag previews.
+// The square sits inside the original 360 × 400 view with 20 units of space on each end.
+export function windowFrame(picture: Picture) {
+  return picture.panel ? "M0 20H360V380H0Z" : windowArch;
+}
+
 // Stop the sky behind the sails. Otherwise slivers of sky below the sails
 // would be draggable as part of the same piece on the other side of the boat.
 export function puzzlePicture(picture: Picture): Picture {
@@ -60,7 +66,7 @@ export function measureWindow(picture: Picture) {
   canvas.width = 360;
   canvas.height = 400;
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-  ctx.clip(new Path2D(windowArch));
+  ctx.clip(new Path2D(windowFrame(picture)));
   picture.panes.forEach(({ path }, i) => {
     ctx.fillStyle = "rgb(" + (i + 1) + ",0,0)";
     ctx.fill(new Path2D(path));

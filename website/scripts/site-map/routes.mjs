@@ -14,6 +14,9 @@ export async function actualRoutes() {
           !(await stat(fileURLToPath(new URL(entry.file, appDirectory))).catch(() => null))?.isFile()) {
         throw new Error("React Router route file is missing or outside the supported app paths");
       }
+      // One protected game family is listed through previews, never per drawing.
+      if (parent === "/" && entry.path === "games/bible-in-color/*" &&
+          entry.file === "routes/bible-in-color.tsx" && !entry.children && !entry.index) continue;
       if (entry.index) {
         if (indexSeen || entry.path !== undefined || entry.children?.length) {
           throw new Error("Invalid or duplicate React Router index route");

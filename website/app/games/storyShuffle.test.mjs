@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { advance, changeStory, choose, complete, opening, stories, undo } from "./shuffleRound.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { URL } from "node:url";
+import { advance, changeStory, choose, complete, opening, stories, storyCatalog, undo } from "./shuffleRound.ts";
 import { boardsPerGame } from "./children.ts";
 
 function finish(board) {
@@ -122,4 +124,84 @@ test("changing the story picker only uses the solved story in the rotation", () 
   assert.equal(next.story, first.story);
   assert.ok(!next.unseen.includes(picked.story));
   assert.ok(changeStory(next, picked.story.id) === next);
+});
+
+const previewPath = new URL("../../staging-assets/games/shuffle.v1.json", import.meta.url);
+const preview = existsSync(previewPath) ? JSON.parse(readFileSync(previewPath, "utf8")) : undefined;
+const skip = preview ? false : "No local Story Shuffle export";
+
+test("missing local drafts keep the original list, and unknown or duplicate entries fail closed", () => {
+  assert.equal(storyCatalog(), stories);
+  const extra = { ...stories[0], id: "extra" };
+  assert.throws(() => storyCatalog({ stories: [extra], after: {} }));
+  assert.throws(() => storyCatalog({ stories: [extra], after: { [stories[1].id]: ["other"] } }));
+  assert.throws(() => storyCatalog({ stories: [extra], after: { [stories[1].id]: ["extra", "extra"] } }));
+});
+
+test("the local picker interleaves 12 illustrated accounts without changing any original scene", { skip }, () => {
+  const catalog = storyCatalog(preview);
+  assert.equal(catalog.length, 22);
+  assert.equal(new Set(catalog.map(s => s.title)).size, 22);
+  assert.deepEqual(catalog.filter(s => s.id.startsWith("shk-")), stories);
+  const files = new Set();
+  for (const [position, story] of preview.stories.entries()) {
+    const index = [2, 6, 7, 8, 10, 11, 14, 15, 16, 17, 18, 21][position];
+    assert.equal(catalog[index], story);
+    assert.equal(story.scenes.length, 6);
+    for (const [art, caption, source] of story.scenes) {
+      assert.ok(caption.trim() && art.description.trim() && source.trim());
+      assert.match(art.image, /^shuffle\/[a-z0-9-]+\.webp$/);
+      assert.ok(existsSync(new URL(art.image, previewPath)));
+      files.add(art.image);
+    }
+  }
+  assert.equal(files.size, 72);
+  assert.doesNotMatch(JSON.stringify(preview), /https?:|sha256|unreviewed/i);
+});
+
+test("all 22 accounts can open, rotate across replays and finish in their original scene order", { skip }, () => {
+  const catalog = storyCatalog(preview);
+  for (const [i, story] of catalog.entries()) {
+    const random = () => (i + .5) / catalog.length;
+    let board = opening(random, catalog);
+    assert.equal(board.story, story);
+    for (let cycle = 0; cycle < 3; cycle++) {
+      const seen = new Set();
+      for (let n = 0; n < catalog.length; n++) {
+        assert(!board.finished.includes(board.story));
+        seen.add(board.story);
+        const order = board.story.scenes.map((_, j) => j);
+        assert.notDeepEqual(board.deck, order);
+        assert.deepEqual([...board.deck].sort((a,b) => a-b), order);
+        const done = finish(board);
+        assert(complete(done));
+        board = advance(done, done.finished.length + 1 === boardsPerGame, true, random);
+      }
+      assert.equal(seen.size, 22);
+    }
+  }
+  let board = opening(() => 0, catalog);
+  for (const story of [...catalog, catalog[0]]) {
+    assert.equal(board.story, story);
+    board = advance(finish(board), board.finished.length + 1 === boardsPerGame, false);
+  }
+});
+
+test("a manually selected draft supports retry, hint and undo without spending a story", { skip }, () => {
+  const catalog = storyCatalog(preview);
+  const first = opening(() => 0, catalog);
+  for (const story of preview.stories) {
+    const board = changeStory(first, story.id);
+    assert.equal(board.story, story);
+    const retry = choose({ ...board, hint: true }, 4);
+    assert.equal(retry.missed, 4);
+    assert.equal(retry.hint, true);
+    const one = choose(retry, 0);
+    assert.equal(changeStory(one, first.story.id), one);
+    assert.deepEqual(undo(one), board);
+    const next = advance(finish(board), false, true, () => 0);
+    assert.equal(next.story, first.story);
+    assert.equal(changeStory(next, story.id), next);
+    assert.deepEqual(next.finished, [story]);
+  }
 });

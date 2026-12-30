@@ -11,3 +11,13 @@
 /website/.dev.vars
 /website/.dev.vars.*
 /website/npm-debug.log*
+/website/local-preview/game-subjects.v1.json
+/website/local-preview/scriptle.v1.json
+/website/local-preview/trivia-extra.v1.json
+/website/local-preview/satchel.v1.json
+/website/local-preview/satchel/
+/website/local-preview/shuffle.v1.json
+/website/local-preview/shuffle/
+/website/local-preview/memory.v1.json
+/website/local-preview/light.v1.json
+/website/scripts/__pycache__/

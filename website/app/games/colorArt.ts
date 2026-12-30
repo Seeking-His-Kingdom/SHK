@@ -429,21 +429,46 @@ export const creationScenes = [
     [473,557],[441,578],[410,556],[406,519],[440,538],[552,524],[577,539],[578,567],[554,581],
     [529,566],[527,538],[553,553]
   ] },
-].map(({id, title, reference, draw, labels}) => {
-  const plate = new Plate();
-  draw(plate);
-  illuminate(plate,Number(id)-1,labels);
-  return { id, title, reference, label: "Day "+id, labels, pattern: plate.pattern, layers: plate.layers };
+].map(({id,title,reference,draw,labels})=>{
+  const caption={id,title,reference,label:"Day "+id};
+  return {...caption,make(){
+    const plate=new Plate();
+    const centers=labels.slice();
+    draw(plate);
+    illuminate(plate,Number(id)-1,centers);
+    return {...caption,labels:centers,pattern:plate.pattern,layers:plate.layers};
+  }};
 });
 type Swatch = {name: string; hex: string};
-export type Scene = typeof creationScenes[number] & {
-  paper?: Record<keyof typeof pigments, Swatch>;
-  engraving?: {
-    width:number; original:string; thumbnail:string; map:string; inks:Ink[]; palette:Record<Ink,Swatch>;
-    freeAreas?: number[][];
-    splitFrom?: number[];
-  };
+
+// The catalog identifies a picture. Its artwork supplies the ordered paint
+// targets and one drawing source. Region order is part of the save format.
+export type Caption = { id:string; title:string; label:string; reference:string };
+type Targets = {
+  labels:number[][];
+  pattern:Ink[];
+  markers?: { scales:number[]; anchors?:Record<number,[number,number,number][]> };
+  maxZoom?:number;
 };
+type VectorArt = {
+  layers:Layer[];
+  palette?:Record<keyof typeof pigments, Swatch>;
+  paper?:boolean;
+  engraving?:never;
+};
+type MappedArt = {
+  engraving:{
+    width:number; original:string; thumbnail:string; map:string; inks:Ink[]; palette:Record<Ink,Swatch>;
+    glass?: {texture:string; muted?:number[]};
+    outline?:string;
+    freeAreas?:number[][];
+    splitFrom?:number[];
+  };
+  layers?:never;
+  paper?:never;
+};
+export type Artwork = Targets & (VectorArt | MappedArt);
+export type Scene = Caption & Artwork;
 
 export function paletteFor(scene: Scene) {
   return scene.engraving?.inks ?? inks;
@@ -452,5 +477,5 @@ export function paletteFor(scene: Scene) {
 export function swatch(scene: Scene, ink: Ink) {
   if (scene.engraving) return scene.engraving.palette[ink];
   const slot = ink as keyof typeof pigments;
-  return scene.paper?.[slot] ?? {name:slot, hex:pigments[slot]};
+  return scene.palette?.[slot] ?? {name:slot, hex:pigments[slot]};
 }

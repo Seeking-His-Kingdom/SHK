@@ -1,8 +1,17 @@
 import type { ReactNode } from "react";
 import { NavigationIcon } from "../shared/NavigationIcon";
-import { PictureBar } from "./ChildrenGame";
+import type { Picture } from "./glassScenes";
+import { ParentReading, PictureBar } from "./ChildrenGame";
 import { useKidsSound } from "./KidsSounds";
 import "./light.css";
+
+export function GlassReadings({ pictures }: { pictures: Picture[] }) {
+  return <ul className="light-readings">{pictures.map(picture => <li key={picture.detail}>
+    <strong>{picture.name}</strong>
+    {picture.panel && <span>{picture.panel.caption} {picture.panel.lookFor}</span>}
+    <ParentReading source={picture.reference} />
+  </li>)}</ul>;
+}
 
 export function GlassBar({ children, back, hint, hintPressed }: {
   children?: ReactNode; back?: () => void; hint?: () => void; hintPressed?: boolean;

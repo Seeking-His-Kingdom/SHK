@@ -4,14 +4,22 @@ export interface Pane {
   // The preview color doubles as the key for numbered play.
   label: [number, number];
   sample: number;
+  neighbors?: string[];
+  quick?: boolean;
 }
 
-export interface Picture {
+type Inlay = { path: string; fill?: string; stroke?: string; width?: number; opacity?: number };
+export type Panel = {
+  detail: `light-${number}`;
+  panel: { after: string | null; caption: string; lookFor: string; inlays: Inlay[] };
+};
+
+export type OriginalDetail = "star" | "sheep" | "boat";
+export type Picture = {
   name: string;
   reference: string;
   panes: Pane[];
-  detail: "star" | "sheep" | "boat";
-}
+} & (Panel | { detail: OriginalDetail; panel?: never });
 
 function pane(name: string, sample: number, x: number, y: number, path: string): Pane {
   return { name, sample, label: [x, y], path };
@@ -79,3 +87,11 @@ export const pictures: Picture[] = [
     ],
   },
 ];
+
+export function glassCatalog(extra?: (Picture & Panel)[]): Picture[] {
+  if (!extra) return pictures;
+  return [
+    ...extra.filter(p => p.panel.after === null),
+    ...pictures.flatMap(p => [p, ...extra.filter(next => next.panel.after === p.detail)]),
+  ];
+}

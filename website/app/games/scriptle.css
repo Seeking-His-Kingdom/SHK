@@ -131,6 +131,13 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
   gap: .5rem;
 }
+.scriptle-names:has(> :nth-child(14)) {
+  max-height: clamp(14rem, 45svh, 28rem);
+  overflow-y: auto;
+  padding: .35rem;
+  scrollbar-color: #8cabbf #10283d;
+}
+.scriptle-names button, .scriptle-picked, .scriptle-clues strong { overflow-wrap: anywhere; }
 .scriptle-names button { line-height: 1.25; padding-inline: .35rem; }
 .scriptle-menu {
   position: absolute;
@@ -229,6 +236,7 @@
   text-wrap: balance;
 }
 .scriptle-clues strong { margin-block: auto; }
+.scriptle-clues .scriptle-initial { font: bold 1.5rem/1 Georgia, serif; }
 .scriptle-clues b {
   padding-top: .4rem;
   border-top: 1px solid #0002;

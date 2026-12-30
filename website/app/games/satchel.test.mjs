@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { existsSync, readFileSync } from "node:fs";
+import { URL } from "node:url";
 import { boardsPerGame } from "./children.ts";
-import { firstSatchel, guess, nextSatchel, readerAges, stories } from "./satchelRound.ts";
+import { guess, readerAges, satchelGame, stories } from "./satchelRound.ts";
+
+const { firstSatchel, nextSatchel } = satchelGame();
 
 test("six distinct story bundles each give three illustrated, sourced clues", () => {
   const sets = new Set();
@@ -141,4 +145,88 @@ test("every person and each answer slot can occur on the first satchel", () => {
   }
   assert.deepEqual(people, new Set(Object.keys(stories)));
   assert.deepEqual(slots, new Set([0, 1, 2]));
+});
+
+const previewPath = new URL("../../staging-assets/games/satchel.v1.json", import.meta.url);
+const preview = existsSync(previewPath) ? JSON.parse(readFileSync(previewPath, "utf8")) : undefined;
+const skip = preview ? false : "No local Whose Satchel export";
+
+test("local clues use the assigned pictures without revealing the answer", { skip }, () => {
+  const images = new Set(), builtIn = new Set(), otherNames = new Set();
+  assert.equal(preview.order.length, 36);
+  assert.equal(new Set(preview.rounds.map(r => r.id)).size, 30);
+  for (const { person, clues, choices } of preview.rounds) {
+    assert.equal(clues.length, 3);
+    assert.equal(new Set(clues.map(c => c.label)).size, 3);
+    assert.equal(choices.length, 3);
+    assert.equal(new Set(choices).size, 3);
+    assert(choices.includes(person));
+    for (const name of choices) if (!preview.order.includes(name)) otherNames.add(name);
+    for (const clue of clues) {
+      for (const text of [clue.label, clue.prompt, clue.description]) {
+        assert(text.trim() && !text.toLowerCase().includes(person.toLowerCase()));
+      }
+      if (clue.image) {
+        assert.match(clue.image, /^satchel\/[a-z0-9-]+\.webp$/);
+        assert(existsSync(new URL(clue.image, previewPath)));
+        images.add(clue.image);
+      } else builtIn.add(clue.item);
+    }
+  }
+  assert.equal(images.size, 72);
+  assert.deepEqual(builtIn, new Set(["Crown", "Basket", "Letter", "Lion"]));
+  assert.equal(otherNames.size, 7);
+  assert.doesNotMatch(JSON.stringify(preview), /https?:|sha256|candidate_link|unreviewed/i);
+});
+
+test("all local names can start in any slot, with retries and only the assigned alternatives", { skip }, () => {
+  const game = satchelGame(preview);
+  for (const [index, name] of preview.order.entries()) {
+    const draft = preview.rounds.find(r => r.person === name);
+    const variants = new Set();
+    for (const swap of [.1, .9]) for (let slot = 0; slot < 3; slot++) {
+      const rolls = [(index + .5) / preview.order.length, swap, (slot + .5) / 3];
+      if (!draft) rolls.splice(1, 0, .1);
+      const board = game.firstSatchel(() => rolls.shift());
+      assert.equal(board.person, name);
+      assert.equal(board.choices[slot], name);
+      assert.equal(board.clues.length, 3);
+      if (draft) {
+        assert.deepEqual(new Set(board.choices), new Set(draft.choices));
+        assert.deepEqual(board.clues, draft.clues);
+      }
+      variants.add(board.choices.join("|"));
+      const wrong = board.choices[(slot + 1) % 3];
+      const retry = guess({ ...board, clue: 2 }, wrong);
+      assert.equal(retry.missed, wrong);
+      assert.equal(retry.clue, 2);
+      assert.equal(game.nextSatchel(retry, false), retry);
+      assert.equal(guess(retry, name).solved, true);
+    }
+    assert.equal(variants.size, 6);
+  }
+});
+
+test("Play Again continues the deck and keeps the previous trio out at the wrap", { skip }, () => {
+  const game = satchelGame(preview);
+  for (const mix of [true, false]) {
+    for (const draw of [0, .37, .999]) {
+      const random = () => draw;
+      let board = game.firstSatchel(random);
+      const start = preview.order.indexOf(board.person);
+      let last = [];
+      for (let cycle = 0; cycle < 3; cycle++) {
+        const names = new Set();
+        for (let i = 0; i < preview.order.length; i++) {
+          assert(!last.includes(board.person));
+          names.add(board.person);
+          if (!mix) assert.equal(board.person, preview.order[(start+i) % preview.order.length]);
+          const replay = board.played.length === boardsPerGame;
+          if (replay) last = board.played;
+          board = game.nextSatchel(guess(board, board.person), replay, mix, random);
+        }
+        assert.equal(names.size, 36);
+      }
+    }
+  }
 });

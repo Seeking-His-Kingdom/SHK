@@ -7,13 +7,17 @@
 }
 .light-studio h2 { font: bold clamp(1.25rem, 5.5cqw, 2rem)/1.2 Georgia, serif; }
 .light-picker { padding-block: .6rem; }
+.light-picker .kids-modes, .light-picker .light-levels { color: #fff6df; }
 .light-pictures {
   display: grid;
+  width: 100%;
   gap: 1rem;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: clamp(.85rem,3cqw,1.6rem) auto .2rem;
 }
 .light-pictures button {
+  position: relative;
+  container: glass-card / inline-size;
   border-radius: 48% 48% 1rem 1rem / 37% 37% 1rem 1rem;
   min-width: 0;
   display: flex;
@@ -24,6 +28,7 @@
   background: radial-gradient(ellipse closest-side, #d5bc644a, transparent);
 }
 .light-pictures button > span {
+  text-wrap: balance;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -41,46 +46,21 @@
   color: #182e45;
   font: bold .8em/1 sans-serif;
 }
+.light-pictures button:has(.light-glass[data-square]) { border-radius: 1rem; }
+@container light (min-width: 44rem) {
+  .light-picker .light-pictures:has(> button:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
+  .light-pictures:has(> button:nth-child(5)) button > span { gap: .28rem; font-size: 1rem; }
+}
+@container glass-card (width < 7.5rem) {
+  .game-page .light-picker .light-pictures button > span { font-size: clamp(.83rem, 14cqi, 1rem); }
+  .light-pictures button > span span {
+    position: absolute;
+    top: .1rem;
+    right: .1rem;
+    box-shadow: 0 0 0 2px #142942;
+  }
+}
 .light-pictures button:is(:hover,:focus-visible) { background-color: #355576; }
-.light-cover {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 65% 70%, #efb458, transparent 55%),
-    repeating-conic-gradient(from 12deg at 64% 50%, #ffffff0e 0 10deg, transparent 10deg 22deg),
-    linear-gradient(145deg, #1b2661, #536fc2 60%, #622b70);
-  aspect-ratio: 5/3;
-}
-.light-cover .light-glass {
-  position: absolute;
-  top: 5%;
-  right: 2%;
-  width: 72%;
-  height: auto;
-  transform: rotate(8deg);
-}
-.light-cover-paints {
-  position: absolute;
-  bottom: 7%;
-  left: 8%;
-  background: #11324a;
-  width: 26%;
-  border-radius: 15%;
-  padding: 3%;
-  transform: rotate(-10deg);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: .35rem;
-  border: 2px solid #ffe69a;
-}
-.light-cover-paints > span {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  aspect-ratio: 1;
-  color: #142a4b;
-}
-.light-cover-paints svg { display: block; width: 58%; }
 .light-window { position: relative; width: 100%; margin-inline: auto; }
 .game-page .light-studio .light-glass {
   display: block;
@@ -105,7 +85,7 @@
   stroke-dasharray: 12 5;
   stroke: #b03a00;
 }
-/* Keep the same way back in the picker, during play and after completion. */
+/* Back to Pictures stays available inside a puzzle, including in full screen. */
 .light-studio .kids-bar {
   margin-inline: auto;
   max-width: 47rem;
@@ -116,13 +96,12 @@
 .light-studio .light-back span { margin-left: .4rem; }
 .game-page .light-studio .light-back svg:first-child { transform: rotate(180deg); inline-size: 1rem; color: inherit; }
 .game-page[data-expanded] .light-studio .kids-bar { display: grid; }
-.game-page[data-expanded] .light-studio .kids-bar > a { display: inline-flex; }
 @container light (width < 29rem) {
   .light-studio .kids-bar .light-back span { display: none; }
 }
 @container light (width < 22rem) {
   .light-studio .kids-bar button span { display: none; }
-  .light-studio .kids-bar :is(button,a) { padding-inline: .42rem; }
+  .light-studio .kids-bar button { padding-inline: .42rem; }
 }
 .light-studio h2:focus { outline: none; }
 .light-workspace {
@@ -228,7 +207,7 @@
 @keyframes light-glow { 50% { transform: scale(1.18); opacity: .7; } }
 @container light (width < 31rem) {
   .light-pictures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem .25rem; }
-  .light-pictures button:last-child { grid-column: 1 / -1; width: 50%; justify-self: center; }
+  .light-pictures button:where(:last-child:nth-child(odd)) { grid-column: 1 / -1; width: 50%; justify-self: center; }
   .light-pictures button > span { gap: .28rem; font-size: clamp(.95rem, 4.6cqw, 1.25rem); }
   .light-pictures button { padding: .18rem; gap: .38rem; }
   .light-pictures button > span span { font-size: .68em; }
@@ -384,7 +363,7 @@
   grid-template-columns: 1fr 1fr 1.6fr;
   gap: .5rem;
 }
-.light-studio .light-count { display: block; margin-top: .85rem; color: var(--play-accent, #ffdc91); }
+.game-page .light-studio .light-count { display: block; margin-top: .85rem; color: var(--play-accent, #ffdc91); }
 .light-studio .light-nav button[aria-pressed=true] { border: 2px solid #ffdc91; }
 .light-nav button[aria-disabled=true] { opacity: .55; }
 @container light (width < 21rem) {
@@ -401,6 +380,9 @@
   .game-page[data-expanded] .light-picker:has(.kids-modes) .light-pictures { grid-area: 1 / 2 / 4 / 3; }
   .game-page[data-expanded] .light-picker .light-glass { max-height: calc(90cqh - 6rem); }
   .game-page[data-expanded] .light-picker .kids-modes { margin: 0; }
+  @container light (width < 44rem) {
+    .game-page[data-expanded] .light-pictures:has(> button:nth-child(5)) .light-glass { max-width: clamp(3.75rem, 27cqh, 8rem); }
+  }
   .game-page[data-expanded] .light-options { flex-direction: column; }
   .game-page[data-expanded] .light-levels { width: 100%; }
   .game-page[data-expanded] .light-levels button { flex: 1; }

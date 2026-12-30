@@ -1,4 +1,21 @@
-import type { Layer } from "./colorArt.ts";
+import type { Layer, Scene } from "./colorArt.ts";
+import type { Paint } from "./colorBook.ts";
+
+export type ExportChoice = "current" | "template" | "completed";
+
+// The numbered solution is also the source for the full-size preview.
+// A template always includes every seam, even for grouped Free Color areas.
+export function completedPicture(scene:Scene) {
+  return {colors:scene.pattern,numbered:true,outline:false};
+}
+
+export function pictureOutput(scene:Scene,choice:ExportChoice,colors:Paint[],numbered:boolean) {
+  switch(choice) {
+    case "current": return {colors,numbered,outline:false};
+    case "template": return {colors:scene.pattern.map(()=>null),numbered:true,outline:true};
+    case "completed": return completedPicture(scene);
+  }
+}
 
 // Keep highlights and accents in grayscale, but leave the wide book frame
 // open to paint along with the picture instead of printing a dark border.
@@ -13,8 +30,8 @@ export function lineStyle({area,weight,fill,stroke}: Layer, paper: boolean) {
   return {fill:fill ? gray(fill) : "none",stroke:stroke ? gray(stroke) : "none",strokeWidth:weight};
 }
 
-export function fileStem(title: string, template: boolean) {
-  return "bible-in-color-"+title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"")+(template ? "-template" : "");
+export function fileStem(title: string, choice: ExportChoice) {
+  return "bible-in-color-"+title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"")+(choice==="current" ? "" : "-"+choice);
 }
 
 // The blank engraving has the original hatch marks on cream paper. Remove

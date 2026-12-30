@@ -1,6 +1,7 @@
+import { reviewGames, reviewImage } from "./reviewGames.ts";
+import staged from "../../staging-assets/games/memory.v1.json" with { type: "json" };
 import { useRef, useState } from "react";
-import { Link } from "react-router";
-import { BackPicture, ChildrenGame, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, RoundEnd } from "./ChildrenGame";
 import { useKidsSound } from "./KidsSounds";
 import { useCelebrationDelay } from "./usePictureRounds";
 import { previews } from "./previews";
@@ -8,36 +9,27 @@ import { CreatureArt } from "./CreationArt";
 import { InstrumentArt } from "./JoyArt";
 import { Portrait } from "./DressArt";
 import { ObjectArt } from "./SatchelArt";
-import { coverMiss, deal, flip, outcome, sizes, type Board, type Picture, type Players, type Size } from "./memoryRound";
-import "./memory.css";
+import { coverMiss, deal, flip, memoryCatalog, outcome, sizes,
+  type Board, type MemoryPreview, type Picture, type Players, type Size } from "./memoryRound";
+import { MemoryCover, Star } from "./MemoryArt";
+
+async function localPictures() {
+  const files = import.meta.glob<MemoryPreview>("../../local-preview/memory.v1.json", { import: "default" });
+  return Object.values(files)[0]?.();
+}
+
+const local = import.meta.env?.DEV ? await localPictures() : undefined;
+const catalog = memoryCatalog(local ?? (reviewGames ? staged as MemoryPreview : undefined));
+const pictureUrl = (path: string) => reviewImage(path, !!local);
 
 function Face({ picture }: { picture: Picture }) {
   switch (picture.kind) {
     case "animal": return <CreatureArt animal={picture.name} />;
     case "instrument": return <InstrumentArt name={picture.name} />;
     case "portrait": return <Portrait child={picture.name} />;
+    case "illustration": return <img src={pictureUrl(picture.image)} alt="" draggable={false} />;
     case "object": return <ObjectArt item={picture.name} />;
   }
-}
-
-function Star() {
-  return <svg viewBox="0 0 100 100" aria-hidden="true">
-    <path fill="#e99631" d="M44 17Q50 4 56 17L66 36 87 40Q99 42 89 53L74 68 77 86Q78 96 67 91L50 82 33 91Q22 96 23 86L26 68 11 53Q1 42 13 40L34 36Z" />
-    <path fill="#ffdb64" stroke="#fff2ad" strokeWidth="3" d="M44 12Q50 1 56 12L66 32 87 35Q98 37 89 47L73 62 77 82Q79 92 67 86L50 77 33 86Q21 92 23 82L27 62 11 47Q2 37 13 35L34 32Z" />
-    <path fill="none" stroke="#945125" strokeWidth="4.5" strokeLinecap="round" d="M39 48v4m22-4v4m-17 6q6 7 12 0" />
-    <path fill="none" stroke="#fff9d4" strokeLinecap="round" strokeWidth="4" d="M43 30l5-11" />
-  </svg>;
-}
-
-export function MemoryCover() {
-  return <span className="memory-cover" aria-hidden="true">
-    <span className="memory-fan">
-      <span className="memory-back"><Star /></span>
-      <span className="memory-face"><CreatureArt animal="Lion" /></span>
-      <span className="memory-face"><CreatureArt animal="Lion" /></span>
-    </span>
-    <span className="memory-glints">✦</span>
-  </span>;
 }
 
 function SizeIcon({ size }: { size: Size }) {
@@ -89,7 +81,12 @@ export function MemoryMatch() {
 
   function start() {
     stop();
-    setBoard(deal(size, players, board));
+    const next = deal(size, players, board, Math.random, catalog);
+    // Warm only this board's pairs before the brief reveal on a miss.
+    for (const card of new Set(next.deck)) {
+      if (card.kind === "illustration") new Image().src = pictureUrl(card.image);
+    }
+    setBoard(next);
     setFinished(false);
     focusPanel();
   }
@@ -118,7 +115,6 @@ export function MemoryMatch() {
     <div className="memory kids-session" ref={panel}>
       {!board ? <div className="memory-setup">
         <div className="memory-intro">
-          <Link to={previews.children.url} aria-label="Back to Games"><BackPicture /></Link>
           <MemoryCover />
         </div>
         <div className="memory-choices">
@@ -150,7 +146,7 @@ export function MemoryMatch() {
         </div>
         <div className="memory-grid" role="group" aria-label="Matching cards">
           {board.deck.map((card, index) => {
-            const matched = board.found.includes(card.name);
+            const matched = board.found.includes(card.id);
             const visible = matched || board.open.includes(index);
             const name = visible ? card.name + (matched ? ", matched" : "") : "face down";
             return <button key={index} type="button" onClick={() => choose(index)}

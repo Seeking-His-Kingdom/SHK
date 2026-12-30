@@ -1,3 +1,4 @@
+import { gameImages, gameInput } from "./game-images.mjs";
 import { constants } from "node:fs";
 import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import process from "node:process";
@@ -5,6 +6,17 @@ import { fileURLToPath, URL } from "node:url";
 import { join } from "node:path";
 import { buildKjvSearchCorpus, kjvSearchSource } from "./kjv-search-corpus.ts";
 import { prepareScriptureAttributions } from "./scripture-attributions.mjs";
+
+async function stageGameImages() {
+  const pictures = await gameImages();
+  const assets = fileURLToPath(new URL("../.cloudflare/output/v1/workers/default/assets/", import.meta.url));
+  for (const path of pictures.keys()) {
+    const source = join(gameInput, path.slice("game-art/".length));
+    const target = join(assets, path);
+    await mkdir(join(target, ".."), { recursive: true });
+    await copyFile(source, target, constants.COPYFILE_EXCL);
+  }
+}
 
 async function collect(input, output) {
   await mkdir(output);
@@ -21,6 +33,7 @@ async function collect(input, output) {
 }
 
 if (process.env.SHK_DEPLOY_TARGET === "staging") {
+  await stageGameImages();
   await prepareScriptureAttributions();
   const assets = fileURLToPath(new URL("../staging-assets/", import.meta.url));
   const artifact = fileURLToPath(new URL("../.cloudflare/output/v1/workers/default/assets/", import.meta.url));

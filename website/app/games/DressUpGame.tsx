@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import { BackPicture, ChildrenGame } from "./ChildrenGame";
+import { ChildrenGame } from "./ChildrenGame";
 import { Doll, PieceIcon, Portrait, Village } from "./DressArt";
 import { useKidsSound } from "./KidsSounds";
 import { absent, palette, parts, randomOutfit, starter, wardrobe, type Child, type Outfit, type Part } from "./wardrobe";
@@ -54,7 +53,6 @@ export function DressUp() {
       <div className="dress-stage">
         <Village/>
         <Doll child={child} outfit={look}/>
-        <Link to={previews.children.url} title="Back to Games" aria-label="Back to Games"><BackPicture/></Link>
         <div className="dress-faces" role="group" aria-label="Choose a character">
           {(["Girl", "Boy"] as const).map(who =>
             <button key={who} type="button" title={who} aria-label={who} aria-pressed={child === who}

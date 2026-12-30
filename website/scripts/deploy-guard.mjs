@@ -1,3 +1,4 @@
+import { gameImages } from "./game-images.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import console from "node:console";
@@ -17,7 +18,7 @@ import { addInterlinearAssets } from "./verify-interlinear.mjs";
 import { buildGreekVocabulary, greekAlphabetPath, greekVocabularyPath, serializeGreekVocabulary, validateGreekAlphabet } from "./greek-vocabulary.mjs";
 import { buildHebrewVocabulary, hebrewAlphabetPath, hebrewVocabularyPath, validateHebrewAlphabet } from "./hebrew-vocabulary.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
-import { checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { coloringRewrite, checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const website = fileURLToPath(new URL("../", import.meta.url));
 const cf = join(website, ".cloudflare");
@@ -365,8 +366,11 @@ async function addKjvConcordance(article, checksums, language, { layer, sha256: 
 async function artifactIdentity(commit) {
   const files = await walk(output);
   const scripture = target === "staging" ? await stagingScriptureAssets(files) : new Map();
+  const illustrations = target === "staging" ? await gameImages() : new Map();
   const coloring = new Set(target === "staging" ? coloringFiles : []);
   const expected = await actualRoutes();
+  const preview=target==="staging";
+  if (preview) expected.add("/games/bible-in-color");
   const html = new Set([...expected].map((route) => route === "/" ? "index.html" : route.slice(1) + "/index.html"));
   html.add("404.html");
   const prefix = "workers/default/";
@@ -374,6 +378,7 @@ async function artifactIdentity(commit) {
   assert.deepEqual(rootConfig, { producer: { name: "@cloudflare/vite-plugin", version: "2.0.3" }, buildContext: { isPreview: false, mode: "production" } });
   const worker = await json(join(output, prefix, "worker.config.json"));
   checkWorker(target, worker);
+  if (preview) assert(files.some(file=>file.relative===prefix+"assets/_redirects"),"Missing coloring rewrite");
   const observedHtml = new Set();
   const observedPublic = new Set();
   let browserAssets = 0;
@@ -394,10 +399,14 @@ async function artifactIdentity(commit) {
         const page = bytes.toString("utf8");
         assert.match(page, /class="not-found"/u, "Missing custom 404 content");
       }
-      if (html.has(asset)) observedHtml.add(asset);
+      if (preview && asset==="_redirects") assert.equal(bytes.toString("utf8"),coloringRewrite,"Unexpected rewrite");
+      else if (html.has(asset)) observedHtml.add(asset);
       else if (publicFiles.has(asset)) {
         observedPublic.add(asset);
         assert.equal(file.sha256, sha256(await readFile(join(website, "public", asset))), `Changed public file: ${asset}`);
+      } else if (illustrations.has(asset)) {
+        assert.equal(file.sha256, illustrations.get(asset), "Changed game illustration: " + asset);
+        illustrations.delete(asset);
       } else if (scripture.has(asset)) {
         assert.equal(file.sha256, scripture.get(asset), `Changed Scripture asset: ${asset}`);
         scripture.delete(asset);
@@ -422,6 +431,7 @@ async function artifactIdentity(commit) {
     }
   }
   assert.equal(scripture.size, 0, "Missing Scripture assets: " + [...scripture.keys()].join(", "));
+  assert.equal(illustrations.size, 0, "Missing game illustrations");
   assert.equal(coloring.size, 0, "Missing coloring assets: " + [...coloring].join(", "));
   assert.deepEqual(observedHtml, html, "Expected exactly the registered pages and the static 404");
   assert.deepEqual(observedPublic, publicFiles, "Approved static assets missing");

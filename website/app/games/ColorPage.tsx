@@ -1,17 +1,19 @@
-import { useId, useRef, useState, type PointerEvent } from "react";
+import { memo, useId, useRef, useState, type PointerEvent } from "react";
 import { margin, paletteFor, swatch, side, type Scene } from "./colorArt";
 import { lineStyle } from "./colorExport";
 import { Engraving } from "./EngravedPage";
 import { hitArea } from "./engraving";
-import { fit, focus, type Paint } from "./colorBook";
+import { fit, focus, numberMarkers, pictureFrame, type Paint } from "./colorBook";
 
 type Props = {
+  purpose: "play" | "cover" | "preview" | "export";
   scene: Scene;
   colors: Paint[];
   numbered?: boolean;
   outline?: boolean;
   ink?: Paint;
   paint?: (index: number) => void;
+  aspect?: number;
   view?: typeof fit;
   setView?: (view: typeof fit) => void;
 };
@@ -19,6 +21,15 @@ type Props = {
 function number(scene: Scene, i: number) {
   return paletteFor(scene).indexOf(scene.pattern[i]!)+1;
 }
+
+const NumberBadge=memo(function NumberBadge({scene,i,transform,selected}:{scene:Scene; i:number; transform:string; selected:boolean}) {
+  return <g transform={transform} data-field={i}
+    className={scene.engraving ? (selected ? "bic-target" : "bic-number") : undefined}>
+    <circle r="10" fill={selected ? "#232945" : "#fffdf6"}/>
+    <text y="5" textAnchor="middle" fontWeight="700" fontFamily="system-ui" fontSize="14"
+      fill={selected ? "#fff" : "#242940"}>{number(scene,i)}</text>
+  </g>;
+});
 
 // Fine, scattered strands make the paper visible at larger zoom levels.
 function fibers(offset: number) {
@@ -56,12 +67,13 @@ function PaperGrain({ id }: { id: string }) {
   </>;
 }
 
-export function ColorPage({ scene, colors, numbered, outline, ink, paint, view=fit, setView }: Props) {
+export function ColorPage({ purpose, scene, colors, numbered, outline, ink, paint, view:camera=fit, aspect=1, setView }: Props) {
   const id = useId();
   const hitMap=useRef<Uint16Array|null>(null);
   const [cursor,setCursor] = useState<number | null>(null);
-  const drag = useRef<{ id: number; index: number; x: number; y: number; start: typeof fit; moved: boolean } | null>(null);
-  const size = side/view.zoom;
+  const view=pictureFrame(camera,aspect);
+  const [panning,setPanning]=useState(false);
+  const drag = useRef<{ id: number; index: number; x: number; y: number; start: typeof view; moved: boolean } | null>(null);
   const labels = scene.labels;
   const freeAreas=numbered ? undefined : scene.engraving?.freeAreas;
   const stops=freeAreas?.map(group=>group[0]!) ?? null;
@@ -74,8 +86,8 @@ export function ColorPage({ scene, colors, numbered, outline, ink, paint, view=f
     let index = Number((event.target as Element).closest("[data-field]")?.getAttribute("data-field") ?? -1);
     if (index<0 && scene.engraving && hitMap.current) {
       const bounds=event.currentTarget.getBoundingClientRect();
-      const u=(view.x+margin+(event.clientX-bounds.left)*size/bounds.width)/side;
-      const v=(view.y+margin+(event.clientY-bounds.top)*size/bounds.height)/side;
+      const u=(view.x+margin+(event.clientX-bounds.left)*view.width/bounds.width)/side;
+      const v=(view.y+margin+(event.clientY-bounds.top)*view.height/bounds.height)/side;
       index=hitArea(hitMap.current,scene.engraving.width,u,v);
     }
     drag.current = { id:event.pointerId, index, x:event.clientX, y:event.clientY, start:view, moved:false };
@@ -87,15 +99,21 @@ export function ColorPage({ scene, colors, numbered, outline, ink, paint, view=f
     if (!handle || event.pointerId !== handle.id) return;
     const dx=event.clientX-handle.x, dy=event.clientY-handle.y;
     if (!handle.moved && Math.hypot(dx,dy)<6) return;
+    if (!handle.moved && view.zoom>1) setPanning(true);
     handle.moved=true;
     if (view.zoom===1) return;
-    const units=size/event.currentTarget.getBoundingClientRect().width;
-    setView?.(focus(handle.start.x+size/2-dx*units,handle.start.y+size/2-dy*units,view.zoom));
+    const {x,y,width,height}=handle.start;
+    const units=width/event.currentTarget.getBoundingClientRect().width;
+    setView?.(focus(x+width/2-dx*units,y+height/2-dy*units,view.zoom));
+  }
+  function cancel() {
+    drag.current=null;
+    setPanning(false);
   }
   function end(event: PointerEvent<SVGSVGElement>) {
     const handle = drag.current;
     if (handle?.id !== event.pointerId) return;
-    drag.current=null;
+    cancel();
     if (!handle.moved && handle.index>=0) paint?.(handle.index);
   }
   function describe(stop: number) {
@@ -111,16 +129,15 @@ export function ColorPage({ scene, colors, numbered, outline, ink, paint, view=f
     if (view.zoom > 1) setView?.(focus(labels[i]![0]!,labels[i]![1]!,view.zoom));
   }
   const print=scene.engraving;
-  // Gallery previews can pan across the original print without loading a paint map.
-  const original = print && !paint && colors===scene.pattern;
-  if (original && !interactive) {
-    return <img className="bic-art" src={print.thumbnail} alt="" loading="lazy"/>;
-  }
-  const artwork=<svg className="bic-art" style={scene.paper ? {isolation:"isolate"} : undefined} viewBox={[view.x,view.y,size,size].join(" ")} aria-hidden={!interactive}
+  // A complete engraving already exists as a native-size image. Glass
+  // uses the numbered pigments and texture even in the zoomable preview.
+  const original = purpose==="preview" && print && !print.glass;
+  const showTargets=purpose==="play" && numbered;
+  const artwork=<svg className="bic-art" style={scene.paper ? {isolation:"isolate"} : undefined} viewBox={[view.x,view.y,view.width,view.height].join(" ")} aria-hidden={!interactive}
       tabIndex={paint ? 0 : undefined} role={paint ? "group" : "img"}
       aria-label={scene.title+(paint ? (scene.title.endsWith("?") ? " " : ". ")+"Arrow keys move between areas. Enter paints." : "")}
-      data-zoomed={view.zoom>1 || undefined}
-      onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={()=>{drag.current=null;}}
+      data-zoomed={view.zoom>1 || undefined} data-panning={panning || undefined}
+      onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onLostPointerCapture={cancel}
       onBlur={()=>setCursor(null)}
       onKeyDown={event=>{
         if (!paint) return;
@@ -144,7 +161,7 @@ export function ColorPage({ scene, colors, numbered, outline, ink, paint, view=f
         <g strokeLinecap="round" strokeLinejoin="round">
           {scene.layers.map(({d,area,at,fill,stroke,weight},i)=>{
             const painted=area===undefined ? null : colors[area];
-            const match=numbered && area!==undefined && !painted && ink===scene.pattern[area];
+            const match=showTargets && area!==undefined && !painted && ink===scene.pattern[area];
             const base=painted ? swatch(scene,painted).hex : match ? "#ffe598" : "#fffcf4";
             const transform=at ? "translate("+at[0]+" "+at[1]+") rotate("+(at[2]??0)+") scale("+(at[3]??1)+")" : undefined;
             if (outline) return <path key={i} d={d} transform={transform} {...lineStyle(scene.layers[i]!,!!scene.paper)}/>;
@@ -167,18 +184,14 @@ export function ColorPage({ scene, colors, numbered, outline, ink, paint, view=f
         {!outline && <rect x="-36" y="-36" width={side} height={side} fill={"url(#"+id+")"} pointerEvents="none"/>}
         {!outline && scene.paper && <PaperGrain id={id}/>}
       </>}
-      {numbered && labels.map(([x,y],i)=> colors[i] ? null :
-        <g key={i} transform={"translate("+x+" "+y+")"} data-field={i}
-          className={print ? (ink===scene.pattern[i] ? "bic-target" : "bic-number") : undefined}>
-          <circle r="10" fill={ink===scene.pattern[i] ? "#232945" : "#fffdf6"}/>
-          <text y="5" textAnchor="middle" fontWeight="700" fontFamily="system-ui" fontSize="14"
-            fill={ink===scene.pattern[i] ? "#fff" : "#242940"}>{number(scene,i)}</text>
-        </g>)}
+      {showTargets && numberMarkers(scene,colors,ink,view).map(({i,x,y,scale})=>
+        <NumberBadge key={i} i={i} scene={scene} transform={"translate("+x+" "+y+") scale("+scale+")"} selected={ink===scene.pattern[i]}/>
+      )}
       {cursor!==null && <circle cx={labels[targetAt(cursor)]![0]} cy={labels[targetAt(cursor)]![1]} r="11"
         fill="none" stroke="#e52254" strokeWidth="4" pointerEvents="none"/>}
     </svg>;
   return <>
-    {print && !original ? <Engraving print={print} pattern={scene.pattern} colors={colors} selected={numbered?ink:null} numbered={!!numbered}
+    {print && !original ? <Engraving print={print} pattern={scene.pattern} colors={colors} selected={showTargets?ink:null} numbered={!!numbered}
       hitMap={hitMap} view={view} interactive={interactive}>{artwork}</Engraving> : artwork}
     {paint && <span className="bic-reader" aria-live="polite">{cursor!==null ? describe(cursor) : ""}</span>}
   </>;

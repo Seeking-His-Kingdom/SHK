@@ -1,19 +1,21 @@
 import { useTimerSound } from "./useTimerSound";
 import { useEffect, useRef, useState } from "react";
 import { usePreviewLocation } from "../shared/site-map/current";
-import { gameCards } from "./GameArt";
+import { gameCards, relatedCards } from "./GameArt";
 import { HubPage } from "../shared/HubPage";
-import { previews } from "./previews";
+import { gamesFor, previews } from "./previews";
 import { GamePage } from "./GamePage";
 import { books, choose, unplace, startRound, prompts, answer, startChallenge, scopes, practiceSets, allBooks, type Challenge, type Mode, type Round } from "./bookOrder";
 import "./book-order.css";
-import { MostMentioned } from "./MostMentioned";
-import { Scriptle } from "./Scriptle";
-import { TriviaGame } from "./TriviaGame";
+import { lazyGame } from "./lazyGame";
+
+const MostMentioned = lazyGame(() => import("./MostMentioned").then(m => m.MostMentioned));
+const Scriptle = lazyGame(() => import("./Scriptle").then(m => m.Scriptle));
+const TriviaGame = lazyGame(() => import("./TriviaGame").then(m => m.TriviaGame));
 
 const parent = { title: "Quiz Games", to: "/games/quiz" };
 const preview = previews.order;
-const games = [preview, previews.trivia, previews.scriptle, previews.mentioned];
+const games = gamesFor("quiz-games");
 const descriptions = {
   "Build the Line": "Find the right spot for each new book.",
   Unscramble: "Pick the books in order from a shuffled set.",
@@ -38,17 +40,9 @@ export default function QuizGamesPreview() {
   if (!playing) return <HubPage heading={parent.title} groups={[{ id: "quiz-games", items: gameCards(games) }]} />;
   if (playing === previews.mentioned) return <MostMentioned key={key} />;
   if (playing === previews.scriptle) return <Scriptle key={key} />;
-  if (playing === previews.trivia) return <GamePage key={key} parent={parent} title={playing.name}
-    related={[preview, previews.scriptle, previews.mentioned].map(g => ({ title: g.name, to: g.url, playable: true }))}
-    help={<>
-      <p>Templates use KJV wording. Turn on AI-generated questions to include draft questions that haven’t had human review. After checking your answer, tap See Scripture to read the passage or its entire chapter without leaving the round. Daily uses your device’s date.</p>
-      <p>Search names adapted from <a href="https://doi.org/10.5281/zenodo.19539956">BibleData 1.0</a> by Brady Stephenson, with Dan Raby and Fernando Falci, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. SHK shortened labels for the pilot.</p>
-    </>}
-    instructions={<p>Select an answer and tap Check answer. For two answers, select both in either order. In Search, choose a result from the list. Each correct submission earns one point.</p>}>
-    <TriviaGame />
-  </GamePage>;
+  if (playing === previews.trivia) return <TriviaGame key={key} />;
   return <GamePage key={key} parent={parent} title={preview.name}
-    related={[previews.trivia, previews.scriptle, previews.mentioned].map(g => ({ title: g.name, to: g.url, playable: true }))}
+    related={relatedCards("order")}
     help={<p>In Build the Line and Unscramble, only the books in your round count. Two books can go side by side even if other books come between them in the Bible. Try again after a miss. Leaving or refreshing ends the round.</p>}
     instructions={<>
       <p><strong>Build the Line</strong> starts with two books in order. Tap a plus sign to put the new book before, between or after them.</p>

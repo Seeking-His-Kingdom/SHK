@@ -88,6 +88,7 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
     case "articles": return "pen";
     case "random-verse": return "shuffle";
     case "strongs-search": return "search";
+    case "childrens-games": return "lion";
     case "group-games": return "people";
     case "quiz-games": return "question";
     case "word-games": return "letters";

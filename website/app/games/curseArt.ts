@@ -1,4 +1,4 @@
-import { Plate, type Scene, type Ink, type Placement } from "./colorArt.ts";
+import { Plate, type Artwork, type Ink, type Placement } from "./colorArt.ts";
 
 const paper = {
   indigo: { name: "deep teal", hex: "#10393a" },
@@ -228,9 +228,8 @@ brier(305,625,-32,1.08);
 thistle(202,520,19,.53);
 thistle(469,441,-22,.97);
 
-export const curse: Scene = {
-  id:"the-curse", label:"Picture 8", title:"The Curse", reference:"Genesis 3:14–19",
-  paper, layers:b.layers, pattern:b.pattern,
+export const curse: Artwork = {
+  palette:paper, paper:true, layers:b.layers, pattern:b.pattern,
   labels: [
     [199,171],[484,232],[85,256],[506,262],[305,376],[419,528],[14,424],[357,411],
     [286,339],[520,370],[160,352],[234,345],[335,325],[403,406],[311,504],[614,333],

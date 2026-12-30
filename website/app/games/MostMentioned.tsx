@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { GamePage } from "./GamePage";
+import { relatedCards } from "./GameArt";
 import { previews } from "./previews";
 import {
   compareNames, comparisonDone, entriesFor, guessName, newComparison, newLine, nextComparison, placeName,
@@ -21,7 +22,7 @@ const mentions = (n: number) => format(n) + (n === 1 ? " mention" : " mentions")
 
 export function MostMentioned() {
   return <GamePage width="wide" title={previews.mentioned.name} parent={{ title: "Quiz Games", to: "/games/quiz" }}
-    related={[previews.order, previews.scriptle, previews.trivia].map(g => ({ title: g.name, to: g.url, playable: true }))}
+    related={relatedCards("mentioned")}
     help={<>
       <p>Every round uses the King James Version (KJV), whatever your reading preference. Each written use of a personal name counts, even twice in one verse.</p>
       <p>All the Josephs share a total. Jacob and Israel are separate names. Israel counts for Jacob, but not for the nation. We include the namesake in “city of David” and “house of David.”</p>

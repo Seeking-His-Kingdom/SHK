@@ -1,28 +1,38 @@
+import { reviewGames, reviewImage } from "./reviewGames.ts";
+import staged from "../../staging-assets/games/satchel.v1.json" with { type: "json" };
 import { useLayoutEffect, useRef, useState } from "react";
 import { ChildrenGame, ParentReading, RoundBar, RoundEnd, ShuffleStories } from "./ChildrenGame";
 import { boardsPerGame } from "./children";
 import { useKidsSound } from "./KidsSounds";
 import { celebration } from "./kidsAudio";
 import { previews } from "./previews";
-import { firstSatchel, guess, nextSatchel, stories, type Person } from "./satchelRound";
+import { guess, satchelGame, type SatchelClue, type SatchelPreview } from "./satchelRound";
+import { AnimalArt } from "./ArkArt";
 import { ObjectArt, Valley } from "./SatchelArt";
 import "./satchel.css";
 
-export function SatchelCover() {
-  return <span className="satchel-scene satchel-cover" aria-hidden="true">
-    <Valley />
-    {stories.David.clues.map(([item]) =>
-      <span className="satchel-object" key={item}><ObjectArt item={item} /></span>)}
-  </span>;
+async function localSatchels() {
+  const files = import.meta.glob<SatchelPreview>("../../local-preview/satchel.v1.json", { import: "default" });
+  return Object.values(files)[0]?.();
+}
+
+const local = import.meta.env?.DEV ? await localSatchels() : undefined;
+const { firstSatchel, nextSatchel } = satchelGame(local ?? (reviewGames ? staged as SatchelPreview : undefined));
+
+function ClueArt({ clue }: { clue: SatchelClue }) {
+  if ("image" in clue) {
+    return <img className="satchel-art" src={reviewImage(clue.image, !!local)} alt="" draggable={false} />;
+  }
+  if (clue.item === "Lion") return <span className="satchel-art"><AnimalArt animal="Lion" /></span>;
+  return <ObjectArt item={clue.item} />;
 }
 
 export function WhoseSatchel() {
   const [board, setBoard] = useState(firstSatchel);
   const { play, stop } = useKidsSound();
   const [mix, setMix] = useState(true);
-  const { person, choices, clue, missed, solved } = board;
-  const story = stories[person];
-  const [item, prompt] = story.clues[clue]!;
+  const { person, choices, clues, clue, missed, solved } = board;
+  const { label: item, prompt } = clues[clue]!;
   const number = board.played.length;
   const last = number === boardsPerGame;
   const panel = useRef<HTMLDivElement>(null);
@@ -41,7 +51,7 @@ export function WhoseSatchel() {
     setBoard({ ...board, clue: index, missed: undefined });
   }
 
-  function choose(name: Person) {
+  function choose(name: string) {
     const result = guess(board, name);
     if (result === board) return;
     moveFocus.current = result.solved;
@@ -73,11 +83,11 @@ export function WhoseSatchel() {
         <div className="satchel-story">
           <h2 tabIndex={-1}><span aria-hidden="true">✦</span> It’s {person}! <span aria-hidden="true">✦</span></h2>
           <ul>
-            {story.clues.map(([name, , detail, ref]) =>
-              <li key={name}>
-                <ObjectArt item={name} />
-                <div>{detail}</div>
-                <ParentReading source={ref} label={"See Scripture for " + name + ","} />
+            {clues.map(card =>
+              <li key={card.label}>
+                <ClueArt clue={card} />
+                <div>{card.detail ?? card.prompt}</div>
+                <ParentReading source={card.source} label={"See Scripture for " + card.label + ","} />
               </li>)}
           </ul>
         </div>
@@ -88,21 +98,22 @@ export function WhoseSatchel() {
       </> : <>
         <div className="satchel-scene" role="group" aria-label="Tap an object to read its clue">
           <Valley />
-          {story.clues.map(([name], index) =>
-            <button key={name} type="button" className="satchel-object" aria-pressed={clue === index}
-              aria-label={"Clue " + (index + 1) + ", " + name} onClick={() => inspect(index)}>
-              <ObjectArt item={name} />
+          {clues.map((card, index) =>
+            <button key={card.label} type="button" className="satchel-object" aria-pressed={clue === index}
+              aria-label={"Clue " + (index + 1) + ", " + card.label} aria-description={card.description}
+              onClick={() => inspect(index)}>
+              <ClueArt clue={card} />
             </button>)}
           <button type="button" className="satchel-bag" aria-label="Look in the satchel for the next clue"
-            onClick={() => inspect((clue + 1) % story.clues.length)} />
+            onClick={() => inspect((clue + 1) % clues.length)} />
         </div>
         <div className="satchel-clue">
-          <button type="button" aria-label="Previous clue" onClick={() => inspect((clue + story.clues.length - 1) % story.clues.length)}>‹</button>
+          <button type="button" aria-label="Previous clue" onClick={() => inspect((clue + clues.length - 1) % clues.length)}>‹</button>
           <div aria-live="polite" aria-atomic="true">
             <strong>Clue {clue + 1} · {item}</strong>
             <p>{prompt}</p>
           </div>
-          <button type="button" aria-label="Next clue" onClick={() => inspect((clue + 1) % story.clues.length)}>›</button>
+          <button type="button" aria-label="Next clue" onClick={() => inspect((clue + 1) % clues.length)}>›</button>
         </div>
         <h2 aria-live="polite">{missed ? "Try again!" : "Who am I?"}</h2>
         <div className="satchel-answers">

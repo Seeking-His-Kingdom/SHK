@@ -28,7 +28,10 @@ export function ChildrenGame({ title, help, parentNote, parentReading, backToPic
   const parent = backToBook ? { title: "Book", back: backToBook } :
     backToPictures ? { title: "Pictures", back: backToPictures } :
     backToSetup ? { title: "Setup", back: backToSetup } : collection;
-  return <GamePage title={title} help={help} parentNote={note} parent={parent}>
+  return <GamePage title={title} help={help} parentNote={note} parent={parent}
+    shortcut={<Link className="kids-back" to={collection.to} aria-label="Back to Games" title="Back to Games">
+      <NavigationIcon name="chevron" /><NavigationIcon name="gamepad" /><span>Games</span>
+    </Link>}>
     <GameTool><SoundButton /></GameTool>
     <section className="kids-play" aria-label={title}>{children}</section>
   </GamePage>;
@@ -48,12 +51,6 @@ export function ParentReading({ source, label }: { source: string; label?: strin
       part.includes("–") ? <span className="kids-range" key={i}>{part}</span> : part
     )} · BBE</span>
   </SeeScripture>;
-}
-
-export function BackPicture() {
-  return <span aria-hidden="true" className="kids-back-picture">
-    <NavigationIcon name="chevron" /><NavigationIcon name="gamepad" />
-  </span>;
 }
 
 export function RoundBar({ number, complete, hint }: {
@@ -81,7 +78,7 @@ export function PictureBar({ children, hint, hintPressed, back }: {
       </svg><span>Hint</span>
     </button>;
   return <div className="kids-bar">
-    {back ?? <Link to={collection.to} aria-label="Back to Games" title="Back to Games"><BackPicture /></Link>}
+    {back}
     {children}
     <GameTool inlineUntilExpanded>{tip}</GameTool>
   </div>;
@@ -112,7 +109,6 @@ export function RoundEnd({ message, replay, changeMode, children }: {
       {changeMode && <button type="button" onClick={() => { stop(); changeMode(); }}>
         <NavigationIcon name="shuffle" />Change Mode
       </button>}
-      <Link to={collection.to}><BackPicture />Back to Games</Link>
     </div>
   </div>;
 }

@@ -1,8 +1,12 @@
 import { matchPath } from "react-router";
 import type { NavigationNode } from "./projection";
 
-// Game previews share their category route. Ignore unrelated query parameters.
+declare const __SHK_STAGING__: boolean;
+const showPreviews = typeof __SHK_STAGING__ === "undefined" || __SHK_STAGING__ || import.meta.env.DEV;
+
+// A coloring bookmark highlights the game. Other previews share a hub.
 export function siteMapPath({ pathname, search }: { pathname: string; search: string }) {
+  if (showPreviews && pathname.startsWith("/games/bible-in-color/")) return "/games/bible-in-color";
   const preview = new URLSearchParams(search).get("preview");
   return preview ? pathname.replace(/\/$/, "") + "?preview=" + encodeURIComponent(preview) : pathname;
 }

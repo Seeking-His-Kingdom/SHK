@@ -1,16 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { coverMiss, deal, flip, outcome, sizes } from "./memoryRound.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { URL } from "node:url";
+import { coverMiss, deal, flip, memoryCatalog, outcome, sizes } from "./memoryRound.ts";
 
-const names = board => board.deck.map(p => p.name);
+const ids = board => board.deck.map(p => p.id);
 const pick = (b, i, j) => flip(flip(b, i), j);
 function pair(board) {
-  const i = board.deck.findIndex(p => !board.found.includes(p.name));
-  return pick(board, i, names(board).lastIndexOf(board.deck[i].name));
+  const i = board.deck.findIndex(p => !board.found.includes(p.id));
+  return pick(board, i, ids(board).lastIndexOf(board.deck[i].id));
 }
 function miss(board) {
-  const i = board.deck.findIndex(p => !board.found.includes(p.name));
-  const j = board.deck.findIndex(p => !board.found.includes(p.name) && p.name !== board.deck[i].name);
+  const i = board.deck.findIndex(p => !board.found.includes(p.id));
+  const j = board.deck.findIndex(p => !board.found.includes(p.id) && p.id !== board.deck[i].id);
   return pick(board, i, j);
 }
 
@@ -19,10 +21,10 @@ test("all board sizes have exactly two copies per distinct picture and fresh rep
   for (const size of sizes) for (const random of [() => 0, () => .999, Math.random]) {
     const board = deal(size, 2, undefined, random);
     assert.equal(board.deck.length, size);
-    assert.equal(new Set(names(board)).size, size / 2);
+    assert.equal(new Set(ids(board)).size, size / 2);
     for (const p of board.deck) assert.equal(board.deck.filter(card => card === p).length, 2);
     const replay = deal(size, 2, board, random);
-    assert.ok(names(replay).every(n => !names(board).includes(n)));
+    assert.ok(ids(replay).every(n => !ids(board).includes(n)));
     assert.equal(replay.turn, 1);
     assert.equal(deal(size, 2, replay).turn, 0);
     assert.deepEqual(replay.scores, [0, 0]);
@@ -51,10 +53,10 @@ test("both players score their own pairs and always hand over the turn", () => {
     for (let board of [first, deal(size, 2, first)]) {
       for (let i = 0; i < size / 2; i++) {
         const current = board.turn;
-        const index = board.deck.findIndex(p => !board.found.includes(p.name));
+        const index = board.deck.findIndex(p => !board.found.includes(p.id));
         const open = flip(board, index);
         assert.equal(open.turn, current);
-        const next = flip(open, names(board).lastIndexOf(board.deck[index].name));
+        const next = flip(open, ids(board).lastIndexOf(board.deck[index].id));
         assert.equal(next.scores[current], board.scores[current] + 1);
         assert.equal(next.turn, 1 - current);
         assert.equal(next.scores[next.turn], board.scores[next.turn]);
@@ -93,3 +95,55 @@ test("solo players have unlimited retries", () => {
     assert.deepEqual(solo.scores, [size / 2, 0]);
   }
 });
+
+test("a matching label never substitutes for a matching picture ID", () => {
+  const faces = ["a", "b", "c"].map(id => ({ id, family: id, name: "Tree", image: id + ".webp" }));
+  const board = deal(6, 2, undefined, () => 0, memoryCatalog({ faces }).slice(-3));
+  const [a, b] = [...new Set(board.deck)];
+  const tried = pick(board, board.deck.indexOf(a), board.deck.indexOf(b));
+  assert.equal(tried.open.length, 2);
+  assert.deepEqual(tried.found, []);
+  const next = pair(coverMiss(tried));
+  assert.deepEqual(next.found, [a.id]);
+  assert.equal(next.turn, 0);
+  assert.deepEqual(next.scores, [0, 1]);
+});
+
+const local = new URL("../../staging-assets/games/memory.v1.json", import.meta.url);
+test("all local faces can be dealt, with one pair per family and fresh families on replay",
+  { skip: !existsSync(local) }, () => {
+    const preview = JSON.parse(readFileSync(local, "utf8"));
+    const catalog = memoryCatalog(preview);
+    const all = catalog.flat();
+    assert.equal(memoryCatalog().flat().length, 44);
+    assert.equal(all.length, 188);
+    assert.equal(new Set(all.map(p => p.id)).size, all.length);
+    assert.equal(new Set(preview.faces.map(p => p.family)).size, 64);
+    assert.equal(catalog.length, 107); // Original and hanging baskets share a family.
+    for (const { image, name } of preview.faces) {
+      assert.ok(name.trim() && existsSync(new URL(image, local)), image);
+    }
+
+    let state = 1;
+    const random = () => (state = Math.imul(1664525, state) + 1013904223 >>> 0) / 4294967296;
+    const seen = new Set();
+    for (const size of sizes) for (const players of [1, 2]) {
+      let previous;
+      for (let n = 0; n < 150; n++) {
+        let board = deal(size, players, previous, random, catalog);
+        const prior = new Set(previous?.deck.map(p => p.family));
+        assert.equal(board.deck.length, size);
+        assert.equal(new Set(board.deck.map(p => p.family)).size, size / 2);
+        assert.equal(board.starter, players === 2 ? n % 2 : 0);
+        for (const card of new Set(board.deck)) {
+          assert.ok(!prior.has(card.family));
+          assert.equal(board.deck.filter(p => p === card).length, 2);
+          seen.add(card.id);
+          board = pair(board);
+        }
+        assert.ok(outcome(board));
+        previous = board;
+      }
+    }
+    assert.equal(seen.size, all.length);
+  });

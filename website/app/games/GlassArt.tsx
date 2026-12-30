@@ -2,7 +2,7 @@ import { useId } from "react";
 import { colors, type Drawing } from "./glass";
 import type { Picture } from "./glassScenes";
 
-import { windowArch as arch } from "./glassPuzzle";
+import { windowFrame } from "./glassPuzzle";
 
 export function Motif({ index }: { index: number }) {
   switch (colors[index]!.motif) {
@@ -19,7 +19,12 @@ export function Motif({ index }: { index: number }) {
   }
 }
 
-export function Inlays({ scene }: { scene: Picture["detail"] }) {
+function Inlays({ picture }: { picture: Picture }) {
+  if (picture.panel) return <g strokeLinecap="round" strokeLinejoin="round">
+    {picture.panel.inlays.map(({ path, fill, stroke, width, opacity }, i) =>
+      <path key={i} d={path} fill={fill ?? "none"} stroke={stroke} strokeWidth={width} opacity={opacity} />)}
+  </g>;
+  const scene = picture.detail;
   if (scene === "star") return <>
     <path d="M180 24 180 121 75 122 139 104 119 68 160 88Z M180 121 289 122 222 141 239 180 198 160 180 201Z" fill="#fffee3" opacity=".4" />
     <path d="M36 357v-29a16 16 0 0 1 32 0v29ZM288 357v-29a16 16 0 0 1 32 0v29Z" fill="#fff1a2" stroke="#142945" strokeWidth="5" />
@@ -64,8 +69,9 @@ type GlassProps = {
 
 export function GlassArt({ picture, drawing, onFill, partial, numbered, highlight, puzzle }: GlassProps) {
   const id = useId();
+  const arch = windowFrame(picture);
   const tone = drawing?.tone ?? "bright";
-  return <svg viewBox="-19 -19 398 438" className="light-glass"
+  return <svg viewBox="-19 -19 398 438" className="light-glass" data-square={picture.panel ? true : undefined}
     aria-hidden={!onFill && !drawing ? true : undefined} role={onFill ? "group" : "img"}
     aria-label={picture.name + " stained glass"}>
     <defs>
@@ -111,15 +117,44 @@ export function GlassArt({ picture, drawing, onFill, partial, numbered, highligh
           </g>
         </g>;
       })}
-      <g pointerEvents="none" aria-hidden="true" mask={puzzle ? "url(#" + id + "details)" : undefined}><Inlays scene={picture.detail} /></g>
+      <g pointerEvents="none" aria-hidden="true" mask={puzzle ? "url(#" + id + "details)" : undefined}><Inlays picture={picture} /></g>
       {numbered && picture.panes.map(({ name, label: [x, y], sample }, i) =>
         drawing?.panes[i] === null && <g key={name} transform={`translate(${x} ${y})`}
-          className="light-number" aria-hidden="true" pointerEvents="none">
-          {highlight === i && <circle r="22" fill="#ffcb49" stroke="#8c4107" strokeWidth="2" />}
-          <circle r="15" fill="#fffdf6" stroke="#52637b" strokeWidth="1.5" />
-          <text y="8" fill="#172d4b" fontWeight="800" fontSize="23" textAnchor="middle">{sample + 1}</text>
+          className="light-number" aria-hidden="true" pointerEvents={onFill ? "all" : "none"}
+          onClick={onFill && (() => onFill(i))}>
+          {highlight === i && <circle r="22" pointerEvents="none" fill="#ffcb49" stroke="#8c4107" strokeWidth="2" />}
+          <circle r={picture.panel ? 13.5 : 15} fill="#fffdf6" stroke="#52637b" strokeWidth="1.5" />
+          <text y={picture.panel ? 7 : 8} fill="#172d4b" fontWeight="800" fontSize={picture.panel ? 20 : 23} textAnchor="middle">{sample + 1}</text>
         </g>)}
     </g>
-    <path d={arch} fill="none" stroke="#11243b" strokeWidth="6" pointerEvents="none" />
+    <path d={arch} fill="none" strokeLinejoin="round" stroke="#11243b" strokeWidth="6" pointerEvents="none" />
   </svg>;
+}
+
+export function Piece({ picture, index, view }: { picture: Picture; index: number; view: string }) {
+  const id = useId();
+  const arch = windowFrame(picture);
+  const pane = picture.panes[index]!;
+  return <svg className="shard" viewBox={view} aria-hidden="true">
+    <defs>
+      <clipPath id={id+"frame"}><path d={arch} /></clipPath>
+      <mask id={id+"cut"} maskUnits="userSpaceOnUse" x="-4" y="-4" width="368" height="408">
+        <path d={pane.path} fill="white" />
+        {picture.panes.slice(index + 1).map(p => <path key={p.name} d={p.path} fill="black" stroke="black" strokeWidth="3" />)}
+      </mask>
+      <linearGradient id={id+"glass"} x2=".72" y2="1">
+        <stop stopColor="#fff" stopOpacity=".6" /><stop offset=".47" stopColor="#fff" stopOpacity="0" />
+        <stop offset=".5" stopColor="#fff" stopOpacity=".26" /><stop offset="1" stopColor="#132352" stopOpacity=".16" />
+      </linearGradient>
+    </defs>
+    <g clipPath={"url(#"+id+"frame)"} mask={"url(#"+id+"cut)"}>
+      <path d={pane.path} fill={colors[pane.sample]!.bright} />
+      <path d={pane.path} fill={"url(#"+id+"glass)"} stroke="#182841" strokeWidth="5" />
+      <Inlays picture={picture} />
+    </g>
+  </svg>;
+}
+
+export function drawingFor(picture: Picture, placed: number[]): Drawing {
+  return { panes: picture.panes.map((p, i) => placed.includes(i) ? p.sample : null), tone: "bright", undo: [] };
 }

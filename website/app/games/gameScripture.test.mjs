@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { URL } from "node:url";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createScriptureLookup } from "../shared/scripture/lookup.ts";
 import { chapterAddress, readReaderPassages, parseReaderLocation } from "../shared/scripture/reader-location.ts";
 import { stories } from "./satchelRound.ts";
@@ -14,11 +14,20 @@ import { pictures } from "./glassScenes.ts";
 import { revision } from "./verseSelections.ts";
 import { parseCitation, parseCitations, prepareReading, loadReading } from "../shared/scripture/citation.ts";
 import { templateQuestions } from "./triviaTemplates.ts";
-import { aiQuestions } from "./triviaAI.ts";
+import { questionsWithPreview } from "./triviaAI.ts";
 
-test("every current Trivia citation parses in the source edition", () => {
-  for (const { source, edition } of [...templateQuestions, ...aiQuestions]) {
-    assert.ok(parseCitation(source, edition), source);
+test("every Trivia citation opens the exact passage and highlights the same verses in its KJV chapter", async () => {
+  const path = new URL("../../staging-assets/games/trivia-extra.v1.json", import.meta.url);
+  const preview = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
+  for (const { source, edition } of [...templateQuestions, ...questionsWithPreview(preview)]) {
+    const ref = parseCitation(source, edition);
+    assert.ok(ref, source);
+    const { groups, chapters, query } = await loadReading(kjv, [ref]);
+    assert.equal(query.get("edition"), "kjv");
+    const verses = groups[0].verses;
+    assert.deepEqual(verses.map(v => Number(v.label)), Array.from({ length: ref.last - ref.first + 1 }, (_, i) => ref.first+i), source);
+    const cited = chapters.get(groups[0].chapter).verses.filter(v => v.cited);
+    assert.deepEqual(cited, verses.map(({ label, text }) => ({ label, text, cited: true })), source);
   }
   assert.deepEqual(parseCitation("Psalm 23:1", "KJV"), {edition:"KJV", book:"Psalms", chapter:23, first:1, last:1});
   assert.deepEqual(parseCitation("1 Samuel 26:7–12", "KJV"), {edition:"KJV", book:"1 Samuel", chapter:26, first:7, last:12});
@@ -268,6 +277,22 @@ test("each satchel has three exact BBE object readings", async () => {
   }
 });
 
+const satchelPath = new URL("../../staging-assets/games/satchel.v1.json", import.meta.url);
+test("all expanded Satchel clues open their exact passages and chapter highlights in BBE",
+  { skip: !existsSync(satchelPath) && "No local Whose Satchel export" }, async () => {
+    const { rounds } = JSON.parse(readFileSync(satchelPath, "utf8"));
+    const codes = new Map([...bbe.bookNames].map(([code, name]) => [name, code]));
+    for (const { clues } of rounds) {
+      for (const { source } of clues) {
+        const expected = source.split("; ").map(part => {
+          const [, book, chapter, span] = part.match(/^(.+) (\d+):(\d+(?:–\d+)?)$/u);
+          return [codes.get(book), chapter, span.replace("–", "-")].join(".");
+        });
+        await checkReading(source, expected);
+      }
+    }
+  });
+
 test("all 60 solved Story Shuffle scenes open the matching BBE passages and chapter highlights", async () => {
   const readings = {
     garden: ["GEN.2.7-15"], eve: ["GEN.2.21-23"], fruit: ["GEN.3.1-6"], hide: ["GEN.3.8-10"], east: ["GEN.3.23-24"],
@@ -295,3 +320,33 @@ test("all 60 solved Story Shuffle scenes open the matching BBE passages and chap
   assert.deepEqual(scenes.map(([art]) => art).sort(), Object.keys(readings).sort());
   for (const [art, , citation] of scenes) await checkReading(citation, readings[art]);
 });
+
+const shufflePath = new URL("../../staging-assets/games/shuffle.v1.json", import.meta.url);
+test("all 72 additional Story Shuffle cards link to the right BBE verses and chapter highlights",
+  { skip: !existsSync(shufflePath) && "No local Story Shuffle export" }, async () => {
+    const { stories } = JSON.parse(readFileSync(shufflePath, "utf8"));
+    const codes = new Map([...bbe.bookNames].map(([code, name]) => [name, code]));
+    for (const { scenes } of stories) {
+      for (const [, , source] of scenes) {
+        const [, book, chapter, span] = source.match(/^(.+) (\d+):(\d+(?:–\d+)?)$/u);
+        await checkReading(source, [[codes.get(book), chapter, span.replace("–", "-")].join(".")]);
+      }
+    }
+  });
+
+const lightPath = new URL("../../staging-assets/games/light.v1.json", import.meta.url);
+test("the local Light pictures open their exact BBE readings and chapter highlights",
+  { skip: !existsSync(lightPath) && "No local Light export" }, async () => {
+    const expected = {
+      "light-01": ["GEN.1.9-12", "GEN.1.14-19"],
+      "light-02": ["GEN.2.8-10"],
+      "light-03": ["GEN.7.7-10", "GEN.7.17-18"],
+      "light-04": ["GEN.8.8-12"],
+      "light-05": ["GEN.9.12-17"],
+      "light-18": ["MAT.14.17-21"],
+      "light-23": ["LUK.24.1-8"],
+    };
+    for (const { detail, reference } of JSON.parse(readFileSync(lightPath, "utf8"))) {
+      await checkReading(reference, expected[detail]);
+    }
+  });

@@ -62,7 +62,8 @@
   font-size: clamp(.93rem, 3.85cqi, 1.1rem);
   line-height: 1.24;
 }
-.story-prompt [role=status] {
+.story-shuffle .story-prompt [role=status] {
+  color: var(--play-ink, #fff6df);
   display: flex;
   align-items: center;
   gap: .55rem;
@@ -119,6 +120,7 @@
   inline-size: 100%;
   block-size: 100%;
 }
+.story-picture img.story-art { object-fit: contain; }
 .game-page .story-picture .satchel-art { inline-size: 100px; block-size: 100px; }
 .story-text { display: block; padding: .36rem .55rem; }
 /* Keep a solved scene's picture and caption in the same orientation as its

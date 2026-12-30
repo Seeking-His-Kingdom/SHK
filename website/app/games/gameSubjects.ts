@@ -1,3 +1,5 @@
+import { reviewGames } from "./reviewGames.ts";
+import staged from "../../staging-assets/games/game-subjects.v1.json" with { type: "json" };
 import snapshot from "../../staging-assets/scripture/curated/subjects.v1.json" with { type: "json" };
 import { bibleBookSections } from "../shared/scripture/book-catalog.ts";
 
@@ -54,16 +56,19 @@ export const categories = ["People", "Places", "Things", "Ideas", "Events", "Bib
 const books = bibleBookSections.map(section => section.books).flat();
 const byId = new Map(snapshot.subjects.map(row => [row.id, row]));
 
+function formatReading(address: string) {
+  const [code, chapter, span] = address.split(".");
+  const book = books.find(b => b.id === code);
+  if (!book || !chapter || !span) throw Error("Invalid game reading: " + address);
+  return book.name + " " + chapter + ":" + span.replace("-", "–");
+}
+
 const subjects: Subject[] = Object.entries(readings).map(([id, address]) => {
   const row = byId.get(id);
   if (!row || !row.playableSpelling || !categories.includes(row.category)) {
     throw Error("Missing game subject or spelling: " + id);
   }
-  const [code, chapter, span] = address.split(".");
-  const book = books.find(b => b.id === code);
-  // Only show a KJV reader for a verified, still-supported selection.
-  const reference = book && chapter && span && row.references.includes(address)
-    ? book.name + " " + chapter + ":" + span.replace("-", "–") : undefined;
+  const reference = row.references.includes(address) ? formatReading(address) : undefined;
   return {
     id,
     category: row.category,
@@ -74,17 +79,57 @@ const subjects: Subject[] = Object.entries(readings).map(([id, address]) => {
   };
 });
 
-const entries: Subject[] = [...subjects, ...books.map(book => ({
+const bookSubjects: Subject[] = books.map(book => ({
   id: "book-" + book.id,
   category: "Bible books",
   name: "Book of " + book.name,
   playableSpelling: book.name,
   aliases: [book.id, ...book.aliases],
-}))];
+}));
 
-export function eligibleSubjects(allowed: string[]) {
-  return entries.filter(item => allowed.includes(item.category));
+type Game = "twenty" | "passphrase" | "hangman";
+export type SubjectPreview = {
+  pilotSha256: string;
+  subjects: {
+    id: string;
+    category: string;
+    name: string;
+    qualifier?: string;
+    aliases?: string[];
+    games: Game[];
+    reading?: string;
+  }[];
+};
+
+// Each subject has one identity. Categories and spelling deduplication apply
+// after the per-game selection, so a hold in one game cannot hide another.
+export function createSubjectPools(preview?: SubjectPreview) {
+  if (preview && preview.pilotSha256 !== snapshot.metadata.sources.gameSubjects.sha256) {
+    throw Error("Regenerate local Game Subjects for the current pilot");
+  }
+  const pools = { twenty: [...subjects], passphrase: [...subjects], hangman: [...subjects] };
+  for (const row of preview?.subjects ?? []) {
+    const subject: Subject = {
+      id: row.id,
+      category: row.category,
+      name: row.qualifier ? row.name + " (" + row.qualifier + ")" : row.name,
+      playableSpelling: row.name,
+      aliases: row.aliases ?? [],
+      reference: row.reading ? formatReading(row.reading) : undefined,
+    };
+    for (const game of row.games) pools[game].push(subject);
+  }
+  for (const pool of Object.values(pools)) pool.push(...bookSubjects);
+  return (game: Game, allowed: string[]) => pools[game].filter(item => allowed.includes(item.category));
 }
+
+async function localSubjects() {
+  const files = import.meta.glob<SubjectPreview>("../../local-preview/game-subjects.v1.json", { import: "default" });
+  return Object.values(files)[0]?.();
+}
+
+const local = import.meta.env?.DEV ? await localSubjects() : undefined;
+export const eligibleSubjects = createSubjectPools(local ?? (reviewGames ? staged as SubjectPreview : undefined));
 
 function normalize(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

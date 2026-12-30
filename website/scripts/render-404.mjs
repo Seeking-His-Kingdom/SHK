@@ -1,3 +1,5 @@
+import process from "node:process";
+import { coloringRewrite } from "./deploy-policy.mjs";
 import assert from "node:assert/strict";
 import console from "node:console";
 import { writeFile } from "node:fs/promises";
@@ -26,3 +28,9 @@ assert.match(html, /class="not-found"/u);
 assert.match(html, /name="robots" content="noindex, nofollow"/u);
 await writeFile(new URL("assets/404.html", output), html, { flag: "wx" });
 console.log("Generated assets/404.html from the shared error boundary.");
+
+// Protected preview only. The address stays intact while Cloudflare serves
+// the same pre-rendered HTML for every collection and picture.
+if (process.env.SHK_DEPLOY_TARGET === "staging") {
+  await writeFile(new URL("assets/_redirects",output),coloringRewrite,{flag:"wx"});
+}

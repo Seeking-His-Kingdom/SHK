@@ -277,3 +277,9 @@ export function StoryArt({ scene }: { scene: Illustration }) {
     {tableau(scene)}
   </svg>;
 }
+
+export function ShuffleCover() {
+  return <span className="story-cover" aria-hidden="true">
+    <StoryArt scene="bow" /><StoryArt scene="den" /><StoryArt scene="dove" />
+  </span>;
+}

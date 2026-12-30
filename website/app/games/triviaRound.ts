@@ -48,24 +48,46 @@ export type Question = Item & {
   review: "pending" | "approved";
 };
 
-export function playable(human: Question[], templates: Question[], ai: Question[], includeAI: boolean) {
+// The curated export determines which AI questions are eligible for this build.
+export function playable(human: Question[], templates: Question[], ai: Question[]) {
   return [
     ...human.filter(item => item.origin === "Human" && item.review === "approved"),
     ...templates.filter(item => item.origin === "Template"),
-    ...(includeAI ? ai.filter(item => item.origin === "AI") : []),
+    ...ai.filter(item => item.origin === "AI"),
   ];
 }
 
 export function dailySet<T extends Item>(pool: T[], day: number) {
-  // Take five consecutive positions in a reproducible permutation. With a fixed
-  // pool, every question gets a turn before the sequence wraps around.
-  const cycle = [...pool];
   let seed = 73;
-  for (let i = cycle.length-1; i > 0; i--) {
-    seed = (seed * 48271) % 2147483647;
-    const j = seed % (i+1);
-    [cycle[i],cycle[j]] = [cycle[j]!,cycle[i]!];
+  function shuffle<U>(items: U[]) {
+    for (let i = items.length - 1; i > 0; i--) {
+      seed = (seed * 48271) % 2147483647;
+      const j = seed % (i+1);
+      [items[i], items[j]] = [items[j]!, items[i]!];
+    }
+    return items;
   }
+
+  const cycle = shuffle([...pool]);
+  if (cycle.length && cycle.length % 5 === 0) {
+    // Deal each book across distinct days wherever possible. Shuffle the days
+    // and the order within a round so nearby dates don't follow book order.
+    const days = Array.from({ length: cycle.length / 5 }, (): T[] => []);
+    const byBook = new Map<string, T[]>();
+    for (const q of cycle) {
+      const book = q.source.slice(0, q.source.lastIndexOf(" ")).replace(/^Psalm$/, "Psalms");
+      if (!byBook.has(book)) byBook.set(book, []);
+      byBook.get(book)!.push(q);
+    }
+    let index = 0;
+    for (const group of byBook.values()) {
+      for (const q of group) days[index++ % days.length]!.push(q);
+    }
+    days.forEach(shuffle);
+    return shuffle(days)[((day % days.length) + days.length) % days.length]!;
+  }
+
+  // For a partial final day, continue into the next cycle without skipping questions.
   return Array.from({length: Math.min(cycle.length,5)}, (_,i) =>
     cycle[((day*5+i)%cycle.length+cycle.length)%cycle.length]!);
 }
