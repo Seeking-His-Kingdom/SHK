@@ -26,6 +26,35 @@ export function chapterAddress({ book, chapter }: PassageReference) {
   return `${book}.${chapter}`;
 }
 
+const resumeStorageKey = "shk.bible-reader-resume.v1";
+
+export type ReaderResume = { edition: string; passage: PassageReference };
+
+export function readReaderResume(): ReaderResume | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(resumeStorageKey);
+    if (!raw) return null;
+    const saved: unknown = JSON.parse(raw);
+    if (!saved || typeof saved !== "object" || !("edition" in saved) || !("chapter" in saved)
+      || typeof saved.edition !== "string" || typeof saved.chapter !== "string") return null;
+    const passage = parseReaderLocation(saved.chapter);
+    return passage && !passage.verse ? { edition: saved.edition, passage } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveReaderResume(edition: string, passage: PassageReference) {
+  if (typeof window === "undefined") return;
+  try {
+    const saved = JSON.stringify({ edition, chapter: chapterAddress(passage) });
+    if (window.localStorage.getItem(resumeStorageKey) !== saved) window.localStorage.setItem(resumeStorageKey, saved);
+  } catch {
+    // A blocked or full browser store cannot prevent ordinary reading.
+  }
+}
+
 export function readerLocation(passage: PassageReference) {
   const { verse, endChapter, endVerse } = passage;
   const chapter = chapterAddress(passage);

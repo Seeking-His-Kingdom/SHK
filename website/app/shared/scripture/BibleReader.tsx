@@ -13,7 +13,10 @@ import { supportsInterlinearBook } from "./interlinear-preview";
 import { ReaderDialog, ReaderModal, type ReaderControl } from "./ReaderDialog";
 import { getPreviewEdition, getSpeechChapterIndex, previewEditions, usePreviewEdition } from "./preview";
 import type { PassageReference } from "./preview-references";
-import { adjacentChapter, defaultReaderPassage, parseReaderLocation, readerError, readerLocation, readReaderChapter, readReaderPassages, type ReaderChapter, type ReaderPassage } from "./reader-location";
+import {
+  adjacentChapter, defaultReaderPassage, parseReaderLocation, readerError, readerLocation,
+  readReaderChapter, readReaderPassages, readReaderResume, saveReaderResume, type ReaderChapter, type ReaderPassage, type ReaderResume,
+} from "./reader-location";
 import { useRedLetterPreference } from "./red-letter-preference";
 import { SplitViewReading } from "./SplitViewReading";
 import { readSplitView, splitViewMode, supportsSplitViewBook, type SplitReading } from "./split-view-readings";
@@ -43,10 +46,23 @@ type ReaderPanel = ReaderControl | { kind: "settings" } | { kind: "interlinear";
   | { kind: "external-study"; verses: readonly SelectedStudyVerse[] };
 type ReadingMode = typeof splitViewMode | typeof wordsOfJesusMode | null;
 
-async function loadReader(search: string, preferredEdition: string, wordsOnly: boolean, allowSplit: boolean): Promise<ReaderView> {
+async function loadReader(
+  search: string, preferredEdition: string, wordsOnly: boolean, allowSplit: boolean, resume: ReaderResume | null,
+): Promise<ReaderView> {
   const params = new URLSearchParams(search);
   const requestedEdition = params.get("edition");
   const editions = wordsOnly ? speechEditions : previewEditions;
+  const resumeEdition = resume && editions.find(item => item.id === resume.edition);
+  if (resume && resumeEdition) {
+    const catalog = await getPreviewEdition(resumeEdition.id);
+    const result = await readReaderChapter(catalog, resume.passage);
+    if (result.ok && result.value.chapter.verses.some(verse => verse.text)) {
+      return { kind: "chapter", edition: resumeEdition, catalog, passage: resume.passage, reading: result.value };
+    }
+    if (!result.ok && (result.status === "load-failed" || result.status === "data-mismatch")) {
+      throw new Error("Unable to load the saved chapter");
+    }
+  }
   const linkedEdition = editions.find(item => item.id === requestedEdition);
   const edition = linkedEdition ?? editions.find(item => item.id === preferredEdition) ?? editions[0];
   if (!edition) throw new Error("No Scripture editions available");
@@ -211,17 +227,33 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
   const body = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const clearAnchor = useRef<{ search: string; address: string; top: number } | null>(null);
+  const landingSearch = useRef<string | null>(null);
   const requestKey = JSON.stringify([key, preferredEdition, retry, wordsOnly]);
   const allowSplit = !overlay && !wordsOnly;
+  const entryParams = new URLSearchParams(search);
+  const resumeOnEntry = allowSplit && !["edition", "ref", "mode"].some(param => entryParams.has(param));
 
   useEffect(() => {
     let current = true;
-    void loadReader(search, preferredEdition, wordsOnly, allowSplit).then(
-      view => { if (current) setLoaded({ forKey: requestKey, view }); },
+    void loadReader(search, preferredEdition, wordsOnly, allowSplit, resumeOnEntry ? readReaderResume() : null).then(
+      view => {
+        if (!current) return;
+        if (allowSplit && view.kind === "chapter" && !view.message && view.reading.chapter.verses.some(verse => verse.text)) {
+          saveReaderResume(view.edition.id, view.passage);
+          if (resumeOnEntry) {
+            // Give this history entry a chapter of its own so Back restores it even after the saved position moves.
+            const nextSearch = passageSearch(search, view.edition.id, [view.passage], null);
+            landingSearch.current = nextSearch;
+            void navigate({ pathname, search: nextSearch }, { replace: true, preventScrollReset: true, state });
+            return;
+          }
+        }
+        setLoaded({ forKey: requestKey, view });
+      },
       () => { if (current) setLoaded({ forKey: requestKey, view: null }); },
     );
     return () => { current = false; };
-  }, [search, preferredEdition, requestKey, wordsOnly, allowSplit]);
+  }, [search, preferredEdition, requestKey, wordsOnly, allowSplit, resumeOnEntry, navigate, pathname, state]);
 
   const clearedChapter = loaded?.clearedChapter;
   const view = loaded?.forKey === requestKey ? loaded.view
@@ -229,6 +261,9 @@ export default function BibleReader({ overlay, wordsOnly = false }: { overlay?: 
 
   useEffect(() => {
     if (!view || loaded?.forKey !== requestKey) return;
+    const landedFromTab = landingSearch.current === search;
+    landingSearch.current = null;
+    if (landedFromTab) return;
     const anchor = clearAnchor.current;
     clearAnchor.current = null;
     if (anchor?.search === search) {
