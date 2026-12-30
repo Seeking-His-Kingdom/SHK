@@ -7,6 +7,7 @@ import { createScriptureLookup } from "./lookup";
 import type { ChapterAnnotationAssets, PassageRequest, ScriptureResult } from "./lookup";
 import { bookNamesFromManifest, keyVerseSelections } from "./preview-references";
 import { readerLocation, requestLocation } from "./reader-location";
+import { kjvSearchCorpusPath, type ScriptureSearchCorpus } from "./scripture-text-search";
 import index from "../../../staging-assets/scripture/index.json";
 import greek from "../../../staging-assets/strongs-greek.json";
 import greekStudy from "../../../staging-assets/greek-study.json";
@@ -68,6 +69,27 @@ async function read(path: string) {
   const response = await fetch(prefix + path);
   if (!response.ok) throw new Error("Scripture files are unavailable");
   return new Uint8Array(await response.arrayBuffer());
+}
+
+let kjvSearchCorpus: Promise<ScriptureSearchCorpus> | undefined;
+export function getKjvSearchCorpus() {
+  kjvSearchCorpus ??= (async () => {
+    const pin = previewEditions.find(edition => edition.id === "kjv");
+    if (!pin) throw new Error("The KJV edition is unavailable");
+    const bytes = await read(kjvSearchCorpusPath(pin.revision));
+    const corpus = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as ScriptureSearchCorpus;
+    if (corpus?.format !== 1 || corpus.edition !== pin.id || corpus.revision !== pin.revision
+      || corpus.manifestSha256 !== pin.manifestSha256 || !Array.isArray(corpus.verses) || !corpus.verses.length
+      || !corpus.verses.every(row => Array.isArray(row) && row.length === 2
+        && typeof row[0] === "string" && typeof row[1] === "string")) {
+      throw new Error("The KJV search data does not match the current edition");
+    }
+    return corpus;
+  })().catch((error: unknown) => {
+    kjvSearchCorpus = undefined;
+    throw error;
+  });
+  return kjvSearchCorpus;
 }
 
 let speechIndex: Promise<unknown> | undefined;

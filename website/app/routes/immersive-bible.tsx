@@ -5,7 +5,7 @@ import { DestinationPlaceholder } from "../shared/destination-placeholder";
 declare const __SHK_STAGING__: boolean;
 
 const Reader = (import.meta.env.DEV || __SHK_STAGING__)
-  ? lazy(() => import("../shared/scripture/BibleReader"))
+  ? lazy(() => import("../shared/scripture/BibleReader").then(module => ({ default: module.ImmersiveBibleReader })))
   : null;
 
 export default function ImmersiveBible() {
@@ -18,7 +18,7 @@ export default function ImmersiveBible() {
         <PageHeading>Immersive Bible</PageHeading>
         <p role="status">Loading the Bible Reader…</p>
       </>}>
-        <Reader pageTitle="Immersive Bible" />
+        <Reader />
       </Suspense>
     </article>
   );

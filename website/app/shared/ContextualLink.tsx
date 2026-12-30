@@ -6,6 +6,15 @@ const scrollPositions = new Map<string, number>();
 const subscribe = () => () => {};
 const emptyState = () => null;
 
+export function rememberContextualScroll(key: string) {
+  scrollPositions.delete(key);
+  scrollPositions.set(key, window.scrollY);
+  if (scrollPositions.size > 16) {
+    const oldest = scrollPositions.keys().next();
+    if (!oldest.done) scrollPositions.delete(oldest.value);
+  }
+}
+
 function pagePath(pathname: string) {
   return pathname.replace(/\/+$/, "").toLowerCase() || "/";
 }
@@ -50,11 +59,6 @@ export function ContextualLink({ to, returnLabel, onClick, ...linkProps }: {
   return <Link {...linkProps} to={to} state={state} onClick={event => {
     onClick?.(event);
     if (!isNewPage || !isPlainLinkClick(event)) return;
-    scrollPositions.delete(location.key);
-    scrollPositions.set(location.key, window.scrollY);
-    if (scrollPositions.size > 16) {
-      const oldest = scrollPositions.keys().next();
-      if (!oldest.done) scrollPositions.delete(oldest.value);
-    }
+    rememberContextualScroll(location.key);
   }} />;
 }

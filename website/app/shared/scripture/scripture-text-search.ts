@@ -23,6 +23,10 @@ export function kjvSearchCorpusPath(revision: string) {
 
 const words = /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['‘’][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu;
 
+export function hasScriptureSearchWords(text: string) {
+  return text.search(words) !== -1;
+}
+
 function normalizeWord(word: string) {
   return word.normalize("NFC").toLowerCase().replace(/[‘’]/gu, "'");
 }

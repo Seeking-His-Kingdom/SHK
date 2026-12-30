@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { Link, useLocation, useNavigate, useNavigationType } from "react-router";
-import { ContextualLink, isPlainLinkClick, takeContextualScroll } from "../ContextualLink";
+import { createPath, Link, useLocation, useNavigate, useNavigationType } from "react-router";
+import { ContextualLink, isPlainLinkClick, rememberContextualScroll, takeContextualScroll } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
 import { PageHeading } from "../PageHeading";
 import { ShareLinkButton } from "../ShareLinkButton";
@@ -27,6 +27,7 @@ import { SplitViewReading } from "./SplitViewReading";
 import { readSplitView, splitViewMode, supportsSplitViewBook, type SplitReading } from "./split-view-readings";
 import { adjacentSpeechChapter, speechExcerpts, supportsWordsOfJesus, verifiedSpeechChapters, wordsOfJesusMode } from "./words-of-jesus";
 import { connectionEdition, connectionForVerse, connectionSearch, parseConnectionReference, supportsConnectionGutter } from "./testament-connections-model";
+import { ScriptureSearchResults, scriptureQueryParam, scriptureWordingSearch } from "./ScriptureSearchResults";
 import "./bible-reader.css";
 
 type ReaderView = {
@@ -225,6 +226,11 @@ function ReaderSettings({ supported, highlighted, wordsOnly, favoriteFilter, spl
       <button type="button" onClick={onClose}>Done</button>
     </div>
   </ReaderModal>;
+}
+
+export function ImmersiveBibleReader() {
+  const { search } = useLocation();
+  return new URLSearchParams(search).has(scriptureQueryParam) ? <ScriptureSearchResults /> : <BibleReader pageTitle="Immersive Bible" />;
 }
 
 export default function BibleReader({ overlay, standalone, pageTitle }: {
@@ -517,6 +523,13 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
     return <ShareLinkButton key={path} path={path} title={`${references} (${edition.id.toUpperCase()})`} />;
   }
 
+  function openWordingSearch(query: string) {
+    rememberContextualScroll(key);
+    void navigate({ pathname, search: scriptureWordingSearch(query) }, {
+      state: { contextualOrigin: { to: createPath({ pathname, search: pageSearch }), title: "reading" } },
+    });
+  }
+
   const selectionActions = selectionAnchor ? {
     address: selectionAnchor,
     content: <div className="reader__selection-actions" role="group" aria-label="Verse selection">
@@ -551,7 +564,8 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
             {edition.id.toUpperCase()}<NavigationIcon name="chevron" />
           </button>}
         </>}
-        {!favorites && (!speech || speechChapters) && <button type="button" className="reader__search" aria-haspopup="dialog" aria-label="Search by reference"
+        {!favorites && (!speech || speechChapters) && <button type="button" className="reader__search" aria-haspopup="dialog"
+          aria-label={allowSplit ? "Search Scripture" : "Search by reference"}
           onClick={() => showDialog({ kind: "search", input: multiple
             ? requests.map(entry => displayPassage(entry, catalog)).join("; ") : undefined })}>
           <NavigationIcon name="search" /><span>Search</span>
@@ -637,7 +651,8 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
         : control?.kind === "external-study" ? <ExternalStudyDialog catalog={catalog} verses={control.verses} onClose={closeDialog} />
         : control && <ReaderDialog control={control} catalog={pickerCatalog}
         passage={control.kind === "edition" && currentSelection && view.kind === "chapter" ? chapter : pickerPassage} edition={edition.id}
-        editions={wordsOnly ? speechEditions : undefined} singleChapter={!!split} onClose={closeDialog} onOpen={openPassages} />}
+        editions={wordsOnly ? speechEditions : undefined} singleChapter={!!split} onClose={closeDialog} onOpen={openPassages}
+        onSearchText={allowSplit && control.kind === "search" ? openWordingSearch : undefined} />}
     </div>
     <p className="reader__credits">
       {split ? <><ContextualLink to={credits + "#kjv"} returnLabel="Reader">KJV source</ContextualLink>

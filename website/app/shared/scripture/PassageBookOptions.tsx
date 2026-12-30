@@ -11,13 +11,13 @@ const extraNames: ReadonlyMap<string, string> = new Map([
   ["3MA", "3 Maccabees"], ["4MA", "4 Maccabees"],
 ]);
 
-export function bookName(id: string, catalog: PassageCatalog) {
+export function bookName(id: string, catalog: Pick<PassageCatalog, "bookNames">) {
   if (id === "ESG") return "Esther (Greek)";
   if (id === "DAG") return "Daniel (Greek)";
   return extraNames.get(id) ?? catalog.bookNames.get(id) ?? id;
 }
 
-export function displayPassage(passage: PassageReference, catalog: PassageCatalog) {
+export function displayPassage(passage: PassageReference, catalog: Pick<PassageCatalog, "bookNames">) {
   const { book, chapter, verse, endChapter, endVerse } = passage;
   const name = bookName(book, catalog);
   const start = verse ? `:${verse}` : "";

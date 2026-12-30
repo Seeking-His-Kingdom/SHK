@@ -6,6 +6,7 @@ import { resolveTranslationSwitch } from "./lookup";
 import { getPreviewEdition, previewEditions } from "./preview";
 import { parsePassageReference, type PassageReference } from "./preview-references";
 import { chapterAddress, parseReaderLocation, passageRequest, readerError, readReaderChapter, requestLocation } from "./reader-location";
+import { hasScriptureSearchWords } from "./scripture-text-search";
 
 export type ReaderControl = { kind: "chapter" | "edition" } | { kind: "search"; input?: string };
 
@@ -20,7 +21,7 @@ export function ReaderModal({ titleId, onClose, children, className = "reader-di
   return <ModalDialog titleId={titleId} onClose={onClose} className={className}>{children}</ModalDialog>;
 }
 
-export function ReaderDialog({ control, catalog, passage, edition, editions = previewEditions, singleChapter = false, onClose, onOpen }: {
+export function ReaderDialog({ control, catalog, passage, edition, editions = previewEditions, singleChapter = false, onClose, onOpen, onSearchText }: {
   control: ReaderControl;
   catalog: PassageCatalog;
   passage: PassageReference;
@@ -29,13 +30,17 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
   singleChapter?: boolean;
   onClose: () => void;
   onOpen: (edition: string, passages: readonly PassageReference[]) => void;
+  onSearchText?: (query: string) => void;
 }) {
   const pending = useRef<AbortController | null>(null);
   const headingId = useId();
+  const searchInput = useRef<HTMLInputElement>(null);
   const [book, setBook] = useState(passage.book);
   const [chapter, setChapter] = useState(passage.chapter);
   const [chosenEdition, setChosenEdition] = useState(edition);
   const [reference, setReference] = useState(control.kind === "search" ? control.input ?? "" : "");
+  const [textQuery, setTextQuery] = useState("");
+  const [textSearch, setTextSearch] = useState(false);
   const [message, setMessage] = useState("");
   const [offer, setOffer] = useState<PassageReference | null>(null);
   const [busy, setBusy] = useState(false);
@@ -54,6 +59,11 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
     if (control.kind === "chapter") return onOpen(edition, [{ book, chapter }]);
     if (control.kind === "edition" && chosenEdition === edition) return onClose();
     if (offer) return onOpen(chosenEdition, [offer]);
+    if (control.kind === "search" && textSearch && onSearchText) {
+      if (hasScriptureSearchWords(textQuery)) onSearchText(textQuery.trim());
+      else setMessage("Enter a word or phrase to search.");
+      return;
+    }
 
     const action = new AbortController();
     pending.current = action;
@@ -133,10 +143,16 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
     setMessage("");
   }
 
+  function chooseSearchMode(next: boolean) {
+    setTextSearch(next);
+    setMessage("");
+    searchInput.current?.focus();
+  }
+
   return (
     <ReaderModal titleId={headingId} onClose={onClose}>
       <form onSubmit={event => void openSelection(event)}>
-        <h2 id={headingId}>{titles[control.kind]}</h2>
+        <h2 id={headingId}>{control.kind === "search" && onSearchText ? "Search Scripture" : titles[control.kind]}</h2>
         {control.kind === "chapter" && (
           <>
             <label>Book
@@ -158,11 +174,18 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
         {control.kind === "edition" && <TranslationPicker label="Edition" editions={editions}
           value={chosenEdition} onChange={changeEdition} />}
         {control.kind === "search" && <div className="reader-dialog__search">
-          <label>Reference
-            <input required autoComplete="off" placeholder={example} aria-describedby={hintId} value={reference} disabled={busy}
-              onChange={event => { setReference(event.currentTarget.value); setMessage(""); }} />
+          {onSearchText && <div className="reader-dialog__search-modes" role="group" aria-label="Search method">
+            <button type="button" aria-pressed={!textSearch} disabled={busy} onClick={() => chooseSearchMode(false)}>Reference</button>
+            <button type="button" aria-pressed={textSearch} disabled={busy} onClick={() => chooseSearchMode(true)}>Word or phrase</button>
+          </div>}
+          <label>{textSearch ? "Word or phrase" : "Reference"}
+            <input ref={searchInput} required autoComplete="off" placeholder={textSearch ? "In the beginning" : example}
+              aria-describedby={hintId} value={textSearch ? textQuery : reference} disabled={busy} onChange={event => {
+                (textSearch ? setTextQuery : setReference)(event.currentTarget.value);
+                setMessage("");
+              }} />
           </label>
-          <p className="reader-dialog__hint" id={hintId}>{singleChapter
+          <p className="reader-dialog__hint" id={hintId}>{textSearch ? "Searches the wording of the King James Version (KJV)." : singleChapter
             ? "Enter a New Testament chapter or verse reference." : "Separate multiple references with semicolons."}</p>
         </div>}
         <p className="reader-dialog__message" role="status">{busy ? "Checking passage…" : message}</p>
@@ -170,7 +193,7 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
           <button type="button" onClick={onClose}>Cancel</button>
           <button type="submit" disabled={busy}>
             {control.kind === "edition" ? (offer ? "Open chapter only" : "Use edition")
-              : control.kind === "search" ? "Open passage" : "Open chapter"}
+              : control.kind === "search" ? textSearch ? "Search KJV" : "Open passage" : "Open chapter"}
           </button>
         </div>
       </form>
