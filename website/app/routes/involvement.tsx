@@ -1,6 +1,6 @@
 import { PageHeading } from "../shared/PageHeading";
 import type { ComponentProps } from "react";
-import { ContactEmailLink, FeedbackFormLink, FormLink } from "../shared/ContactActions";
+import { ContactEmailLink, FeedbackFormLink, FormLink, FormPrivacyNotice } from "../shared/ContactActions";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { CommunityGroups } from "../shared/PlatformLinks";
 import { favoriteVersesName } from "../shared/site-map/current";
@@ -24,6 +24,7 @@ export default function GetInvolved() {
         <section id="alpha-testing" aria-labelledby="alpha-testing-heading">
           <h2 id="alpha-testing-heading">Alpha testing</h2>
           <p>Help test Seeking His Kingdom before launch.</p>
+          <FormPrivacyNotice />
           <FormLink href="https://forms.gle/wWBSX8rEqWMssWGH8" icon="page" label="Sign up for alpha testing" />
         </section>
 

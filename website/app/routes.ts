@@ -39,6 +39,7 @@ export default [
   route("about/beliefs", "routes/beliefs.tsx"),
   route("about/team", "routes/team.tsx"),
   route("about/legal", "routes/legal.tsx"),
+  route("about/legal/disclaimers", "routes/disclaimers.tsx"),
   route("about/legal/sources", "routes/sources-and-attributions.tsx"),
   route("about/involvement", "routes/involvement.tsx"),
   route("about/social-media", "routes/shk-social.tsx"),

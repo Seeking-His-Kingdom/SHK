@@ -1,19 +1,11 @@
-.strongs-catalog__filter, .strongs-catalog__pages {
+.strongs-catalog__pages {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   gap: var(--space-2);
 }
 
-.strongs-catalog__filter label {
-  display: grid;
-  flex: 1 1 11rem;
-  min-inline-size: 0;
-  gap: var(--space-1);
-  font-weight: 600;
-}
-
-.strongs-catalog__filter :is(input, button), .strongs-catalog .passage-picker__occurrence-pagination button {
+.strongs-catalog .passage-picker__occurrence-pagination button {
   box-sizing: border-box;
   min-inline-size: 0;
   min-block-size: 44px;
@@ -21,16 +13,12 @@
   border: var(--border-width) solid var(--color-control-outline);
   border-radius: var(--radius-control);
   background: var(--color-surface-standard);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.strongs-catalog__filter button, .strongs-catalog .passage-picker__occurrence-pagination button {
-  cursor: pointer;
   color: var(--color-link);
+  font: inherit;
+  cursor: pointer;
 }
 
-.strongs-catalog__filter a, .strongs-catalog__pages a {
+.strongs-catalog__pages a {
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;

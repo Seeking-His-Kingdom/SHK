@@ -8,13 +8,14 @@ export function MobileBottomNavigation() {
   return (
     <nav className="mobile-bottom-nav" aria-label="Primary">
       <ul>
-        {bottomDestinations.map(({ path, label, icon }) => (
-          <li key={path}>
-            <Link to={path} aria-label={label} aria-current={matchPath(path, pathname) ? "page" : undefined}>
-              <span className="site-header__glyph"><NavigationIcon name={icon} /></span>
-            </Link>
-          </li>
-        ))}
+        {bottomDestinations.map(({ id, path, label, icon }) => {
+          const glyph = <span className="site-header__glyph"><NavigationIcon name={icon} /></span>;
+          return <li key={id}>
+            {path ? (
+              <Link to={path} aria-label={label} aria-current={matchPath(path, pathname) ? "page" : undefined}>{glyph}</Link>
+            ) : <button type="button" aria-label={label} disabled>{glyph}</button>}
+          </li>;
+        })}
       </ul>
     </nav>
   );

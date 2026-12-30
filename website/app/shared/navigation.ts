@@ -5,6 +5,9 @@ declare const __SHK_STAGING__: boolean;
 
 export const contactEmail = "contact@seekinghiskingdom.org";
 export const feedbackFormUrl = "https://forms.gle/UBscseB8BNC2V3W4A";
+const disclaimersPath = requireDestinationUrl(currentSiteMap, "disclaimers");
+export const aiDisclaimerHref = disclaimersPath + "#ai-disclaimer";
+export const privacyNoticeHref = disclaimersPath + "#privacy";
 
 type SocialPlatform = { label: string; url: string | null };
 
@@ -23,13 +26,17 @@ function destination<Icon extends string>(id: string, label: string, icon: Icon)
   return { id, path: requireDestinationUrl(currentSiteMap, id), label, icon };
 }
 
+function retainedShortcut<Icon extends string>(id: string, label: string, icon: Icon) {
+  return { id, path: currentSiteMap.find((entry) => entry.id === id)?.url, label, icon };
+}
+
 export const destinations = {
-  account: destination("account", "Account", "account"),
+  account: retainedShortcut("account", "Account", "account"),
   daily: destination("daily", "Daily", "calendar"),
   bible: destination("bible", "Bible", "bible"),
   tools: destination("tools", "Tools", "blocks"),
   games: destination("games", "Games", "gamepad"),
-  testimony: destination("testimony-wall", "Testimony", "crook"),
+  testimony: retainedShortcut("testimony-wall", "Testimony", "crook"),
   about: destination("about", "About", "info"),
   help: destination("help", "Help", "question"),
 } as const;
@@ -69,6 +76,7 @@ export function destinationIcon(node: Pick<NavigationNode, "id" | "url">) {
     case "free-bibles": return "free-bible";
     case "online-resources": return "globe";
     case "immersive-bible": return "bible";
+    case "favorite-verses": return "bible";
     case "parallel-gospel": return "bible";
     case "red-letter-bible": return "bible";
     case "testament-connections": return "connections";

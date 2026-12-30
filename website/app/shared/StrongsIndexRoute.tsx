@@ -15,7 +15,7 @@ export function StrongsIndexRoute({ language }: { language: StrongsLanguage }) {
   return (
     <article className="content-page" data-content-width="narrow">
       <title>{heading + " | Seeking His Kingdom"}</title>
-      <PageHeading>{heading}</PageHeading>
+      <PageHeading share>{heading}</PageHeading>
       <Suspense fallback={<p role="status">Loading the index…</p>}>
         <Catalog language={language} />
       </Suspense>

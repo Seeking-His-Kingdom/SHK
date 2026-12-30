@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { DeferredDestination, DestinationPlaceholder } from "../shared/destination-placeholder";
 
 export default function ArticlesAndEssays() {
-  return <DestinationPlaceholder heading="Articles & Essays" />;
+  return <DeferredDestination id="articles" to="/bible"><DestinationPlaceholder heading="Articles & Essays" /></DeferredDestination>;
 }

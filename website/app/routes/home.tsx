@@ -34,8 +34,10 @@ const features = [
   {
     to: destinations.testimony.path,
     icon: destinations.testimony.icon,
-    title: "See what God has done today!",
-    description: "Read and share testimonies of what God is doing, and be encouraged by others’ stories.",
+    title: destinations.testimony.path ? "See what God has done today!" : "Testimony Wall",
+    description: destinations.testimony.path
+      ? "Read and share testimonies of what God is doing, and be encouraged by others’ stories."
+      : "Testimony sharing is planned for a later update.",
   },
   {
     to: "/about/involvement",
@@ -64,16 +66,18 @@ export default function Home() {
         </div>
       </section>
       <div className="home-features">
-        {features.map(({ to, icon, title, description }) => (
-          <Link key={to} to={to}>
+        {features.map(({ to, icon, title, description }) => {
+          const content = <>
             <h2>
               <NavigationIcon name={icon} />
               <span>{title}</span>
-              <NavigationIcon name="arrow-right" />
+              {to && <NavigationIcon name="arrow-right" />}
             </h2>
             <p>{description}</p>
-          </Link>
-        ))}
+          </>;
+          return to ? <Link key={icon} to={to}>{content}</Link>
+            : <section key={icon} className="home-feature--inactive">{content}</section>;
+        })}
       </div>
     </div>
   );

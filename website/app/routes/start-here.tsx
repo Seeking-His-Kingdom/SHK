@@ -23,11 +23,11 @@ export default function StartHere() {
           ))}
         </ul>
 
-        <section aria-labelledby="start-here-account">
+        {destinations.account.path && <section aria-labelledby="start-here-account">
           <h2 id="start-here-account">Create an Account</h2>
           <p>With an SHK account, you’ll be able to write your Life Testimony, share personal testimonies, and post prayer requests.</p>
           <p><Link to={destinations.account.path}>Go to Account</Link></p>
-        </section>
+        </section>}
 
         <section aria-labelledby="start-here-next">
           <h2 id="start-here-next">Where to go next</h2>
@@ -39,7 +39,7 @@ export default function StartHere() {
               <Link to={requireDestinationUrl(currentSiteMap, "biblical-languages")}>Biblical Languages</Link>.
             </li>
             <li>Explore the categories in <Link to={destinations.games.path}>Games</Link> or browse the <Link to={destinations.tools.path}>Tools</Link> hub.</li>
-            <li>For testimonies and prayer requests, visit the <Link to={destinations.testimony.path}>Testimony Wall</Link>.</li>
+            {destinations.testimony.path && <li>For testimonies and prayer requests, visit the <Link to={destinations.testimony.path}>Testimony Wall</Link>.</li>}
             <li>Want to test the site or share a favorite verse? Visit <Link to={requireDestinationUrl(currentSiteMap, "involvement")}>Get Involved</Link>.</li>
             <li>Have a question or suggestion? <ContextualLink to={requireDestinationUrl(currentSiteMap, "contact-feedback")}>Contact &amp; Feedback</ContextualLink></li>
           </ul>

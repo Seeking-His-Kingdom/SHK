@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
   "generator_version": 3,
-  "source_sha256": "711c4b721bf7a38d35dee6af8eaf125d01da2bf7f2b529a0c3b892f7cd774da6",
-  "route_sha256": "fb3afdb4fa8aa48dc5d4a737787f9eaa449b854d419851b66646feebed9408db",
+  "source_sha256": "05dd7655e71f572dc5dfe0be9f5e4bcb59939346c1ffd786339d721a8566cc06",
+  "route_sha256": "8673e46305e581616f4e500e112c1be28797755d6c16a483181845df6e641bac",
   "entries": [
     {
       "id": "home",
@@ -10,16 +10,6 @@
       "type": "page",
       "url": "/",
       "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "account",
-      "name": "Account",
-      "type": "group",
-      "url": "/account",
-      "navigation_visibility": "hidden",
       "searchable": true,
       "aliases": [],
       "keywords": []
@@ -182,16 +172,6 @@
       "parent_id": "bible",
       "url": "/bible/translations",
       "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "testimony-wall",
-      "name": "Testimony Wall",
-      "type": "page",
-      "url": "/testimony-wall",
-      "navigation_visibility": "hidden",
       "searchable": true,
       "aliases": [],
       "keywords": []
@@ -368,103 +348,6 @@
       "keywords": []
     },
     {
-      "id": "study-groups",
-      "name": "Bible Study Groups",
-      "type": "page",
-      "parent_id": "community",
-      "url": "/community/bible-studies",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "groups",
-      "name": "Groups",
-      "type": "page",
-      "parent_id": "community",
-      "url": "/community/groups",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "ministries",
-      "name": "Ministries",
-      "type": "group",
-      "parent_id": "community",
-      "url": "/community/ministries",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "literature",
-      "name": "Literature",
-      "type": "group",
-      "url": "/literature",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "historical-writings",
-      "name": "Historical Christian Writings",
-      "type": "group",
-      "parent_id": "literature",
-      "url": "/literature/historical-writings",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "articles",
-      "name": "Articles & Essays",
-      "type": "group",
-      "parent_id": "literature",
-      "url": "/literature/articles",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "resources",
-      "name": "Resources",
-      "type": "group",
-      "url": "/resources",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "free-bibles",
-      "name": "Free Bibles",
-      "type": "page",
-      "parent_id": "resources",
-      "url": "/resources/free-bibles",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "online-resources",
-      "name": "Online Resources",
-      "type": "group",
-      "parent_id": "resources",
-      "url": "/resources/online-resources",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
       "id": "about",
       "name": "About",
       "type": "group",
@@ -558,6 +441,21 @@
       ]
     },
     {
+      "id": "disclaimers",
+      "name": "Disclaimers & Safety",
+      "type": "page",
+      "parent_id": "legal",
+      "url": "/about/legal/disclaimers",
+      "navigation_visibility": "visible",
+      "searchable": true,
+      "aliases": [
+        "AI Disclaimer"
+      ],
+      "keywords": [
+        "AI disclosure"
+      ]
+    },
+    {
       "id": "help",
       "name": "Help",
       "type": "group",
@@ -577,30 +475,6 @@
       "searchable": true,
       "aliases": [],
       "keywords": []
-    },
-    {
-      "id": "christian-basics",
-      "name": "Christian Basics",
-      "type": "page",
-      "parent_id": "help",
-      "url": "/help/christian-basics",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": []
-    },
-    {
-      "id": "salvation",
-      "name": "Salvation",
-      "type": "page",
-      "parent_id": "help",
-      "url": "/salvation",
-      "navigation_visibility": "visible",
-      "searchable": true,
-      "aliases": [],
-      "keywords": [
-        "become a Christian"
-      ]
     },
     {
       "id": "website-help",

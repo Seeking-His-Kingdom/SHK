@@ -28,8 +28,7 @@ export function MobileSiteMap({ ref }: { ref: RefObject<HTMLDetailsElement | nul
         <span className="mobile-menu__close"><NavigationIcon name="close" />Close</span>
       </summary>
       <div className="mobile-menu__backdrop" aria-hidden="true" />
-      <nav ref={panel} className="mobile-menu__links" aria-labelledby="mobile-map-title">
-        <div id="mobile-map-title">Site Map</div>
+      <nav ref={panel} className="mobile-menu__links" aria-label="Site Map">
         <SiteMapNodes nodes={nodes} state={{
           mobile: true,
           expanded: true,

@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { DeferredDestination, DestinationPlaceholder } from "../shared/destination-placeholder";
 
 export default function Groups() {
-  return <DestinationPlaceholder heading="Groups" />;
+  return <DeferredDestination id="groups" to="/community"><DestinationPlaceholder heading="Groups" /></DeferredDestination>;
 }

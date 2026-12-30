@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { DeferredDestination, DestinationPlaceholder } from "../shared/destination-placeholder";
 
 export default function HistoricalChristianWritings() {
-  return <DestinationPlaceholder heading="Historical Christian Writings" />;
+  return <DeferredDestination id="historical-writings" to="/bible"><DestinationPlaceholder heading="Historical Christian Writings" /></DeferredDestination>;
 }

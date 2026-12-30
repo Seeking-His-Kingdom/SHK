@@ -74,7 +74,8 @@ export default function StrongsCatalog({ language }: { language: StrongsLanguage
 
   return (
     <div className="content-page__panel strongs-catalog">
-      <form className="strongs-catalog__filter" key={query} onSubmit={event => {
+      <form className="strongs-catalog__filter" role="search" aria-label={greek ? "Greek Strong’s Index" : "Hebrew Strong’s Index"}
+        key={query} onSubmit={event => {
         event.preventDefault();
         const value = new FormData(event.currentTarget).get("q");
         const text = typeof value === "string" ? value.trim() : "";
@@ -84,7 +85,7 @@ export default function StrongsCatalog({ language }: { language: StrongsLanguage
           <input type="search" name="q" defaultValue={query} maxLength={100} autoComplete="off"
             placeholder={greek ? "e.g. G3056 or logos" : "e.g. H0430 or elohiym"} />
         </label>
-        <button type="submit">Filter</button>
+        <button type="submit">Search</button>
         {query && <Link to={{ search: "" }}>Clear</Link>}
       </form>
       {matches.length ? <>

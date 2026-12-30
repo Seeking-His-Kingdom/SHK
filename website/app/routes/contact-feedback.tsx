@@ -1,5 +1,5 @@
 import { PageHeading } from "../shared/PageHeading";
-import { ContactEmailLink, FeedbackFormLink } from "../shared/ContactActions";
+import { ContactEmailLink, FeedbackFormLink, FormPrivacyNotice } from "../shared/ContactActions";
 
 export default function ContactAndFeedback() {
   return (
@@ -13,6 +13,7 @@ export default function ContactAndFeedback() {
         <section aria-labelledby="feedback-heading">
           <h2 id="feedback-heading">Feedback</h2>
           <p>Use the feedback form to report a problem, suggest an improvement, or tell us about your experience.</p>
+          <FormPrivacyNotice />
           <FeedbackFormLink />
         </section>
       </div>

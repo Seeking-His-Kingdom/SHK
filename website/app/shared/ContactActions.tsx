@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { NavigationIcon } from "./NavigationIcon";
-import { contactEmail, feedbackFormUrl } from "./navigation";
+import { ContextualLink } from "./ContextualLink";
+import { contactEmail, feedbackFormUrl, privacyNoticeHref } from "./navigation";
 
 export function ContactEmailLink() {
   return (
@@ -27,4 +28,8 @@ export function FormLink({ href, icon, label }: {
 
 export function FeedbackFormLink() {
   return <FormLink href={feedbackFormUrl} icon="page" label="Open feedback form" />;
+}
+
+export function FormPrivacyNotice() {
+  return <p>Forms open in Google Forms. See our <ContextualLink to={privacyNoticeHref}>Privacy Notice</ContextualLink>.</p>;
 }

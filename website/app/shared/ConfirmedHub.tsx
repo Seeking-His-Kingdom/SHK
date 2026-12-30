@@ -115,19 +115,13 @@ const hubs = {
     heading: "Legal & Policies",
     children: [
       { id: "sources-and-attributions", name: "Sources and Attributions" },
-      { id: "terms", name: "Terms of Use" },
       { id: "disclaimers", name: "Disclaimers & Safety" },
-      { id: "community-guidelines", name: "Community Guidelines" },
-      { id: "user-content-policy", name: "User Content Policy" },
-      { id: "privacy", name: "Privacy" },
     ],
   },
   "help": {
     heading: "Help",
     children: [
       { id: "start-here", name: "Start Here" },
-      { id: "christian-basics", name: "Christian Basics" },
-      { id: "salvation", name: "Salvation" },
       { id: "website-help", name: "Website Help" },
       { id: "contact-feedback", name: "Contact & Feedback" },
     ],
@@ -135,15 +129,6 @@ const hubs = {
   "christian-basics": {
     heading: "Christian Basics",
     children: [],
-  },
-  "website-help": {
-    heading: "Website Help",
-    children: [
-      { id: "website-guides", name: "Website Guides" },
-      { id: "site-documentation", name: "Site Documentation" },
-      { id: "technical-support", name: "Technical Support" },
-      { id: "faqs", name: "Website FAQs" },
-    ],
   },
 } as const satisfies Record<string, Hub>;
 

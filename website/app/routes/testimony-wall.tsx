@@ -1,5 +1,5 @@
-import { DestinationPlaceholder } from "../shared/destination-placeholder";
+import { DeferredDestination, DestinationPlaceholder } from "../shared/destination-placeholder";
 
 export default function TestimonyWall() {
-  return <DestinationPlaceholder heading="Testimony" />;
+  return <DeferredDestination id="testimony-wall" to="/"><DestinationPlaceholder heading="Testimony" /></DeferredDestination>;
 }

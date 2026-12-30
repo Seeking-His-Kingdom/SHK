@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ContextualLink } from "./ContextualLink";
 import { SocialPlatformIcon } from "./NavigationIcon";
-import { destinations, feedbackFormUrl, socialLinks } from "./navigation";
+import { aiDisclaimerHref, destinations, feedbackFormUrl, socialLinks } from "./navigation";
 
 const socials = ["youtube", "instagram", "x", "facebook", "tiktok", "discord"] as const;
 
@@ -51,7 +51,7 @@ export function SiteFooter() {
       <div className="site-footer__links">
         <ContextualLink to={destinations.about.path}>{destinations.about.label}</ContextualLink>
         <ExternalLink href={feedbackFormUrl}>Feedback</ExternalLink>
-        <ContextualLink to="/about/legal">AI Disclaimer</ContextualLink>
+        <ContextualLink to={aiDisclaimerHref}>AI Disclaimer</ContextualLink>
       </div>
       <div className="site-footer__socials" data-icons-only="">
         {socials.map(name => {
