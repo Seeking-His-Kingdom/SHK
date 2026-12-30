@@ -95,7 +95,7 @@ const readerModule = /^(?:assets|bundle)\/assets\/(?:BibleReader|bible-reader|Go
 const concordanceSharedAsset = /^(?:(?:assets|bundle)\/assets\/strongs-catalog-[A-Za-z0-9_-]{8}\.css|assets\/assets\/StrongsOccurrencePreview-[A-Za-z0-9_-]{8}\.js)$/u;
 const passageModules = /^assets\/assets\/(?:PassageBookOptions|PassageVerses)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const browserReaderLogicModule = /^assets\/assets\/(?:StrongsPreview|citationChapter)-[A-Za-z0-9_-]{8}\.js$/u;
-const readerLogicModule = /^(?:assets|bundle)\/assets\/(?:ReaderDialog|words-of-jesus)-[A-Za-z0-9_-]{8}\.js$/u;
+const readerLogicModule = /^(?:assets|bundle)\/assets\/(?:ReaderChapterButton|ReaderDialog|red-letter-preference|words-of-jesus)-[A-Za-z0-9_-]{8}\.js$/u;
 
 export function stagingReaderAsset(target, name) {
   return target === "staging" && (readerModule.test(name) || concordanceSharedAsset.test(name) || passageModules.test(name)

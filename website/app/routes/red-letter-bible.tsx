@@ -18,7 +18,7 @@ export default function RedLetterBible() {
         <PageHeading>Red Letter Bible</PageHeading>
         <p role="status">Loading the Bible Reader…</p>
       </>}>
-        <Reader pageTitle="Red Letter Bible" wordsOnly />
+        <Reader pageTitle="Red Letter Bible" standalone="words-of-jesus" />
       </Suspense>
     </article>
   );

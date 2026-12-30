@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { HubPage } from "./HubPage";
-import { currentSiteMap, parallelGospelsName } from "./site-map/current";
+import { currentSiteMap, favoriteVersesName, parallelGospelsName } from "./site-map/current";
 
 declare const __SHK_STAGING__: boolean;
 
@@ -50,6 +50,7 @@ const hubs = {
     heading: "Tools",
     children: [
       { id: "random-verse", name: "Random Verse" },
+      ...((import.meta.env.DEV || __SHK_STAGING__) ? [{ id: "favorite-verses", name: favoriteVersesName }] : []),
       { id: "parallel-gospel", name: parallelGospelsName },
       { id: "red-letter-bible", name: "Red Letter Bible" },
       { id: "testament-connections", name: "Testament Connections" },

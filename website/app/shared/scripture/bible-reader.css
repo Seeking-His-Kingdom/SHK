@@ -62,7 +62,7 @@
 }
 
 .reader__reading {
-  --reader-verse-gutter: max(2rem, calc(var(--reader-verse-label-length) * 0.625rem));
+  --reader-verse-gutter: max(2rem, calc(var(--reader-verse-label-length, 3) * 0.625rem));
   --reader-verse-gap: var(--space-2);
   --reader-selected-verse-background: color-mix(in srgb, var(--gold-standard) 25%, var(--color-surface-standard));
   max-inline-size: 43rem;
@@ -248,8 +248,10 @@
   cursor: pointer;
 }
 
+.reader__reading .reader__verse-number[aria-pressed="true"] { background: transparent; }
+
 .reader__reading .reader__verse-number[aria-pressed="true"] bdi {
-  color: var(--color-text-on-action);
+  color: var(--color-text);
   font-weight: 700;
 }
 
@@ -335,47 +337,9 @@
 }
 .reader__selection h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
 
-.reader__speech-verse {
-  padding-block: var(--space-3);
-  border-block-end: var(--border-width) solid var(--color-separator);
-}
-
-.reader__speech-verse header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  font-size: 0.875rem;
-}
-
-.reader__speech-verse header span { font-weight: 700; }
-.reader__speech-verse .reader__verse-number {
-  align-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-2);
-  color: var(--color-link);
-  font-weight: 700;
-}
-.reader__speech-verse .reader__verse-number:hover { text-decoration: underline; }
-.reader__speech-verse:has(.reader__verse-number) { padding-inline: var(--space-2); }
-.reader__speech-verse[data-selected] {
-  border-radius: var(--radius-control);
-  background: var(--reader-selected-verse-background);
-  box-shadow: inset 3px 0 var(--color-accent);
-}
-.reader__speech-verse [data-selectable] { cursor: pointer; }
 .reader__context-link { color: var(--color-link); text-underline-offset: 0.17em; }
-.reader__speech-verse p {
-  margin: var(--space-2) 0 0;
-  font: 1.18rem/1.6 var(--font-family-serif);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.reader__speech-verse .passage-picker__red-letter {
-  color: var(--scripture-words-only, var(--scripture-red-letter));
-}
+.reader__verse-excerpt { white-space: pre-wrap; }
+.reader__selection .passage-picker__verse + .reader__verse-chapter { margin-block-start: var(--space-4); }
 
 .reader-dialog {
   box-sizing: border-box;
@@ -575,7 +539,7 @@
   :is(.reader__toolbar, .reader__chapter-nav) button { padding-inline: var(--space-2); }
   .reader__toolbar .reader__passage { flex: 1; justify-content: space-between; }
   .reader__reading {
-    --reader-verse-gutter: max(1.25rem, calc(var(--reader-verse-label-length) * 0.625rem));
+    --reader-verse-gutter: max(1.25rem, calc(var(--reader-verse-label-length, 3) * 0.625rem));
     --reader-verse-gap: 0.375rem;
     padding: var(--space-4) var(--space-3) var(--space-6);
   }

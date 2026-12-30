@@ -5,20 +5,17 @@
   --scripture-selected-red-letter: #922f29;
   --scripture-red-letter-dark: #ffc7bd;
   --scripture-selected-red-letter-dark: #ffe1d9;
-  --scripture-words-only-dark: #ff9a8f;
 }
 
 :root[data-theme="dark"] {
   --scripture-red-letter: var(--scripture-red-letter-dark);
   --scripture-selected-red-letter: var(--scripture-selected-red-letter-dark);
-  --scripture-words-only: var(--scripture-words-only-dark);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --scripture-red-letter: var(--scripture-red-letter-dark);
     --scripture-selected-red-letter: var(--scripture-selected-red-letter-dark);
-    --scripture-words-only: var(--scripture-words-only-dark);
   }
 }
 
@@ -38,7 +35,6 @@
   :root {
     --scripture-red-letter-dark: #922f29;
     --scripture-selected-red-letter-dark: #922f29;
-    --scripture-words-only-dark: #922f29;
   }
 }
 

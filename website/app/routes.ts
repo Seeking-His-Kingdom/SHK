@@ -20,6 +20,7 @@ export default [
   route("bible/translations", "routes/translations.tsx"),
   route("tools", "routes/tools.tsx"),
   route("tools/random-verse", "routes/random-verse.tsx"),
+  route("tools/favorite-verses", "routes/favorite-verses.tsx"),
   route("tools/gospel-parallels", "routes/gospel-parallels.tsx"),
   route("tools/red-letter-bible", "routes/red-letter-bible.tsx"),
   route("tools/testament-connections", "routes/testament-connections.tsx"),

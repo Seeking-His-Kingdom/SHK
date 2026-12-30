@@ -86,7 +86,8 @@ export function selectedChapterPassages(chapter: ScriptureChapter, addresses: Re
 }
 
 /** Compress selected excerpts without pulling in the verses omitted from the display. */
-export function selectedExcerptPassages(verses: readonly LocatedVerse[], addresses: ReadonlySet<string>): PassageReference[] {
+export function selectedExcerptPassages(verses: readonly Pick<LocatedVerse, "book" | "chapter" | "verse">[],
+  addresses: ReadonlySet<string>): PassageReference[] {
   const ranges: PassageReference[] = [];
   const counted = new Set<string>();
   for (const { book, chapter, verse } of verses) {

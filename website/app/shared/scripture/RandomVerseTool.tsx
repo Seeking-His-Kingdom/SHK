@@ -4,6 +4,8 @@ import { ContextualLink, isPlainLinkClick } from "../ContextualLink";
 import { NavigationIcon } from "../NavigationIcon";
 import { ShareLinkButton } from "../ShareLinkButton";
 import { TranslationPicker } from "../TranslationPicker";
+import { currentSiteMap, favoriteVersesName } from "../site-map/current";
+import { requireDestinationUrl } from "../site-map/projection";
 import type { LocatedVerse, PassageRequest, RandomVerseScope, ScriptureResult } from "./lookup";
 import { bookName, BookOptions, type PassageCatalog } from "./PassageBookOptions";
 import { getPreviewEdition, getScripturePreview, previewEditions, previewReaderHref, readingFrom, usePreviewEdition } from "./preview";
@@ -14,6 +16,7 @@ import "./bible-reader.css";
 import "./random-verse.css";
 
 type Mode = "whole-bible" | "key-verses";
+const favoritesPath = requireDestinationUrl(currentSiteMap, "favorite-verses");
 type Filters = { mode: Mode; scope?: RandomVerseScope };
 type DrawnReading = { reference: string; verses: readonly LocatedVerse[]; passage: PassageRequest };
 type DrawResult = {
@@ -203,7 +206,7 @@ export default function RandomVerseTool() {
           <button type="button" aria-pressed={wholeBible}
             onClick={() => { if (!wholeBible) setFilters({ ...filters, mode: "whole-bible" }); }}>Whole Bible</button>
           <button type="button" aria-pressed={!wholeBible}
-            onClick={() => { if (wholeBible) setFilters({ ...filters, mode: "key-verses" }); }}>Key Verses</button>
+            onClick={() => { if (wholeBible) setFilters({ ...filters, mode: "key-verses" }); }}>Favorite Verses</button>
         </div>
         <div className="random-verse__filters" role="group" aria-label="Draw options">
           <button type="button" aria-haspopup="dialog" aria-label={`Change Bible translation, ${edition.toUpperCase()} selected`}
@@ -227,7 +230,10 @@ export default function RandomVerseTool() {
       </div>
 
       <div className="random-verse__body">
-        {!wholeBible && edition !== "kjv" && <p className="random-verse__note">Uses Key Verses with matching KJV numbering.</p>}
+        {!wholeBible && <p className="random-verse__note">
+          <ContextualLink to={favoritesPath}>Browse {favoriteVersesName}</ContextualLink>
+          {edition !== "kjv" && <> · Draws from favorites with matching KJV numbering.</>}
+        </p>}
         <div className="random-verse__result" aria-live="polite" aria-busy={!reading}>
           {rendered ? <>
             <h2>{rendered.reference}</h2>

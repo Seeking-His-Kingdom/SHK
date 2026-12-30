@@ -67,6 +67,7 @@ const strongsRouteAsset = /^assets\/(?:StrongsIndexRoute|strongs-search)-[A-Za-z
 const learningRouteAsset = /^assets\/(?:language-learning|greek-vocabulary|hebrew-vocabulary)-[A-Za-z0-9_-]{8}\.js$/u;
 const translationCatalogAsset = /^assets\/(?:scripture-attributions\.v1|ModalDialog)-[A-Za-z0-9_-]{8}\.js$/u;
 const headingStyle = /^assets\/PageHeading-[A-Za-z0-9_-]{8}\.css$/u;
+const favoriteVersesRoute = /^assets\/favorite-verses-[A-Za-z0-9_-]{8}\.js$/u;
 
 async function artifactPaths(directory, prefix = "") {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -398,7 +399,7 @@ async function artifactIdentity(commit) {
           /^assets\/TranslationPicker-[A-Za-z0-9_-]+\.(?:js|css)$/u.test(asset)
         );
         assert(browserAsset.test(asset) || strongsRouteAsset.test(asset) || learningRouteAsset.test(asset)
-          || translationCatalogAsset.test(asset) || headingStyle.test(asset) || stagingScriptureModule
+          || translationCatalogAsset.test(asset) || headingStyle.test(asset) || favoriteVersesRoute.test(asset) || stagingScriptureModule
           || stagingGameAsset(target, name) || stagingReaderAsset(target, name),
           `Unapproved browser asset: ${asset}`);
         browserAssets++;

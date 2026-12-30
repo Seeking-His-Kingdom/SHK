@@ -40,15 +40,6 @@ export function adjacentSpeechChapter(chapters: readonly PassageReference[], boo
   return (direction === 1 ? chapters : [...chapters].reverse()).find(match) ?? null;
 }
 
-export function speechChapterCatalog(catalog: PassageCatalog, chapters: readonly PassageReference[]): PassageCatalog {
-  const selected = new Set(chapters.map(({ book, chapter }) => `${book}.${chapter}`));
-  const books = Object.fromEntries(catalog.bookOrder.flatMap(book => {
-    const marked = catalog.books[book]?.chapters.filter(({ number }) => selected.has(`${book}.${number}`)) ?? [];
-    return marked.length ? [[book, { chapters: marked }]] : [];
-  }));
-  return { ...catalog, books, bookOrder: catalog.bookOrder.filter(book => Object.hasOwn(books, book)) };
-}
-
 export function speechExcerpts(verse: ScriptureVerse): string[] {
   return (verse.styles ?? []).filter(({ marker, start, end }) =>
     marker === "wj" && start < end && start >= 0 && end <= verse.text.length)

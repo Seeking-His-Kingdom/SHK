@@ -9,9 +9,9 @@ import type { PassageReference } from "./preview-references";
 import { sourceNoteParts } from "./source-notes";
 import "./passage-verses.css";
 
-export type PassageVerse = Pick<LocatedVerse, "book" | "chapter" | "verse">;
+export type PassageVerse = Pick<LocatedVerse, "book" | "chapter" | "verse"> & { redLetterExcerpts?: readonly string[] };
 
-export function selectVerseText(event: MouseEvent<HTMLElement>, address: string, toggle: (address: string) => void) {
+function selectVerseText(event: MouseEvent<HTMLElement>, address: string, toggle: (address: string) => void) {
   if (event.target instanceof Element && event.target.closest("button, a")) return;
   const selection = window.getSelection();
   if (selection && !selection.isCollapsed && selection.containsNode(event.currentTarget, true)) return;
@@ -79,6 +79,7 @@ type PassageVersesProps = {
   language?: string;
   direction: "ltr" | "rtl";
   redLetter?: boolean;
+  chapterHeadings?: boolean;
   notesInMargin?: boolean;
   hideVerseNumber?: boolean;
   loadWordLinks?: (language: StrongsLanguage, reference: string) => Promise<ScriptureResult<StrongsChapter>>;
@@ -92,7 +93,7 @@ type PassageVersesProps = {
 
 type LinkedChapters = { status: "ready"; chapters: ReadonlyMap<string, StrongsChapter> } | { status: "error" };
 
-export function PassageVerses({ verses, bookNames, language, direction, redLetter = false, notesInMargin = false,
+export function PassageVerses({ verses, bookNames, language, direction, redLetter = false, chapterHeadings, notesInMargin = false,
   hideVerseNumber = false, loadWordLinks, followCrossReference, openKjvVerse, connectionLink, selectedLabels, onToggleSelection, selectionActions }: PassageVersesProps) {
   const [showLinks, setShowLinks] = useState(false);
   const [links, setLinks] = useState<LinkedChapters | null>(null);
@@ -140,13 +141,13 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
       )}
       {showLinks && !links && <p>Loading {wordLinkLabel} word links…</p>}
       {showLinks && links?.status === "error" && <p>{wordLinkLabel} word links could not be loaded. Turn them on again to retry.</p>}
-      {verses.map(({ book, chapter, verse: row }) => {
+      {verses.map(({ book, chapter, verse: row, redLetterExcerpts }, index) => {
         const address = book + "." + chapter;
         const key = address + "." + row.label;
         const spans = wordLinkLanguage && showLinks && links?.status === "ready" ? links.chapters.get(address)?.verses[row.label] ?? [] : [];
         const selected = wordLinkLanguage && showLinks && selectedWord?.verseKey === key ? selectedWord : null;
         const inSelection = selectedLabels?.has(key) || undefined;
-        const notes = row.notes ?? [];
+        const notes = redLetterExcerpts ? [] : row.notes ?? [];
         const showNotes = !row.text || expandedNotes.has(key);
         const noteLabel = notes.length === 1 ? "Source note" : "Source notes";
         const notePanelId = `${notesId}-${key}`;
@@ -164,8 +165,11 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
           </button>
         ) : <bdi>{row.label}</bdi>;
         const connections = row.text ? connectionLink?.(key, row.covers) : null;
-        return (
-          <div key={key} className="passage-picker__verse" data-verse-address={key} data-selected={inSelection}
+        const previous = verses[index - 1];
+        return <Fragment key={key}>
+          {chapterHeadings && (previous?.book !== book || previous.chapter !== chapter) &&
+            <h3 className="reader__verse-chapter">{bookNames.get(book) ?? book} {chapter}</h3>}
+          <div className="passage-picker__verse" data-verse-address={key} data-selected={inSelection}
             tabIndex={onToggleSelection || inSelection ? -1 : undefined}>
             {row.text ? (
               <p lang={language} dir={direction}>
@@ -178,17 +182,22 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
                 ) : verseNumber}{" "}
                 <span className={onToggleSelection ? "reader__verse-text" : undefined}
                   onClick={onToggleSelection ? event => selectVerseText(event, key, onToggleSelection) : undefined}>
-                  {spans.map((span, index) => (
-                    <Fragment key={span.start}>
-                      {verseText(row, redLetter, spans[index - 1]?.end ?? 0, span.start)}
-                      <button type="button" className="passage-picker__linked-word" aria-expanded={selected?.span.start === span.start}
-                        onClick={() => setSelectedWord(selected?.span.start === span.start
-                          ? null : { verseKey: key, span, text: row.text.slice(span.start, span.end) })}>
-                        {verseText(row, redLetter, span.start, span.end)}
-                      </button>
-                    </Fragment>
-                  ))}
-                  {verseText(row, redLetter, spans.at(-1)?.end ?? 0)}
+                  {redLetterExcerpts ? redLetterExcerpts.map((excerpt, part) => <Fragment key={part}>
+                    {part > 0 && <br />}
+                    <span className="passage-picker__red-letter reader__verse-excerpt">{excerpt}</span>
+                  </Fragment>) : <>
+                    {spans.map((span, index) => (
+                      <Fragment key={span.start}>
+                        {verseText(row, redLetter, spans[index - 1]?.end ?? 0, span.start)}
+                        <button type="button" className="passage-picker__linked-word" aria-expanded={selected?.span.start === span.start}
+                          onClick={() => setSelectedWord(selected?.span.start === span.start
+                            ? null : { verseKey: key, span, text: row.text.slice(span.start, span.end) })}>
+                          {verseText(row, redLetter, span.start, span.end)}
+                        </button>
+                      </Fragment>
+                    ))}
+                    {verseText(row, redLetter, spans.at(-1)?.end ?? 0)}
+                  </>}
                   {!notesInMargin && noteButton}
                 </span>
               </p>
@@ -206,7 +215,7 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
               </div>
             )}
           </div>
-        );
+        </Fragment>;
       })}
     </>
   );

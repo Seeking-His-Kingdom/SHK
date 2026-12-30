@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { readBibleTranslationPreference, subscribeBibleTranslationPreference } from "../bible-translation-preference";
 import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
+import { favoriteVerseChapters, favoriteVersesEdition } from "./favorite-verse-chapters";
 import { createScriptureLookup } from "./lookup";
 import type { ChapterAnnotationAssets, PassageRequest, ScriptureResult } from "./lookup";
 import { bookNamesFromManifest, keyVerseSelections } from "./preview-references";
@@ -300,4 +301,9 @@ export async function getScripturePreview(edition: string) {
   });
   const data = await curated;
   return { ...preview, versesByDate: data.versesByDate, keyVerses: keyVerseSelections(data.references, preview.bookNames) };
+}
+
+export async function getFavoriteVerseCollection() {
+  const catalog = await getScripturePreview(favoriteVersesEdition);
+  return { catalog, chapters: favoriteVerseChapters(catalog, catalog.keyVerses) };
 }

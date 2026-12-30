@@ -1,4 +1,5 @@
 import type { getPreviewEdition } from "./preview";
+import type { PassageReference } from "./preview-references";
 
 export type PassageCatalog = Awaited<ReturnType<typeof getPreviewEdition>>;
 
@@ -14,6 +15,23 @@ export function bookName(id: string, catalog: PassageCatalog) {
   if (id === "ESG") return "Esther (Greek)";
   if (id === "DAG") return "Daniel (Greek)";
   return extraNames.get(id) ?? catalog.bookNames.get(id) ?? id;
+}
+
+export function displayPassage(passage: PassageReference, catalog: PassageCatalog) {
+  const { book, chapter, verse, endChapter, endVerse } = passage;
+  const name = bookName(book, catalog);
+  const start = verse ? `:${verse}` : "";
+  const end = endVerse ? `–${endChapter && endChapter !== chapter ? endChapter + ":" : ""}${endVerse}` : "";
+  return `${name} ${chapter}${start}${end}`;
+}
+
+export function chapterPickerCatalog(catalog: PassageCatalog, chapters: readonly PassageReference[]): PassageCatalog {
+  const selected = new Set(chapters.map(({ book, chapter }) => `${book}.${chapter}`));
+  const books = Object.fromEntries(catalog.bookOrder.flatMap(book => {
+    const marked = catalog.books[book]?.chapters.filter(({ number }) => selected.has(`${book}.${number}`)) ?? [];
+    return marked.length ? [[book, { chapters: marked }]] : [];
+  }));
+  return { ...catalog, books, bookOrder: catalog.bookOrder.filter(book => Object.hasOwn(books, book)) };
 }
 
 export function BookOptions({ catalog }: { catalog: PassageCatalog }) {

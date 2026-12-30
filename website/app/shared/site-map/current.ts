@@ -14,16 +14,19 @@ export const currentSiteMap: readonly PortableEntry[] = showPreviews
   : snapshot.entries as PortableEntry[];
 
 export const parallelGospelsName = snapshot.entries.find(({ id }) => id === "parallel-gospel")?.name ?? "Parallel Gospels";
+export const favoriteVersesName = snapshot.entries.find(({ id }) => id === "favorite-verses")?.name ?? "SHK’s Favorite Verses";
+
+const discoverableSiteMap = showPreviews ? currentSiteMap : currentSiteMap.filter(entry => entry.id !== "favorite-verses");
 
 export function getSiteNavigation() {
   // Keep the canonical path available for links while the tool is in protected review.
-  return projectNavigation(showPreviews ? currentSiteMap : currentSiteMap.filter(entry => entry.id !== "strongs-search"));
+  return projectNavigation(showPreviews ? discoverableSiteMap : discoverableSiteMap.filter(entry => entry.id !== "strongs-search"));
 }
 
 let search: ReturnType<typeof createDestinationSearch> | undefined;
 
 export function searchDestinations(query: string) {
-  search ??= createDestinationSearch(currentSiteMap);
+  search ??= createDestinationSearch(discoverableSiteMap);
   return search(query);
 }
 

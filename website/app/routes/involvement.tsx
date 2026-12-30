@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { ContactEmailLink, FeedbackFormLink, FormLink } from "../shared/ContactActions";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { CommunityGroups } from "../shared/PlatformLinks";
+import { favoriteVersesName } from "../shared/site-map/current";
 
 function PendingAction({ icon, label }: { icon: ComponentProps<typeof NavigationIcon>["name"]; label: string }) {
   return (
@@ -48,7 +49,7 @@ export default function GetInvolved() {
 
         <section id="favorite-verses" aria-labelledby="favorite-verses-heading">
           <h2 id="favorite-verses-heading">Favorite verses</h2>
-          <p>Share a favorite Bible verse to help us build our Key Scripture list.</p>
+          <p>Share a favorite Bible verse to help grow {favoriteVersesName}.</p>
           <FormLink href="https://forms.gle/kWpXGcFgkJXZjSnZ7" icon="bible" label="Share a favorite verse" />
         </section>
       </div>

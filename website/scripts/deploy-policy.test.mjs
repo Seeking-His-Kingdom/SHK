@@ -157,6 +157,8 @@ test("only protected staging accepts the emitted Bible Reader asset families", (
     "assets/assets/StrongsOccurrencePreview-AbCdEF12.js",
     "assets/assets/StrongsCatalog-AbCdEF12.js", "bundle/assets/StrongsCatalog-AbCdEF12.css",
     "assets/assets/StrongsPreview-AbCdEF12.js", "assets/assets/citationChapter-AbCdEF12.js",
+    "assets/assets/ReaderChapterButton-AbCdEF12.js", "bundle/assets/ReaderChapterButton-AbCdEF12.js",
+    "assets/assets/red-letter-preference-AbCdEF12.js", "bundle/assets/red-letter-preference-AbCdEF12.js",
     "assets/assets/ReaderDialog-AbCdEF12.js", "bundle/assets/ReaderDialog-AbCdEF12.js",
     "assets/assets/words-of-jesus-AbCdEF12.js", "bundle/assets/words-of-jesus-AbCdEF12.js"]) {
     assert(stagingReaderAsset("staging", name));
