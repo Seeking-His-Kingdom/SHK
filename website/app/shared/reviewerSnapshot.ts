@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 29, 2026";
+export const updated = "Dec 30, 2026";
 
 export interface Candidate {
   letter: string;
@@ -170,7 +170,7 @@ export const targets: Target[] = [
     ],
   },
   {
-    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Games development and Bible Translations pages",
+    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Games and Website integration review",
     phases: [
       { id: "P1", title: "Preparation", state: "Complete", from: "A",
         children: [
@@ -489,6 +489,33 @@ export const targets: Target[] = [
         step(42, "AR", "Bible in Color picture previews", [
           wp(1, "A", "Creation cover and zoomable picture previews"),
         ]),
+        step(43, "AS", "Bible in Color · Noah and the Flood", []),
+        step(44, "AT", "Games performance and coloring tools", [
+          wp(1, "A", "Review game loading and responsiveness"),
+          wp(2, "B", "Improve loading and reuse illustrated covers"),
+          wp(3, "C", "Review shared coloring architecture"),
+          wp(4, "D", "Share artwork and export three picture versions"),
+        ]),
+        {
+          id: "S45", from: "AU", title: "Game data and illustration expansion", state: "Awaiting closure",
+          children: [
+            wp(1, "A", "Shared subjects for Twenty Questions, Passphrase and Hangman"),
+            wp(2, "B", "Scriptle roster and rotation"),
+            wp(3, "F", "Scriptle name clue and tile order"),
+            wp(4, "C", "Trivia question pool"),
+            wp(5, "G", "Daily Trivia and related games"),
+            wp(6, "H", "Game hub artwork"),
+            wp(7, "I", "Bible in Color gallery progress"),
+            wp(8, "D", "Whose Satchel? clues and illustrations"),
+            wp(9, "J", "Story Shuffle stories and illustrations"),
+            wp(10, "E", "Memory Match artwork"),
+            wp(11, "K", "New window shapes"),
+            wp(12, "L", "Ten pictures for both Light games"),
+            wp(13, "M", "Bible in Color navigation and layout"),
+            wp(14, "N", "Game controls and Site Map order"),
+            wp(15, "O", "Prepare Games for the combined review"),
+          ],
+        },
       ],
       history: [
         idea("D", "Verse Telephone", "Deferred"),

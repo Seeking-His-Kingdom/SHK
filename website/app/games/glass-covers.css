@@ -1,0 +1,63 @@
+.light-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 65% 70%, #efb458, transparent 55%),
+    repeating-conic-gradient(from 12deg at 64% 50%, #ffffff0e 0 10deg, transparent 10deg 22deg),
+    linear-gradient(145deg, #1b2661, #536fc2 60%, #622b70);
+  aspect-ratio: 5/3;
+}
+.light-cover .light-glass {
+  position: absolute;
+  top: 5%;
+  right: 2%;
+  width: 72%;
+  height: auto;
+  transform: rotate(8deg);
+}
+.light-cover-paints {
+  position: absolute;
+  bottom: 7%;
+  left: 8%;
+  background: #11324a;
+  width: 26%;
+  border-radius: 15%;
+  padding: 3%;
+  transform: rotate(-10deg);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .35rem;
+  border: 2px solid #ffe69a;
+}
+.light-cover-paints > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  color: #142a4b;
+}
+.light-cover-paints svg { display: block; width: 58%; }
+
+.pieces-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 5/3;
+  color: #ffe59d;
+  background: radial-gradient(ellipse at 65% 58%, #fff299, transparent 59%),
+    repeating-conic-gradient(from 5deg at 66% 58%, #ffffff15 0 7deg, transparent 7deg 21deg),
+    linear-gradient(145deg, #193775, #187f94 65%, #0e4b74);
+}
+.pieces-cover .light-glass { position: absolute; top: 4%; right: 3%; width: 61%; height: auto; }
+.pieces-cover > .shard { position: absolute; left: 5%; top: 20%; width: 26%; height: 56%; transform: rotate(-9deg); }
+.pieces-cover > svg:last-child { position: absolute; left: 30%; top: 34%; width: 15%; height: 25%; }
+
+/* The same 5:3 covers inside a small square on Bible in Color. */
+.game-page__thumb :is(.light-cover, .pieces-cover) {
+  width: calc(100% * 5 / 3);
+  margin-inline: calc(-100% / 3);
+}
+.game-page__thumb .light-cover-paints { left: 24%; width: 21%; gap: 1px; padding: 2%; border-width: 1px; }
+.game-page__thumb .light-cover .light-glass { right: 12%; width: 62%; }
+.game-page__thumb .pieces-cover .shard { left: 21%; width: 23%; top: 35%; }
+.game-page__thumb .pieces-cover svg:last-child { left: 31%; top: 25%; width: 11%; }

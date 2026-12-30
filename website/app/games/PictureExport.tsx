@@ -1,16 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ColorPage } from "./ColorPage";
-import { loadPlate } from "./EngravedPage";
+import { ChoicePicker } from "../shared/ChoicePicker";
+import { useStudioPlate, type DecodedPlate } from "./EngravedPage";
 import { side, type Scene } from "./colorArt";
 import type { Drawing } from "./colorBook";
-import { fileStem, templatePdf, whitePaper } from "./colorExport";
+import { fileStem, pictureOutput, templatePdf, whitePaper, type ExportChoice } from "./colorExport";
 
 type Source={scene:Scene; drawing:Drawing; numbered:boolean};
-type Options=Source & {template:boolean};
+type Options=Source & {choice:ExportChoice};
+
+const choices=[
+  {id:"current",label:"My picture",detail:"Your colors so far, without numbers or highlights."},
+  {id:"template",label:"Blank template",detail:"Outlines to print or color in another app."},
+  {id:"completed",label:"Completed picture",detail:"The full picture in its original colors."},
+] as const;
 type Files={png:File; pdf?:Blob; svg?:Blob; size:number};
 type Preview={files:Files; picture:string; pdf?:string; svg?:string; share:boolean};
 
-async function prepare({scene,drawing,numbered,template}:Options, vector:SVGSVGElement|null, signal:AbortSignal):Promise<Files> {
+async function prepare(scene:Scene,choice:ExportChoice,output:ReturnType<typeof pictureOutput>,
+  plate:DecodedPlate|undefined,vector:SVGSVGElement|null,signal:AbortSignal):Promise<Files> {
+  // Skip a discarded mount before allocating a full-size copy.
+  await Promise.resolve();
+  signal.throwIfAborted();
+  const template=output.outline;
   const size=scene.engraving?.width ?? side*3;
   const canvas=typeof OffscreenCanvas!=="undefined" && typeof OffscreenCanvas.prototype.convertToBlob==="function"
     ? new OffscreenCanvas(size,size) : document.createElement("canvas");
@@ -18,14 +30,24 @@ async function prepare({scene,drawing,numbered,template}:Options, vector:SVGSVGE
   const ctx=canvas.getContext("2d");
   if (!ctx) throw Error("Canvas unavailable");
   let svg:Blob|undefined;
+  let outlines:Uint8ClampedArray|undefined;
   if (scene.engraving) {
-    // Never copy the zoomed view, selection tint or the SVG number layer.
-    const plate=await loadPlate(scene.engraving,scene.pattern,signal);
-    signal.throwIfAborted();
-    const pixels=plate.output;
-    plate.render(pixels.data,template ? scene.pattern.map(()=>null) : drawing.colors,null,!template && numbered);
-    if(template) whitePaper(pixels.data);
+    if(!plate)throw Error("The artwork is still loading");
+    const pixels=ctx.createImageData(size,size);
+    plate.render.snapshot(pixels.data,output.colors,output.numbered);
+    if(template) {
+      whitePaper(pixels.data);
+      outlines=pixels.data;
+    }
     ctx.putImageData(pixels,0,0);
+    if(template && scene.engraving.outline) {
+      // Keep the printable and raster templates available if the separate
+      // vector download is interrupted.
+      try {
+        const response=await fetch(scene.engraving.outline,{signal});
+        if(response.ok)svg=new Blob([await response.arrayBuffer()],{type:"image/svg+xml"});
+      } catch { signal.throwIfAborted(); }
+    }
   } else {
     if(!vector) throw Error("No vector picture");
     const copy=vector.cloneNode(true) as SVGSVGElement;
@@ -46,16 +68,19 @@ async function prepare({scene,drawing,numbered,template}:Options, vector:SVGSVGE
       ctx.drawImage(image,0,0);
     } finally { URL.revokeObjectURL(url); }
   }
+  signal.throwIfAborted();
   const blob="convertToBlob" in canvas ? await canvas.convertToBlob({type:"image/png"}) :
     await new Promise<Blob>((resolve,reject)=>canvas.toBlob(data=>data ? resolve(data) : reject(Error("PNG unavailable")),"image/png"));
   signal.throwIfAborted();
-  const png=new File([blob],fileStem(scene.title,template)+".png",{type:blob.type});
-  const pdf=template ? await templatePdf(ctx.getImageData(0,0,size,size).data,size) : undefined;
+  const png=new File([blob],fileStem(scene.title,choice)+".png",{type:blob.type});
+  const pdf=template ? await templatePdf(outlines ?? ctx.getImageData(0,0,size,size).data,size) : undefined;
+  signal.throwIfAborted();
   return {png,pdf,svg,size};
 }
 
-function DownloadPreview(props:Options) {
-  const {scene,drawing,numbered,template}=props;
+function DownloadPreview({scene,drawing,numbered,choice,plate}:Options & {plate?:DecodedPlate}) {
+  const output=useMemo(()=>pictureOutput(scene,choice,drawing.colors,numbered),[scene,choice,drawing.colors,numbered]);
+  const description=choices.find(option=>option.id===choice)!;
   const vector=useRef<HTMLDivElement>(null);
   const [result,setResult]=useState<Preview|null>();
   const [error,setError]=useState("");
@@ -69,7 +94,7 @@ function DownloadPreview(props:Options) {
       urls.push(url);
       return url;
     }
-    prepare({scene,drawing,numbered,template},vector.current?.querySelector("svg")??null,signal).then(files=>{
+    prepare(scene,choice,output,plate,vector.current?.querySelector("svg")??null,signal).then(files=>{
       if(signal.aborted) return;
       let share=false;
       try { share=!!navigator.share && !!navigator.canShare?.({files:[files.png]}); }
@@ -77,7 +102,7 @@ function DownloadPreview(props:Options) {
       setResult({files,share,picture:link(files.png),pdf:files.pdf && link(files.pdf),svg:files.svg && link(files.svg)});
     }).catch(()=>{ if(!signal.aborted) setResult(null); });
     return ()=>{controller.abort();urls.forEach(url=>URL.revokeObjectURL(url));};
-  },[scene,drawing,numbered,template,attempt]);
+  },[scene,choice,output,plate,attempt]);
 
   async function share(png: File) {
     setError("");
@@ -87,15 +112,15 @@ function DownloadPreview(props:Options) {
     }
   }
 
-  const stem=fileStem(scene.title,template);
+  const stem=fileStem(scene.title,choice);
   return <>
     {!scene.engraving && !result && <div ref={vector} hidden>
-      <ColorPage scene={scene} colors={drawing.colors} outline={template}/>
+      <ColorPage purpose="export" scene={scene} {...output}/>
     </div>}
     <div className="bic-preview" aria-busy={result===undefined}>
     {result ? <>
-      <img src={result.picture} alt={scene.title+(template ? " blank coloring page" : " with your colors")}/>
-      <p>{template ? "Blank outlines for coloring in another app or on paper." : "Your whole picture without numbers or highlights."}</p>
+      <img src={result.picture} alt={scene.title+" · "+description.label}/>
+      <p>{description.detail}</p>
       <div className="bic-formats">
         <a download={result.files.png.name} href={result.picture}>Download PNG</a>
         {result.pdf && <a download={stem+".pdf"} href={result.pdf} title="Download printable PDF">PDF</a>}
@@ -113,20 +138,29 @@ function DownloadPreview(props:Options) {
 
 export function PictureExport(props:Source) {
   const dialog=useRef<HTMLDialogElement>(null);
-  const [template,select]=useState<boolean|null>(null);
+  const [choice,select]=useState<ExportChoice|null>(null);
+  const studio=useStudioPlate();
   const painted=props.drawing.colors.some(Boolean);
   return <>
     <button className="bic-export-trigger" aria-haspopup="dialog" onClick={()=>{
-      select(!painted);
+      select(painted ? "current" : "template");
       dialog.current?.showModal();
-    }}>Export</button>
+    }} aria-label="Export" title="Export">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+      </svg><span>Export</span>
+    </button>
     <dialog ref={dialog} className="bic-export" aria-label="Export picture" onClose={()=>select(null)}>
       <header><h2>Export picture</h2><button aria-label="Close export" onClick={()=>dialog.current?.close()}>×</button></header>
-      <div role="group" aria-label="What to export">
-        <button disabled={!painted} aria-pressed={template===false} onClick={()=>select(false)}>My picture</button>
-        <button aria-pressed={template===true} onClick={()=>select(true)}>Blank template</button>
-      </div>
-      {template!==null && <DownloadPreview key={String(template)} {...props} template={template}/>}
+      {choice && <>
+        <ChoicePicker label="What to export" choices={choices} value={choice}
+          onChange={id=>select(id as ExportChoice)}/>
+        {props.scene.engraving && !studio?.plate ?
+          <div className="bic-preview" role="status">
+            {studio?.plate===null ? <button onClick={studio.retry}>Retry picture</button> : "Opening picture…"}
+          </div> :
+          <DownloadPreview key={choice} {...props} choice={choice} plate={studio?.plate ?? undefined}/>}
+      </>}
     </dialog>
   </>;
 }

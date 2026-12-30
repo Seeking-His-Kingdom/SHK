@@ -2,23 +2,28 @@ import { useEffect, useRef } from "react";
 import { usePreviewLocation } from "../shared/site-map/current";
 import { gameCards } from "./GameArt";
 import { HubPage } from "../shared/HubPage";
-import { previews } from "./previews";
-import { Scriptle } from "./Scriptle";
+import { gamesFor, previews } from "./previews";
+import { lazyGame } from "./lazyGame";
 
-const game = previews.dailyScriptle;
+const Scriptle = lazyGame(() => import("./Scriptle").then(m => m.Scriptle));
+const TriviaGame = lazyGame(() => import("./TriviaGame").then(m => m.TriviaGame));
+
+const games = gamesFor("daily-games");
 
 export default function DailyGamesPreview() {
   const { key, search } = usePreviewLocation();
   const params = new URLSearchParams(search);
-  const playing = params.get("preview") === game.id;
+  const playing = games.find(game => game.id === params.get("preview"));
   const previous = useRef(playing);
   useEffect(() => {
     if (previous.current === playing) return;
+    const from = previous.current;
     previous.current = playing;
-    const target = playing ? ".game-page h1" : 'a[href="' + game.url + '"]';
+    const target = playing ? ".game-page h1" : 'a[href="' + from?.url + '"]';
     document.querySelector<HTMLElement>("#main-content " + target)?.focus();
   }, [playing]);
 
-  return playing ? <Scriptle key={key} dailyEntry /> :
-    <HubPage heading="Daily Games" groups={[{ id: "daily-games", items: gameCards([game]) }]} />;
+  if (playing === previews.dailyScriptle) return <Scriptle key={key} dailyEntry />;
+  if (playing === previews.dailyTrivia) return <TriviaGame key={key} dailyEntry />;
+  return <HubPage heading="Daily Games" groups={[{ id: "daily-games", items: gameCards(games) }]} />;
 }

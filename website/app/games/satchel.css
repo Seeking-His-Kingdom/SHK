@@ -54,6 +54,8 @@
   border-bottom: none;
 }
 .satchel .satchel-scene button:focus-visible { outline: 3px solid #0a365a; outline-offset: 2.2cqi; }
+.satchel img.satchel-art { object-fit: contain; }
+.game-page .satchel span.satchel-art > .ark-animal { display: block; inline-size: 100%; block-size: auto; }
 .game-page .satchel-art .ark-animal { inline-size: 100px; block-size: 100px; }
 .satchel-object .satchel-art, .game-page .satchel-object .satchel-art {
   inline-size: 89%;
@@ -101,9 +103,19 @@
   align-items: center;
 }
 .satchel > h2 { margin: .8rem auto .5rem; font: bold 1.32rem Georgia,serif; color: #ffefcc; }
-.satchel-answers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.35rem,2cqi,.8rem); }
+.satchel-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(.35rem,2cqi,.8rem);
+}
 .satchel .satchel-answers button {
-  font: bold clamp(1.05rem,4.7cqi,1.35rem)/1.2 Georgia,serif;
+  /* Share the row, but let a long name borrow space from a short neighbor. */
+  flex: 1 1 0;
+  min-inline-size: min-content;
+  max-inline-size: 100%;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  font: bold clamp(1rem,4.7cqi,1.35rem)/1.2 Georgia,serif;
   background: linear-gradient(#236178,#16425f);
   border: 1.5px solid #9cc9c7;
   color: #fffaf0;

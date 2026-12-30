@@ -1,5 +1,5 @@
-import { margin, side, type Ink, type Scene } from "./colorArt.ts";
-import { continuous, fields } from "./farmerFields.ts";
+import { margin, side, type Ink } from "./colorArt.ts";
+import { picture } from "./colorCard.ts";
 
 const palette = {
   aqua:    { name: "clear sky", hex: "#97d8fc" },
@@ -30,18 +30,21 @@ const palette = {
 
 // The new engraving has a different geometry. Keep both first-edition
 // drawings under the original the-farmer keys.
-const width=1254;
-const joined=new Set(continuous.flat());
-const freeAreas=[...continuous,...fields.flatMap((_,i)=>joined.has(i)?[]:[[i]])]
-  .sort((a,b)=>a[0]!-b[0]!);
-export const farmer: Scene = {
-  id:"the-farmer-v2", title:"The Farmer", label:"Picture 1", reference:"Genesis 4:1–2",
-  layers:[], pattern:fields.map(([ink])=>ink),
-  labels:fields.map(([,x,y])=>[(x+.5)*side/width-margin,(y+.5)*side/width-margin]),
-  engraving:{
-    width, palette, freeAreas, inks:Object.keys(palette) as Ink[],
-    thumbnail:new URL("./farmer.webp",import.meta.url).href,
-    original:new URL("./farmer.png",import.meta.url).href,
-    map:new URL("./farmer.areas.bin",import.meta.url).href,
-  },
-};
+const thumbnail=new URL("./farmer.webp",import.meta.url).href;
+export const farmer=picture({id:"the-farmer-v2", title:"The Farmer", label:"Picture 1", reference:"Genesis 4:1–2"},async()=>{
+  const {continuous,fields}=await import("./farmerFields.ts");
+  const width=1254;
+  const joined=new Set(continuous.flat());
+  const freeAreas=[...continuous,...fields.flatMap((_,i)=>joined.has(i)?[]:[[i]])]
+    .sort((a,b)=>a[0]!-b[0]!);
+  return {
+    pattern:fields.map(([ink])=>ink),
+    labels:fields.map(([,x,y])=>[(x+.5)*side/width-margin,(y+.5)*side/width-margin]),
+    engraving:{
+      width, palette, freeAreas, inks:Object.keys(palette) as Ink[],
+      thumbnail,
+      original:new URL("./farmer.png",import.meta.url).href,
+      map:new URL("./farmer.areas.bin",import.meta.url).href,
+    },
+  };
+},thumbnail);

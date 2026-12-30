@@ -1,4 +1,4 @@
-import { Plate, type Scene, type Ink, type Placement } from "./colorArt.ts";
+import { Plate, type Artwork, type Ink, type Placement } from "./colorArt.ts";
 
 const paper = {
   indigo: { name: "deep forest", hex: "#073e42" },
@@ -330,9 +330,8 @@ star(94,467,.88);
 star(523,506,.72);
 
 
-export const openEyes: Scene = {
-  id:"open-eyes", label:"Picture 6", title:"Open Eyes", reference:"Genesis 3:6–7",
-  paper, layers:b.layers, pattern:b.pattern,
+export const openEyes: Artwork = {
+  palette:paper, paper:true, layers:b.layers, pattern:b.pattern,
   labels: [
     [493,26],[512,-20],[218,105],[298,115],[374,77],[575,59],[558,101],[368,168],
     [536,140],[57,198],[348,237],[264,267],[260,225],[363,209],[584,153],[261,338],

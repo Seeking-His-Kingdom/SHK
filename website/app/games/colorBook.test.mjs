@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { creationScenes as scenes, inks, paletteFor, swatch, side, margin } from "./colorArt.ts";
-import { available, blank, collections, color, fit, focus, nextInk, pageKey, progress, restore, swatchText, undo } from "./colorBook.ts";
+import { inks, paletteFor, swatch, side, margin } from "./colorArt.ts";
+import { available, blank, collections, color, fillZoom, fit, focus, nextInk, pageKey, pictureFrame, progress, restore, stepInk, swatchText, undo, zoomPicture } from "./colorFixtures.mjs";
 import { previews } from "./previews.ts";
 import { parseCitation } from "../shared/scripture/citation.ts";
 import { days } from "./creationDays.ts";
 
+const scenes=collections[0].pictures;
 const playable = collections.flatMap(c=>c.pictures);
 const eden = collections.find(c=>c.id==="eden");
 
@@ -40,7 +41,8 @@ test("The Garden of Eden keeps Scripture, palettes and progress separate for eac
   const keys=new Set();
   for (const scene of eden.pictures) {
     assert.ok(parseCitation(scene.reference,"KJV"));
-    assert.deepEqual(Object.keys(scene.paper),inks);
+    assert.equal(scene.paper,true);
+    assert.deepEqual(Object.keys(scene.palette),inks);
     for (const mode of ["number","free"]) keys.add(pageKey(eden,scene,mode));
   }
   assert.equal(keys.size,2*eden.pictures.length);
@@ -76,7 +78,7 @@ test("The Garden of Eden keeps Scripture, palettes and progress separate for eac
 
 test("Bible in Color opens in Miscellaneous and follows the seven Genesis passages in order", () => {
   assert.equal(previews.color.parent_id,"misc-games");
-  assert.equal(previews.color.url,"/games/miscellaneous?preview=bible-in-color");
+  assert.equal(previews.color.url,"/games/bible-in-color");
   assert.deepEqual(scenes.map(s=>s.reference),days.map(d=>d.reference));
   for (const scene of scenes) assert.ok(parseCitation(scene.reference,"KJV"));
 });
@@ -128,6 +130,91 @@ test("free painting supports repaint, erasing, undo and finishing a partially co
   assert.deepEqual(restore(scene,"number",JSON.stringify(done)),fresh.drawing);
   assert.deepEqual(restore(scene,"free","corrupt"),fresh.drawing);
   assert.deepEqual(restore(scene,"free",'{"colors":[]}'),fresh.drawing);
+});
+
+test("fullscreen grows into unused space without stretching, then fills the stage",()=>{
+  const center=side/2-margin;
+  for(const aspect of [1, 393/744, 852/274, 1/3, 4/3, 16/9, 32/9]) {
+    assert.deepEqual(pictureFrame(fit,aspect),{...fit,width:side,height:side});
+    const fill=fillZoom(aspect);
+    assert.ok(fill>=aspect && fill>=1/aspect);
+    for(const zoom of [1.25,1.5,1.75,2,fill,4,12]) {
+      const frame=pictureFrame(focus(center,center,zoom),aspect);
+      assert.equal(frame.zoom,zoom);
+      const displayWidth=Math.min(zoom,Math.max(1,aspect));
+      const displayHeight=Math.min(zoom,Math.max(1,1/aspect));
+      assert.ok(Math.abs(frame.width/frame.height-displayWidth/displayHeight)<1e-8);
+      assert.ok(Math.abs(Math.min(frame.width,frame.height)-side/zoom)<1e-8);
+      assert.ok(Math.abs(frame.x+frame.width/2-center)<1e-8);
+      assert.ok(Math.abs(frame.y+frame.height/2-center)<1e-8);
+      const start=pictureFrame(focus(-margin,-margin,zoom),aspect);
+      const end=pictureFrame(focus(side-margin,side-margin,zoom),aspect);
+      assert.equal(start.x,-margin);
+      assert.equal(start.y,-margin);
+      assert.ok(Math.abs(end.x+end.width-(side-margin))<1e-8);
+      assert.ok(Math.abs(end.y+end.height-(side-margin))<1e-8);
+    }
+  }
+});
+
+test("wheel zoom keeps the picture point at the pointer across fit and rectangular views",()=>{
+  const scene=scenes[0];
+  for(const aspect of [1,1.5,1/1.5,2.21,1/2.21]) {
+    const dx=aspect>1 ? 0 : -.22;
+    const dy=aspect<1 ? 0 : .18;
+    const atPointer=view=>{
+      const frame=pictureFrame(view,aspect);
+      return [frame.x+frame.width/2+dx*side/frame.zoom,frame.y+frame.height/2+dy*side/frame.zoom];
+    };
+    const [x,y]=atPointer(fit);
+    let view=fit;
+    for(const direction of [1,1,1,1,1,1,-1,-1,-1,-1,-1,-1]){
+      view=zoomPicture(scene,view,aspect,direction,dx,dy);
+      const [u,v]=atPointer(view);
+      assert.ok(Math.hypot(x-u,y-v)<1e-7);
+    }
+    assert.deepEqual(view,fit);
+  }
+});
+
+test("wheel and button zoom use gradual, reversible stops at every aspect ratio",()=>{
+  const scene=scenes[0];
+  // Before the width fills, only the vertical axis can move.
+  const wide=pictureFrame(zoomPicture(scene,fit,2.5,1,.4,-.2),2.5);
+  assert.equal(wide.x,-margin);
+  assert.equal(wide.width,side);
+  assert.ok(Math.abs(wide.y+wide.height*.3-(side*.3-margin))<1e-7);
+  const steps=[1,1.25,1.5,1.75,2,2.5,3,3.5,4];
+  for(const aspect of [1,.4,2.35,3.8]) {
+    let view=fit;
+    for(const direction of [1,-1]){
+      for(const zoom of direction>0 ? steps.slice(1) : steps.slice(0,-1).reverse()){
+        view=zoomPicture(scene,view,aspect,direction,.47,-.48);
+        assert.equal(view.zoom,zoom);
+        const frame=pictureFrame(view,aspect);
+        assert.ok(frame.x>=-margin && frame.y>=-margin);
+        assert.ok(frame.x+frame.width<=side-margin && frame.y+frame.height<=side-margin);
+      }
+      assert.deepEqual(zoomPicture(scene,view,aspect,direction),view);
+    }
+  }
+});
+
+test("color arrows wrap and skip finished and unused numbers only in Color by Number",()=>{
+  const scene=scenes[2];
+  const palette=paletteFor(scene);
+  const used=palette.filter(ink=>scene.pattern.includes(ink));
+  assert.ok(used.length<palette.length);
+  const drawing=blank(scene);
+  assert.equal(stepInk(scene,drawing,"free",palette[0],-1),palette.at(-1));
+  assert.equal(stepInk(scene,drawing,"free",palette.at(-1),1),palette[0]);
+  assert.equal(stepInk(scene,drawing,"number",used[0],-1),used.at(-1));
+  assert.equal(stepInk(scene,drawing,"number",used.at(-1),1),used[0]);
+  drawing.colors=scene.pattern.map(c=>c===used[1] ? c : null);
+  assert.equal(stepInk(scene,drawing,"number",used[0],1),used[2]);
+  assert.equal(stepInk(scene,drawing,"number",used[2],-1),used[0]);
+  drawing.colors=scene.pattern.map(c=>c===used[2] ? null : c);
+  assert.equal(stepInk(scene,drawing,"number",used[2],1),used[2]);
 });
 
 test("the zoomed view reaches the four corners and keeps every number visible when centered", () => {

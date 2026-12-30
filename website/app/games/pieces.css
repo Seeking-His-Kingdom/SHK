@@ -1,16 +1,3 @@
-.pieces-cover {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 5/3;
-  color: #ffe59d;
-  background: radial-gradient(ellipse at 65% 58%, #fff299, transparent 59%),
-    repeating-conic-gradient(from 5deg at 66% 58%, #ffffff15 0 7deg, transparent 7deg 21deg),
-    linear-gradient(145deg, #193775, #187f94 65%, #0e4b74);
-}
-.pieces-cover .light-glass { position: absolute; top: 4%; right: 3%; width: 61%; height: auto; }
-.pieces-cover > .shard { position: absolute; left: 5%; top: 20%; width: 26%; height: 56%; transform: rotate(-9deg); }
-.pieces-cover > svg:last-child { position: absolute; left: 30%; top: 34%; width: 15%; height: 25%; }
 .kids-thumbnail .pieces-cover .shard { left: 21%; width: 23%; top: 35%; }
 .kids-thumbnail .pieces-cover svg:last-child { left: 31%; top: 25%; width: 11%; }
 
@@ -53,6 +40,7 @@
   filter: drop-shadow(1px 0 #182841) drop-shadow(-1px 0 #182841) drop-shadow(0 1px #182841)
     drop-shadow(0 -1px #182841) drop-shadow(0 3px 2px #0a183440);
 }
+.pieces-studio .pieces-tools p[role=status] { color: var(--play-ink, #fff6df); }
 .pieces-tools p { font-size: clamp(.92rem,4.6cqw,1.05rem); font-weight: 600; margin: 1rem 0 .65rem; }
 .pieces-ghost {
   position: absolute;

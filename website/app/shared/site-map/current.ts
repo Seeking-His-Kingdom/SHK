@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { useLocation } from "react-router";
-import { previews } from "../../games/previews";
+import { withGamePreviews } from "../../games/previews";
 import snapshot from "./current.json";
 import { projectNavigation, type PortableEntry } from "./projection";
 import { createDestinationSearch } from "./search";
@@ -10,7 +10,7 @@ declare const __SHK_STAGING__: boolean;
 const showPreviews = import.meta.env.DEV || __SHK_STAGING__;
 
 export const currentSiteMap: readonly PortableEntry[] = showPreviews
-  ? [...snapshot.entries as PortableEntry[], ...Object.values(previews)]
+  ? withGamePreviews(snapshot.entries as PortableEntry[])
   : snapshot.entries as PortableEntry[];
 
 export const parallelGospelsName = snapshot.entries.find(({ id }) => id === "parallel-gospel")?.name ?? "Parallel Gospels";

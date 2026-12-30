@@ -1,4 +1,4 @@
-import type { Picture } from "./glassScenes";
+import type { OriginalDetail, Picture } from "./glassScenes";
 
 export const colors = [
   { name: "Gold", motif: "stars", bright: "#ffca28", soft: "#ffe07e" },
@@ -50,7 +50,7 @@ export type Coloring = "free" | "quick" | "full" | "series";
 // The SVG layers overlap, so proximity of number labels doesn't reliably
 // identify neighbors. Keep touching panes and prominent pairs distinct.
 // List each pair once, with the earlier pane on the right.
-const contrast: Record<Picture["detail"], Record<string, string[]>> = {
+const contrast: Record<OriginalDetail, Record<string, string[]>> = {
   star: {
     "Upper right sky": ["Upper left sky"],
     "Left ray": ["Upper left sky"],
@@ -97,7 +97,7 @@ export function shuffleColors(picture: Picture, random = Math.random): Picture {
   const assigned = new Map<string, number>();
   const palette = colors.map((_, i) => i);
   const panes = picture.panes.map(pane => {
-    const neighbors = contrast[picture.detail][pane.name] ?? [];
+    const neighbors = picture.panel ? pane.neighbors ?? [] : contrast[picture.detail][pane.name] ?? [];
     const avoid = new Set(neighbors.map(name => assigned.get(name)));
     const choices = palette.filter(color => !avoid.has(color));
     const sample = choices[Math.floor(random() * choices.length)]!;
@@ -117,7 +117,8 @@ const starters = {
 export function startDrawing(picture: Picture, mode: Coloring, previous?: Drawing): Drawing {
   const drawing = clearWindow(picture.panes.length, previous);
   if (mode === "quick") {
-    drawing.panes = picture.panes.map(p => starters[picture.detail].includes(p.name) ? null : p.sample);
+    const open = picture.panel ? picture.panes.filter(p => p.quick).map(p => p.name) : starters[picture.detail];
+    drawing.panes = picture.panes.map(p => open.includes(p.name) ? null : p.sample);
   }
   return drawing;
 }

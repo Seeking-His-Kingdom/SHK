@@ -11,7 +11,6 @@
 }
 .trivia > *, .trivia-question > *, .trivia-responses > * { width: min(100%, 34rem); margin: 0; box-sizing: border-box; min-width: 0; }
 .trivia h2 { font: bold 1.55rem/1.2 Georgia,serif; color: inherit; }
-.trivia-flag { color: #ffcf78; font-weight: bold; letter-spacing: .035em; }
 .trivia-meta { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .trivia button, .trivia select, .trivia input[type=search] {
   background: #16334a;
@@ -88,12 +87,8 @@
 .trivia-reveal p { margin: 0; text-wrap: pretty; }
 .trivia-reveal p:first-of-type { margin-top: .25rem; }
 .trivia-result { font-size: 2.6rem; color: #ffcf78; }
-.trivia-sources { background: #102439; padding: .55rem .75rem .85rem; border-radius: .65rem; }
-.trivia-sources label { display: flex; justify-content: center; align-items: center; gap: .65rem; min-height: 44px; text-align: left; cursor: pointer; }
-.trivia-sources input { flex: none; margin: 0; width: 1.2rem; height: 1.2rem; accent-color: #ffcf78; }
-.trivia-sources small { display: block; margin-top: .25rem; }
 .trivia-reveal .trivia-source { padding-top: .65rem; border-top: 1px solid #70869b; color: #ffcf78; font-weight: bold; }
-.trivia > p, .trivia-responses > p, .trivia-sources small, .trivia-sources label { text-wrap: balance; }
+.trivia > p, .trivia-responses > p { text-wrap: balance; }
 @media (max-width: 31rem) {
   .trivia, .trivia-question, .trivia-responses { gap: .65rem; }
   .trivia-prompt { padding-inline: .55rem; }

@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { alphabet, board, draw, guess, valid, wordPool } from "./hangman.ts";
-import { categories, eligibleSubjects } from "./gameSubjects.ts";
+import { categories, createSubjectPools } from "./gameSubjects.ts";
 import { books } from "./bookOrder.ts";
+
+const eligibleSubjects = createSubjectPools().bind(null, "hangman");
 
 test("deduplicate playable names without changing subject identities",()=>{
   const entries=eligibleSubjects(categories);

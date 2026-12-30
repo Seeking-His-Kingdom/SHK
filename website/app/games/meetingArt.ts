@@ -1,4 +1,4 @@
-import { Plate, type Scene, type Ink, type Placement } from "./colorArt.ts";
+import { Plate, type Artwork, type Ink, type Placement } from "./colorArt.ts";
 
 const paper = {
   indigo: { name: "midnight", hex: "#111637" },
@@ -290,9 +290,8 @@ for(const [x,y,s] of [
   [69,351,.81],[94,338,.47],[372,490,.69],[131,527,.66],[505,477,.51],
   [244,545,.76],[338,567,.48],[419,564,.69],[409,500,.5],[22,489,.55],
 ] as const) star(x,y,s);
-export const meeting: Scene = {
-  id:"the-first-meeting", label:"Picture 4", title:"The First Meeting", reference:"Genesis 2:21–25",
-  paper, layers:b.layers, pattern:b.pattern,
+export const meeting: Artwork = {
+  palette:paper, paper:true, layers:b.layers, pattern:b.pattern,
   labels: [
     [304,2],[146,128],[313,134],[259,183],[312,203],[282,236],[251,41],[245,255],
     [224,267],[205,282],[249,301],[309,378],[86,330],[228,420],[273,477],[95,186],

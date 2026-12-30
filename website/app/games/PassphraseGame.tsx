@@ -21,7 +21,7 @@ export function Passphrase() {
   const running = deadline != null;
   const sound = useTimerSound("passphrase", seconds, deadline, game?.seconds === 0);
   function start() {
-    const prompts = eligibleSubjects(allowed).map(subject => subject.name);
+    const prompts = eligibleSubjects("passphrase", allowed).map(subject => subject.name);
     setCovered(false);
     setGame(startMatch({shared, seconds, target}, shuffle(prompts)));
   }

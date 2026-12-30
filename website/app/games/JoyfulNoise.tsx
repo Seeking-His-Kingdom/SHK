@@ -1,8 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
 import { useKidsSound } from "./KidsSounds";
 import { band, bars, type Voice } from "./instruments";
-import { BackPicture, BoardCelebration, ChildrenGame, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
+import { BoardCelebration, ChildrenGame, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
 import { InstrumentArt, Stage } from "./JoyArt";
 import { advanceCue, instruments, newPattern, repeatExample, tapInstrument, type JoyRound } from "./joyRound";
 import { examples, nextBeat, toggleExample, type Beat, type Example, type Playback } from "./joyExamples";
@@ -117,7 +116,6 @@ function FreePlay() {
 
   return <div className="joy-free kids-session">
     <div className="kids-bar">
-      <Link to={previews.children.url} title="Back to Games" aria-label="Back to Games"><BackPicture /></Link>
       {player ? <ExampleStrip {...player} /> :
         <p role="status">{mode === "on" ? "Play a tune or tap below!" :
           mode === "off" ? "Sound is off. Tap the speaker above." : "Tap the speaker to try sound again."}</p>}

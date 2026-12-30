@@ -10,3 +10,4 @@ export function forReading<T extends ChildGame>(games: readonly T[], filter: Rea
 }
 
 export const boardsPerGame = 3;
+export const satchelReaderAges = [7, 12] as const;

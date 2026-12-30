@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router";
 import { NavigationIcon } from "../shared/NavigationIcon";
-import { BackPicture, ChildrenGame, GuideHand, ParentReading } from "./ChildrenGame";
+import { ChildrenGame, GuideHand, ParentReading } from "./ChildrenGame";
 import { CreatureArt } from "./CreationArt";
 import { CreationScene } from "./CreationBookArt";
 import { useKidsSound } from "./KidsSounds";
@@ -65,7 +64,6 @@ export function CreationBook() {
     parentNote={<p>Read the story aloud and let your child tap each gold line. These are short retellings. Tap a Genesis reference for the Bible in Basic English. The sunset is a way to picture rest. The animal galleries group examples by habitat, including all fliers under Sky.</p>}>
     <div className="genesis-book">
       <div className="kids-bar genesis-bar">
-        {!inGallery && <Link to={previews.children.url} aria-label="Back to Games" title="Back to Games"><BackPicture/></Link>}
         <strong aria-live="polite">{inGallery ? page === 4 ? "Sea & Sky" : "Land" : "Day " + (page + 1)}</strong>
         {gallery && <button type="button" onClick={() => { setInGallery(!inGallery); play("paint"); }}>
           {inGallery ? <><NavigationIcon name="bible"/>Book</> : <>

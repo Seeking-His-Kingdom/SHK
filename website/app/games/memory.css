@@ -70,7 +70,7 @@
 .memory-intro .memory-cover { aspect-ratio: 2.7; border-radius: 1rem; }
 .memory-intro .memory-fan { width: 47%; }
 .memory-intro .memory-glints { font-size: 6cqi; }
-.memory-intro a, .memory .memory-return {
+.memory .memory-return {
   display: inline-grid;
   place-items: center;
   min-width: 44px;
@@ -80,9 +80,6 @@
   color: #ffedbd;
   background: #15374e;
 }
-.memory-intro a { position: absolute; z-index: 1; top: .45rem; left: .45rem; padding: 0 .4rem; }
-.game-page .memory-intro a svg { width: 1.4rem; height: 1.4rem; }
-.game-page .memory-intro a svg:first-child { width: .9rem; }
 .memory-choices { display: grid; gap: clamp(.5rem, 2cqi, .95rem); }
 .game-page .memory-choices h2 { color: inherit; font: bold clamp(1.1rem, 5cqi, 1.45rem)/1.15 Georgia, serif; }
 .memory-options { display: flex; gap: .5rem; }
@@ -175,6 +172,11 @@
 }
 .memory-card[aria-disabled=true] { cursor: default; }
 .memory-card > span { position: absolute; inset: 0; }
+.memory-face img {
+  position: absolute; inset: 3%;
+  width: 94%; height: 94%;
+  object-fit: contain;
+}
 .memory-card[data-found=true] .memory-face {
   background: #c8f4d8;
   border-color: #73d7ae;
@@ -190,6 +192,7 @@
   font-size: clamp(.75rem, 3.8cqi, 1.1rem);
 }
 .memory-cue { margin-top: .65rem; line-height: 1.3; }
+.memory .memory-cue[role=status] { color: var(--play-ink, #fff6df); }
 @media (hover: hover) {
   .memory-card[data-visible=false]:hover .memory-back, .memory-choices button:hover, .memory-return:hover { filter: brightness(1.14); }
 }

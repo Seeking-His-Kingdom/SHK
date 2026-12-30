@@ -1,54 +1,15 @@
-import { useId, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { ChildrenGame, ParentReading } from "./ChildrenGame";
+import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { ChildrenGame } from "./ChildrenGame";
 import { useKidsSound } from "./KidsSounds";
-import { GlassArt, Inlays } from "./GlassArt";
-import { colors, type Drawing } from "./glass";
-import { pictures as originals, type Picture } from "./glassScenes";
-import { dealPieces, fitPiece, puzzleDrop, measureWindow, pieceHint, puzzlePicture, selectPiece, windowArch, type Puzzle } from "./glassPuzzle";
+import { GlassArt, Piece, drawingFor } from "./GlassArt";
+import type { Picture } from "./glassScenes";
+import { pictures as originals } from "./lightCatalog";
+import { dealPieces, fitPiece, puzzleDrop, measureWindow, pieceHint, puzzlePicture, selectPiece, type Puzzle } from "./glassPuzzle";
 import { previews } from "./previews";
-import { NavigationIcon } from "../shared/NavigationIcon";
-import { GlassBar, GlassFinish } from "./GlassNavigation";
+import { GlassBar, GlassFinish, GlassReadings } from "./GlassNavigation";
 import "./pieces.css";
 
 const pictures = originals.map(puzzlePicture);
-
-function Piece({ picture, index, view }: { picture: Picture; index: number; view: string }) {
-  const id = useId();
-  const pane = picture.panes[index]!;
-  return <svg className="shard" viewBox={view} aria-hidden="true">
-    <defs>
-      <clipPath id={id+"frame"}><path d={windowArch} /></clipPath>
-      <mask id={id+"cut"} maskUnits="userSpaceOnUse" x="-4" y="-4" width="368" height="408">
-        <path d={pane.path} fill="white" />
-        {picture.panes.slice(index + 1).map(p => <path key={p.name} d={p.path} fill="black" stroke="black" strokeWidth="3" />)}
-      </mask>
-      <linearGradient id={id+"glass"} x2=".72" y2="1">
-        <stop stopColor="#fff" stopOpacity=".6" /><stop offset=".47" stopColor="#fff" stopOpacity="0" />
-        <stop offset=".5" stopColor="#fff" stopOpacity=".26" /><stop offset="1" stopColor="#132352" stopOpacity=".16" />
-      </linearGradient>
-    </defs>
-    <g clipPath={"url(#"+id+"frame)"} mask={"url(#"+id+"cut)"}>
-      <path d={pane.path} fill={colors[pane.sample]!.bright} />
-      <path d={pane.path} fill={"url(#"+id+"glass)"} stroke="#182841" strokeWidth="5" />
-      <Inlays scene={picture.detail} />
-    </g>
-  </svg>;
-}
-
-function drawingFor(picture: Picture, placed: number[]): Drawing {
-  return { panes: picture.panes.map((p, i) => placed.includes(i) ? p.sample : null), tone: "bright", undo: [] };
-}
-
-export function PiecesCover() {
-  const boat = pictures.find(p => p.detail === "boat")!;
-  const sail = boat.panes.findIndex(p => p.name === "Large sail");
-  const placed = boat.panes.map((_, i) => i).filter(i => i !== sail);
-  return <span className="pieces-cover" aria-hidden="true">
-    <GlassArt picture={boat} drawing={drawingFor(boat, placed)} puzzle />
-    <Piece picture={boat} index={sail} view="35 55 143 180" />
-    <NavigationIcon name="arrow-right" />
-  </span>;
-}
 
 type Board = { picture: Picture; glass: ReturnType<typeof measureWindow>; game: Puzzle };
 type Held = { id: number; piece: number; x: number; y: number; moved: boolean };
@@ -146,8 +107,7 @@ export function PiecesOfLight() {
     </>}
     parentNote={<>
       <p>Try matching an edge or a corner together. You can switch pictures without losing your progress until you leave the game.</p>
-      <ul className="light-readings">{pictures.map(p => <li key={p.name}><strong>{p.name}</strong>
-        <ParentReading source={p.reference} /></li>)}</ul>
+      <GlassReadings pictures={pictures} />
     </>}>
     <div className="light-studio pieces-studio kids-session" ref={panel} onKeyDown={e => { if (e.key === "Escape") cancel(); }}>
       {!current && <GlassBar />}

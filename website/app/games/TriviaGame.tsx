@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
 import { shuffle } from "./bookOrder";
+import { relatedCards } from "./GameArt";
+import { GamePage } from "./GamePage";
+import { previews } from "./previews";
 import { aiQuestions } from "./triviaAI";
 import { humanQuestions } from "./triviaHuman";
 import { templateQuestions } from "./triviaTemplates";
@@ -8,10 +11,8 @@ import { SeeScripture } from "../shared/SeeScripture";
 import "./trivia.css";
 
 const formats = ["All formats", "Multiple choice", "True or false", "Select multiple", "Search"];
-const standard = playable(humanQuestions, templateQuestions, aiQuestions, false);
-const humanCount = standard.length - templateQuestions.length;
-const sources = humanCount ? "Human + Templates" : "Templates";
-const mixed = playable(humanQuestions, templateQuestions, aiQuestions, true);
+const pool = playable(humanQuestions, templateQuestions, aiQuestions);
+const available = formats.filter(f => f === formats[0] || pool.some(q => q.format === f));
 
 function deal(items: Question[], last?: string) {
   const next = shuffle(items);
@@ -51,9 +52,21 @@ function AnswerReview({ item, selected }: { item: Question; selected: string[] }
   </div>;
 }
 
-export function TriviaGame() {
-  const [includeAI,setIncludeAI] = useState(false);
-  const pool = includeAI ? mixed : standard;
+export function TriviaGame({ dailyEntry = false }: { dailyEntry?: boolean }) {
+  const parent = dailyEntry ? { title: "Daily Games", to: "/games/daily" } :
+    { title: "Quiz Games", to: "/games/quiz" };
+  return <GamePage parent={parent} title={previews.trivia.name}
+    related={relatedCards(dailyEntry ? "dailyTrivia" : "trivia")}
+    help={<>
+      <p>After checking your answer, tap See Scripture to read the KJV passage or its entire chapter without leaving the round. Daily uses your device’s date.</p>
+      <p>Search names adapted from <a href="https://doi.org/10.5281/zenodo.19539956">BibleData 1.0</a> by Brady Stephenson, with Dan Raby and Fernando Falci, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. SHK shortened labels for the pilot.</p>
+    </>}
+    instructions={<p>Select an answer and tap Check answer. For two answers, select both in either order. In Search, choose a result from the list. Each correct submission earns one point.</p>}>
+    <TriviaRound />
+  </GamePage>;
+}
+
+function TriviaRound() {
   const [mode,setMode] = useState<Mode>("Daily");
   const [format,setFormat] = useState(formats[0]!);
   const [stage,setStage] = useState<"setup"|"answer"|"feedback"|"summary">("setup");
@@ -68,8 +81,9 @@ export function TriviaGame() {
   const item = deck[0];
   const locked = stage==="feedback";
   const isCorrect = item && correct(item,selected);
-  const available = formats.filter(f => f === formats[0] || pool.some(q => q.format === f));
-  const eligible = format===formats[0] ? pool : pool.filter(entry=>entry.format===format);
+  function unlimited(last?: string) {
+    return deal(format===formats[0] ? pool : pool.filter(q => q.format===format), last);
+  }
 
   function go(next: typeof stage) {
     setStage(next);
@@ -87,6 +101,8 @@ export function TriviaGame() {
     });
   }
   function show(items: Question[]) {
+    // Only shuffle the choices for the question about to be displayed.
+    items[0] = prepare(items[0]!);
     setDeck(items);
     setSelected([]);
     setQuery("");
@@ -95,8 +111,7 @@ export function TriviaGame() {
   function start() {
     setScore(0);
     setAnswered(0);
-    const items = daily ? dailySet(pool,localDay(new Date())) : deal(eligible);
-    show(items.map(prepare));
+    show(daily ? dailySet(pool,localDay(new Date())) : unlimited());
   }
   function choose(id: string, count: number) {
     const choices = select(selected, id, count);
@@ -114,12 +129,10 @@ export function TriviaGame() {
   function next() {
     if (deck.length>1) show(deck.slice(1));
     else if (daily) go("summary");
-    else show(deal(eligible,item?.id).map(prepare));
+    else show(unlimited(item?.id));
   }
 
   return <section className="trivia" ref={panel}>
-    {(stage==="setup" || stage==="summary") &&
-      <small className="trivia-flag">{includeAI ? sources+" + AI drafts" : sources+" only"}</small>}
     {stage==="setup" ? <>
       <h2 tabIndex={-1}>Choose a round</h2>
       <div className="trivia-row">
@@ -128,22 +141,6 @@ export function TriviaGame() {
       </div>
       <p>{daily ? "Five questions for today. Replay the same set anytime." :
         "Keep playing until you end the round."}</p>
-      <div className="trivia-sources">
-        <label>
-          <input type="checkbox" checked={includeAI} onChange={event=>{
-            setIncludeAI(event.target.checked);
-            setFormat(formats[0]!);
-          }} />
-          Include AI-generated questions
-        </label>
-        <small aria-live="polite">
-          {pool.length} questions{!includeAI && !humanCount ? " from KJV verses" : <>
-            {" · "}{templateQuestions.length} templates
-            {humanCount > 0 && " + "+humanCount+" human"}
-            {includeAI && " + "+aiQuestions.length+" AI drafts"}
-          </>}
-        </small>
-      </div>
       {!daily && available.length>2 && <label>Answer format
         <select value={format} onChange={e=>setFormat(e.target.value)}>
           {available.map(f=><option key={f}>{f}</option>)}
@@ -158,7 +155,6 @@ export function TriviaGame() {
       <button onClick={()=>go("setup")}>Change settings</button>
     </> : item && <>
       <div className="trivia-question">
-        <small className="trivia-flag">{item.origin==="AI" ? "AI-generated · Draft" : item.origin}</small>
         <div className="trivia-meta">
           <span>{mode} · {answered+Number(!locked)}{daily && " of 5"}</span>
           <span>{score} correct</span>

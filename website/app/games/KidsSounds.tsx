@@ -4,13 +4,14 @@ import { makePlayer, type Clip, type Cue } from "./kidsAudio";
 import pop from "./sounds/pop.wav?inline";
 import retry from "./sounds/retry.wav?inline";
 import paint from "./sounds/paint.wav?inline";
-import round from "./sounds/round.wav?inline";
-import finish from "./sounds/finish.wav?inline";
 
 const preference = "shk.children.sound";
-// Keep the short clips with this lazy preview so a first tap never waits on
-// another network request. Decode each only on first use with sound enabled.
-const clips = { pop, retry, paint, round, finish };
+// Short feedback is available on the first tap. Only sound users need the
+// larger celebrations. If offline, keep feedback working with the local pop.
+const clips = { pop, retry, paint };
+function celebrations() {
+  return import("./celebrationClips").catch(() => ({ round: pop, finish: pop }));
+}
 
 type Mode = "off" | "on" | "unavailable";
 type Sounds = {
@@ -56,8 +57,9 @@ export function KidsSounds({ page, children }: { page: string; children: ReactNo
     try {
       if (!player.current) {
         const context = new AudioContext();
+        const longer = celebrations();
         const engine = makePlayer(context, async clip => {
-          const data = clips[clip];
+          const data = clip === "round" || clip === "finish" ? (await longer)[clip] : clips[clip];
           const bytes = Uint8Array.from(atob(data.slice(data.indexOf(",") + 1)), c => c.charCodeAt(0));
           return context.decodeAudioData(bytes.buffer);
         }, () => {

@@ -1,3 +1,4 @@
+import process from "node:process";
 import { index, route, type RouteConfig } from "@react-router/dev/routes";
 
 export default [
@@ -27,6 +28,8 @@ export default [
   route("games/quiz", "routes/quiz-games.tsx"),
   route("games/word", "routes/word-games.tsx"),
   route("games/miscellaneous", "routes/misc-games.tsx"),
+  ...(process.env.NODE_ENV==="development" || process.env.SHK_DEPLOY_TARGET==="staging" ?
+    [route("games/bible-in-color/*","routes/bible-in-color.tsx")] : []),
   route("games/daily", "routes/daily-games.tsx"),
   route("literature", "routes/literature.tsx"),
   route("literature/historical-writings", "routes/historical-writings.tsx"),

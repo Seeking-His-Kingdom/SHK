@@ -1,4 +1,4 @@
-import { Plate, type Scene, type Ink, type Placement } from "./colorArt.ts";
+import { Plate, type Artwork, type Ink, type Placement } from "./colorArt.ts";
 
 const paper = {
   indigo: { name: "deep forest", hex: "#073e42" },
@@ -313,9 +313,8 @@ star(341,465,.72);
 star(93,468,.52);
 star(480,490,.65);
 
-export const temptation: Scene = {
-  id:"the-temptation", label:"Picture 5", title:"The Temptation", reference:"Genesis 3:1–5",
-  paper, layers:b.layers, pattern:b.pattern,
+export const temptation: Artwork = {
+  palette:paper, paper:true, layers:b.layers, pattern:b.pattern,
   labels: [
     [404,101],[345,208],[216,279],[387,261],[115,300],[272,429],[236,469],[151,440],
     [348,401],[217,504],[99,165],[116,126],[160,124],[620,208],[534,132],[622,262],

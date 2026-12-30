@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { drawSubject, score, turn, totals } from "./twenty.ts";
 import {books} from "./bookOrder.ts";
 
-import { categories, eligibleSubjects, searchSubjects } from "./gameSubjects.ts";
+import { categories, createSubjectPools, searchSubjects } from "./gameSubjects.ts";
 import { parseCitation } from "../shared/scripture/citation.ts";
+
+const eligibleSubjects = createSubjectPools().bind(null, "twenty");
 
 test("every playtest identity has a unique key and the original books stay optional", () => {
   const all = eligibleSubjects(categories);

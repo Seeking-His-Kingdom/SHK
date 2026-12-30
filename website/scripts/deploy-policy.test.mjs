@@ -65,7 +65,7 @@ test("private content is blocked everywhere and reviewer content stays on stagin
       assert.throws(() => checkText(target, "index.html", invalid));
     }
     assert.throws(() => checkText(target, "bundle/index.js", "private_notes"));
-    for (const marker of ["Quick Access", "shk.development.notes.v1", "roadmap-history", ".viewport-helper"]) {
+    for (const marker of ["Quick Access", "shk.development.notes.v1", "roadmap-history", ".viewport-helper", "daily-scriptle", "daily-trivia"]) {
       const scan = () => checkText(target, "assets/root.js", marker);
       if (target === "staging") scan();
       else assert.throws(scan);
@@ -98,9 +98,15 @@ test("Bible in Color permits only the staging modules and reviewed browser pictu
       assert(!stagingGameAsset("staging", name + ".map"));
     }
   }
-  assert.equal(new Set(coloringFiles).size, 21);
+  for(const file of ["bible-in-color", "BibleInColor", "bible-color", "openEyesArt", "shepherdFields", "cain-field", "noahArt", "noah-entry"]){
+    for(const target of targets)assert.equal(stagingGameAsset(target,"assets/assets/"+file+"-abCd_123.js"),target==="staging");
+  }
+  for(const file of ["noah-extra-abCd_123.js","noah-extra.texture-abCd_123.bin","noah-call.areas-abCd_123.svg","not-an-Art-abCd_123.js"]){
+    assert(!stagingGameAsset("staging","assets/assets/"+file));
+  }
+  assert.equal(new Set(coloringFiles).size, 76);
   for (const source of coloringFiles) {
-    const file = source.replace(/\.(png|webp|bin)$/u, "-C-z_geW7.$1");
+    const file = source.replace(/\.(png|webp|svg|bin)$/u, "-C-z_geW7.$1");
     const path = "assets/assets/" + file;
     assert.equal(coloringSource("staging", path), source);
     for (const target of targets) assert.equal(stagingGameAsset(target, path), target === "staging");
@@ -171,4 +177,27 @@ test("only protected staging accepts the emitted Bible Reader asset families", (
   assert(!stagingReaderAsset("staging", "assets/assets/citationChapter-AbCdEF12.css"));
   assert(!stagingReaderAsset("staging", "assets/assets/BibleReader-extra-AbCdEF12.js"));
   assert(!stagingReaderAsset("staging", "assets/assets/words-of-jesus-AbCdEF12.css"));
+});
+
+test("split game assets retain the staging and output-root restrictions", () => {
+  const components = ["instruments", "story-shuffle", "GlassCovers", "HangmanGame", "VerseUnscramble", "MostMentioned", "TriviaGame", "PassphraseGame", "TwentyQuestions"];
+  const scripts = ["reviewGames", "SatchelArt", "colorArt", "colorTotals", "GameArt", "relatedGames", "lazyGame", "useCover", "triviaRound", "satchelRound",
+    "MemoryMatch", "StoryShuffleGame", "WhoseSatchel", "celebrationClips"];
+  for (const root of ["assets", "bundle"]) {
+    for (const name of [...components, ...scripts, "react", "router"]) {
+      const file = root + "/assets/" + name + "-Abc_123-";
+      const workerOnly = name === "react" || name === "router";
+      assert.equal(stagingGameAsset("staging", file + ".js"), !workerOnly || root === "bundle");
+      assert.equal(stagingGameAsset("staging", file + ".css"), components.includes(name));
+      for (const ext of [".js.map", ".wav", ".json", ".webp", ".css.map"]) {
+        assert(!stagingGameAsset("staging", file + ext));
+      }
+      for (const target of ["rehearsal", "production"]) {
+        assert(!stagingGameAsset(target, file + ".js"));
+        assert(!stagingGameAsset(target, file + ".css"));
+      }
+    }
+  }
+  assert(!stagingGameAsset("staging", "assets/assets/TriviaGame-unhashed-file.js"));
+  assert(!stagingGameAsset("staging", "assets/celebrationClips-Abc_123-.js"));
 });

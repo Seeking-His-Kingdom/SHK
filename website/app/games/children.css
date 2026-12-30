@@ -5,6 +5,7 @@
   --kids-gold: #ffcf70;
 }
 .kids-parents {
+  container: kids-controls / inline-size;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -143,6 +144,7 @@
   text-decoration: none;
   box-shadow: 0 .32rem .65rem #13243824;
 }
+.kids-grid .kids-cover-wrap { display: contents; }
 .kids-grid a:hover { border-color: #ab7731; }
 .kids-grid .kids-cue { position: absolute; left: .85rem; top: .85rem; width: 2.25rem; height: 2.25rem; }
 .kids-grid .ark-scene { display: block; width: 100%; aspect-ratio: 5/3; }
@@ -215,7 +217,7 @@
   color: #fff6df;
   box-shadow: inset 0 0 0 4px #132539, inset 0 0 0 5px #bda067;
 }
-.kids-play button, .kids-actions a {
+.kids-play button {
   cursor: pointer;
   font: inherit;
   color: inherit;
@@ -224,7 +226,7 @@
   background: transparent;
 }
 .kids-play :focus-visible { outline: 3px solid #ffd46b; outline-offset: 3px; }
-.kids-play button, .kids-actions a { min-height: 44px; }
+.kids-play button { min-height: 44px; }
 .kids-finish { padding: 1rem .35rem .45rem; }
 .kids-finish h2 { font: bold clamp(1.5rem, 5vw, 2.2rem)/1.2 Georgia,serif; }
 .kids-finish h2 span { color: #ffcd77; }
@@ -235,7 +237,7 @@
   gap: .6rem;
   margin-top: .9rem;
 }
-.kids-actions button, .kids-actions a, .kids-caption button {
+.kids-actions button, .kids-caption button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -246,7 +248,7 @@
   padding: .35rem .85rem;
   text-decoration: none;
 }
-.kids-actions button:hover, .kids-actions a:hover, .kids-caption button:hover { background: #275472; }
+.kids-actions button:hover, .kids-caption button:hover { background: #275472; }
 .kids-actions .kids-gold {
   background: #ffcf78;
   color: #11273b;
@@ -256,8 +258,31 @@
 .kids-actions .kids-gold:hover { background: #ffde97; }
 .game-page .kids-actions svg, .game-page .kids-bar svg { inline-size: 1.55rem; block-size: 1.55rem; }
 .game-page .kids-actions .kids-gold svg { inline-size: 2rem; block-size: 2rem; }
-.kids-back-picture { display: inline-flex; align-items: center; }
-.game-page .kids-back-picture svg:first-child { transform: rotate(180deg); inline-size: 1rem; }
+.kids-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding-inline: .55rem .8rem;
+  margin-inline-end: auto;
+  background: #153b55;
+  border: 1px solid #91afc3;
+  border-radius: var(--radius-panel);
+  color: #fff6df;
+  text-decoration: none;
+}
+.kids-back:hover { background: #275472; }
+.game-page .kids-back svg:first-child { transform: rotate(180deg); inline-size: 1rem; }
+.game-page .kids-back svg:last-of-type { inline-size: 1.55rem; block-size: 1.55rem; }
+.kids-back span { margin-left: .45rem; }
+@media (max-width: 26rem) {
+  .kids-back { padding-inline: .35rem .5rem; }
+  .kids-back span { display: none; }
+}
+@media (max-width: 22rem) {
+  .game-page__guides:has(.kids-back) { gap: .25rem; }
+}
 .kids-session { scroll-margin-bottom: calc(var(--mobile-bottom-clearance, 0px) + 4.5rem); }
 .kids-bar {
   display: grid;
@@ -267,7 +292,7 @@
   gap: .35rem;
   min-height: 44px;
 }
-.kids-bar a, .kids-bar button {
+.kids-bar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -280,9 +305,10 @@
   padding-inline: .65rem;
   touch-action: manipulation;
 }
-.kids-bar a { justify-self: start; }
+.kids-bar > :not(button) { grid-column: 2; }
+.kids-bar > :only-child { grid-column: 1 / -1; justify-self: center; }
 .kids-bar button { justify-self: end; min-width: 48px; }
-.kids-bar :is(a,button):hover { background: #275472; }
+.kids-bar button:hover { background: #275472; }
 .kids-bar button svg { color: #ffcf78; }
 .kids-steps {
   display: flex;
@@ -338,7 +364,7 @@
 @keyframes kids-pop { from { top: 79%; opacity: 0; } }
 @media (max-width: 22rem) {
   .kids-bar button span { display: none; }
-  .kids-bar a, .kids-bar button { padding-inline: .5rem; }
+  .kids-bar button { padding-inline: .5rem; }
 }
 @media (max-width: 34rem) {
   .kids-actions > * { flex: 1 1 100%; }
@@ -396,7 +422,7 @@
 }
 
 .game-sound { white-space: nowrap; }
-.kids-collection :is(.game-sound, .kids-layout)[aria-pressed=true] {
+.kids-collection :is(.game-sound, .compact-cards)[aria-pressed=true] {
   background: #12615c;
   border-color: #84d5c3;
   color: #fff;
@@ -405,12 +431,12 @@
   inline-size: 1.35rem;
   block-size: 1.35rem;
 }
-@media (max-width: 28rem) {
+@container kids-controls (width < 28rem) {
   .kids-parents > button { padding-inline: .5rem; }
   .kids-parents .game-sound { min-width: 44px; }
   .kids-parents .game-sound span { display: none; }
 }
-@media (max-width: 24rem) {
+@container kids-controls (width < 21rem) {
   .kids-parents [aria-expanded] svg:first-child { display: none; }
   .kids-parents > button { padding-inline: .4rem; gap: .3rem; font-size: .92rem; }
 }
@@ -430,7 +456,6 @@
   min-height: 34px;
   padding: 0 0 .25rem;
 }
-.game-page[data-expanded] .kids-bar > a { display: none; }
 .game-page[data-expanded] .kids-finish h2 { color: var(--play-ink); }
 .game-page[data-day] :is(.mail-note, .mail-progress, .mail-prompt, .joy-prompt, .story-prompt strong,
     .promise-game .kids-caption, .satchel > h2, .satchel-story h2, .satchel-story h2 span) { color: var(--play-accent); }

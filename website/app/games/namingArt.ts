@@ -1,4 +1,4 @@
-import { Plate, type Scene, type Ink, type Placement } from "./colorArt.ts";
+import { Plate, type Artwork, type Ink, type Placement } from "./colorArt.ts";
 
 const paper = {
   indigo: { name: "deep forest", hex: "#083f41" },
@@ -305,9 +305,8 @@ bloom(465,580,-9,.86,"peach");
 bloom(571,565,9,.83,"gold");
 
 
-export const naming: Scene = {
-  id:"naming-the-animals", label:"Picture 3", title:"Naming the Animals", reference:"Genesis 2:18–20",
-  paper, layers:b.layers, pattern:b.pattern,
+export const naming: Artwork = {
+  palette:paper, paper:true, layers:b.layers, pattern:b.pattern,
   labels: [
     [233,-23],[332,10],[237,80],[303,97],[292,144],[261,165],[390,49],[64,114],
     [415,92],[376,131],[562,137],[486,184],[481,238],[347,331],[102,313],[455,398],

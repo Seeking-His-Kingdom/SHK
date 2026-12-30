@@ -1,4 +1,4 @@
-import { Plate, type Scene, type Ink, type Placement } from "./colorArt.ts";
+import { Plate, type Artwork, type Ink, type Placement } from "./colorArt.ts";
 
 const paper = {
   indigo: { name: "deep forest", hex: "#073640" },
@@ -326,9 +326,8 @@ leaf(103,610,34,.74,"aqua");
 leaf(610,604,-23,.83,"indigo");
 leaf(585,613,-36,.8,"teal");
 
-export const east: Scene = {
-  id:"east-of-eden", label:"Picture 9", title:"East of Eden", reference:"Genesis 3:20–24",
-  paper, layers:b.layers, pattern:b.pattern,
+export const east: Artwork = {
+  palette:paper, paper:true, layers:b.layers, pattern:b.pattern,
   labels: [
     [452,-11],[566,-4],[622,16],[594,53],[600,142],[251,79],[163,145],[212,152],
     [584,187],[540,226],[614,230],[559,296],[355,614],[453,572],[-5,106],[17,60],

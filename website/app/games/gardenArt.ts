@@ -1,4 +1,4 @@
-import { Plate, type Scene, type Ink, type Placement } from "./colorArt.ts";
+import { Plate, type Artwork, type Ink, type Placement } from "./colorArt.ts";
 
 // The palette changes with the picture. Numbered and free play share these
 // slots, and continue to use the same save format as The Breath of Life.
@@ -306,9 +306,8 @@ bloom(304,575,.79,8,"linen");
 bloom(580,552,1.04,4,"peach");
 bloom(540,581,.68,-20,"linen");
 
-export const garden: Scene = {
-  id:"garden-of-eden", label:"Picture 2", title:"The Garden of Eden", reference:"Genesis 2:8–17",
-  paper, layers:b.layers, pattern:b.pattern,
+export const garden: Artwork = {
+  palette:paper, paper:true, layers:b.layers, pattern:b.pattern,
   labels: [
     [-5,-6],[605,31],[608,85],[379,68],[334,97],[259,8],[619,119],[361,162],
     [-23,171],[265,219],[353,237],[526,221],[376,275],[81,276],[173,309],[524,495],

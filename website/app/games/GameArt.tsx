@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { HubPicture as Picture, Spark } from "../shared/HubPage";
 import { previews } from "./previews";
+import { relatedGames } from "./relatedGames";
 import { RolePortrait } from "./RolePortrait";
 
 function Disciples() {
@@ -218,6 +219,7 @@ const pictures = new Map<string, ReactElement>([
   [previews.passphrase.id, <Passphrase />],
   [previews.order.id, <Books />],
   [previews.trivia.id, <Trophy />],
+  [previews.dailyTrivia.id, <Trophy />],
   [previews.scriptle.id, <Scriptle />],
   [previews.dailyScriptle.id, <Scriptle />],
   [previews.mentioned.id, <Rankings />],
@@ -227,4 +229,8 @@ const pictures = new Map<string, ReactElement>([
 
 export function gameCards(games: readonly (typeof previews)[keyof typeof previews][]) {
   return games.map(game => ({ ...game, artwork: pictures.get(game.id) }));
+}
+
+export function relatedCards(game: keyof typeof relatedGames) {
+  return gameCards(relatedGames[game]);
 }

@@ -1,4 +1,4 @@
-import { Plate, type Scene, type Ink, type Placement } from "./colorArt.ts";
+import { Plate, type Artwork, type Ink, type Placement } from "./colorArt.ts";
 
 // Each sheet has one flat pigment. The rim, shadows and paper grain in ColorPage
 // are purely decorative. Use the same 12 paint slots for both coloring modes.
@@ -156,9 +156,8 @@ stone(323,560,.88,-12,"amber");
 stone(539,545,1.16,-6,"ochre");
 for (const [x,y,r] of [[128,539,6],[168,520,5],[404,489,4],[417,479,6],[536,410,5],[562,397,4],[257,581,3],[512,465,3]] as const) spark(x,y,r);
 
-export const breath: Scene = {
-  id:"breath-of-life", label:"Picture 1", title:"The Breath of Life", reference:"Genesis 2:4–7",
-  paper, layers:b.layers, pattern:b.pattern,
+export const breath: Artwork = {
+  palette:paper, paper:true, layers:b.layers, pattern:b.pattern,
   labels: [
     [59,63],[-18,-18],[27,14],[217,4],[262,-21],[201,57],[311,117],[-15,136],
     [551,182],[-21,248],[-14,225],[361,203],[623,216],[464,230],[527,268],[594,290],
