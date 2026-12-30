@@ -11,6 +11,7 @@ Each record keeps up to four observed KJV renderings with occurrence counts. The
 - Algorithmic choices use exact observed KJV renderings confirmed against the lexicon’s rendering list. The comparison uses base phrases after removing parenthetical variants. The first unit’s 20 preferred cues were selected with AI assistance and checked against observed word links. Terms without adequate question evidence remain available for study.
 - The code avoids the same unpointed headword, shared renderings, and the explicitly reviewed overlap groups. This reduces ambiguous distractors. The complete lexicon has no exhaustive synonym annotation.
 - Six AI-assisted contextual examples use verified KJV references and exact UTF-16 offsets. The generator verifies each blank’s unique source link and checks the chosen alternatives for observed rendering overlap.
+- Study and review use the same pool-based choices and programmatically varied verse questions as the Greek course. [Shared exercise selection](greek-vocabulary.md#exercise-evidence)
 - The [alphabet guide](../staging-assets/scripture/strongs/hebrew-vocabulary/v1/alphabet.json) contains original AI-assisted English sound cues for a modern Israeli classroom pronunciation. It includes the five final forms and eight pointed vowel examples. [Yale University Press Biblical Hebrew reading and writing introduction](https://drupal.yalebooks.yale.edu/sites/default/files/files/Media/Biblical%20Hebrew/Kittel_readwrite.pdf)
 
 ## Rebuild and verify

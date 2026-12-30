@@ -19,6 +19,17 @@ type Round = { ids: string[]; answers: Record<string, boolean | undefined> };
 export type StudyRound = Round & { serial: number };
 export type DailyReview = Round & { date: number };
 
+type DailyChanges = {
+  missedDays: number;
+  learned: string[];
+  returned: string[];
+  lapsed: string[];
+  studyAnswered: number;
+  studyCorrect: number;
+  studyResults: Record<string, { answered: number; correct: number }>;
+  checkedIn: boolean;
+};
+
 export type PracticeProgress = {
   format: 2;
   courseRevision: string;
@@ -30,7 +41,12 @@ export type PracticeProgress = {
   serial: number;
   round: StudyRound | null;
   daily: DailyReview | null;
-  changes: { missedDays: number; learned: string[]; returned: string[]; lapsed: string[] };
+  changes: DailyChanges;
+};
+
+type StoredPractice = Omit<PracticeProgress, "changes"> & {
+  changes: Omit<DailyChanges, "studyAnswered" | "studyCorrect" | "studyResults" | "checkedIn">
+    & Partial<Pick<DailyChanges, "studyAnswered" | "studyCorrect" | "studyResults" | "checkedIn">>;
 };
 
 export type PracticeCourse = ReturnType<typeof practiceCourse>;
@@ -45,7 +61,9 @@ export function localVocabularyDay(now: number) {
   return Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()) / day;
 }
 
-const emptyChanges = () => ({ missedDays: 0, learned: [], returned: [], lapsed: [] });
+const emptyChanges = (): DailyChanges => ({
+  missedDays: 0, learned: [], returned: [], lapsed: [], studyAnswered: 0, studyCorrect: 0, studyResults: {}, checkedIn: false,
+});
 const newWord = (): WordProgress => ({ attempts: 0, correct: 0, recent: [], reviewScore: null, lastReviewed: null, reviewMisses: 0 });
 
 function fillStudy(course: PracticeCourse, progress: PracticeProgress) {
@@ -183,12 +201,18 @@ export function recordStudyAnswer(course: PracticeCourse, progress: PracticeProg
   const learned = recent.length === 10 && score >= mastery;
   const word = { ...previous, recent, attempts: previous.attempts + 1, correct: previous.correct + Number(correct),
     reviewScore: learned ? score : null };
+  const scores = today.changes.studyResults;
+  const scoreToday = scores[id] ?? { answered: 0, correct: 0 };
 
   const study = today.study.filter(wordId => wordId !== id);
   if (!learned) study.splice(correct ? study.length : Math.min(4, study.length), 0, id);
   return fillStudy(course, {
     ...today, study, words: { ...today.words, [id]: word }, round: { ...round, answers: { ...round.answers, [id]: correct } },
-    changes: learned ? { ...today.changes, learned: [...new Set([...today.changes.learned, id])] } : today.changes,
+    changes: {
+      ...today.changes, studyAnswered: today.changes.studyAnswered + 1, studyCorrect: today.changes.studyCorrect + Number(correct),
+      studyResults: { ...scores, [id]: { answered: scoreToday.answered + 1, correct: scoreToday.correct + Number(correct) } },
+      learned: learned ? [...new Set([...today.changes.learned, id])] : today.changes.learned,
+    },
   });
 }
 
@@ -250,7 +274,7 @@ function validRound(value: unknown, allowed: (id: string) => boolean, pending: (
     && value.ids.slice(answers.length).every(pending);
 }
 
-function validPractice(value: unknown, course: PracticeCourse): value is PracticeProgress {
+function validPractice(value: unknown, course: PracticeCourse): value is StoredPractice {
   if (!object(value) || value.format !== 2 || value.courseRevision !== course.model.course.revision
       || !integer(value.date) || !integer(value.nextIndex) || value.nextIndex >= Math.max(1, course.model.order.length)
       || !integer(value.serial) || !object(value.words) || !object(value.changes)) return false;
@@ -263,8 +287,13 @@ function validPractice(value: unknown, course: PracticeCourse): value is Practic
       || value.study.some(id => (value.waiting as string[]).includes(id))) return false;
 
   const study = new Set(value.study);
+  const { studyAnswered, studyCorrect, studyResults, checkedIn } = value.changes;
+  const validDailyCount = studyAnswered === undefined && studyCorrect === undefined
+    || integer(studyAnswered) && integer(studyCorrect) && studyCorrect <= studyAnswered;
+  const validStudyResults = studyResults === undefined || object(studyResults) && Object.entries(studyResults).every(([id, result]) =>
+    eligible(id) && object(result) && integer(result.answered) && result.answered > 0 && integer(result.correct) && result.correct <= result.answered);
   return integer(value.changes.missedDays) && validIds(value.changes.learned, eligible) && validIds(value.changes.returned, eligible)
-    && validIds(value.changes.lapsed, eligible)
+    && validIds(value.changes.lapsed, eligible) && validDailyCount && validStudyResults && (checkedIn === undefined || typeof checkedIn === "boolean")
     && (value.round === null || object(value.round) && value.serial > 0 && value.round.serial === value.serial
       && validRound(value.round, eligible, id => study.has(id), studyRoundSize))
     && (value.daily === null || object(value.daily) && value.daily.date === value.date
@@ -273,7 +302,9 @@ function validPractice(value: unknown, course: PracticeCourse): value is Practic
 
 export function readPracticeProgress(raw: string, course: PracticeCourse, date: number): PracticeProgress {
   const value: unknown = JSON.parse(raw);
-  if (validPractice(value, course)) return settlePracticeDays(course, value, date);
+  if (validPractice(value, course)) return settlePracticeDays(course, {
+    ...value, changes: { ...emptyChanges(), ...value.changes },
+  }, date);
   if (!object(value) || value.format !== 1) throw new Error("Choose a valid progress file for this course.");
 
   const old = parseProgress(raw, course.model);

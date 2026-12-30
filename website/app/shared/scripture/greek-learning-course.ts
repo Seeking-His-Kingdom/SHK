@@ -152,9 +152,10 @@ export function canScoreVocabularyWord(model: VocabularyModel, term: VocabularyT
     && model.order.some(id => !conflicts(model, term, model.terms.get(id)!));
 }
 
-export type Exercise =
-  | { kind: "choice"; id: string; optionIds: string[] }
-  | { kind: "blank"; id: string; optionIds: string[]; blank: ContextBlank }
+type MeaningQuestion = { kind: "choice" | "reverse"; id: string; optionIds: string[] };
+type ReviewedBlank = { kind: "blank"; id: string; optionIds: string[]; blank: ContextBlank };
+export type LinkedContext = { kind: "context"; id: string; sample: number; fallback: MeaningQuestion };
+export type Exercise = MeaningQuestion | ReviewedBlank | LinkedContext
   | { kind: "match"; ids: string[]; optionIds: string[] };
 
 function rotate<T>(items: T[], salt: number) {
@@ -162,21 +163,54 @@ function rotate<T>(items: T[], salt: number) {
   return [...items.slice(at), ...items.slice(0, at)];
 }
 
-function choice(model: VocabularyModel, term: VocabularyTerm, nearby: string[], salt: number): Exercise | null {
+function choice(model: VocabularyModel, term: VocabularyTerm, nearby: readonly string[], salt: number,
+  poolOnly = false): MeaningQuestion | null {
   if (!term.clue) return null;
   const chosen = [term];
-  const fallback = rotate(model.order, Number(term.id.slice(1)) * 17 + salt * 41);
-  for (const id of [...rotate(nearby, salt), ...fallback]) {
-    const other = model.terms.get(id);
-    if (other && chosen.every(prior => !conflicts(model, prior, other))) chosen.push(other);
-    if (chosen.length >= 4) break;
+  function collect(ids: readonly string[]) {
+    for (const id of ids) {
+      const other = model.terms.get(id);
+      if (other && chosen.every(prior => !conflicts(model, prior, other))) chosen.push(other);
+      if (chosen.length >= 4) break;
+    }
   }
+  collect(practiceSample(nearby, salt, nearby.length));
+  if (!poolOnly && chosen.length < 4) collect(rotate(model.order, Number(term.id.slice(1)) * 17 + salt * 41));
   if (chosen.length < 2) return null;
   return { kind: "choice", id: term.id,
-    optionIds: rotate(chosen.map(item => item.id), Number(term.id.slice(1)) + salt) };
+    optionIds: practiceSample(chosen.map(item => item.id), Math.imul(salt, 31) + Number(term.id.slice(1)), chosen.length) };
 }
 
-export function buildExercises(model: VocabularyModel, ids: string[], salt = 0, multipleChoiceOnly = false) {
+export function buildPracticeQuestion(model: VocabularyModel, id: string, pool: readonly string[], attempt: number, salt: number):
+  MeaningQuestion | LinkedContext | null {
+  const term = model.terms.get(id);
+  if (!term) return null;
+  const cue = choice(model, term, pool, salt, true);
+  if (!cue) return null;
+  const position = (Number(id.slice(1)) + attempt) % 3;
+  if (position === 0 && term.renderings.length) {
+    return { kind: "context", id, sample: Math.floor(attempt / 3), fallback: { ...cue, kind: "reverse" } };
+  }
+  return position === 2 ? { ...cue, kind: "reverse" } : cue;
+}
+
+export function getLinkedBlank(model: VocabularyModel, question: LinkedContext, text: string,
+  spans: readonly { start: number; end: number; ids: readonly string[] }[]) {
+  const term = model.terms.get(question.id)!;
+  const renderings = new Set(term.renderings.map(([phrase]) => meaningKey(phrase)));
+  for (const { start, end, ids } of spans) {
+    if (ids.length !== 1 || ids[0] !== term.id) continue;
+    const phrase = meaningKey(text.slice(start, end));
+    if (!renderings.has(phrase)) continue;
+    const optionIds = question.fallback.optionIds.filter(id => id === term.id ||
+      !model.terms.get(id)?.meanings.has(phrase) && !model.course.sharedRenderings[phrase]?.includes(id));
+    if (optionIds.length >= 2) return { start, end, optionIds };
+  }
+  return null;
+}
+
+export function buildExercises(model: VocabularyModel, ids: string[], salt = 0, multipleChoiceOnly = false,
+  practicePool?: readonly string[]) {
   const terms = [...new Set(ids)].flatMap(id => {
     const term = model.terms.get(id);
     return term ? [term] : [];
@@ -199,6 +233,12 @@ export function buildExercises(model: VocabularyModel, ids: string[], salt = 0, 
   const studyOnly: string[] = [];
   for (const [index, term] of terms.entries()) {
     if (used.has(term.id)) continue;
+    if (practicePool) {
+      const exercise = buildPracticeQuestion(model, term.id, practicePool, Math.abs(salt + index), salt + index);
+      if (exercise) exercises.push(exercise);
+      else studyOnly.push(term.id);
+      continue;
+    }
     const context = multipleChoiceOnly ? undefined : term.contextBlanks?.[0];
     if (context) {
       exercises.push({ kind: "blank", id: term.id, blank: context,
@@ -234,7 +274,7 @@ export function filterPractice(model: VocabularyModel, pool: PracticePool, curre
   });
 }
 
-export function practiceSample(ids: string[], salt: number, count = 10) {
+export function practiceSample(ids: readonly string[], salt: number, count = 10) {
   const sample = [...ids];
   let state = salt >>> 0;
   for (let index = sample.length - 1; index > 0; index--) {

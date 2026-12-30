@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { URL } from "node:url";
-import { buildExercises, buildVocabularyModel } from "../../app/shared/scripture/greek-learning-course.ts";
+import { buildExercises, buildPracticeQuestion, buildVocabularyModel, getLinkedBlank } from "../../app/shared/scripture/greek-learning-course.ts";
 import { dailyReviewTarget, initialPractice, localVocabularyDay, practiceCourse, practiceReviewIds, practiceSummary,
   readPracticeProgress, recordDailyAnswer, recordStudyAnswer, remainingInRound, settlePracticeDays, startDailyReview,
   startStudyRound } from "../../app/shared/scripture/vocabulary-practice.ts";
@@ -56,6 +56,36 @@ test("both courses keep study references reachable and only use scorable words i
     assert.equal(dailyReviewTarget(catalog, savedReference), 0);
     assert.equal(settlePracticeDays(catalog, savedReference, date + 10).changes.missedDays, 0);
   }
+});
+
+test("keeps scored choices in familiar pools and rotates format and context by attempt", () => {
+  for (const catalog of [greek, hebrew]) {
+    const progress = initialPractice(catalog, date);
+    const pool = [...progress.study, ...catalog.model.course.units[1].ids.filter(id => catalog.scorable.has(id))];
+    for (const id of progress.study) {
+      const questions = Array.from({ length: 6 }, (_, attempt) => buildPracticeQuestion(catalog.model, id, pool, attempt, 41 + attempt));
+      assert.deepEqual(new Set(questions.map(question => question.kind)), new Set(["choice", "reverse", "context"]));
+      for (const question of questions) {
+        const options = question.kind === "context" ? question.fallback.optionIds : question.optionIds;
+        assert(options.length >= 2);
+        assert(options.every(option => pool.includes(option)));
+        assert.equal(options.filter(option => option === id).length, 1);
+      }
+      assert.deepEqual(questions.filter(question => question.kind === "context").map(question => question.sample), [0, 1]);
+    }
+  }
+  assert.equal(buildPracticeQuestion(greek.model, "G3756", ["G3756", "G3361"], 1, 42), null);
+});
+
+test("uses a verified single-word link and removes plausible alternatives for its actual rendering", () => {
+  const { model } = greek;
+  const question = { kind: "context", id: "G2532", sample: 0,
+    fallback: { kind: "reverse", id: "G2532", optionIds: ["G1161", "G2532", "G3962"] } };
+  const range = { start: 0, end: 3, ids: ["G2532"] };
+  assert.deepEqual(getLinkedBlank(model, question, "And he said", [range]),
+    { start: 0, end: 3, optionIds: ["G2532", "G3962"] });
+  assert.equal(getLinkedBlank(model, question, "And he said", [{ ...range, ids: ["G2532", "G1161"] }]), null);
+  assert.equal(getLinkedBlank(model, question, "Why he said", [range]), null);
 });
 
 test("a persisted study round scores each word once and uses the latest ten answers", () => {
@@ -118,6 +148,32 @@ test("finishing the last available study word does not refill the pool with lear
   assert.equal(progress.waiting.length, 0);
   assert.equal(startStudyRound(catalog, progress, date), progress);
   assert.equal(dailyReviewTarget(catalog, progress), 3);
+});
+
+test("today's recap preserves individual results across a reload and resets at midnight", () => {
+  let progress = startStudyRound(greek, initialPractice(greek, date), date);
+  const [first, second] = progress.round.ids;
+  progress = recordStudyAnswer(greek, progress, date, progress.round.serial, first, true);
+  progress = roundTrip(progress, greek);
+  progress = recordStudyAnswer(greek, progress, date, progress.round.serial, second, false);
+  assert.deepEqual(progress.changes.studyResults, {
+    [first]: { answered: 1, correct: 1 },
+    [second]: { answered: 1, correct: 0 },
+  });
+  assert.equal(progress.changes.studyAnswered, 2);
+  assert.equal(progress.changes.studyCorrect, 1);
+  assert.equal(roundTrip(progress, greek).changes.studyAnswered, 2);
+  assert.deepEqual(roundTrip(progress, greek, date + 1).changes.studyResults, {});
+  assert.equal(roundTrip(progress, greek, date + 1).words[first].attempts, 1);
+});
+
+test("WP1 saves keep the same pools and pending review when opened with the recap enabled", () => {
+  const prior = startDailyReview(hebrew, roundTrip(oldSave(hebrew, [...hebrew.scorable].slice(0, 3)), hebrew), date);
+  const saved = recordDailyAnswer(hebrew, prior, date, date, prior.daily.ids[0], true);
+  const { checkedIn, studyAnswered, studyCorrect, studyResults, ...oldChanges } = saved.changes;
+  assert.deepEqual([checkedIn, studyAnswered, studyCorrect, studyResults], [false, 0, 0, {}]);
+  const restored = roundTrip({ ...saved, changes: oldChanges }, hebrew);
+  assert.deepEqual(restored, saved);
 });
 
 test("a saved 20-word daily set resumes in order and protects unchecked words on completion", () => {

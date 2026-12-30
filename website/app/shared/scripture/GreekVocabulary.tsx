@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import { Link } from "react-router";
-import { buildExercises, courseDisplay, filterPractice, practiceSample, type AlphabetGuide,
+import { NavigationIcon } from "../NavigationIcon";
+import { buildExercises, buildPracticeQuestion, courseDisplay, filterPractice, practiceSample, type AlphabetGuide,
   type CourseLanguage, type Exercise, type ProgressScope, type VocabularyTerm,
   type PracticePool } from "./greek-learning-course";
 import { getVocabulary, type VocabularyData } from "./greek-learning-data";
-import { VocabularyQuiz, type Answer } from "./GreekVocabularyQuiz";
-import { dailyReviewTarget, initialPractice, localVocabularyDay, practiceCourse, practiceSummary, readPracticeProgress,
+import { CorrectVocabularyAnswer, VocabularyQuiz, type Answer } from "./GreekVocabularyQuiz";
+import { VocabularyTank } from "./VocabularyTank";
+import { dailyReviewTarget, initialPractice, localVocabularyDay, practiceCourse, practiceReviewIds, practiceSummary, readPracticeProgress,
   recordDailyAnswer, recordStudyAnswer, remainingInRound, settlePracticeDays, startDailyReview, startStudyRound,
   type PracticeCourse, type PracticeProgress } from "./vocabulary-practice";
 import "./greek-vocabulary.css";
@@ -15,11 +17,11 @@ type Mode = "placement" | "free";
 type GuidedMode = "study" | "daily";
 type Run = { mode: Mode; exercises: Exercise[]; studyOnly: string[] };
 type GuidedPrompt = { mode: GuidedMode; session: number; id: string; exercise: Exercise; number: number; total: number };
-type View = { kind: "home" | "alphabet" | "study" | "free" }
+type View = { kind: "home" | "alphabet" | "study" | "review-pool" | "check-in" | "references" | "recap" | "free" }
   | { kind: "quiz"; run: Run }
   | { kind: "result"; run: Run; answers: Answer[] }
-  | { kind: "guided"; prompt: GuidedPrompt }
-  | { kind: "guided-result"; mode: GuidedMode };
+  | { kind: "guided"; prompt: GuidedPrompt; previousCorrect?: string | undefined }
+  | { kind: "guided-result"; mode: GuidedMode; previousCorrect?: string | undefined };
 
 const titles: Record<Mode, string> = { placement: "Check my level", free: "Free Practice" };
 const pools: { id: PracticePool; label: string }[] = [
@@ -49,12 +51,13 @@ function Panel({ children, className = "" }: { children: ReactNode; className?: 
   return <section className={"greek-study__panel " + className}>{children}</section>;
 }
 
-function WordCard({ term, language }: { term: VocabularyTerm; language: CourseLanguage }) {
+function WordCard({ term, language, score }: { term: VocabularyTerm; language: CourseLanguage; score?: number | null | undefined }) {
   const { lang, dir } = courseDisplay[language];
   return <li className="greek-study__word">
     <div className="greek-study__word-heading">
       <strong lang={lang} dir={dir}>{term.headword}</strong>
       {term.transliteration && <span>{term.transliteration}</span>}
+      {score != null && <span className="vocabulary-word__score">{score}% review score</span>}
     </div>
     {term.clue && <p>{term.clue}</p>}
     <details>
@@ -101,7 +104,7 @@ function Alphabet({ guide }: { guide: AlphabetGuide }) {
 function PracticeSetup({ data, progress, start }: {
   data: VocabularyData;
   progress: PracticeProgress;
-  start: (ids: string[], salt: number) => void;
+  start: (ids: string[], salt: number, pool: readonly string[]) => void;
 }) {
   const [pool, setPool] = useState<PracticePool>("current-and-learned");
   const [book, setBook] = useState("");
@@ -128,7 +131,7 @@ function PracticeSetup({ data, progress, start }: {
       <p role="status">{filtered.length ? `${filtered.length.toLocaleString("en-US")} words available` : "No words match this selection."}</p>
       <button type="button" disabled={!filtered.length} className="greek-study__primary" onClick={() => {
         const salt = Date.now();
-        start(practiceSample(filtered, salt), salt);
+        start(practiceSample(filtered, salt), salt, filtered);
       }}>Start practice</button>
     </div>
   </Panel>;
@@ -150,8 +153,9 @@ function guidedPrompt(course: PracticeCourse, progress: PracticeProgress, mode: 
   if (!round || !id) return null;
   const session = "serial" in round ? round.serial : round.date;
   const number = round.ids.indexOf(id) + 1;
-  const { exercises } = buildExercises(course.model, [id], session + number);
-  return exercises[0] ? { mode, session, id, exercise: exercises[0], number, total: round.ids.length } : null;
+  const pool = [...progress.study, ...practiceReviewIds(course, progress)];
+  const exercise = buildPracticeQuestion(course.model, id, pool, progress.words[id]?.attempts ?? 0, session * 31 + number);
+  return exercise ? { mode, session, id, exercise, number, total: round.ids.length } : null;
 }
 
 function VocabularyLearning({ data }: { data: VocabularyData }) {
@@ -167,6 +171,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
   const [view, setView] = useState<View>({ kind: "home" });
   const [progressScope, setProgressScope] = useState<ProgressScope>(scopes[0]);
   const importInput = useRef<HTMLInputElement>(null);
+  const options = useRef<HTMLDetailsElement>(null);
   const resetLink = useRef<HTMLButtonElement>(null);
 
   function persist(next: PracticeProgress) {
@@ -253,22 +258,23 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
       const restored = readPracticeProgress(await file.text(), practice, localVocabularyDay(Date.now()));
       update(() => restored);
       setMessage("Progress restored.");
+      if (options.current) options.current.open = false;
       setView({ kind: "home" });
     } catch {
       setMessage("Could not import this file. Choose a progress export for this version of the " + name + " course.");
     }
   }
 
-  function openRun(mode: Mode, ids: string[], salt = 0) {
-    const questions = buildExercises(model, ids, salt, mode === "placement");
+  function openRun(mode: Mode, ids: string[], salt = 0, pool?: readonly string[]) {
+    const questions = buildExercises(model, ids, salt, mode === "placement", pool);
     const run: Run = { mode, ...questions };
     setView(run.exercises.length ? { kind: "quiz", run } : { kind: "result", run, answers: [] });
   }
 
-  function showGuided(mode: GuidedMode, current: PracticeProgress, existingSession?: number) {
+  function showGuided(mode: GuidedMode, current: PracticeProgress, existingSession?: number, previousCorrect?: string) {
     const prompt = guidedPrompt(practice, current, mode);
     setView(prompt && (existingSession === undefined || existingSession === prompt.session)
-      ? { kind: "guided", prompt } : { kind: "guided-result", mode });
+      ? { kind: "guided", prompt, previousCorrect } : { kind: "guided-result", mode, previousCorrect });
   }
 
   function startGuided(mode: GuidedMode) {
@@ -284,58 +290,87 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
   const canChooseStart = progress.serial === 0 && Object.keys(progress.words).length === 0;
   const referenceIds = practice.references;
 
-  if (view.kind === "home") return <div className="greek-study">
-    <Panel className="greek-study__home">
-      <div>
-        <h2>Study pool</h2>
-        <p className="greek-study__muted">{progress.study.length} in Study · {progress.waiting.length} waiting to return</p>
-      </div>
-      <button type="button" className="greek-study__primary" disabled={!progress.study.length} onClick={() => setView({ kind: "study" })}>
-        {studyInProgress ? "Resume study round" : "Study words"}
-      </button>
-      {canChooseStart && <div className="greek-study__starting">
-        <label>Starting unit<select value={Math.max(0, model.course.units.findIndex(unit => unit.ids.includes(progress.study[0]!)))} onChange={event => {
-          const unit = model.course.units[Number(event.target.value)]!;
-          update((_, date) => initialPractice(practice, date, model.order.indexOf(unit.ids[0]!)));
+  const reviewIds = practiceReviewIds(practice, progress);
+  const reviewPending = reviewed < reviewTotal;
+  const hasRecap = !!(progress.changes.studyAnswered || reviewed || progress.changes.missedDays);
+  const needsCheckIn = reviewPending || !!(progress.changes.missedDays && !progress.changes.checkedIn);
+  const reviewText = reviewTotal ? [reviewed, reviewTotal].join(" of ") + " reviewed today" : "No words due today";
+
+  function openCheckIn() {
+    update((previous, date) => {
+      const settled = settlePracticeDays(practice, previous, date);
+      return { ...settled, changes: { ...settled.changes, checkedIn: true } };
+    });
+    setView({ kind: "check-in" });
+  }
+
+  function continueStudy() {
+    if (studyInProgress) startGuided("study");
+    else setView({ kind: "study" });
+  }
+
+  if (view.kind === "home") return <div className="greek-study vocabulary-home">
+    <Panel className="vocabulary-home__panel">
+      <div className="vocabulary-home__heading">
+        <h2>Your vocabulary</h2>
+        <details className="vocabulary-options" ref={options} onKeyDown={event => {
+          if (event.key !== "Escape" || !event.currentTarget.open) return;
+          event.preventDefault();
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
         }}>
-          {model.course.units.map((item, index) => <option key={item.number} value={index}>Unit {item.number}</option>)}
-        </select></label>
-        <button type="button" onClick={() => openRun("placement", model.course.units[0]!.ids)}>Check my level</button>
-      </div>}
-    </Panel>
-    <div className="greek-study__actions">
-      <button type="button" disabled={!reviewTotal || reviewed >= reviewTotal} onClick={() => startGuided("daily")}>
-        <strong>{reviewed && reviewed < reviewTotal ? "Resume daily review" : "Daily review"}</strong>
-        <span>{reviewTotal ? [reviewed, reviewTotal].join(" of ") + " checked today" : "No learned words to review"}</span>
-      </button>
-      <button type="button" onClick={() => setView({ kind: "free" })}><strong>Free Practice</strong><span>Choose a word pool</span></button>
-      <button type="button" onClick={() => setView({ kind: "alphabet" })}><strong>Alphabet guide</strong><span>{data.alphabet.letters.length} letters</span></button>
-    </div>
-    {progress.changes.missedDays > 0 && <p className="greek-study__notice" role="status">
-      {progress.changes.missedDays} missed {progress.changes.missedDays === 1 ? "review day" : "review days"}. {progress.changes.lapsed.length} returned to Study.
-    </p>}
-    <Panel>
-      <div className="greek-study__section-heading">
-        <h2>Your progress</h2>
-        <label><select aria-label="Progress scope" value={progressScope} onChange={event =>
-          setProgressScope(event.target.value as ProgressScope)}>
-          {scopes.map(scope => <option key={scope} value={scope}>{scopeLabels[scope]}</option>)}
-        </select></label>
-      </div>
-      <dl className="greek-study__progress">
-        <div><dt>Words learned</dt><dd>{summary.learned.toLocaleString("en-US")} <span>/ {summary.total.toLocaleString("en-US")}</span></dd>
-          <progress max={Math.max(1, summary.total)} value={summary.learned} aria-label="Words learned" /></div>
-        <div><dt>KJV-linked vocabulary coverage</dt><dd>{(summary.coverage * 100).toFixed(1)}%</dd>
-          <progress max={1} value={summary.coverage} aria-label="KJV-linked vocabulary coverage" /></div>
-      </dl>
-      {summary.attempts > 0 && <p className="greek-study__muted">First answers: {summary.correct} of {summary.attempts} correct</p>}
-      <p className="greek-study__muted">Scored words learned: {summary.scorableLearned.toLocaleString("en-US")} of {summary.scorable.toLocaleString("en-US")}</p>
-      {!!referenceIds.length && <StudyReferences ids={referenceIds} model={model} />}
-      <div className="greek-study__buttons">
-        <button type="button" onClick={exportProgress}>Export progress</button>
-        <button type="button" onClick={() => importInput.current?.click()}>Import progress</button>
+          <summary><NavigationIcon name="settings" /> Options</summary>
+          <div className="vocabulary-options__menu">
+            <button type="button" onClick={() => setView({ kind: "free" })}>Free Practice</button>
+            <button type="button" onClick={() => setView({ kind: "alphabet" })}>Alphabet guide</button>
+            {!!referenceIds.length && <button type="button" onClick={() => setView({ kind: "references" })}>Study references</button>}
+            <button type="button" onClick={exportProgress}>Export progress</button>
+            <button type="button" onClick={() => importInput.current?.click()}>Import progress</button>
+            {canChooseStart && <div className="vocabulary-options__placement">
+              <label>Starting unit<select value={Math.max(0, model.course.units.findIndex(unit => unit.ids.includes(progress.study[0]!)))} onChange={event => {
+                const unit = model.course.units[Number(event.target.value)]!;
+                update((_, date) => initialPractice(practice, date, model.order.indexOf(unit.ids[0]!)));
+              }}>
+                {model.course.units.map((item, index) => <option key={item.number} value={index}>Unit {item.number}</option>)}
+              </select></label>
+              <button type="button" onClick={() => openRun("placement", model.course.units[0]!.ids)}>Check my level</button>
+            </div>}
+          </div>
+        </details>
         <input type="file" ref={importInput} hidden accept=".json,application/json" onChange={event => { void importProgress(event); }} />
       </div>
+      <VocabularyTank summary={summary} scope={progressScope} onScope={setProgressScope}
+        scopes={scopes.map(id => ({ id, label: scopeLabels[id] }))} />
+      <div className="vocabulary-home__practice">
+        <div>
+          <h3>Today</h3>
+          <p className="greek-study__muted">{reviewText}</p>
+          {reviewTotal > 0 && <progress value={reviewed} max={reviewTotal} aria-label="Today's daily review" />}
+        </div>
+        {needsCheckIn ? <button type="button" className="greek-study__primary"
+          onClick={() => reviewPending && reviewed > 0 ? startGuided("daily") : openCheckIn()}>
+          {reviewPending && reviewed > 0 ? "Resume daily review" : "Check review pool"}
+        </button> : <button type="button" className="greek-study__primary" disabled={!progress.study.length} onClick={continueStudy}>
+          {studyInProgress ? "Resume study round" : "Continue study"}
+        </button>}
+      </div>
+      <div className="vocabulary-pools" aria-label="Word pools">
+        <button type="button" onClick={() => setView({ kind: "study" })}>
+          <NavigationIcon name="study" />
+          <span><strong>Study pool</strong><small>{progress.study.length} in Study
+            {progress.waiting.length > 0 && <> · {progress.waiting.length} waiting for a study spot</>}</small></span>
+          <NavigationIcon name="chevron" />
+        </button>
+        <button type="button" onClick={() => setView({ kind: "review-pool" })}>
+          <NavigationIcon name="stack" />
+          <span><strong>Review pool</strong><small>{reviewIds.length.toLocaleString("en-US")} learned words</small></span>
+          <NavigationIcon name="chevron" />
+        </button>
+      </div>
+      {hasRecap && <div className="vocabulary-home__footer">
+        {progress.changes.missedDays > 0 && progress.changes.checkedIn && <button type="button" onClick={openCheckIn}>View check-in</button>}
+        {hasRecap && <button type="button" onClick={() => setView({ kind: "recap" })}>Today’s recap</button>}
+      </div>}
       {message && <p className="greek-study__notice" role="status">{message}</p>}
     </Panel>
   </div>;
@@ -343,24 +378,86 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
   let content: ReactNode;
   if (view.kind === "alphabet") content = <Alphabet guide={data.alphabet} />;
   else if (view.kind === "free") content = <PracticeSetup data={data} progress={progress}
-    start={(ids, salt) => openRun("free", ids, salt)} />;
-  else if (view.kind === "study") content = <Panel>
+    start={(ids, salt, pool) => openRun("free", ids, salt, pool)} />;
+  else if (view.kind === "check-in") content = <Panel className="vocabulary-check-in">
+    <div className="greek-study__section-heading"><h2>Review check-in</h2><p>{reviewText}</p></div>
+    {reviewTotal > 0 && <progress value={reviewed} max={reviewTotal} aria-label="Today's daily review" />}
+    {progress.changes.missedDays > 0 && <p>
+      {progress.changes.missedDays} missed {progress.changes.missedDays === 1 ? "review day" : "review days"} lowered review scores by up to {progress.changes.missedDays} percentage {progress.changes.missedDays === 1 ? "point" : "points"}.
+    </p>}
+    {progress.changes.lapsed.length ? <MovedWords title="Returned to Study after missed days" ids={progress.changes.lapsed} model={model} />
+      : <p className="greek-study__muted">No words moved back to Study after missed days.</p>}
+    <div className="greek-study__buttons">
+      {reviewPending && <button type="button" className="greek-study__primary" onClick={() => startGuided("daily")}>
+        {reviewed ? "Resume daily review" : "Start daily review"}
+      </button>}
+      <button type="button" className={reviewPending ? "" : "greek-study__primary"} disabled={!progress.study.length} onClick={continueStudy}>Continue study</button>
+      <button type="button" onClick={() => setView({ kind: "review-pool" })}>View Review pool</button>
+    </div>
+  </Panel>;
+  else if (view.kind === "study") content = <Panel className="vocabulary-session vocabulary-session--study">
     <div className="greek-study__section-heading"><h2>Study pool</h2><p>{progress.study.length} words</p></div>
+    <div className="greek-study__buttons">
+      <button type="button" className="greek-study__primary" disabled={!progress.study.length} onClick={() => startGuided("study")}>
+        {studyInProgress ? "Resume practice" : "Practice these words"}
+      </button>
+      <button type="button" onClick={() => setView({ kind: "review-pool" })}>View Review pool</button>
+    </div>
     <ul className="greek-study__words">{progress.study.map(id => <WordCard key={id} term={model.terms.get(id)!} language={language} />)}</ul>
-    <button type="button" className="greek-study__primary" disabled={!progress.study.length} onClick={() => startGuided("study")}>
-      {studyInProgress ? "Resume practice" : "Practice these words"}
-    </button>
+    {!!progress.waiting.length && <details className="vocabulary-word-section">
+      <summary>{progress.waiting.length} waiting for a study spot</summary>
+      <VocabularyWordList ids={progress.waiting} model={model} label="Find a queued word" />
+    </details>}
+  </Panel>;
+  else if (view.kind === "review-pool") content = <Panel>
+    <div className="greek-study__section-heading"><h2>Review pool</h2><p>{reviewIds.length.toLocaleString("en-US")} learned words</p></div>
+    <div className="greek-study__buttons">
+      {needsCheckIn && <button type="button" className="greek-study__primary" onClick={openCheckIn}>Check daily review</button>}
+      <button type="button" onClick={() => setView({ kind: "study" })}>View Study pool</button>
+    </div>
+    {reviewIds.length ? <VocabularyWordList ids={reviewIds} model={model} scores={progress.words} label="Find a learned word" />
+      : <p className="greek-study__muted">Words move here once you answer 9 of the last 10 questions correctly.</p>}
+  </Panel>;
+  else if (view.kind === "references") content = <Panel>
+    <div className="greek-study__section-heading"><h2>Study references</h2><p>{referenceIds.length.toLocaleString("en-US")} entries</p></div>
+    <p className="greek-study__muted">Read these entries and open their Strong’s definitions.</p>
+    <VocabularyWordList ids={referenceIds} model={model} label="Find a study reference" />
+  </Panel>;
+  else if (view.kind === "recap") content = <Panel className="vocabulary-check-in">
+    <h2>Today’s recap</h2>
+    {hasRecap ? <dl className="vocabulary-recap">
+      <div><dt>Study</dt><dd>{progress.changes.studyAnswered
+        ? [progress.changes.studyCorrect, "of", progress.changes.studyAnswered, "correct"].join(" ") : "No answers yet"}</dd></div>
+      <div><dt>Review</dt><dd>{reviewed
+        ? [Object.values(progress.daily?.answers ?? {}).filter(Boolean).length, "of", reviewed, "correct"].join(" ") : "No answers yet"}</dd></div>
+    </dl> : <p className="greek-study__muted">Your first answers will appear here as you practice.</p>}
+    {Object.keys(progress.changes.studyResults).length > 0 && <details className="vocabulary-word-section">
+      <summary>Study results by word</summary>
+      <ul className="vocabulary-recap__words">{Object.entries(progress.changes.studyResults).map(([id, result]) => {
+        const term = model.terms.get(id)!;
+        const { lang, dir } = courseDisplay[language];
+        return <li key={id}><strong lang={lang} dir={dir}>{term.headword}</strong><span>{result.correct} of {result.answered} correct</span></li>;
+      })}</ul>
+    </details>}
+    <MovedWords title="Moved to Review" ids={progress.changes.learned} model={model} />
+    <MovedWords title="Moved back to Study" ids={progress.changes.returned} model={model} />
   </Panel>;
   else if (view.kind === "guided") {
     const { prompt } = view;
-    content = <Panel>
-      <h2>{prompt.mode === "study" ? "Study practice" : "Daily review"}</h2>
+    const round = prompt.mode === "study" ? progress.round : progress.daily;
+    const answered = round && Object.hasOwn(round.answers, prompt.id);
+    content = <Panel className="vocabulary-session">
+      <div className="vocabulary-session__heading">
+        <h2>{prompt.mode === "study" ? "Study practice" : "Daily review"}</h2>
+        <progress aria-label="Round progress" max={prompt.total} value={prompt.number - Number(!answered)} />
+      </div>
       <VocabularyQuiz key={[prompt.mode, prompt.session, prompt.id].join("-")} model={model} initial={[prompt.exercise]} retryMisses={false}
         questionLabel={["Word", prompt.number, "of", prompt.total].join(" ")}
         onFirstAnswer={answer => update((current, date) => prompt.mode === "study"
           ? recordStudyAnswer(practice, current, date, prompt.session, answer.id, answer.correct)
           : recordDailyAnswer(practice, current, date, prompt.session, answer.id, answer.correct))}
-        onFinish={() => showGuided(prompt.mode, latest.current, prompt.session)} />
+        onFinish={([answer]) => showGuided(prompt.mode, latest.current, prompt.session, answer?.correct ? answer.id : undefined)} />
+      <CorrectVocabularyAnswer model={model} id={answered ? undefined : view.previousCorrect} />
     </Panel>;
   } else if (view.kind === "guided-result") {
     const round = view.mode === "daily" ? progress.daily : progress.round;
@@ -369,9 +466,11 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
       <h2>{view.mode === "daily" ? "Daily review" : "Study round"}</h2>
       <p role="status">{answers.length ? [answers.filter(Boolean).length, "of", answers.length, "correct on the first attempt."].join(" ")
         : "There are no further questions in this round."}</p>
-      {progress.changes.learned.length > 0 && <p>{progress.changes.learned.length} moved to Review today.</p>}
-      {progress.changes.returned.length > 0 && <p>{progress.changes.returned.length} returned to Study today.</p>}
-      {view.mode === "study" && progress.study.length > 0 && <button type="button" className="greek-study__primary" onClick={() => startGuided("study")}>Continue studying</button>}
+      <CorrectVocabularyAnswer model={model} id={view.previousCorrect} />
+      <div className="greek-study__buttons">
+        {progress.study.length > 0 && <button type="button" className="greek-study__primary" onClick={continueStudy}>Continue study</button>}
+        <button type="button" onClick={() => setView({ kind: "recap" })}>Finish for today</button>
+      </div>
     </Panel>;
   } else if (view.kind === "quiz") {
     const { run } = view;
@@ -388,6 +487,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
       <h2>{run.mode === "placement" ? "Suggested starting point" : "Free Practice complete"}</h2>
       <p role="status">{answers.length ? [correct, "of", answers.length, "correct on the first attempt."].join(" ")
         : "No scored questions were available for this selection."}</p>
+      <CorrectVocabularyAnswer model={model} id={answers.at(-1)?.correct ? answers.at(-1)?.id : undefined} />
       {!!run.studyOnly.length && <StudyReferences ids={run.studyOnly} model={model} />}
       {run.mode === "placement" && canChooseStart && <button type="button" className="greek-study__primary" onClick={() => {
         const unit = model.course.units[recommendedUnit - 1]!;
@@ -400,7 +500,10 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
     </Panel>;
   }
   return <div className="greek-study">
-    <button className="greek-study__back" type="button" ref={resetLink} onClick={goHome}>← Vocabulary home</button>
+    <div className={"vocabulary-session__nav" + (view.kind === "guided" ? " vocabulary-session__nav--guided" : "")}>
+      <button className="greek-study__back" type="button" ref={resetLink} onClick={goHome}>← Vocabulary home</button>
+      {view.kind === "guided" && hasRecap && <button type="button" onClick={() => setView({ kind: "recap" })}>Finish for today</button>}
+    </div>
     {content}
   </div>;
 }
@@ -409,15 +512,42 @@ function StudyReferences({ ids, model }: { ids: string[]; model: VocabularyData[
   return <details>
     <summary>Study references ({ids.length.toLocaleString("en-US")})</summary>
     <p className="greek-study__muted">These entries are available for reading and Strong’s reference.</p>
-    <ReferenceWords ids={ids} model={model} />
+    <VocabularyWordList ids={ids} model={model} />
   </details>;
 }
 
-function ReferenceWords({ ids, model }: { ids: string[]; model: VocabularyData["model"] }) {
+function MovedWords({ title, ids, model }: { title: string; ids: string[]; model: VocabularyData["model"] }) {
+  if (!ids.length) return null;
+  return <details className="vocabulary-word-section" open>
+    <summary>{title} ({ids.length})</summary>
+    <VocabularyWordList ids={ids} model={model} />
+  </details>;
+}
+
+const searchKey = (value: string) => value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "");
+
+function VocabularyWordList({ ids, model, label, scores }: {
+  ids: string[];
+  model: VocabularyData["model"];
+  label?: string;
+  scores?: PracticeProgress["words"];
+}) {
   const [limit, setLimit] = useState(20);
+  const [query, setQuery] = useState("");
+  const needle = searchKey(query.trim());
+  const filtered = needle ? ids.filter(id => {
+    const term = model.terms.get(id)!;
+    return [id, term.headword, term.transliteration ?? "", term.clue].some(value => searchKey(value).includes(needle));
+  }) : ids;
   return <>
-    <ul className="greek-study__words">{ids.slice(0, limit).map(id => <WordCard key={id} term={model.terms.get(id)!} language={model.language} />)}</ul>
-    {limit < ids.length && <button type="button" onClick={() => setLimit(value => value + 20)}>Show more study references</button>}
+    {label && <label className="vocabulary-word-section__search">{label}<input type="search" value={query} onChange={event => {
+      setQuery(event.target.value);
+      setLimit(20);
+    }} /></label>}
+    {filtered.length ? <ul className="greek-study__words">{filtered.slice(0, limit).map(id =>
+      <WordCard key={id} term={model.terms.get(id)!} language={model.language} score={scores?.[id]?.reviewScore} />)}</ul>
+      : <p className="greek-study__muted" role="status">No matching words.</p>}
+    {limit < filtered.length && <button type="button" onClick={() => setLimit(value => value + 20)}>Show more words</button>}
   </>;
 }
 

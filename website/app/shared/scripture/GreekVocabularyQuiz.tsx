@@ -1,23 +1,40 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { buildExercises, courseDisplay, type Exercise, type VocabularyTerm, type VocabularyModel } from "./greek-learning-course";
-import { getBlankText } from "./greek-learning-data";
+import { getBlankText, getContextText } from "./greek-learning-data";
 
 export type Answer = { id: string; correct: boolean };
 type StepProps = { model: VocabularyModel; onAnswer: (answer: Answer) => void; onNext: () => void };
-type ChoiceExercise = Exclude<Exercise, { kind: "match" }>;
+type MeaningExercise = Extract<Exercise, { kind: "choice" | "reverse" }>;
+type PassageExercise = Extract<Exercise, { kind: "blank" | "context" }>;
+type ChoiceExercise = { id: string; optionIds: string[]; answerInEnglish: boolean };
+
+function Headword({ term, model }: { term: VocabularyTerm; model: VocabularyModel }) {
+  const { lang, dir } = courseDisplay[model.language];
+  return <bdi lang={lang} dir={dir}>{term.headword}</bdi>;
+}
+
+export function CorrectVocabularyAnswer({ model, id }: { model: VocabularyModel; id?: string | undefined }) {
+  const term = id ? model.terms.get(id) : undefined;
+  return <div aria-live="polite" aria-atomic="true">
+    {term && <p className="greek-study__feedback greek-study__previous-answer is-right">Correct. <strong><Headword term={term} model={model} /></strong>
+      {term.clue && <> · {term.clue}</>}
+    </p>}
+  </div>;
+}
 
 function Feedback({ correct, answer }: { correct: boolean; answer: ReactNode }) {
   return <p className={"greek-study__feedback " + (correct ? "is-right" : "is-wrong")} role="status">
-    {correct ? "Correct." : <>The answer is <strong>{answer}</strong>.</>}
+    {correct ? "Correct." : <>Incorrect. The answer is <strong>{answer}</strong>.</>}
   </p>;
 }
 
 function ChoiceButtons({ exercise, model, onAnswer, onNext }: StepProps & { exercise: ChoiceExercise }) {
   const [picked, setPicked] = useState<string | null>(null);
+  const submitted = useRef(false);
+  const next = useRef<HTMLButtonElement>(null);
   const term = model.terms.get(exercise.id)!;
-  const { lang, dir } = courseDisplay[model.language];
-  const label = (item: VocabularyTerm) => exercise.kind === "blank"
-    ? <bdi lang={lang} dir={dir}>{item.headword}</bdi> : item.clue;
+  const label = (item: VocabularyTerm) => exercise.answerInEnglish ? item.clue : <Headword term={item} model={model} />;
+  useEffect(() => { if (picked !== null) next.current?.focus({ preventScroll: true }); }, [picked]);
   return <>
     <div className="greek-study__options" aria-label="Answer choices">
       {exercise.optionIds.map(id => {
@@ -25,49 +42,66 @@ function ChoiceButtons({ exercise, model, onAnswer, onNext }: StepProps & { exer
         const feedback = picked === null ? "" : id === term.id ? " is-right" : id === picked ? " is-wrong" : "";
         return <button type="button" key={id} className={"greek-study__option" + feedback} disabled={picked !== null}
           onClick={() => {
-            setPicked(id);
-            onAnswer({ id: term.id, correct: id === term.id });
+            if (submitted.current) return;
+            submitted.current = true;
+            const correct = id === term.id;
+            onAnswer({ id: term.id, correct });
+            if (correct) onNext();
+            else setPicked(id);
           }}>{label(item)}</button>;
       })}
     </div>
     {picked !== null && <div className="greek-study__answer-row">
-      <Feedback correct={picked === term.id} answer={label(term)} />
-      <button type="button" className="greek-study__primary" onClick={onNext}>Continue</button>
+      <Feedback correct={false} answer={label(term)} />
+      <button type="button" className="greek-study__primary" ref={next} onClick={onNext}>Next</button>
     </div>}
   </>;
 }
 
-function MeaningQuestion(props: StepProps & { exercise: Extract<Exercise, { kind: "choice" }> }) {
+function MeaningQuestion(props: StepProps & { exercise: MeaningExercise }) {
   const term = props.model.terms.get(props.exercise.id)!;
-  const { lang, dir } = courseDisplay[props.model.language];
+  const { name } = courseDisplay[props.model.language];
+  const clue = props.model.language === "hebrew" ? "KJV rendering" : "meaning";
+  const reverse = props.exercise.kind === "reverse";
   return <>
-    <p>{props.model.language === "hebrew" ? "Which KJV rendering is listed for this word?" : "Which meaning is listed for this word?"}</p>
-    <p className="greek-study__prompt"><bdi lang={lang} dir={dir}>{term.headword}</bdi></p>
-    <ChoiceButtons {...props} />
+    <div className="greek-study__question">
+      <p>{reverse ? `Which ${name} word has this ${clue}?` : `Which ${clue} is listed for this word?`}</p>
+      <p className="greek-study__prompt">{reverse ? term.clue : <Headword term={term} model={props.model} />}</p>
+    </div>
+    <ChoiceButtons {...props} exercise={{ ...props.exercise, answerInEnglish: !reverse }} />
   </>;
 }
 
-function BlankQuestion(props: StepProps & { exercise: Extract<Exercise, { kind: "blank" }> }) {
-  const blank = props.exercise.blank;
-  const [text, setText] = useState<Awaited<ReturnType<typeof getBlankText>> | "unavailable" | null>(null);
+function BlankQuestion(props: StepProps & { exercise: PassageExercise }) {
+  const { model, exercise } = props;
+  const [text, setText] = useState<Awaited<ReturnType<typeof getContextText>> | undefined>(undefined);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    void getBlankText(blank).then(value => { if (active) setText(value); }, () => { if (active) setText("unavailable"); });
+    const reading = exercise.kind === "context" ? getContextText(model, exercise)
+      : getBlankText(exercise.blank).then(value => ({ ...value, optionIds: exercise.optionIds }));
+    void reading.then(value => { if (active) setText(value); }, () => { if (active) setText(null); });
     return () => { active = false; };
-  }, [blank]);
-  if (text === null) return <p role="status">Loading the KJV example…</p>;
-  if (text === "unavailable") {
-    const replacement = buildExercises(props.model, [props.exercise.id], 0, true).exercises[0];
-    return replacement?.kind === "choice" ? <MeaningQuestion {...props} exercise={replacement} />
-      : <><p role="status">This KJV example is unavailable.</p><button type="button" onClick={props.onNext}>Continue</button></>;
+  }, [attempt, exercise, model]);
+  if (text === undefined) return <p role="status">Loading the KJV example…</p>;
+  if (text === null) {
+    const replacement = exercise.kind === "context" ? exercise.fallback
+      : buildExercises(model, [exercise.id], 0, true).exercises[0];
+    return replacement?.kind === "choice" || replacement?.kind === "reverse" ? <MeaningQuestion {...props} exercise={replacement} />
+      : <><p role="status">This KJV example could not load.</p><button type="button" onClick={() => {
+        setText(undefined);
+        setAttempt(value => value + 1);
+      }}>Try again</button></>;
   }
   return <>
-    <p>Which {courseDisplay[props.model.language].name} word is translated by the missing words?</p>
-    <blockquote className="greek-study__passage">
-      {text.before}<span className="greek-study__blank" aria-label="blank">________</span>{text.after}
-      <cite>{text.reference} (KJV)</cite>
-    </blockquote>
-    <ChoiceButtons {...props} />
+    <div className="greek-study__question greek-study__question--passage">
+      <p>Which {courseDisplay[model.language].name} word is linked to the blank?</p>
+      <blockquote className="greek-study__passage">
+        {text.before}<span className="greek-study__blank" aria-label="blank">________</span>{text.after}
+        <cite>{text.reference} (KJV)</cite>
+      </blockquote>
+    </div>
+    <ChoiceButtons {...props} exercise={{ id: exercise.id, optionIds: text.optionIds, answerInEnglish: false }} />
   </>;
 }
 
@@ -118,11 +152,13 @@ export function VocabularyQuiz({ model, initial, retryMisses, questionLabel, onF
   const [queue, setQueue] = useState(initial);
   const [index, setIndex] = useState(0);
   const [retry, setRetry] = useState(false);
+  const [lastCorrect, setLastCorrect] = useState<string>();
   const heading = useRef<HTMLParagraphElement>(null);
-  useEffect(() => { heading.current?.focus(); }, [index, retry]);
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [index, retry]);
   const exercise = queue[index];
   if (!exercise) return <p>No scored questions are available for these words.</p>;
   function onAnswer(answer: Answer) {
+    setLastCorrect(answer.correct && exercise?.kind !== "match" ? answer.id : undefined);
     if (retry || answers.current.has(answer.id)) return;
     answers.current.set(answer.id, answer);
     onFirstAnswer(answer);
@@ -144,7 +180,8 @@ export function VocabularyQuiz({ model, initial, retryMisses, questionLabel, onF
       {questionLabel ?? `${retry ? "Try again" : "Exercise"} ${index + 1} of ${queue.length}`}
     </p>
     {exercise.kind === "match" ? <MatchQuestion key={key} {...props} exercise={exercise} />
-      : exercise.kind === "blank" ? <BlankQuestion key={key} {...props} exercise={exercise} />
+      : exercise.kind === "blank" || exercise.kind === "context" ? <BlankQuestion key={key} {...props} exercise={exercise} />
         : <MeaningQuestion key={key} {...props} exercise={exercise} />}
+    {!questionLabel && <CorrectVocabularyAnswer model={model} id={lastCorrect} />}
   </>;
 }

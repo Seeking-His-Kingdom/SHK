@@ -1,6 +1,6 @@
-import { buildVocabularyModel, type AlphabetGuide, type ContextBlank, type CourseLanguage,
-  type VocabularyCourse, type VocabularyUsage } from "./greek-learning-course";
-import { getPreviewEdition, getStrongsDictionary, readPinnedJson } from "./preview";
+import { buildVocabularyModel, getLinkedBlank, type AlphabetGuide, type ContextBlank, type CourseLanguage,
+  type LinkedContext, type VocabularyCourse, type VocabularyModel, type VocabularyUsage } from "./greek-learning-course";
+import { getPreviewEdition, getStrongsConcordance, getStrongsDictionary, readPinnedJson } from "./preview";
 
 const pins = {
   greek: {
@@ -50,4 +50,29 @@ export async function getBlankText(blank: ContextBlank) {
   const { book, chapter, verse } = result.value;
   return { before: verse.text.slice(0, blank.start), after: verse.text.slice(blank.end),
     reference: (bookNames.get(book) ?? book) + " " + chapter + ":" + verse.label };
+}
+
+export async function getContextText(model: VocabularyModel, question: LinkedContext) {
+  const [entry, edition] = await Promise.all([
+    getStrongsConcordance(model.language, question.id), getPreviewEdition("kjv"),
+  ]);
+  if (!entry?.verses.length || !edition.getWordLinks) return null;
+  const { lookup, bookNames, getWordLinks } = edition;
+  const count = entry.verses.length;
+  const size = Math.min(4, count);
+  const start = Number(question.id.slice(1)) * 17 + question.sample;
+  const results = await Promise.all(Array.from({ length: size }, async (_, index) => {
+    const [book, chapter, label] = entry.verses[(start + Math.floor(index * count / size)) % count]!;
+    const address = `${book}.${chapter}`;
+    const [reading, links] = await Promise.all([
+      lookup.getVerse(`${address}.${label}`), getWordLinks(model.language, address),
+    ]);
+    if (!reading.ok || !links.ok) return null;
+    const { verse } = reading.value;
+    const blank = getLinkedBlank(model, question, verse.text, links.value.verses[verse.label] ?? []);
+    if (!blank) return null;
+    return { before: verse.text.slice(0, blank.start), after: verse.text.slice(blank.end),
+      reference: `${bookNames.get(book) ?? book} ${chapter}:${verse.label}`, optionIds: blank.optionIds };
+  }));
+  return results.find(result => result !== null) ?? null;
 }
