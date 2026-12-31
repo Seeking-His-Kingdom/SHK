@@ -189,6 +189,15 @@ test("staging and production accept the emitted Bible Reader asset families", ()
   assert(!readerAsset("staging", "assets/assets/citationChapter-AbCdEF12.css"));
   assert(!readerAsset("staging", "assets/assets/BibleReader-extra-AbCdEF12.js"));
   assert(!readerAsset("staging", "assets/assets/words-of-jesus-AbCdEF12.css"));
+  for (const name of ["assets/assets/words-of-jesus-AbCdEF12.css", "bundle/assets/words-of-jesus-AbCdEF12.css",
+    "bundle/assets/ChoicePicker-AbCdEF12.css", "bundle/assets/ChoicePicker-AbCdEF12.js",
+    "bundle/assets/citationChapter-AbCdEF12.js", "bundle/assets/StrongsOccurrencePreview-AbCdEF12.js",
+    "bundle/assets/StrongsPreview-AbCdEF12.js", "bundle/assets/TranslationPicker-AbCdEF12.js"]) {
+    assert(readerAsset("production", name));
+    for (const target of ["staging", "rehearsal", "unknown"]) assert(!readerAsset(target, name));
+    assert(!readerAsset("production", name + ".map"));
+  }
+  assert(!readerAsset("production", "bundle/assets/StrongsPreview-AbCdEF12.css"));
 });
 
 test("split game assets retain the target and output-root restrictions", () => {

@@ -101,7 +101,8 @@ export default function Disclaimers() {
         <section aria-labelledby="privacy">
           <h2 id="privacy">Privacy Notice</h2>
           <p>
-            The website does not use tracking cookies or include analytics scripts. Your browser stores some settings and progress,
+            We use <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> to measure page visits
+            and performance without tracking cookies. Your browser stores some settings and progress,
             such as your theme, reading position, or vocabulary progress, on your device. You can remove those by clearing this site’s browser data.
           </p>
           <p>

@@ -115,7 +115,11 @@ const passageModules = /^assets\/assets\/(?:PassageBookOptions|PassageVerses)-[A
 const browserReaderLogicModule = /^assets\/assets\/(?:StrongsPreview|citationChapter)-[A-Za-z0-9_-]{8}\.js$/u;
 const readerLogicModule = /^(?:assets|bundle)\/assets\/(?:ReaderChapterButton|ReaderDialog|red-letter-preference|words-of-jesus)-[A-Za-z0-9_-]{8}\.js$/u;
 
+// Without the staging reviewer UI, the production bundler splits these shared Reader components out.
+const productionReaderChunk = /^(?:(?:assets|bundle)\/assets\/words-of-jesus-[A-Za-z0-9_-]{8}\.css|bundle\/assets\/(?:ChoicePicker-[A-Za-z0-9_-]{8}\.(?:css|js)|(?:citationChapter|StrongsOccurrencePreview|StrongsPreview|TranslationPicker)-[A-Za-z0-9_-]{8}\.js))$/u;
+
 export function readerAsset(target, name) {
+  if (target === "production" && productionReaderChunk.test(name)) return true;
   return includesContent(target) && (readerModule.test(name) || readerSharedAsset.test(name) || passageModules.test(name)
     || readerLogicModule.test(name) || browserReaderLogicModule.test(name));
 }
