@@ -157,18 +157,19 @@ test("shuffled five-piece, whole and series drawings use the same key for prefil
 test("local Light panels keep their frame, labels, colors and quick targets in both games",
   { skip: !existsSync(extraPath) && "No local Light export" }, () => {
     assert.deepEqual(extra.map(p => [p.detail, p.panes.length]), [
-      ["light-01", 20], ["light-02", 12], ["light-03", 16], ["light-04", 10],
+      ["light-01", 20], ["light-02", 12], ["light-03", 16],
       ["light-05", 15], ["light-18", 19], ["light-23", 17],
     ]);
     assert.deepEqual(glassCatalog(extra).map(p => p.detail), [
-      "light-01", "light-02", "light-03", "light-04", "light-05", "star", "boat", "light-18", "sheep", "light-23",
+      "light-01", "light-02", "light-03", "light-05", "star", "boat", "light-18", "sheep", "light-23",
     ]);
     assert.deepEqual(glassCatalog(), pictures);
     for (const picture of extra) {
       const puzzle = puzzlePicture(picture);
       assert.equal(windowFrame(picture), "M0 20H360V380H0Z");
       assert.equal(new Set(picture.panes.map(p => p.name)).size, picture.panes.length);
-      assert.ok(picture.panel.caption.trim() && picture.panel.lookFor.trim());
+      assert.deepEqual(Object.keys(picture.panel).sort(), ["after", "inlays"]);
+      assert.ok(picture.name.trim() && picture.reference.trim());
       let game = dealPieces(puzzle);
       for (const [i, pane] of picture.panes.entries()) {
         assert.equal(puzzle.panes[i].path, pane.path);

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { NavigationIcon } from "../shared/NavigationIcon";
+import { SeeScripture } from "../shared/SeeScripture";
 import type { Picture } from "./glassScenes";
 import { ParentReading, PictureBar } from "./ChildrenGame";
 import { useKidsSound } from "./KidsSounds";
@@ -8,13 +9,12 @@ import "./light.css";
 export function GlassReadings({ pictures }: { pictures: Picture[] }) {
   return <ul className="light-readings">{pictures.map(picture => <li key={picture.detail}>
     <strong>{picture.name}</strong>
-    {picture.panel && <span>{picture.panel.caption} {picture.panel.lookFor}</span>}
     <ParentReading source={picture.reference} />
   </li>)}</ul>;
 }
 
-export function GlassBar({ children, back, hint, hintPressed }: {
-  children?: ReactNode; back?: () => void; hint?: () => void; hintPressed?: boolean;
+export function GlassBar({ children, back, hint, hintPressed, reading }: {
+  children?: ReactNode; back?: () => void; hint?: () => void; hintPressed?: boolean; reading?: string;
 }) {
   const pictures = back && <button type="button" className="light-back" onClick={back}
     title="Back to Pictures" aria-label="Back to Pictures">
@@ -26,17 +26,20 @@ export function GlassBar({ children, back, hint, hintPressed }: {
     </svg>
     <span>Pictures</span>
   </button>;
-  return <PictureBar back={pictures} hint={hint} hintPressed={hintPressed}>
+  const bible = reading && <SeeScripture source={reading} edition="BBE" variant="compact" className="light-reading">
+    <NavigationIcon name="bible" />
+  </SeeScripture>;
+  return <PictureBar back={pictures} hint={hint} hintPressed={hintPressed} action={bible}>
     <h2 tabIndex={-1}>{children ?? "Choose a picture"}</h2>
   </PictureBar>;
 }
 
-export function GlassFinish({ message, back, play, next, resume, children }: {
-  message: string; back: () => void; play: () => void; next?: boolean; resume?: () => void; children: ReactNode;
+export function GlassFinish({ message, reading, back, play, next, resume, children }: {
+  message: string; reading: string; back: () => void; play: () => void; next?: boolean; resume?: () => void; children: ReactNode;
 }) {
   const { stop } = useKidsSound();
   return <>
-    <GlassBar back={back}>{message}</GlassBar>
+    <GlassBar back={back} reading={reading}>{message}</GlassBar>
     <div className="light-workspace light-finished">
       <div className="light-window">{children}</div>
       <div className="light-actions">

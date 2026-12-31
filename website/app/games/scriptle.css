@@ -169,6 +169,20 @@
 .scriptle-menu button[aria-pressed=true] { color: #ffda92; }
 .scriptle-menu button:focus-visible { outline-offset: -3px; }
 .scriptle-menu small { display: block; padding: .65rem; }
+.scriptle-guide {
+  text-align: left;
+  border-top: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+.scriptle-guide summary {
+  cursor: pointer;
+  padding-block: .75rem;
+  font-weight: bold;
+}
+.scriptle-guide dl { margin: 0 0 1rem; }
+.scriptle-guide dt { font-weight: bold; }
+.scriptle-guide dd { margin: .15rem 0 .7rem; line-height: 1.45; }
+.scriptle-guide:last-of-type { margin-bottom: .75rem; }
 .scriptle-bands {
   padding: 0;
   margin: 0 auto;

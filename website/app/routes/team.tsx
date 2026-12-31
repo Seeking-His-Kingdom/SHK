@@ -11,7 +11,7 @@ export default function Team() {
       <title>Team | Seeking His Kingdom</title>
       <PageHeading>Team</PageHeading>
       <div className="content-page__panel">
-        <p>Team members keep their identities private.</p>
+        <p><strong>Owner</strong> — Hunter Bushnell</p>
         <p>
           To contact the team, email{" "}
           <a href={"mailto:" + contactEmail}>{contactEmail}</a>.

@@ -7,7 +7,7 @@ import { sections } from "./bookOrder";
 import { relatedCards } from "./GameArt";
 import { findChoices, localDay, type Mode } from "./triviaRound";
 import {
-  compare, compareNames, dailyRound, eraGap, eras, frequencyBands, guessLimit, initial, makeRoster,
+  compare, compareNames, dailyRound, eraGap, eraGroups, eras, frequencyBands, guessLimit, initial, makeRoster,
   outcome, randomRound, resolveName, submitGuess,
   type Person, type Round, type ScriptlePreview,
 } from "./scriptleRound";
@@ -32,22 +32,38 @@ export function Scriptle({ dailyEntry = false }: { dailyEntry?: boolean }) {
       <p><strong>Name</strong> shows the first letter of the displayed name. Yellow means the same initial. Red means a different one. Follow ↑ for a name earlier in the A–Z list or ↓ for a later one, even when the initials match.</p>
       <p><strong>Name length</strong> counts letters in the displayed name. Skip spaces and anything in parentheses. Follow ↑ for more letters or ↓ for fewer.</p>
       <p><strong>Gender</strong> is green for a match and red for a difference.</p>
-      <p><strong>Section</strong> uses the book of the selected story. Yellow means the same testament but a different section. Red means the other testament.</p>
-      <p><strong>Story era</strong> uses the selected passage. Yellow means one era away. Follow ← for an earlier era or → for a later one. The order is {eras.join(" → ")}.</p>
+      <p><strong>Section</strong> uses the book of the Scripture passage shown when the round ends. Yellow means the same testament but a different section. Red means the other testament.</p>
+      <p><strong>Story era</strong> uses the first verse of that passage. Yellow means one era away. Follow ← for an earlier era or → for a later one. The order is {eras.join(" → ")}.</p>
       <p><strong>Frequency</strong> counts distinct verses that BibleData links to each person, including alternate names and titles. Each verse counts once. Arrows point to a higher or lower group. A green tile means the same group.</p>
       <ul className="scriptle-bands">
         {frequencyBands.map(band => <li key={band.min}><strong>{band.label}</strong> {band.range} verses</li>)}
       </ul>
       <p>If you guess Peter and the answer is Paul, the P is yellow. The arrow points up because Paul comes before Peter.</p>
-      <p>People and verse counts adapted from <a href="https://doi.org/10.5281/zenodo.19539956">BibleData 1.0</a> by Brady Stephenson, with Dan Raby and Fernando Falci, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. SHK selected the names, roles and passages for this playtest.</p>
+      <p>See Instructions for the book groups and story era rules.</p>
+      <p>People and verse counts adapted from <a href="https://doi.org/10.5281/zenodo.19539956">BibleData 1.0</a> by Brady Stephenson, with Dan Raby and Fernando Falci, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. SHK selected the names and passages and defined the era rules.</p>
     </>}
     instructions={<>
       <p>Find the hidden person in six guesses. Pick a name or search for one, then tap Guess. Use the six clues to narrow your next choice. Arrows point toward the answer. Your newest guess appears first.</p>
       <p>Unlimited gives you a new person each round. Daily uses your device’s date. You can switch between the two rounds without losing your guesses on this page.</p>
+      <p>Each person has one Scripture passage. Its book gives you the section. Scriptle uses the first verse to assign the story era. For example, Noah and Joseph both appear in Genesis, but their passages fall in different eras.</p>
+      <GroupGuide title="Book groups by section" groups={sections} />
+      <GroupGuide title="Story eras in order" groups={eraGroups} />
     </>}
     related={relatedCards(dailyEntry ? "dailyScriptle" : "scriptle")}>
     <Board initialMode={dailyEntry ? "Daily" : "Unlimited"} />
   </GamePage>;
+}
+
+function GroupGuide({ title, groups }: { title: string; groups: { name: string; books: string[] }[] }) {
+  return <details className="scriptle-guide">
+    <summary>{title}</summary>
+    <dl>
+      {groups.map(group => <div key={group.name}>
+        <dt>{group.name}</dt>
+        <dd>{group.books.join(", ")}</dd>
+      </div>)}
+    </dl>
+  </details>;
 }
 
 function Board({ initialMode }: { initialMode: Mode }) {
@@ -99,12 +115,11 @@ function Board({ initialMode }: { initialMode: Mode }) {
     </> : <>
       <div className="scriptle-solution" id={latest}>
         <h3>{answer.label}</h3>
-        <div>{answer.section} · {answer.role}</div>
-        <div>{answer.era} · {answer.letters} letters · {answer.gender}</div>
+        <div>{answer.section} · {answer.era}</div>
+        <div>{answer.letters} letters · {answer.gender}</div>
         <div className="scriptle-count">{answer.frequency.label} · {answer.verses} verses</div>
         <div className="scriptle-readings">
           <SeeScripture source={answer.story} />
-          {answer.roleRef && <SeeScripture label="Role" source={answer.roleRef} />}
         </div>
       </div>
       <button type="button" className="scriptle-primary" onClick={() =>

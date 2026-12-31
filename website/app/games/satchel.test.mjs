@@ -153,8 +153,9 @@ const skip = preview ? false : "No local Whose Satchel export";
 
 test("local clues use the assigned pictures without revealing the answer", { skip }, () => {
   const images = new Set(), builtIn = new Set(), otherNames = new Set();
-  assert.equal(preview.order.length, 36);
-  assert.equal(new Set(preview.rounds.map(r => r.id)).size, 30);
+  assert.deepEqual(preview.order, ["Noah", "Joseph", "Moses", "David", "Elijah", "Jonah", "Esther", "Peter", "Zacchaeus"]);
+  assert.deepEqual(preview.rounds.map(r => r.person), ["Joseph", "Elijah", "Zacchaeus"]);
+  assert.equal(new Set(preview.rounds.map(r => r.id)).size, 3);
   for (const { person, clues, choices } of preview.rounds) {
     assert.equal(clues.length, 3);
     assert.equal(new Set(clues.map(c => c.label)).size, 3);
@@ -173,9 +174,9 @@ test("local clues use the assigned pictures without revealing the answer", { ski
       } else builtIn.add(clue.item);
     }
   }
-  assert.equal(images.size, 72);
-  assert.deepEqual(builtIn, new Set(["Crown", "Basket", "Letter", "Lion"]));
-  assert.equal(otherNames.size, 7);
+  assert.equal(images.size, 9);
+  assert.equal(builtIn.size, 0);
+  assert.deepEqual(otherNames, new Set(["Daniel", "Jairus", "Nicodemus"]));
   assert.doesNotMatch(JSON.stringify(preview), /https?:|sha256|candidate_link|unreviewed/i);
 });
 
@@ -225,7 +226,7 @@ test("Play Again continues the deck and keeps the previous trio out at the wrap"
           if (replay) last = board.played;
           board = game.nextSatchel(guess(board, board.person), replay, mix, random);
         }
-        assert.equal(names.size, 36);
+        assert.equal(names.size, preview.order.length);
       }
     }
   }

@@ -118,7 +118,7 @@ function ColorWindow({ picture, drawing, update, show, mode, number }: {
   const guide = picture.panel ? [100 * (x + 19) / 398, 100 * (y + 19) / 438] :
     picture.detail === "star" ? [50, 33] : picture.detail === "sheep" ? [45, 25] : [36, 40];
   return <>
-    <GlassBar back={() => show("pictures")} hint={() => setHint(!hint)} hintPressed={hint}>
+    <GlassBar reading={picture.reference} back={() => show("pictures")} hint={() => setHint(!hint)} hintPressed={hint}>
       {picture.name}{mode === "series" && <small> · {number}/{pictures.length}</small>}
     </GlassBar>
     <div className="light-workspace">
@@ -248,7 +248,7 @@ export function WindowOfLight() {
         }} />}
       {view === "paint" && <ColorWindow picture={picture} drawing={drawing} update={update}
         mode={mode} number={index + 1} show={setView} />}
-      {view === "finished" && <GlassFinish
+      {view === "finished" && <GlassFinish reading={picture.reference}
         message={mode !== "series" ? "Your window" : more ? picture.name + " complete!" : "All windows complete!"}
         back={back} next={more} play={more ? () => open("series", index + 1) : again}
         resume={mode === "free" ? () => setView("paint") : undefined}>

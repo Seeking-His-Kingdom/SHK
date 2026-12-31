@@ -727,6 +727,12 @@ html:has(.translation-entry[open]) { overflow: hidden; }
   margin-block-start: 0;
 }
 
+.disclaimer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .contact-action {
   display: inline-flex;
   align-items: center;

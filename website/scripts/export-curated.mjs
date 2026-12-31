@@ -76,7 +76,7 @@ const selections = {
 };
 const subjectId = reference => reference.replace(" ", ".").replace(":", ".");
 const roster = subjects.data.subjects.map(({
-  id, name, category, qualifier, playable_spelling, aliases, identity_refs, gender, roles, verse_frequency, bibledata,
+  id, name, category, qualifier, playable_spelling, aliases, identity_refs, gender, verse_frequency, bibledata,
 }) => ({
   id, name, category, ...(qualifier ? { qualifier } : {}), playableSpelling: playable_spelling,
   references: identity_refs.map(subjectId),
@@ -84,11 +84,6 @@ const roster = subjects.data.subjects.map(({
     value, references: refs.map(subjectId), ...(edition ? { edition } : {}),
   })),
   ...(gender ? { gender: { value: gender.value, references: gender.refs.map(subjectId) } } : {}),
-  ...(roles?.length ? {
-    roles: roles.map(({ value, refs, primary }) => ({
-      value, references: refs.map(subjectId), ...(primary === true ? { primary: true } : {}),
-    })),
-  } : {}),
   ...(verse_frequency ? {
     verseFrequency: {
       count: verse_frequency.count, metric: verse_frequency.metric, source: verse_frequency.source,
@@ -102,10 +97,6 @@ for (const row of roster) {
     "Invalid subject label");
   assert(row.aliases.every(alias => typeof alias.value === "string" && alias.value.trim()), "Invalid subject alias");
   if (row.gender) assert(["male", "female"].includes(row.gender.value), "Invalid gender for " + row.id);
-  if (row.roles) {
-    assert(row.roles.every(role => role.value?.trim() && role.references.length), "Missing role label or evidence for " + row.id);
-    assert(row.roles.filter(role => role.primary).length <= 1, "Multiple primary roles for " + row.id);
-  }
   if (row.verseFrequency) {
     const { count, metric, source, sourcePersonId } = row.verseFrequency;
     assert(Number.isSafeInteger(count) && count > 0, "Invalid verse count for " + row.id);
@@ -118,8 +109,14 @@ const subjectReferences = [...new Set(roster.flatMap(row => [
   ...row.references,
   ...row.aliases.flatMap(alias => alias.references),
   ...(row.gender?.references ?? []),
-  ...(row.roles ?? []).flatMap(role => role.references),
 ]))];
+// Check evidence in the private master without exporting role labels or citations.
+for (const { id, roles } of subjects.data.subjects) {
+  if (!roles?.length) continue;
+  assert(roles.every(role => role.value?.trim() && role.refs.length), "Missing role label or evidence for " + id);
+  assert(roles.filter(role => role.primary).length <= 1, "Multiple primary roles for " + id);
+  for (const role of roles) subjectReferences.push(...role.refs.map(subjectId));
+}
 await Promise.all(subjectReferences.map(selection));
 const bibleData = subjects.data.sources.BibleData;
 const subjectExport = {

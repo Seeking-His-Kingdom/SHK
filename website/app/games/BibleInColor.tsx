@@ -264,7 +264,14 @@ export default function BibleInColor() {
   const destination=card ? {title:"pictures",back:()=>show(story)} :
     story ? {title:"collections",back:()=>show()} : parent;
   return <GamePage title={game.name} width="wide" parent={destination} primaryTools={scene ? "active" : "idle"}
-    help={<><p>Open a collection and choose a coloring mode. Tap the magnifying glass to preview the original colors. Tap the picture to begin or continue. Tap its Scripture reference to read the passage.</p>
+    help={<>
+      <p className="game-page__help-note">
+        <strong>A note from the creator</strong>
+        Bible in Color is my favorite part of Seeking His Kingdom right now. I planned every collection and designed
+        each picture myself, refining it piece by piece. I also designed the interface and chose the wording and
+        art style. AI generated the artwork from my designs and wrote the code behind the game.
+      </p>
+      <p>Open a collection and choose a coloring mode. Tap the magnifying glass to preview the original colors. Tap the picture to begin or continue. Tap its Scripture reference to read the passage.</p>
       <p>Use the back arrow to return to your pictures or collections. Outside full screen, the picture arrows also let you browse. Switch between the brush for Free Color and 123 for Color by Number.</p>
       <p>In full screen, tap the three dots for the picture title and Scripture reference. On narrow screens you’ll also find Help, Instructions and appearance settings there.</p>
       <p>Use Export to save your progress as an image, print a blank template, or download the completed picture.</p>

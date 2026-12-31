@@ -19,7 +19,7 @@ def projection(planning):
     layouts.extend(json.loads((planning / "2026-12-30-light-additions.json").read_bytes()))
     layouts.sort(key=lambda s: s["key"])
     require([s["key"] for s in layouts] == ["light-01", "light-02", "light-03", "light-04", "light-05", "light-18", "light-23"],
-            "Check local Light selection")
+            "Check private Light layouts")
     source = "Light-Panes-24.json"
     books, passage = scripture_reader("bbe")
     pictures = []
@@ -31,6 +31,9 @@ def projection(planning):
                 "Review the Light scene inventory")
         for layout in layouts:
             key, panes = layout["key"], layout["panes"]
+            # Keep the dove layout in Drive for a more detailed puzzle after v0.3.
+            if key == "light-04":
+                continue
             row = scenes[key]
             require(row["file"] == layout["sheet"] and row["tile"] == layout["tile"]
                     and digest(archive.read(row["file"])) == layout["hash"], f"Check approved illustration for {key}")
@@ -56,8 +59,7 @@ def projection(planning):
                 code, span = ref.split()
                 refs.append(books[code]["name"] + " " + span.replace("-", "\u2013"))
             pictures.append({"detail": key, "name": row["title"], "reference": "; ".join(refs), "panes": panes,
-                             "panel": {"after": layout["after"], "inlays": layout["inlays"],
-                                       "caption": row["caption"], "lookFor": row["look_for"]}})
+                             "panel": {"after": layout["after"], "inlays": layout["inlays"]}})
             print(f"{key} {row['title']}: {len(panes)} panes, {row['read']} BBE")
     data = compact(pictures) + b"\n"
     print(f"Verified {len(pictures)} playable windows. {len(data)} bytes, {digest(data)}")

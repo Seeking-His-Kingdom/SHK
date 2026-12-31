@@ -16,6 +16,9 @@ AFTER = {
     "shk-story-0010": ["story-shuffle-02-06"],
 }
 
+# v0.3 uses the ten built-in stories. Opt in by ID only after review.
+SELECTED = frozenset()
+
 
 def projection(planning):
     entries, files = illustrated_rounds(planning, "shuffle", "Story-Shuffle-12.json", 12)
@@ -27,8 +30,14 @@ def projection(planning):
     require(len(files) == 72 and len({digest(raw) for raw in files.values()}) == 72, "Recheck scene artwork")
     require(sorted(s["id"] for s in stories) == sorted(k for batch in AFTER.values() for k in batch),
             "Review story order")
-    payload = compact({"after": AFTER, "stories": stories}) + b"\n"
-    print(f"Checked {len(stories)} new stories and 72 illustrated captions with BBE readings.")
+    stories = [story for story in stories if story["id"] in SELECTED]
+    require(len(stories) == len(SELECTED), "Unknown Story Shuffle selection")
+    after = {key: [sid for sid in batch if sid in SELECTED]
+             for key, batch in AFTER.items() if SELECTED.intersection(batch)}
+    payload = compact({"after": after, "stories": stories}) + b"\n"
+    print(f"Checked {len(entries)} drafts and 72 BBE readings. Selected {len(stories)} additions.")
+    # Only selected stories contribute scene artwork to the build.
+    files = {art["image"]: files[art["image"]] for story in stories for art, _, _ in story["scenes"]}
     print(f"{len(files)} local WebPs, {sum(map(len, files.values()))} bytes. Data {len(payload)} bytes, {digest(payload)}")
     files["shuffle.v1.json"] = payload
     return files

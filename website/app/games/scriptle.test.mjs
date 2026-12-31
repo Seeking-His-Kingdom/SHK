@@ -19,7 +19,6 @@ test("Scriptle has 13 distinct pilot profiles and no identical six-clue combinat
   assert.equal(new Set(people.map(p => p.label)).size, people.length);
   for (const p of people) {
     assert.match(p.story, / \d+:\d+/);
-    assert.ok(p.role);
     assert.ok(eras.includes(p.era));
     assert.ok(p.letters > 0);
     for (const guess of people) {
@@ -42,13 +41,11 @@ test("Scriptle has 13 distinct pilot profiles and no identical six-clue combinat
   }
 });
 
-test("the story sets the section independently of the source for a role", () => {
+test("the story sets the section and testament", () => {
   assert.deepEqual(compare(person("Paul"), person("Peter")), { section: "partial", name: "later", era: "earlier", length: "more", frequency: "match", gender: "match" });
   assert.deepEqual(compare(person("Moses"), person("John the Baptist")), { section: "different", name: "earlier", era: "later", length: "more", frequency: "lower", gender: "match" });
   assert.deepEqual(compare(person("Moses"), person("Miriam")), { section: "match", name: "earlier", era: "match", length: "more", frequency: "lower", gender: "different" });
   assert.equal(person("Jonah").section, "Minor Prophets");
-  assert.equal(person("Jonah").roleRef, "2 Kings 14:25");
-  assert.equal(person("David").role, "King");
   assert.equal(person("Daniel").section, "Major Prophets");
   assert.equal(person("Daniel").testament, "Old");
   assert.equal(person("Mary Magdalene").testament, "New");
@@ -91,6 +88,20 @@ test("earlier and later follow story periods rather than book order", () => {
   assert.equal(compare(person("Esther"), person("Jonah")).era, "earlier");
   assert.equal(compare(person("Daniel"), person("Esther")).era, "match");
   assert.equal(compare(person("Peter"), person("Paul")).era, "later");
+});
+
+test("the passage start determines the era even with a stale profile", () => {
+  const originalIds = people.map(person => person.id);
+  function eraFor(story) {
+    const profile = { ...people[0], id: "test", label: "Test", story, era: "Early church" };
+    return makeRoster(sections, { originalIds, profiles: [profile] }).at(-1).era;
+  }
+  assert.equal(eraFor("Genesis 11:25–26"), "Beginnings");
+  assert.equal(eraFor("Genesis 11:26"), "Patriarchs");
+  assert.equal(eraFor("2 Kings 24:20"), "Kings");
+  assert.equal(eraFor("2 Kings 25:1"), "Exile and return");
+  assert.throws(() => eraFor("Job 1:1"), /Missing Scriptle era rule/);
+  assert.throws(() => eraFor("Genesis 11"), /Invalid Scriptle story/);
 });
 
 test("an alias resolves to the same person and cannot spend another guess", () => {
@@ -160,7 +171,7 @@ test("a shared alias needs an explicit choice even when an exact label comes fir
   }
 });
 
-test("name arrows use the displayed name, including qualifiers, independently of role and aliases", () => {
+test("name arrows use the displayed name, including qualifiers, independently of aliases", () => {
   const paul = person("Paul"), peter = person("Peter");
   assert.equal(compare(peter, paul).name, "earlier");
   assert.equal(compare(paul, peter).name, "later");
@@ -172,7 +183,6 @@ test("name arrows use the displayed name, including qualifiers, independently of
   const other = { ...joseph, id: "other", label: "Joseph (husband of Mary)" };
   assert.equal(compare(joseph, other).name, "earlier");
   assert.equal(compare(other, joseph).length, "match");
-  assert.deepEqual(compare({ ...paul, role: "Other" }, peter), compare(paul, peter));
   assert.deepEqual(Object.keys(compare(peter, paul)), ["name", "length", "gender", "section", "era", "frequency"]);
 });
 
@@ -201,20 +211,19 @@ const skip = preview ? false : "No local Scriptle preview";
 
 test("the local roster keeps all 13 originals, supports each reading, and has distinct six-clue profiles", { skip }, () => {
   assert.equal(expanded.length, 210);
+  assert.ok(preview.profiles.every(p => !("era" in p)));
   assert.deepEqual(expanded.slice(0, people.length), people);
   const readings = new Set();
   for (const [i, p] of expanded.entries()) {
-    for (const ref of [p.story, p.roleRef].filter(Boolean)) {
-      assert.ok(parseCitation(ref, "KJV"), ref);
-      readings.add(ref);
-    }
+    assert.ok(parseCitation(p.story, "KJV"), p.story);
+    readings.add(p.story);
+    assert.ok(!("role" in p || "roleRef" in p), p.id);
     for (const other of expanded.slice(i + 1)) {
       assert.ok(Object.values(compare(p, other)).some(value => value !== "match"), p.id + " / " + other.id);
     }
     assert.equal(resolveName(expanded, p.label, p.id).selected, p);
   }
-  assert.equal(readings.size, 234);
-  assert.equal(expanded.filter(p => p.roleRef).length, 47);
+  assert.equal(readings.size, 199);
   assert.ok(!expanded.some(p => ["Elisha", "Ruth", "Job", "Philip", "Rehoboam", "Artaxerxes", "Azariah"].includes(p.label.split(" ")[0])));
 });
 

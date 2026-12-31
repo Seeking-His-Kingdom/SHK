@@ -11,7 +11,7 @@ export interface Pane {
 type Inlay = { path: string; fill?: string; stroke?: string; width?: number; opacity?: number };
 export type Panel = {
   detail: `light-${number}`;
-  panel: { after: string | null; caption: string; lookFor: string; inlays: Inlay[] };
+  panel: { after: string | null; inlays: Inlay[] };
 };
 
 export type OriginalDetail = "star" | "sheep" | "boat";

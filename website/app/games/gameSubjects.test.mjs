@@ -44,8 +44,14 @@ const preview = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : unde
 const local = createSubjectPools(preview);
 const skip = preview ? false : "No local Game Subjects export";
 
+test("shared game exports keep role labels and evidence private", () => {
+  for (const row of [...pilot.subjects, ...(preview?.subjects ?? [])]) {
+    assert.ok(!("roles" in row || "role" in row || "roleRef" in row), row.id);
+  }
+});
+
 test("all local game selections honor every category combination and have unique draws", { skip }, () => {
-  const sizes = { twenty: 599, passphrase: 546, hangman: 467 };
+  const sizes = { twenty: 649, passphrase: 596, hangman: 518 };
   const ids = new Set();
   for (const game of games) {
     const all = local(game, categories);
@@ -64,8 +70,15 @@ test("all local game selections honor every category combination and have unique
       }
     }
     assert.equal(all.some(s => s.name === "Artaxerxes"), game !== "twenty");
+    assert.ok(!all.some(s => s.name === "Wound dressings" || s.name === "Ai"));
+    assert.ok(all.some(s => s.name === "Anchor"));
+    assert.equal(local(game, ["Ideas"]).length, game === "hangman" ? 98 : 100);
   }
-  assert.equal(ids.size, 600);
+  assert.equal(ids.size, 650);
+  for (const category of ["Places", "Things", "Ideas", "Events"]) {
+    const active = new Set(games.flatMap(game => local(game, [category]).map(s => s.id)));
+    assert.equal(active.size, 100, category);
+  }
 });
 
 test("Twenty Questions resolves each local reading and distinguishes namesakes", { skip }, () => {
@@ -75,11 +88,22 @@ test("Twenty Questions resolves each local reading and distinguishes namesakes",
     if (item.category === "Bible books") assert.equal(item.reference, undefined);
     else assert.ok(item.reference && parseCitation(item.reference, "KJV"), item.id);
   }
+  const things = local("twenty", ["Things"]);
+  assert.equal(things.find(s => s.name === "Alabaster box").reference, "Matthew 26:7");
+  assert.equal(things.find(s => s.name === "Millstone").reference, "Revelation 18:21");
+  assert.equal(things.find(s => s.name === "Ark of the covenant").reference, "Numbers 10:33");
+  assert.equal(things.find(s => s.name === "Golden calf").reference, "Exodus 32:3–4");
+  const ideas = local("twenty", ["Ideas"]);
+  assert.equal(ideas.find(s => s.name === "Courage").reference, "Joshua 1:9");
+  assert.equal(ideas.find(s => s.name === "Worship").reference, "Psalms 95:6");
+  assert.equal(ideas.find(s => s.name === "Generosity").reference, "2 Corinthians 9:6–7");
   const people = local("twenty", ["People"]);
   const find = name => searchSubjects(people, name);
   assert.deepEqual(find("azariah").map(s => s.reference), ["2 Kings 14:21", "Daniel 1:6"]);
   assert.deepEqual(find("mary").map(s => s.name),
     ["Mary (mother of Jesus)", "Mary Magdalene", "Mary (sister of Martha)"]);
+  assert.equal(find("Mary (sister of Martha)")[0].reference, "Luke 10:38–39");
+  assert.deepEqual(find("Philip").map(s => s.name), ["Philip (apostle)"]);
   assert.deepEqual(find("Timotheus").map(s => s.name), ["Timothy"]);
   assert.deepEqual(find("cephas").map(s => s.name), ["Peter"]);
   assert.deepEqual(searchSubjects(local("twenty", ["People", "Places"]), "Canaan").map(s => s.name),
@@ -96,8 +120,8 @@ test("local Passphrase runs a full deck and all Hangman spellings are solvable",
   assert.equal(match.index, 0);
   const entries = local("hangman", categories);
   const words = wordPool(entries);
-  assert.equal(words.length, 510);
-  assert.equal(wordPool(local("hangman", nonBooks)).length, 463);
+  assert.equal(words.length, 561);
+  assert.equal(wordPool(local("hangman", nonBooks)).length, 514);
   assert.deepEqual(wordPool(entries, "Timotheus"), ["Timothy"]);
   for (const word of words) {
     assert.ok(valid(word) && board(word, alphabet).won, word);

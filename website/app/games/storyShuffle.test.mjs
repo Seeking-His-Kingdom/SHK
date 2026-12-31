@@ -138,28 +138,14 @@ test("missing local drafts keep the original list, and unknown or duplicate entr
   assert.throws(() => storyCatalog({ stories: [extra], after: { [stories[1].id]: ["extra", "extra"] } }));
 });
 
-test("the local picker interleaves 12 illustrated accounts without changing any original scene", { skip }, () => {
+test("the v0.3 picker includes exactly the ten finalized stories and no draft captions", { skip }, () => {
   const catalog = storyCatalog(preview);
-  assert.equal(catalog.length, 22);
-  assert.equal(new Set(catalog.map(s => s.title)).size, 22);
-  assert.deepEqual(catalog.filter(s => s.id.startsWith("shk-")), stories);
-  const files = new Set();
-  for (const [position, story] of preview.stories.entries()) {
-    const index = [2, 6, 7, 8, 10, 11, 14, 15, 16, 17, 18, 21][position];
-    assert.equal(catalog[index], story);
-    assert.equal(story.scenes.length, 6);
-    for (const [art, caption, source] of story.scenes) {
-      assert.ok(caption.trim() && art.description.trim() && source.trim());
-      assert.match(art.image, /^shuffle\/[a-z0-9-]+\.webp$/);
-      assert.ok(existsSync(new URL(art.image, previewPath)));
-      files.add(art.image);
-    }
-  }
-  assert.equal(files.size, 72);
-  assert.doesNotMatch(JSON.stringify(preview), /https?:|sha256|unreviewed/i);
+  assert.deepEqual(preview, { after: {}, stories: [] });
+  assert.deepEqual(catalog, stories);
+  assert.equal(new Set(catalog.map(s => s.title)).size, 10);
 });
 
-test("all 22 accounts can open, rotate across replays and finish in their original scene order", { skip }, () => {
+test("all selected accounts can open, rotate across replays and finish in their original scene order", { skip }, () => {
   const catalog = storyCatalog(preview);
   for (const [i, story] of catalog.entries()) {
     const random = () => (i + .5) / catalog.length;
@@ -177,7 +163,7 @@ test("all 22 accounts can open, rotate across replays and finish in their origin
         assert(complete(done));
         board = advance(done, done.finished.length + 1 === boardsPerGame, true, random);
       }
-      assert.equal(seen.size, 22);
+      assert.equal(seen.size, catalog.length);
     }
   }
   let board = opening(() => 0, catalog);
@@ -187,10 +173,12 @@ test("all 22 accounts can open, rotate across replays and finish in their origin
   }
 });
 
-test("a manually selected draft supports retry, hint and undo without spending a story", { skip }, () => {
-  const catalog = storyCatalog(preview);
+test("a manually selected addition supports retry, hint and undo without spending a story", () => {
+  const extra = { ...stories[1], id: "extra" };
+  const catalog = storyCatalog({ stories: [extra], after: { [stories[0].id]: [extra.id] } });
+  assert.equal(catalog[1], extra);
   const first = opening(() => 0, catalog);
-  for (const story of preview.stories) {
+  for (const story of catalog.slice(1)) {
     const board = changeStory(first, story.id);
     assert.equal(board.story, story);
     const retry = choose({ ...board, hint: true }, 4);

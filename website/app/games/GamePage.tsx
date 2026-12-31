@@ -49,15 +49,25 @@ export function GameTool({ children, inlineUntilExpanded = false }: {
 function Guide({ label, children, showLabel }: { showLabel?: boolean; label: "Help" | "Instructions" | "For parents"; children: ReactNode }) {
   const panel = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const heading = useId();
+
+  function openGuide() {
+    const dialog = panel.current;
+    if (!dialog) return;
+    dialog.showModal();
+    // Focusing the first link or the final Close button can skip the opening text.
+    title.current?.focus({ preventScroll: true });
+    dialog.scrollTop = 0;
+  }
 
   return (
     <>
-      <button type="button" ref={trigger} aria-label={label} title={label} aria-haspopup="dialog" onClick={() => panel.current?.showModal()}>
+      <button type="button" ref={trigger} aria-label={label} title={label} aria-haspopup="dialog" onClick={openGuide}>
         <NavigationIcon name={label === "Help" ? "question" : label === "For parents" ? "info" : "bible"} />{showLabel && <span>{label}</span>}
       </button>
       <dialog ref={panel} aria-labelledby={heading} onClose={() => trigger.current?.focus()}>
-        <h2 id={heading}>{label}</h2>
+        <h2 id={heading} ref={title} tabIndex={-1}>{label}</h2>
         {children}
         <button type="button" onClick={() => panel.current?.close()}>Close</button>
       </dialog>

@@ -68,8 +68,8 @@ export function RoundBar({ number, complete, hint }: {
   </PictureBar>;
 }
 
-export function PictureBar({ children, hint, hintPressed, back }: {
-  children: ReactNode; hint?: () => void; hintPressed?: boolean; back?: ReactNode;
+export function PictureBar({ children, hint, hintPressed, back, action }: {
+  children: ReactNode; hint?: () => void; hintPressed?: boolean; back?: ReactNode; action?: ReactNode;
 }) {
   const tip = hint && <button type="button" onClick={hint} title="Hint" aria-label="Hint" aria-pressed={hintPressed}>
       <svg viewBox="0 0 28 28" aria-hidden="true" fill="currentColor" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -77,10 +77,11 @@ export function PictureBar({ children, hint, hintPressed, back }: {
         <path d="M11 22h6m-5 3h4M1 11h2m22 0h2M4 3l2 2m16 0 2-2M4 18l-2 2m22-2 2 2" />
       </svg><span>Hint</span>
     </button>;
+  const hintTool = <GameTool inlineUntilExpanded>{tip}</GameTool>;
   return <div className="kids-bar">
     {back}
     {children}
-    <GameTool inlineUntilExpanded>{tip}</GameTool>
+    {action ? <div className="kids-bar-actions">{action}{hintTool}</div> : hintTool}
   </div>;
 }
 

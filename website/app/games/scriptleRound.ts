@@ -1,11 +1,42 @@
 import snapshot from "../../staging-assets/scripture/curated/subjects.v1.json" with { type: "json" };
+import { parseCitation } from "../shared/scripture/citation.ts";
 
-// Only the selected story determines location. Role evidence may come from another book.
-// Broad periods for the selected story, in narrative order. A person's
-// other appearances (for example Peter in Acts) do not change this clue.
-export const eras = [
-  "Beginnings", "Patriarchs", "Exodus", "Kings", "Exile and return", "Life of Jesus", "Early church",
+// SHK's game groups cover the books used by the current roster. A new book
+// needs a rule before a passage from it can be used.
+const patriarchs = { book: "Genesis", chapter: 11, verse: 26 };
+const exile = { book: "2 Kings", chapter: 25, verse: 1 };
+const eraRules = [
+  { name: "Beginnings", books: [{ ...patriarchs, side: "before" }] },
+  { name: "Patriarchs", books: [{ ...patriarchs, side: "from" }] },
+  { name: "Exodus", books: ["Exodus", "Leviticus", "Numbers", "Deuteronomy"] },
+  { name: "Kings", books: ["1 Samuel", "2 Samuel", "1 Kings", { ...exile, side: "before" },
+    "1 Chronicles", "Isaiah", "Jeremiah", "Hosea", "Amos", "Jonah"] },
+  { name: "Exile and return", books: [{ ...exile, side: "from" }, "Ezra", "Nehemiah", "Esther",
+    "Ezekiel", "Daniel", "Haggai"] },
+  { name: "Life of Jesus", books: ["Matthew", "Mark", "Luke", "John"] },
+  { name: "Early church", books: ["Acts", "2 Corinthians", "Ephesians", "Colossians"] },
 ] as const;
+
+export const eras = eraRules.map(rule => rule.name);
+export const eraGroups = eraRules.map(({ name, books }) => ({
+  name,
+  books: books.map(entry => typeof entry === "string" ? entry :
+    `${entry.book} ${entry.side} ${entry.chapter}:${entry.verse}`),
+}));
+
+function storyLocation(story: string) {
+  const citation = parseCitation(story, "KJV");
+  if (!citation?.first) throw Error("Invalid Scriptle story " + story);
+  const { book, chapter, first } = citation;
+  const rule = eraRules.find(group => group.books.some(entry => {
+    if (typeof entry === "string") return entry === book;
+    if (entry.book !== book) return false;
+    const before = chapter < entry.chapter || (chapter === entry.chapter && first < entry.verse);
+    return entry.side === "before" ? before : !before;
+  }));
+  if (!rule) throw Error("Missing Scriptle era rule for " + story);
+  return { book, era: rule.name };
+}
 
 export const frequencyBands = [
   { label: "Very rare", min: 1 },
@@ -31,32 +62,29 @@ export function frequencyBand(verses: number) {
 type Profile = {
   gender: "Man" | "Woman";
   verses: number;
-  era: typeof eras[number];
   id: string;
   label: string;
   aliases?: string[];
-  role: string;
   story: string;
-  roleRef?: string;
 };
 
-type PilotEntry = Pick<Profile, "id" | "era" | "story" | "roleRef"> & { qualified?: boolean };
+type PilotEntry = Pick<Profile, "id" | "story"> & { qualified?: boolean };
 
 // This ordered list is Scriptle's eligibility and story selection for the pilot.
 const pilot: PilotEntry[] = [
-  { id: "shk-person-0001", era: "Early church", story: "Acts 14:14" },
-  { id: "shk-person-0003", era: "Patriarchs", story: "Genesis 42:6", qualified: true },
-  { id: "shk-person-0005", era: "Kings", story: "2 Samuel 5:3" },
-  { id: "shk-person-0006", era: "Beginnings", story: "Genesis 9:20" },
-  { id: "shk-person-0009", era: "Exodus", story: "Deuteronomy 34:10" },
-  { id: "shk-person-0010", era: "Exodus", story: "Exodus 15:20" },
-  { id: "shk-person-0012", era: "Exile and return", story: "Esther 2:17" },
-  { id: "shk-person-0013", era: "Exile and return", story: "Daniel 6:1–3" },
-  { id: "shk-person-0014", era: "Kings", story: "Jonah 1:1–3", roleRef: "2 Kings 14:25" },
-  { id: "shk-person-0015", era: "Life of Jesus", story: "Matthew 11:9–11" },
-  { id: "shk-person-0016", era: "Life of Jesus", story: "Matthew 10:2" },
-  { id: "shk-person-0018", era: "Life of Jesus", story: "John 20:1", roleRef: "Matthew 27:55–56" },
-  { id: "shk-person-0020", era: "Early church", story: "Acts 16:14" },
+  { id: "shk-person-0001", story: "Acts 14:14" },
+  { id: "shk-person-0003", story: "Genesis 42:6", qualified: true },
+  { id: "shk-person-0005", story: "2 Samuel 5:3" },
+  { id: "shk-person-0006", story: "Genesis 9:20" },
+  { id: "shk-person-0009", story: "Deuteronomy 34:10" },
+  { id: "shk-person-0010", story: "Exodus 15:20" },
+  { id: "shk-person-0012", story: "Esther 2:17" },
+  { id: "shk-person-0013", story: "Daniel 6:1–3" },
+  { id: "shk-person-0014", story: "Jonah 1:1–3" },
+  { id: "shk-person-0015", story: "Matthew 11:9–11" },
+  { id: "shk-person-0016", story: "Matthew 10:2" },
+  { id: "shk-person-0018", story: "John 20:1" },
+  { id: "shk-person-0020", story: "Acts 16:14" },
 ];
 
 const peopleById = new Map(snapshot.subjects.filter(subject => subject.category === "People")
@@ -64,10 +92,9 @@ const peopleById = new Map(snapshot.subjects.filter(subject => subject.category 
 
 const profiles = pilot.map(({ qualified, ...entry }): Profile => {
   const subject = peopleById.get(entry.id);
-  const role = subject?.roles?.find(candidate => candidate.primary)?.value;
   const verses = subject?.verseFrequency?.count;
   const gender = subject?.gender?.value;
-  if (!subject || !role || !verses || (gender !== "male" && gender !== "female") || (qualified && !subject.qualifier)) {
+  if (!subject || !verses || (gender !== "male" && gender !== "female") || (qualified && !subject.qualifier)) {
     throw Error("Incomplete Scriptle subject " + entry.id);
   }
   const aliases = subject.aliases.map(alias => alias.value);
@@ -77,12 +104,12 @@ const profiles = pilot.map(({ qualified, ...entry }): Profile => {
     label: qualified ? subject.name + " (" + subject.qualifier + ")" : subject.name,
     ...(aliases.length ? { aliases } : {}),
     gender: gender === "male" ? "Man" : "Woman",
-    role: role[0]!.toUpperCase() + role.slice(1),
     verses,
   };
 });
 
 export type Person = Profile & {
+  era: typeof eras[number];
   section: string;
   testament: "Old" | "New";
   letters: number;
@@ -102,19 +129,19 @@ export function makeRoster(sections: { name: string; books: string[] }[], previe
   }
   const ids = new Set<string>();
   const roster = [...profiles, ...(preview?.profiles ?? [])].map((p): Person => {
-    const book = p.story.slice(0, p.story.lastIndexOf(" "));
+    const { book, era } = storyLocation(p.story);
     const index = sections.findIndex(s => s.books.includes(book));
     if (index < 0) throw Error("Unknown story book " + book);
     // Use the displayed name, ignoring spaces and parenthetical qualifiers.
     const letters = p.label.split("(")[0]!.match(/\p{L}/gu)?.length ?? 0;
     const section = sections[index]!.name;
     const frequency = frequencyBand(p.verses);
-    if (!letters || !p.role || !eras.includes(p.era) || !["Man", "Woman"].includes(p.gender)) {
+    if (!letters || !["Man", "Woman"].includes(p.gender)) {
       throw Error("Incomplete Scriptle clues for " + p.id);
     }
     if (ids.has(p.id)) throw Error("Duplicate Scriptle identity: " + p.id);
     ids.add(p.id);
-    return { ...p, letters, frequency, section, testament: index < firstNew ? "Old" : "New" };
+    return { ...p, letters, frequency, section, era, testament: index < firstNew ? "Old" : "New" };
   });
   // Distinct displayed names are essential for a directional clue. Never
   // sort the roster itself, since its order also determines the Daily answer.

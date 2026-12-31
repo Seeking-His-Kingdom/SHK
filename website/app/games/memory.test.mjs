@@ -116,11 +116,12 @@ test("all local faces can be dealt, with one pair per family and fresh families 
     const catalog = memoryCatalog(preview);
     const all = catalog.flat();
     assert.equal(memoryCatalog().flat().length, 44);
-    assert.equal(all.length, 188);
+    assert.equal(all.length, 116);
     assert.equal(new Set(all.map(p => p.id)).size, all.length);
-    assert.equal(new Set(preview.faces.map(p => p.family)).size, 64);
-    assert.equal(catalog.length, 107); // Original and hanging baskets share a family.
+    assert.equal(new Set(preview.faces.map(p => p.family)).size, 52);
+    assert.equal(catalog.length, 95); // Original and hanging baskets share a family.
     for (const { image, name } of preview.faces) {
+      assert.match(image, /^satchel\/[a-z0-9-]+\.webp$/);
       assert.ok(name.trim() && existsSync(new URL(image, local)), image);
     }
 

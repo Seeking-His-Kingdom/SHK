@@ -1,4 +1,4 @@
-"""Validate Memory Match and reuse the two local children's picture sets.
+"""Validate the private pool and export only object pictures for Memory Match.
 
 python scripts/export-game-memory.py <planning-directory> [--write | --check]
 """
@@ -38,8 +38,12 @@ def projection(planning):
             "Check missing or duplicate Memory Match artwork")
     require(len({c["family"] for c in faces}) == 64 and len({c["name"] for c in faces}) == len(faces),
             "Review similar faces and labels")
+    # Object selection is independent of which characters have playable Satchels.
+    faces = [face for face in faces if face["image"].startswith("satchel/")]
+    files = {face["image"]: files[face["image"]] for face in faces}
+    require(len(faces) == len(files) == 72, "Recheck Memory Match objects")
     payload = compact({"faces": faces}) + b"\n"
-    print(f"144 shared images from 64 families. Catalog {len(payload)} bytes, {digest(payload)}")
+    print(f"{len(faces)} object pictures. Catalog {len(payload)} bytes, {digest(payload)}")
     files["memory.v1.json"] = payload
     return files
 

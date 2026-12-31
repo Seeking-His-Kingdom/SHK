@@ -57,14 +57,17 @@ test("the public Games hubs exclude playtest routes, data and artwork", async ()
   }
 });
 
-test("the shared review artwork covers exactly the extra cards in both games", async () => {
+test("v0.3 includes all Memory Match objects, the shared Satchel pictures and no story scenes", async () => {
   const paths = await gameImages();
+  assert.equal(paths.size, 72);
+  for (const path of paths.keys()) assert.ok(path.startsWith("game-art/satchel/"), path);
   const load = name => JSON.parse(readFileSync(new URL("../../staging-assets/games/" + name + ".v1.json", import.meta.url)));
   const cards = [
     ...load("satchel").rounds.flatMap(r => r.clues.map(c => c.image).filter(Boolean)),
     ...load("shuffle").stories.flatMap(s => s.scenes.map(([art]) => art.image)),
   ];
-  assert.deepEqual(new Set(cards.map(path => "game-art/" + path)), new Set(paths.keys()));
+  assert.deepEqual(new Set(load("memory").faces.map(face => "game-art/" + face.image)), new Set(paths.keys()));
+  for (const path of cards) assert(paths.has("game-art/" + path), path);
 });
 
 test("game hubs leave the catalogs and celebrations to the games that need them", async () => {

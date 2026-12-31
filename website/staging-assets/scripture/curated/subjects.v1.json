@@ -3,7 +3,7 @@
     "targetVersion": "v0.3.0",
     "buildVersion": "v0.3.0-dev.3.6.2",
     "deploymentTarget": "staging",
-    "exportedAt": "2026-12-27T21:16:58.196Z",
+    "exportedAt": "2026-12-31T01:50:17.159Z",
     "releaseTag": null,
     "sources": {
       "gameSubjects": {
@@ -59,15 +59,6 @@
           "ACT.21.39"
         ]
       },
-      "roles": [
-        {
-          "value": "apostle",
-          "references": [
-            "ACT.14.14"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 178,
         "metric": "distinct-verse-references",
@@ -101,16 +92,6 @@
           "1SA.9.1-2"
         ]
       },
-      "roles": [
-        {
-          "value": "king",
-          "references": [
-            "1SA.11.15",
-            "2SA.5.1-2"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 336,
         "metric": "distinct-verse-references",
@@ -143,16 +124,6 @@
           "GEN.30.22-25"
         ]
       },
-      "roles": [
-        {
-          "value": "governor",
-          "references": [
-            "GEN.41.41",
-            "GEN.42.6"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 189,
         "metric": "distinct-verse-references",
@@ -209,22 +180,6 @@
           "1SA.17.12"
         ]
       },
-      "roles": [
-        {
-          "value": "shepherd",
-          "references": [
-            "1SA.17.15",
-            "1SA.17.34"
-          ]
-        },
-        {
-          "value": "king",
-          "references": [
-            "2SA.5.3"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 954,
         "metric": "distinct-verse-references",
@@ -249,15 +204,6 @@
           "GEN.5.28-29"
         ]
       },
-      "roles": [
-        {
-          "value": "farmer",
-          "references": [
-            "GEN.9.20"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 47,
         "metric": "distinct-verse-references",
@@ -290,16 +236,6 @@
           "GEN.17.4-5"
         ]
       },
-      "roles": [
-        {
-          "value": "prophet",
-          "references": [
-            "GEN.20.2-3",
-            "GEN.20.7"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 259,
         "metric": "distinct-verse-references",
@@ -355,15 +291,6 @@
           "EXO.2.10"
         ]
       },
-      "roles": [
-        {
-          "value": "prophet",
-          "references": [
-            "DEU.34.10"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 786,
         "metric": "distinct-verse-references",
@@ -388,15 +315,6 @@
           "EXO.15.20"
         ]
       },
-      "roles": [
-        {
-          "value": "prophetess",
-          "references": [
-            "EXO.15.20"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 12,
         "metric": "distinct-verse-references",
@@ -458,15 +376,6 @@
           "EST.2.7"
         ]
       },
-      "roles": [
-        {
-          "value": "queen",
-          "references": [
-            "EST.2.17"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 45,
         "metric": "distinct-verse-references",
@@ -498,21 +407,6 @@
           "DAN.10.11"
         ]
       },
-      "roles": [
-        {
-          "value": "administrator",
-          "references": [
-            "DAN.6.1-3"
-          ],
-          "primary": true
-        },
-        {
-          "value": "prophet",
-          "references": [
-            "MAT.24.15"
-          ]
-        }
-      ],
       "verseFrequency": {
         "count": 72,
         "metric": "distinct-verse-references",
@@ -537,15 +431,6 @@
           "JON.1.1"
         ]
       },
-      "roles": [
-        {
-          "value": "prophet",
-          "references": [
-            "2KI.14.25"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 24,
         "metric": "distinct-verse-references",
@@ -578,22 +463,6 @@
           "LUK.3.2-3"
         ]
       },
-      "roles": [
-        {
-          "value": "prophet",
-          "references": [
-            "MAT.11.7",
-            "MAT.11.9-11"
-          ],
-          "primary": true
-        },
-        {
-          "value": "preacher",
-          "references": [
-            "MAT.3.1"
-          ]
-        }
-      ],
       "verseFrequency": {
         "count": 94,
         "metric": "distinct-verse-references",
@@ -637,21 +506,6 @@
           "MAT.4.18"
         ]
       },
-      "roles": [
-        {
-          "value": "fisherman",
-          "references": [
-            "MAT.4.18"
-          ]
-        },
-        {
-          "value": "apostle",
-          "references": [
-            "MAT.10.2"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 176,
         "metric": "distinct-verse-references",
@@ -708,15 +562,6 @@
           "LUK.8.2"
         ]
       },
-      "roles": [
-        {
-          "value": "follower of Jesus",
-          "references": [
-            "MAT.27.55-56"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 14,
         "metric": "distinct-verse-references",
@@ -766,15 +611,6 @@
           "ACT.16.14"
         ]
       },
-      "roles": [
-        {
-          "value": "seller of purple",
-          "references": [
-            "ACT.16.14"
-          ],
-          "primary": true
-        }
-      ],
       "verseFrequency": {
         "count": 2,
         "metric": "distinct-verse-references",

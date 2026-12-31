@@ -91,16 +91,31 @@
   max-width: 47rem;
   grid-template-columns: 1fr minmax(0, auto) 1fr;
 }
-.light-studio .kids-bar h2 { font-size: clamp(1.1rem, 5.4cqw, 1.7rem); text-wrap: balance; }
+.light-studio .kids-bar h2 { font-size: clamp(1rem, 5.4cqw, 1.7rem); text-wrap: balance; overflow-wrap: anywhere; }
+.light-studio .kids-bar > .kids-bar-actions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+.light-studio .kids-bar button.light-reading {
+  display: inline-flex;
+  background: #153b55;
+  border: 1px solid #91afc3;
+  min-height: 44px;
+  padding: 0;
+  text-decoration: none;
+}
+.light-studio .kids-bar button.light-reading:hover { background: #275472; }
 .light-studio .kids-bar .light-back { justify-self: start; gap: 0; }
 .light-studio .light-back span { margin-left: .4rem; }
 .game-page .light-studio .light-back svg:first-child { transform: rotate(180deg); inline-size: 1rem; color: inherit; }
 .game-page[data-expanded] .light-studio .kids-bar { display: grid; }
 @container light (width < 29rem) {
-  .light-studio .kids-bar .light-back span { display: none; }
+  .light-studio .kids-bar button span { display: none; }
 }
 @container light (width < 22rem) {
-  .light-studio .kids-bar button span { display: none; }
   .light-studio .kids-bar button { padding-inline: .42rem; }
 }
 .light-studio h2:focus { outline: none; }

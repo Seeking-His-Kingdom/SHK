@@ -322,8 +322,9 @@ test("all 60 solved Story Shuffle scenes open the matching BBE passages and chap
 });
 
 const shufflePath = new URL("../../staging-assets/games/shuffle.v1.json", import.meta.url);
-test("all 72 additional Story Shuffle cards link to the right BBE verses and chapter highlights",
-  { skip: !existsSync(shufflePath) && "No local Story Shuffle export" }, async () => {
+test("additional Story Shuffle cards link to the right BBE verses and chapter highlights",
+  { skip: (!existsSync(shufflePath) || !JSON.parse(readFileSync(shufflePath, "utf8")).stories.length)
+      && "No additional Story Shuffle stories selected" }, async () => {
     const { stories } = JSON.parse(readFileSync(shufflePath, "utf8"));
     const codes = new Map([...bbe.bookNames].map(([code, name]) => [name, code]));
     for (const { scenes } of stories) {
@@ -341,7 +342,6 @@ test("the local Light pictures open their exact BBE readings and chapter highlig
       "light-01": ["GEN.1.9-12", "GEN.1.14-19"],
       "light-02": ["GEN.2.8-10"],
       "light-03": ["GEN.7.7-10", "GEN.7.17-18"],
-      "light-04": ["GEN.8.8-12"],
       "light-05": ["GEN.9.12-17"],
       "light-18": ["MAT.14.17-21"],
       "light-23": ["LUK.24.1-8"],

@@ -104,6 +104,19 @@
 }
 
 .game-page__guides dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.game-page__help-note {
+  text-align: start;
+  line-height: 1.5;
+  padding-block-end: var(--space-4);
+  border-block-end: 1px solid var(--color-control-outline);
+}
+.game-page__help-note strong {
+  display: block;
+  margin-block-end: var(--space-1);
+  color: var(--color-accent);
+}
+.game-page[data-expanded] .game-page__help-note { border-color: var(--play-line); }
+.game-page[data-expanded] .game-page__help-note strong { color: var(--play-accent); }
 .game-page h2 { font-size: 1.2rem; margin: 0; }
 .game-page__play {
   margin: var(--space-4) auto var(--space-6);

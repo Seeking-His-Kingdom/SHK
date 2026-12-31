@@ -15,7 +15,34 @@ from game_data import ROOT, SCRIPTURE, checked, compact, digest, kjv_reader, req
 OUTPUT = ROOT / "local-preview" / "game-subjects.v1.json"
 PILOT = "SHK_GAME_SUBJECTS_PILOT.json"
 ADDITIONS = "Game-Subjects-572.json"
+SUPPLEMENTS = {
+    "Game-Ideas-50.json": "05bb36adb27639958cc87db084e8da47d72ec3b6708eb7e83f8e7c5888fc3692",
+    "Game-Things-2.json": "d2034571b0c8311f365ba9c015ed9fd8ef78523a757533406b85167e336f1227",
+}
 GAMES = {"Twenty Questions": "twenty", "Passphrase": "passphrase", "Hangman": "hangman"}
+# Owner selections made after the private review snapshot.
+INACTIVE = {
+    "draft-018-16",  # Wound dressings
+    "draft-011-14",  # Ai
+}
+GAME_READINGS = {
+    "draft-bd-Mary_3": "LUK 10:38-39",  # Introduce Martha before naming her sister.
+    "draft-016-07": "NUM 10:33",  # Names the ark of the covenant.
+    "draft-016-17": "EXO 32:3-4",  # Include the gold used for the calf.
+    "draft-020-01": "2CO 9:6-7",  # Generosity
+    "draft-020-06": "PSA 95:6",  # Worship
+    "draft-020-11": "JOS 1:9",  # Courage
+    "draft-021-11": "GEN 2:22-23",  # Adam meets Eve
+    "draft-022-15": "EXO 2:5-6",  # Moses is found
+    "draft-022-17": "EXO 3:2-4",  # Moses at the burning bush
+    "draft-023-03": "EXO 17:12-13",  # The battle with Amalek
+    "draft-023-14": "JDG 7:20-22",  # Gideon’s three hundred
+    "draft-024-03": "LUK 1:26-30",  # Gabriel visits Mary
+    "draft-024-17": "JHN 11:43-44",  # Lazarus leaves the tomb
+    "draft-024-22": "LUK 24:13-15",  # The road to Emmaus
+    "draft-024-24": "ACT 2:1-4",  # Pentecost
+}
+GAME_NAMES = {"draft-021-11": "Adam meets Eve"}
 # Short identity labels, never part of a Hangman answer.
 LABELS = {
     "draft-noah-1": "Noah",
@@ -81,10 +108,10 @@ def scriptle_profiles(folder, review, subjects, books, passage):
         book, span = ref.rsplit(" ", 1)
         passage(codes[book] + " " + span.replace("–", "-"))
     # Only the additional gameplay fields cross into the local client. The
-    # existing pilot, sections, lengths and frequency bands are supplied by the game.
-    fields = ("id", "label", "aliases", "gender", "role", "era", "verses", "story", "roleRef")
+    # game derives section and era from the passage, plus length and frequency from the profile.
+    fields = ("id", "label", "aliases", "gender", "verses", "story")
     rows = [{k: profiles[key][k] for k in fields if k in profiles[key]} for key in additions]
-    print(f"Scriptle: {len(originals)} existing + {len(rows)} additional, {len(readings)} KJV readings.")
+    print(f"Scriptle: {len(originals)} existing + {len(rows)} additional, {len(readings)} source passages checked.")
     return compact({"originalIds": originals, "profiles": rows}) + b"\n"
 
 
@@ -109,6 +136,7 @@ def additions(planning, scriptle=False):
     require(set(LABELS) <= set(ids), "Recheck identity labels")
     held = {item["id"] for item in selection["hold"]}
     require(held == {"draft-bd-Artaxerxes_1"}
+            and selection["allCategoryCount"] == len(selection["subjectIds"]) + selection["bookCountAtReview"]
             and selection["subjectIds"] == [key for key in ids if key not in held],
             "Recheck the Twenty Questions selection")
     records = {r["key"]: r for r in review["records"] if r["key"].startswith("subjects/")}
@@ -126,6 +154,8 @@ def additions(planning, scriptle=False):
         texts = {ref: passage(ref) for ref in item["identity_refs"]}
         if index < len(base):
             continue  # The original game selections and aliases stay in the pilot.
+        if key in INACTIVE:
+            continue
         games = [GAMES[name] for name in item["proposed_games"]]
         require(len(games) == len(set(games)) and "twenty" in games, f"Unexpected games for {key}")
         if key in held:
@@ -144,23 +174,37 @@ def additions(planning, scriptle=False):
         if item.get("search_suggestion"):
             aliases.append(item["search_suggestion"])
         # Keep only gameplay fields. Never send the private ledger, notes or source profiles.
-        row = {"id": key, "category": item["category"], "name": name, "games": games}
+        row = {"id": key, "category": item["category"], "name": GAME_NAMES.get(key, name), "games": games}
         if key in LABELS:
             row["qualifier"] = LABELS[key]
         if aliases:
             row["aliases"] = aliases
         if "twenty" in games:
-            row["reading"] = next(iter(texts)).replace(" ", ".").replace(":", ".")
+            reading = GAME_READINGS.get(key, next(iter(texts)))
+            if reading not in texts:
+                passage(reading)
+            row["reading"] = reading.replace(" ", ".").replace(":", ".")
         output.append(row)
 
-    counts = {game: len(base) + sum(game in x["games"] for x in output) for game in GAMES.values()}
-    require(counts == {"twenty": 599, "passphrase": 546, "hangman": 467}
-            and counts["twenty"] + len(books) == selection["allCategoryCount"] == 665,
-            f"Unexpected local selections {counts}")
-    print("Checked 600 subjects, review records and KJV addresses.")
-    print(f"Eligible identities before books and Hangman deduplication: {counts}. Books: {len(books)}")
     if scriptle:
         return scriptle_profiles(folder, review, base + rows, books, passage)
+    # KJV selections made after the original 600-record review.
+    known_ids = set(ids)
+    for filename, sha256 in SUPPLEMENTS.items():
+        source = checked(folder / filename, sha256)
+        for item in source["subjects"]:
+            key, name, ref = item["id"], item["name"], item["reference"]
+            require(key not in known_ids, f"Duplicate subject ID {key}")
+            known_ids.add(key)
+            require(re.search(r"\b" + re.escape(name) + r"\b", passage(ref), re.IGNORECASE),
+                    f"Missing KJV term {name} at {ref}")
+            output.append({"id": key, "name": name, "category": source["category"],
+                           "reading": ref.replace(" ", ".").replace(":", "."), "games": list(GAMES.values())})
+    counts = {game: len(base) + sum(game in x["games"] for x in output) for game in GAMES.values()}
+    require(counts == {"twenty": 649, "passphrase": 596, "hangman": 518}
+            and counts["twenty"] == len(known_ids - held - INACTIVE),
+            f"Unexpected local selections {counts}")
+    print(f"Eligible identities before books and Hangman deduplication: {counts}. Books: {len(books)}")
     return compact({"pilotSha256": digest(original), "subjects": output}) + b"\n"
 
 

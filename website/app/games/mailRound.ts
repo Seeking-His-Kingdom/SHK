@@ -22,7 +22,7 @@ export const routes = {
     note: "Find the city where a soldier guarded Paul while he welcomed visitors.",
     hint: "Look for a city starting with Rom. Look for the soldier.",
     recipient: "Romans was written to believers in Rome.",
-    detail: "Paul welcomed visitors into the home he rented there.",
+    detail: "Paul welcomed visitors into the house where he lived.",
     address: "Romans 1:7", source: "Acts 28:16, 30–31",
   },
   EPH: {
@@ -43,7 +43,7 @@ export const routes = {
   },
   "1TH": {
     book: "1 Thessalonians", city: "Thessalonica", label: "Paul taught here on three Sabbaths, or days of rest.",
-    note: "Find the city where Paul explained Scripture on three weekly days of rest.",
+    note: "Find the city where Paul explained Scripture on three Sabbaths.",
     hint: "A Sabbath is a day of rest. Look for a city starting with Thess.",
     recipient: "1 Thessalonians was sent to the church in Thessalonica.",
     detail: "Paul used Scripture to explain why Jesus had to suffer and rise again.",

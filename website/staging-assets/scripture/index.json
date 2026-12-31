@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "revision": "v1-8a10d351f82a267807a15a00",
+  "revision": "v1-c0f0946ffd9b5ce2463700d0",
   "editions": [
     {
       "id": "kjv",
@@ -95,6 +95,6 @@
   ],
   "selections": {
     "path": "scripture/kjv/v1-c3fb44a9f76fde4c5000297e/selections.json",
-    "sha256": "412ae3465be680c458714519111b9e6e3bb1fab8860ce72720fac3b6c31d699c"
+    "sha256": "530c016464f1a1c4dc26abcc2a15e7f5b27ceeca4c4d91d41b6b59c7e4987ec6"
   }
 }

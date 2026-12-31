@@ -8,6 +8,7 @@ import { humanQuestions } from "./triviaHuman";
 import { templateQuestions } from "./triviaTemplates";
 import { correct, dailySet, findChoices, localDay, select, playable, type Question, type Mode } from "./triviaRound";
 import { SeeScripture } from "../shared/SeeScripture";
+import { feedbackFormUrl } from "../shared/navigation";
 import "./trivia.css";
 
 const formats = ["All formats", "Multiple choice", "True or false", "Select multiple", "Search"];
@@ -58,6 +59,12 @@ export function TriviaGame({ dailyEntry = false }: { dailyEntry?: boolean }) {
   return <GamePage parent={parent} title={previews.trivia.name}
     related={relatedCards(dailyEntry ? "dailyTrivia" : "trivia")}
     help={<>
+      <p className="game-page__help-note">
+        <strong>A note about AI</strong>
+        Trivia is the one game where I’ve made an exception to my usual review process. I haven’t personally checked
+        every AI-written question, answer, or explanation. Please{" "}
+        <a href={feedbackFormUrl} target="_blank" rel="noopener noreferrer">report any mistakes</a>.
+      </p>
       <p>After checking your answer, tap See Scripture to read the KJV passage or its entire chapter without leaving the round. Daily uses your device’s date.</p>
       <p>Search names adapted from <a href="https://doi.org/10.5281/zenodo.19539956">BibleData 1.0</a> by Brady Stephenson, with Dan Raby and Fernando Falci, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. SHK shortened labels for the pilot.</p>
     </>}

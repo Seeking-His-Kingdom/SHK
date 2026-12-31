@@ -118,10 +118,10 @@ export function PiecesOfLight() {
             <span>{p.name}<span aria-hidden="true">{boards[p.detail]?.game.placed.length === p.panes.length ? "✓" : "▶"}</span></span>
           </button>)}
         </div>
-      </div> : done ? <GlassFinish message="Your window shines!" back={back} play={() => choose(current, true)}>
+      </div> : done ? <GlassFinish message="Your window shines!" reading={current.reference} back={back} play={() => choose(current, true)}>
         <GlassArt picture={current} drawing={drawingFor(current, game.placed)} puzzle />
       </GlassFinish> : <>
-        <GlassBar hint={hint} back={back}>{current.name}</GlassBar>
+        <GlassBar reading={current.reference} hint={hint} back={back}>{current.name}</GlassBar>
         <div className="light-workspace">
           <div className="light-window" ref={windowRef} onClick={e => {
             if (grab.current || !e.detail) return;

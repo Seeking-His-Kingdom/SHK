@@ -65,7 +65,7 @@ test("private content is blocked everywhere and reviewer content stays on stagin
       assert.throws(() => checkText(target, "index.html", invalid));
     }
     assert.throws(() => checkText(target, "bundle/index.js", "private_notes"));
-    for (const marker of ["Quick Access", "shk.development.notes.v1", "roadmap-history", ".viewport-helper", "daily-scriptle", "daily-trivia"]) {
+    for (const marker of ["Quick Access", "shk.development.notes.v1", "roadmap-history", ".viewport-helper", "daily-scriptle", "daily-trivia", "satchel-03-08"]) {
       const scan = () => checkText(target, "assets/root.js", marker);
       if (target === "staging") scan();
       else assert.throws(scan);
