@@ -12,7 +12,7 @@ const config = {
   publicDir: resolve("public"),
   configFile: false,
   define: {
-    __SHK_STAGING__: "true",
+    __SHK_CONTENT__: "true",
     __REVIEW_ROUTES__: JSON.stringify(routes.default),
   },
   build: { outDir: resolve(".vite/directory-review") },

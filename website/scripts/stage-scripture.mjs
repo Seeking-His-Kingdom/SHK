@@ -32,7 +32,7 @@ async function collect(input, output) {
   return files.concat((await Promise.all(nested)).flat());
 }
 
-if (process.env.SHK_DEPLOY_TARGET === "staging") {
+if (["staging", "production"].includes(process.env.SHK_DEPLOY_TARGET)) {
   await stageGameImages();
   await prepareScriptureAttributions();
   const assets = fileURLToPath(new URL("../staging-assets/", import.meta.url));

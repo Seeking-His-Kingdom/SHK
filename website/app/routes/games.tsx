@@ -4,9 +4,9 @@ import { ConfirmedHub } from "../shared/ConfirmedHub";
 import { gameHubArt } from "../games/GameHubArt";
 import { previews } from "../games/previews";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-const Children = (import.meta.env.DEV || __SHK_STAGING__) ? lazy(() => import("../games/ChildrenPreview")) : null;
+const Children = (import.meta.env.DEV || __SHK_CONTENT__) ? lazy(() => import("../games/ChildrenPreview")) : null;
 
 function GamesPreview() {
   const { search } = usePreviewLocation();
@@ -24,4 +24,4 @@ function Games() {
   return <ConfirmedHub id="games" artwork={gameHubArt} />;
 }
 
-export default (import.meta.env.DEV || __SHK_STAGING__) ? GamesPreview : Games;
+export default (import.meta.env.DEV || __SHK_CONTENT__) ? GamesPreview : Games;

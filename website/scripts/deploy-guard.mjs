@@ -1,4 +1,5 @@
-import { gameImages } from "./game-images.mjs";
+import { gameImages, gameInput } from "./game-images.mjs";
+import { checkReleaseTrivia } from "./release-trivia.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import console from "node:console";
@@ -18,7 +19,7 @@ import { addInterlinearAssets } from "./verify-interlinear.mjs";
 import { buildGreekVocabulary, greekAlphabetPath, greekVocabularyPath, serializeGreekVocabulary, validateGreekAlphabet } from "./greek-vocabulary.mjs";
 import { buildHebrewVocabulary, hebrewAlphabetPath, hebrewVocabularyPath, validateHebrewAlphabet } from "./hebrew-vocabulary.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
-import { coloringRewrite, checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, stagingGameAsset, stagingReaderAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { includesContent, coloringRewrite, checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, gameAsset, readerAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const website = fileURLToPath(new URL("../", import.meta.url));
 const cf = join(website, ".cloudflare");
@@ -99,7 +100,7 @@ async function walk(directory) {
   return files.sort((a, b) => a.relative.localeCompare(b.relative, "en"));
 }
 
-async function stagingScriptureAssets(files) {
+async function scriptureAssets(files) {
   const indexPath = "scripture/index.json";
   const indexBytes = await readFile(join(website, "staging-assets", indexPath));
   const index = JSON.parse(indexBytes.toString("utf8"));
@@ -119,7 +120,7 @@ async function stagingScriptureAssets(files) {
   const checksums = new Map([[indexPath, sha256(indexBytes)], [index.selections.path, index.selections.sha256]]);
 
   for (const edition of index.editions) {
-    assert.match(edition.revision, /^v1-[0-9a-f]{24}$/u, "Invalid staging Scripture revision");
+    assert.match(edition.revision, /^v1-[0-9a-f]{24}$/u, "Invalid Scripture revision");
     assert.match(edition.manifestSha256, /^[0-9a-f]{64}$/u, "Invalid Scripture manifest checksum");
     const base = "scripture/" + edition.id + "/" + edition.revision + "/";
     const manifestPath = base + "manifest.json";
@@ -183,6 +184,10 @@ async function stagingScriptureAssets(files) {
   assert(metadata.buildVersion.startsWith(metadata.targetVersion), "Invalid curated build version");
   assert.equal(new Date(metadata.exportedAt).toISOString(), metadata.exportedAt);
   assert(["staging", "production"].includes(metadata.deploymentTarget), "Invalid curated export target");
+  if (target === "production") {
+    assert.equal(metadata.deploymentTarget, "production");
+    assert.equal(metadata.releaseTag, metadata.targetVersion);
+  }
   assert(referenceIds.length > 0 && new Set(referenceIds).size === referenceIds.length);
   assert.equal(references.length, referenceIds.length);
   const gameKeys = await json(join(website, "app/data/key-scripture.v1.json"));
@@ -195,6 +200,9 @@ async function stagingScriptureAssets(files) {
     const digest = sha256(await readFile(join(website, "staging-assets", path)));
     assert.equal(artifact?.sha256, digest, "Missing or changed curated snapshot: " + path);
     const snapshot = JSON.parse(artifact.bytes.toString("utf8"));
+    if (target === "production" && name === "trivia") {
+      checkReleaseTrivia(snapshot, await readFile(join(gameInput, "trivia-extra.v1.json")));
+    }
     for (const field of ["targetVersion", "buildVersion", "deploymentTarget", "exportedAt", "releaseTag"]) {
       assert.equal(snapshot.metadata[field], metadata[field], "Curated snapshot build does not match: " + path);
     }
@@ -365,20 +373,29 @@ async function addKjvConcordance(article, checksums, language, { layer, sha256: 
 
 async function artifactIdentity(commit) {
   const files = await walk(output);
-  const scripture = target === "staging" ? await stagingScriptureAssets(files) : new Map();
-  const illustrations = target === "staging" ? await gameImages() : new Map();
-  const coloring = new Set(target === "staging" ? coloringFiles : []);
+  const scripture = includesContent(target) ? await scriptureAssets(files) : new Map();
+  const illustrations = includesContent(target) ? await gameImages() : new Map();
+  const coloring = new Set(includesContent(target) ? coloringFiles : []);
   const expected = await actualRoutes();
-  const preview=target==="staging";
-  if (preview) expected.add("/games/bible-in-color");
+  const hasColoring = includesContent(target);
+  if (hasColoring) expected.add("/games/bible-in-color");
   const html = new Set([...expected].map((route) => route === "/" ? "index.html" : route.slice(1) + "/index.html"));
   html.add("404.html");
   const prefix = "workers/default/";
+  if (includesContent(target)) {
+    const browserModules = new Set(files.filter(file => file.relative.startsWith(prefix + "assets/assets/"))
+      .map(file => file.relative.slice((prefix + "assets/assets/").length).replace(/-[A-Za-z0-9_-]{8}\.js$/u, "")));
+    for (const entry of ["BibleReader", "GospelParallelsLayout", "GreekVocabulary", "RandomVerseTool", "ScsTool",
+      "TestamentConnectionsLayout", "ChildrenPreview", "DailyGamesPreview", "GroupGamesPreview", "QuizGamesPreview",
+      "WordGamesPreview", "BibleInColor", "Scriptle", "TriviaGame"]) {
+      assert(browserModules.has(entry), "Missing release module: " + entry);
+    }
+  }
   const rootConfig = await json(join(output, "config.json"));
   assert.deepEqual(rootConfig, { producer: { name: "@cloudflare/vite-plugin", version: "2.0.3" }, buildContext: { isPreview: false, mode: "production" } });
   const worker = await json(join(output, prefix, "worker.config.json"));
   checkWorker(target, worker);
-  if (preview) assert(files.some(file=>file.relative===prefix+"assets/_redirects"),"Missing coloring rewrite");
+  if (hasColoring) assert(files.some(file=>file.relative===prefix+"assets/_redirects"),"Missing coloring rewrite");
   const observedHtml = new Set();
   const observedPublic = new Set();
   let browserAssets = 0;
@@ -399,7 +416,7 @@ async function artifactIdentity(commit) {
         const page = bytes.toString("utf8");
         assert.match(page, /class="not-found"/u, "Missing custom 404 content");
       }
-      if (preview && asset==="_redirects") assert.equal(bytes.toString("utf8"),coloringRewrite,"Unexpected rewrite");
+      if (hasColoring && asset==="_redirects") assert.equal(bytes.toString("utf8"),coloringRewrite,"Unexpected rewrite");
       else if (html.has(asset)) observedHtml.add(asset);
       else if (publicFiles.has(asset)) {
         observedPublic.add(asset);
@@ -411,18 +428,18 @@ async function artifactIdentity(commit) {
         assert.equal(file.sha256, scripture.get(asset), `Changed Scripture asset: ${asset}`);
         scripture.delete(asset);
       } else {
-        const stagingScriptureModule = target === "staging" && (
+        const scriptureModule = includesContent(target) && (
           /^assets\/(?:preview|bible-translation-preference)-[A-Za-z0-9_-]+\.js$/u.test(asset) ||
           /^assets\/TranslationPicker-[A-Za-z0-9_-]+\.(?:js|css)$/u.test(asset)
         );
         assert(browserAsset.test(asset) || strongsRouteAsset.test(asset) || learningRouteAsset.test(asset)
-          || translationCatalogAsset.test(asset) || headingStyle.test(asset) || favoriteVersesRoute.test(asset) || stagingScriptureModule
-          || stagingGameAsset(target, name) || stagingReaderAsset(target, name),
+          || translationCatalogAsset.test(asset) || headingStyle.test(asset) || favoriteVersesRoute.test(asset) || scriptureModule
+          || gameAsset(target, name) || readerAsset(target, name),
           `Unapproved browser asset: ${asset}`);
         browserAssets++;
       }
     } else {
-      assert(name === "bundle/index.js" || workerAsset.test(name) || stagingGameAsset(target, name) || stagingReaderAsset(target, name),
+      assert(name === "bundle/index.js" || workerAsset.test(name) || gameAsset(target, name) || readerAsset(target, name),
         `Unapproved Worker module: ${name}`);
       workerModules++;
     }

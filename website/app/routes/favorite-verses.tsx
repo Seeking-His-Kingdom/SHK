@@ -3,9 +3,9 @@ import { PageHeading } from "../shared/PageHeading";
 import { DestinationPlaceholder } from "../shared/destination-placeholder";
 import { favoriteVersesName } from "../shared/site-map/current";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-const Reader = (import.meta.env.DEV || __SHK_STAGING__)
+const Reader = (import.meta.env.DEV || __SHK_CONTENT__)
   ? lazy(() => import("../shared/scripture/BibleReader"))
   : null;
 

@@ -3,9 +3,9 @@ import { PageHeading } from "../shared/PageHeading";
 import { DestinationPlaceholder } from "../shared/destination-placeholder";
 import { parallelGospelsName } from "../shared/site-map/current";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-const Comparison = (import.meta.env.DEV || __SHK_STAGING__)
+const Comparison = (import.meta.env.DEV || __SHK_CONTENT__)
   ? lazy(() => import("../shared/scripture/GospelParallelsLayout"))
   : null;
 

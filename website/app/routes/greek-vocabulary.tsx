@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 import { PageHeading } from "../shared/PageHeading";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-const Vocabulary = (import.meta.env.DEV || __SHK_STAGING__)
+const Vocabulary = (import.meta.env.DEV || __SHK_CONTENT__)
   ? lazy(() => import("../shared/scripture/GreekVocabulary")) : null;
 
 export default function GreekVocabularyRoute() {

@@ -1,8 +1,8 @@
 import { matchPath } from "react-router";
 import type { NavigationNode } from "./projection";
 
-declare const __SHK_STAGING__: boolean;
-const showPreviews = typeof __SHK_STAGING__ === "undefined" || __SHK_STAGING__ || import.meta.env.DEV;
+declare const __SHK_CONTENT__: boolean;
+const showPreviews = typeof __SHK_CONTENT__ === "undefined" || __SHK_CONTENT__ || import.meta.env.DEV;
 
 // A coloring bookmark highlights the game. Other previews share a hub.
 export function siteMapPath({ pathname, search }: { pathname: string; search: string }) {

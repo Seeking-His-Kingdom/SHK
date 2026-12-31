@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { HubPage } from "./HubPage";
 import { currentSiteMap, favoriteVersesName, parallelGospelsName } from "./site-map/current";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
 type Hub = {
   heading: string;
@@ -50,11 +50,11 @@ const hubs = {
     heading: "Tools",
     children: [
       { id: "random-verse", name: "Random Verse" },
-      ...((import.meta.env.DEV || __SHK_STAGING__) ? [{ id: "favorite-verses", name: favoriteVersesName }] : []),
+      ...((import.meta.env.DEV || __SHK_CONTENT__) ? [{ id: "favorite-verses", name: favoriteVersesName }] : []),
       { id: "parallel-gospel", name: parallelGospelsName },
       { id: "red-letter-bible", name: "Red Letter Bible" },
       { id: "testament-connections", name: "Testament Connections" },
-      ...((import.meta.env.DEV || __SHK_STAGING__) ? [{ id: "strongs-search", name: "Strong’s Concordance Search" }] : []),
+      ...((import.meta.env.DEV || __SHK_CONTENT__) ? [{ id: "strongs-search", name: "Strong’s Concordance Search" }] : []),
     ],
   },
   "games": {

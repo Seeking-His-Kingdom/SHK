@@ -1,7 +1,7 @@
 import { currentSiteMap } from "./site-map/current";
 import { requireDestinationUrl, type NavigationNode } from "./site-map/projection";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
 export const contactEmail = "contact@seekinghiskingdom.org";
 export const feedbackFormUrl = "https://forms.gle/UBscseB8BNC2V3W4A";
@@ -42,7 +42,7 @@ export const destinations = {
 } as const;
 
 const allDestinations = Object.values(destinations);
-const bibleTab = import.meta.env.DEV || __SHK_STAGING__
+const bibleTab = import.meta.env.DEV || __SHK_CONTENT__
   ? destination("immersive-bible", "Bible", "bible")
   : destinations.bible;
 

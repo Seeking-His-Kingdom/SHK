@@ -290,3 +290,7 @@ html:has(.review-roadmap[open]) { overflow: hidden; }
   .review-roadmap[open] { display: block; overflow: auto; }
   .roadmap-body { overflow: visible; }
 }
+
+@media (max-width: 27rem) {
+  :root:has(.viewport-helper) .dress-colors { padding-inline: .55rem 2.2rem; }
+}

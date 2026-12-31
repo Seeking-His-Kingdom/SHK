@@ -30,7 +30,7 @@ export default [
   route("games/quiz", "routes/quiz-games.tsx"),
   route("games/word", "routes/word-games.tsx"),
   route("games/miscellaneous", "routes/misc-games.tsx"),
-  ...(process.env.NODE_ENV==="development" || process.env.SHK_DEPLOY_TARGET==="staging" ?
+  ...(process.env.NODE_ENV==="development" || ["staging", "production"].includes(process.env.SHK_DEPLOY_TARGET ?? "") ?
     [route("games/bible-in-color/*","routes/bible-in-color.tsx")] : []),
   route("games/daily", "routes/daily-games.tsx"),
   route("literature", "routes/literature.tsx"),

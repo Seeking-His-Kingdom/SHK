@@ -5,9 +5,9 @@ import snapshot from "./current.json";
 import { projectNavigation, type PortableEntry } from "./projection";
 import { createDestinationSearch } from "./search";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-const showPreviews = import.meta.env.DEV || __SHK_STAGING__;
+const showPreviews = import.meta.env.DEV || __SHK_CONTENT__;
 
 export const currentSiteMap: readonly PortableEntry[] = showPreviews
   ? withGamePreviews(snapshot.entries as PortableEntry[])
@@ -44,6 +44,6 @@ function useHydratedPreviewLocation() {
   return { pathname, search: query, key: gameKey };
 }
 
-export const usePreviewLocation = (import.meta.env.DEV || __SHK_STAGING__)
+export const usePreviewLocation = (import.meta.env.DEV || __SHK_CONTENT__)
   ? useHydratedPreviewLocation
   : useLocation;

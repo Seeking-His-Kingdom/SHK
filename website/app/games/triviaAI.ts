@@ -8,9 +8,9 @@ type TriviaPreview = { baseSha256: string; questions: Question[] };
 export function questionsWithPreview(preview?: TriviaPreview): Question[] {
   const base = snapshot.ai as Question[];
   if (!preview) return base;
-  if (snapshot.metadata.deploymentTarget !== "staging" ||
+  if (!["staging", "production"].includes(snapshot.metadata.deploymentTarget) ||
       preview.baseSha256 !== snapshot.metadata.sources.trivia.sha256) {
-    throw Error("Regenerate local Trivia for the current staging bank");
+    throw Error("Regenerate local Trivia for the current release bank");
   }
   return [...base, ...preview.questions];
 }

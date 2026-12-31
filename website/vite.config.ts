@@ -144,15 +144,17 @@ function scripturePreviewPlugin(): Plugin {
 }
 
 const staging = process.env.SHK_DEPLOY_TARGET === "staging";
+const content = staging || process.env.SHK_DEPLOY_TARGET === "production";
 
 export default defineConfig(({ command, isPreview }) => ({
   define: {
     __SHK_STAGING__: JSON.stringify(staging),
+    __SHK_CONTENT__: JSON.stringify(content),
   },
   // Hiding the component alone leaves roadmap initialization in the server bundle.
   resolve: {
     alias: [
-      ...(command === "build" && !staging ? [{
+      ...(command === "build" && !content ? [{
         find: /^\.\.\/shared\/scripture\/preview$/u,
         replacement: fileURLToPath(new URL("./app/shared/scripture/preview-disabled.ts", import.meta.url)),
       }] : []),

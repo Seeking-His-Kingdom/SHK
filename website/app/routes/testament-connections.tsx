@@ -2,9 +2,9 @@ import { lazy, Suspense } from "react";
 import { PageHeading } from "../shared/PageHeading";
 import { DestinationPlaceholder } from "../shared/destination-placeholder";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-const Explorer = (import.meta.env.DEV || __SHK_STAGING__)
+const Explorer = (import.meta.env.DEV || __SHK_CONTENT__)
   ? lazy(() => import("../shared/scripture/TestamentConnectionsLayout"))
   : null;
 

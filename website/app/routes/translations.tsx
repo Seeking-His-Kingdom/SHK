@@ -8,9 +8,9 @@ import { PageHeading } from "../shared/PageHeading";
 import { currentSiteMap } from "../shared/site-map/current";
 import { requireDestinationUrl } from "../shared/site-map/projection";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-const readerEnabled = import.meta.env.DEV || __SHK_STAGING__;
+const readerEnabled = import.meta.env.DEV || __SHK_CONTENT__;
 const loadPreview = readerEnabled && !import.meta.env.SSR
   ? () => import("../shared/scripture/preview")
   : null;

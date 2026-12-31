@@ -6,7 +6,7 @@ import { fileURLToPath, URL } from "node:url";
 import { build } from "vite";
 import { previews } from "./previews.ts";
 import { relatedGames } from "./relatedGames.ts";
-import { checkText, stagingGameAsset } from "../../scripts/deploy-policy.mjs";
+import { checkText, gameAsset } from "../../scripts/deploy-policy.mjs";
 
 test("Daily and Quiz offer the same two daily games with separate return paths", () => {
   for (const [daily, quiz] of [[previews.dailyTrivia, previews.trivia], [previews.dailyScriptle, previews.scriptle]]) {
@@ -33,11 +33,11 @@ test("handpicked links use distinct playable destinations and exclude the curren
   }
 });
 
-test("the public Games hubs exclude playtest routes, data and artwork", async () => {
+test("the content-disabled hubs exclude game routes, data and artwork", async () => {
   const { output } = await build({
     root: fileURLToPath(new URL("../../", import.meta.url)),
     configFile: false, publicDir: false, logLevel: "error",
-    define: { __SHK_STAGING__: "false" },
+    define: { __SHK_CONTENT__: "false" },
     build: {
       write: false, reportCompressedSize: false,
       rolldownOptions: {
@@ -52,7 +52,7 @@ test("the public Games hubs exclude playtest routes, data and artwork", async ()
     if (part.type === "chunk") {
       const files = Object.keys(part.modules).map(id => id.replaceAll("\\", "/"));
       assert(!files.some(id => /local-preview\/|staging-assets\/games\/|\/(GamePage\.tsx|noahArt\.ts)$/.test(id)));
-      checkText("production", part.fileName, part.code);
+      checkText("rehearsal", part.fileName, part.code);
     } else assert(!/\.(png|webp|svg|bin)$/.test(part.fileName), part.fileName);
   }
 });
@@ -77,7 +77,7 @@ test("game hubs leave the catalogs and celebrations to the games that need them"
   const { output } = await build({
     root: fileURLToPath(new URL("../../", import.meta.url)),
     configFile: false, publicDir: false, logLevel: "error",
-    define: { __SHK_STAGING__: "true" },
+    define: { __SHK_CONTENT__: "true" },
     build: {
       write: false, reportCompressedSize: false,
       rolldownOptions: {
@@ -96,7 +96,7 @@ test("game hubs leave the catalogs and celebrations to the games that need them"
     assert(!Object.keys(part.modules).some(id => id.includes("local-preview")));
     assert(!part.code.includes("/local-preview/"));
     if (Object.keys(part.modules).some(id => /[\\/](relatedGames\.ts|gameSubjects\.ts|subjects\.v1\.json)$/.test(id))) {
-      assert(stagingGameAsset("staging", "assets/" + part.fileName), part.fileName);
+      assert(gameAsset("production", "assets/" + part.fileName), part.fileName);
     }
   }
   const byName = new Map(chunks.map(part => [part.fileName, part]));

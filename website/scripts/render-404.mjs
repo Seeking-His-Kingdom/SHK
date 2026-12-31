@@ -29,8 +29,8 @@ assert.match(html, /name="robots" content="noindex, nofollow"/u);
 await writeFile(new URL("assets/404.html", output), html, { flag: "wx" });
 console.log("Generated assets/404.html from the shared error boundary.");
 
-// Protected preview only. The address stays intact while Cloudflare serves
+// The address stays intact while Cloudflare serves
 // the same pre-rendered HTML for every collection and picture.
-if (process.env.SHK_DEPLOY_TARGET === "staging") {
+if (["staging", "production"].includes(process.env.SHK_DEPLOY_TARGET)) {
   await writeFile(new URL("assets/_redirects",output),coloringRewrite,{flag:"wx"});
 }

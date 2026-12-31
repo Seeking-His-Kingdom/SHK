@@ -8,11 +8,21 @@ import { aiQuestions, questionsWithPreview } from "./triviaAI.ts";
 import { humanQuestions } from "./triviaHuman.ts";
 import { templateQuestions } from "./triviaTemplates.ts";
 import { playable, correct, dailySet, findChoices } from "./triviaRound.ts";
+import { checkReleaseTrivia, hasTriviaException } from "../../scripts/release-trivia.mjs";
 
 const pool = playable(humanQuestions, templateQuestions, aiQuestions);
 const path = new URL("../../staging-assets/games/trivia-extra.v1.json", import.meta.url);
 const preview = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
 const combined = playable(humanQuestions, templateQuestions, questionsWithPreview(preview));
+
+test("the v0.3.0 exception excludes new banks, added questions and later releases", () => {
+  const supplement = readFileSync(path);
+  checkReleaseTrivia(snapshot, supplement);
+  assert(!hasTriviaException("v0.3.1", snapshot.metadata.sources.trivia.sha256));
+  assert(!hasTriviaException("v0.3.0", "other"));
+  assert.throws(() => checkReleaseTrivia({ ...snapshot, ai: [...snapshot.ai, snapshot.ai[0]] }, supplement));
+  assert.throws(() => checkReleaseTrivia(snapshot, "{}"));
+});
 
 test("Trivia requires the matching base revision for local additions", () => {
   assert.throws(() => questionsWithPreview({ baseSha256: "stale", questions: [] }), /Regenerate/);
@@ -43,7 +53,8 @@ test("the expanded Daily cycle uses five books per day and all 450 questions in 
 test("one pool includes every eligible source and preserves its review status", () => {
   assert.equal(templateQuestions.length, 10);
   assert.equal(aiQuestions.length, snapshot.ai.length);
-  assert.ok(aiQuestions.every(q => q.origin === "AI" && (snapshot.metadata.deploymentTarget === "staging" || q.review === "approved")));
+  const exception = hasTriviaException(snapshot.metadata.targetVersion, snapshot.metadata.sources.trivia.sha256);
+  assert.ok(aiQuestions.every(q => q.origin === "AI" && (snapshot.metadata.deploymentTarget === "staging" || q.review === "approved" || exception)));
   assert.ok(templateQuestions.every(q => q.origin === "Template"));
   assert.ok(humanQuestions.every(q => q.origin === "Human"));
   assert.deepEqual(pool, [

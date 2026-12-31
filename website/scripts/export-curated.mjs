@@ -6,6 +6,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
+import { checkReleaseTrivia, hasTriviaException } from "./release-trivia.mjs";
 
 const assets = fileURLToPath(new URL("../staging-assets/", import.meta.url));
 const [sourceFolder, targetVersion, buildVersion, deploymentTarget, exportedAt, releaseTag] = process.argv.slice(2);
@@ -153,7 +154,8 @@ const templates = await Promise.all(recipes.map(async (row, position) => {
     answers: [label], explanation: "“" + quote + "”",
   };
 }));
-const ai = trivia.data.ai.filter(row => deploymentTarget === "staging" || row.review === "approved").map(row => {
+const exception = hasTriviaException(targetVersion, trivia.source.sha256);
+const ai = trivia.data.ai.filter(row => deploymentTarget === "staging" || row.review === "approved" || exception).map(row => {
   const { id, format, prompt, choices, answers, explanation, source, edition, origin, review } = row;
   assert.equal(origin, "AI");
   assert(["approved", "pending"].includes(review), "Invalid AI review state " + id);
@@ -165,6 +167,9 @@ const ai = trivia.data.ai.filter(row => deploymentTarget === "staging" || row.re
 });
 assert.equal(new Set([...templates, ...ai].map(row => row.id)).size, templates.length + ai.length, "Duplicate Trivia IDs");
 const triviaExport = { metadata: metadata({ trivia: trivia.source }), templates, ai };
+if (deploymentTarget === "production" && targetVersion === "v0.3.0") {
+  checkReleaseTrivia(triviaExport, await readFile(join(assets, "games/trivia-extra.v1.json")));
+}
 
 const curatedFolder = join(assets, "scripture", "curated");
 await mkdir(curatedFolder, { recursive: true });

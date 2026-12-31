@@ -4,9 +4,9 @@ import { PageHeading } from "../shared/PageHeading";
 import { currentSiteMap } from "../shared/site-map/current";
 import { requireDestinationUrl } from "../shared/site-map/projection";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-const searchPath = import.meta.env.DEV || __SHK_STAGING__ ? requireDestinationUrl(currentSiteMap, "strongs-search") : null;
+const searchPath = import.meta.env.DEV || __SHK_CONTENT__ ? requireDestinationUrl(currentSiteMap, "strongs-search") : null;
 const indexes = [
   { id: "strongs-greek", label: "Greek Strong’s Index", lang: "grc", letter: "α" },
   { id: "strongs-hebrew", label: "Hebrew Strong’s Index", lang: "he", letter: "א" },

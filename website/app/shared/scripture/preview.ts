@@ -20,9 +20,9 @@ import scsPin from "../../../staging-assets/scs-usage.json";
 import { strongsIdForLanguage } from "./strongs-catalog";
 import { scsProperName, type ScsUsage } from "./scs-search";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-export const scripturePreviewEnabled = __SHK_STAGING__ || import.meta.env.DEV;
+export const scripturePreviewEnabled = __SHK_CONTENT__ || import.meta.env.DEV;
 export const previewEditions = index.editions;
 
 export function previewReaderHref(edition: string, request: PassageRequest): string | null {
@@ -50,7 +50,7 @@ type PreviewManifest = {
 
 const noPreference = () => null;
 const noSubscription = () => () => {};
-const prefix = __SHK_STAGING__ ? "/" : "/__shk-scripture-preview/";
+const prefix = __SHK_CONTENT__ ? "/" : "/__shk-scripture-preview/";
 
 export function usePreviewEdition() {
   return useSyncExternalStore(

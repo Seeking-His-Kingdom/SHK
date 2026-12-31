@@ -6,9 +6,9 @@ import { parseCitations, type Selection } from "./scripture/citation";
 import { citationEditionName, citationReaderEnabled, fullReaderUrl, readCitations } from "./scripture/citationChapter";
 import "./see-scripture.css";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-const BibleReader = (import.meta.env.DEV || __SHK_STAGING__) ? lazy(() => import("./scripture/BibleReader")) : null;
+const BibleReader = (import.meta.env.DEV || __SHK_CONTENT__) ? lazy(() => import("./scripture/BibleReader")) : null;
 
 type Reading = Awaited<ReturnType<typeof readCitations>>;
 type Props = {

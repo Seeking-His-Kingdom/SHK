@@ -3,9 +3,9 @@ import { ConfirmedHub } from "./ConfirmedHub";
 import { PageHeading } from "./PageHeading";
 import type { StrongsLanguage } from "./scripture/preview";
 
-declare const __SHK_STAGING__: boolean;
+declare const __SHK_CONTENT__: boolean;
 
-const Catalog = (import.meta.env.DEV || __SHK_STAGING__)
+const Catalog = (import.meta.env.DEV || __SHK_CONTENT__)
   ? lazy(() => import("./scripture/StrongsCatalog"))
   : null;
 
