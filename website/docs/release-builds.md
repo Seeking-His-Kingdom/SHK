@@ -10,7 +10,9 @@ The build target selects the Worker and its only allowed hostname. Without a tar
 
 ## Protected staging transition
 
-The table describes the required configuration for this revision. Leave the existing staging trigger on `dev-v0.3.0` until local approval and an authorized push to `dev-v0.3.1`. Record both Worker versions, branch tips and Access checks first. Verify the exact Linux run and the inclusion of the reviewer roadmap on the new branch. With hosting approval, change only the existing staging branch filter. Keep Access, commands, domain and preview restrictions in place. The Games branch has no deployment trigger.
+The protected staging Worker now follows `dev-v0.3.1`. Its previous branch was `dev-v0.3.0`. The Games branch has no deployment trigger.
+
+For a future branch change, record both Worker versions, branch tips and Access checks first. After local approval, push the new branch and verify its Linux run and reviewer roadmap. With hosting approval, change only the existing staging branch filter. Keep Access, commands, domain and preview restrictions in place. A push that occurred before the filter changed may have no matching Workers build. Check the build history for the exact revision before starting a build or pushing the transition record.
 
 Match the first guarded build and active staging version to the approved commit. Check anonymous Access redirects for Home, a nested route and an asset, then check signed-in navigation and the roadmap. Confirm production is unchanged and still blocks indexing. If verification fails, stop, keep Access active and review recovery to the recorded staging version with the owner. Obtain approval for any additional push.
 
