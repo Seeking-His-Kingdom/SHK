@@ -1,6 +1,6 @@
 import { buildVocabularyModel, getLinkedBlank, type AlphabetGuide, type ContextBlank, type CourseLanguage,
-  type LinkedContext, type VocabularyCourse, type VocabularyModel, type VocabularyUsage } from "./greek-learning-course";
-import { getPreviewEdition, getStrongsConcordance, getStrongsDictionary, readPinnedJson } from "./preview";
+  type LinkedContext, type VocabularyCourse, type VocabularyModel } from "./greek-learning-course";
+import { getPreviewEdition, getStrongsConcordance, getStrongsDictionary, getStrongsUsage, readPinnedJson } from "./preview";
 
 const pins = {
   greek: {
@@ -26,7 +26,7 @@ async function loadVocabulary(language: CourseLanguage) {
     throw new Error("Vocabulary revision mismatch");
   }
   const { path, sha256 } = "hebrewUsage" in course.sources ? course.sources.hebrewUsage : course.sources.greekUsage;
-  const usage = await readPinnedJson(path, sha256) as VocabularyUsage;
+  const usage = await getStrongsUsage(path, sha256);
   const model = buildVocabularyModel(course, dictionary, usage);
   const available = new Set([...model.terms.values()].flatMap(term => term.books));
   const books = edition.bookOrder.filter(book => available.has(book)).map(id => ({ id, name: edition.bookNames.get(id) ?? id }));
@@ -58,11 +58,13 @@ export async function getContextText(model: VocabularyModel, question: LinkedCon
   ]);
   if (!entry?.verses.length || !edition.getWordLinks) return null;
   const { lookup, bookNames, getWordLinks } = edition;
-  const count = entry.verses.length;
+  const { verses } = entry;
+  const count = verses.length;
   const size = Math.min(4, count);
   const start = Number(question.id.slice(1)) * 17 + question.sample;
-  const results = await Promise.all(Array.from({ length: size }, async (_, index) => {
-    const [book, chapter, label] = entry.verses[(start + Math.floor(index * count / size)) % count]!;
+  // Most first choices work. Avoid loading three extra chapters and their word links.
+  const candidate = async (index: number) => {
+    const [book, chapter, label] = verses[(start + Math.floor(index * count / size)) % count]!;
     const address = `${book}.${chapter}`;
     const [reading, links] = await Promise.all([
       lookup.getVerse(`${address}.${label}`), getWordLinks(model.language, address),
@@ -73,6 +75,9 @@ export async function getContextText(model: VocabularyModel, question: LinkedCon
     if (!blank) return null;
     return { before: verse.text.slice(0, blank.start), after: verse.text.slice(blank.end),
       reference: `${bookNames.get(book) ?? book} ${chapter}:${verse.label}`, optionIds: blank.optionIds };
-  }));
-  return results.find(result => result !== null) ?? null;
+  };
+  const first = await candidate(0);
+  if (first || size === 1) return first;
+  const alternatives = await Promise.all(Array.from({ length: size - 1 }, (_, i) => candidate(i + 1)));
+  return alternatives.find(result => result !== null) ?? null;
 }

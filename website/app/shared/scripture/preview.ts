@@ -1,8 +1,10 @@
+import { recentReads } from "./recent-reads";
 import { useSyncExternalStore } from "react";
 import { readBibleTranslationPreference, subscribeBibleTranslationPreference } from "../bible-translation-preference";
 import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { favoriteVerseChapters, favoriteVersesEdition } from "./favorite-verse-chapters";
+import type { DailyEdition } from "./daily-edition";
 import { createScriptureLookup } from "./lookup";
 import type { ChapterAnnotationAssets, PassageRequest, ScriptureResult } from "./lookup";
 import { bookNamesFromManifest, keyVerseSelections } from "./preview-references";
@@ -150,6 +152,12 @@ export async function getStrongsEntry(language: StrongsLanguage, value: string) 
 }
 
 type ScsAsset = { path: string; sha256: string };
+const recentUsage = recentReads<string, ScsUsage>(2);
+
+export function getStrongsUsage(path: string, sha256: string) {
+  return recentUsage(path + ":" + sha256, () => readPinnedJson(path, sha256) as Promise<ScsUsage>);
+}
+
 type ScsManifest = {
   edition: string;
   readingRevision: string;
@@ -191,7 +199,7 @@ async function loadScsData() {
     const { path, sha256 } = index.languages[language];
     const [dictionary, usage, evidence] = await Promise.all([
       getStrongsDictionary(language),
-      readPinnedJson(path, sha256) as Promise<ScsUsage>,
+      getStrongsUsage(path, sha256),
       language === "greek" ? loadGreekNameEvidence() : null,
     ]);
     const entries = Object.values(dictionary.entries).flatMap(entry => {
@@ -228,7 +236,7 @@ type ConcordanceIndex = {
 type ConcordanceShard = Readonly<Record<string, StrongsConcordanceEntry | undefined>>;
 const concordancePins = { greek: greekConcordance, hebrew: hebrewConcordance };
 const concordanceIndexes = new Map<StrongsLanguage, Promise<ConcordanceIndex>>();
-const concordanceShards = new Map<string, Promise<ConcordanceShard>>();
+const readShard = recentReads<string, ConcordanceShard>(8);
 
 export async function getStrongsConcordance(language: StrongsLanguage, id: string): Promise<StrongsConcordanceEntry | null> {
   if (!/^[GH]\d{4}$/.test(id) || !scripturePreviewEnabled) return null;
@@ -250,15 +258,9 @@ export async function getStrongsConcordance(language: StrongsLanguage, id: strin
   }
   const asset = (await pending).shards[id.slice(1, 3)];
   if (!asset) return null;
-  let shard = concordanceShards.get(asset.path);
-  if (!shard) {
-    shard = readPinnedJson(asset.path, asset.sha256).then(payload => payload as ConcordanceShard).catch((error: unknown) => {
-      concordanceShards.delete(asset.path);
-      throw error;
-    });
-    concordanceShards.set(asset.path, shard);
-  }
-  return (await shard)[id] ?? null;
+  const shard = await readShard(asset.path + ":" + asset.sha256,
+    () => readPinnedJson(asset.path, asset.sha256) as Promise<ConcordanceShard>);
+  return shard[id] ?? null;
 }
 
 const kjvWordLinks = { greek: kjvGreek, hebrew: kjvHebrew };
@@ -336,6 +338,21 @@ export async function getScripturePreview(edition: string) {
   });
   const data = await curated;
   return { ...preview, versesByDate: data.versesByDate, keyVerses: keyVerseSelections(data.references, preview.bookNames) };
+}
+
+export async function getDailyVerse(dateKey: string, edition: DailyEdition) {
+  const { versesByDate } = await getScripturePreview("kjv");
+  const selection = versesByDate[dateKey];
+  if (!selection) return null;
+  const { nativeReferences, verifiedSplitEdition } = await import("./split-verse-pairs");
+  const pin = previewEditions.find(item => item.id === edition);
+  const targets = nativeReferences(edition, selection.id);
+  // Keep the printed date reference and the reader link in agreement.
+  if (!pin || !verifiedSplitEdition(pin) || targets.length !== 1 || targets[0] !== selection.id) {
+    return { selection, verse: { status: "unavailable" } as const };
+  }
+  const { lookup } = await getPreviewEdition(edition);
+  return { selection, verse: readingFrom(await lookup.getVerse(selection.id)) };
 }
 
 export async function getFavoriteVerseCollection() {

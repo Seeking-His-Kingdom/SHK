@@ -26,6 +26,7 @@ export function ModalDialog({ titleId, returnFocusId, onClose, children, classNa
   }, [returnFocusId]);
 
   return <dialog className={className} ref={ref} aria-labelledby={titleId} onCancel={event => {
+    if (event.target !== event.currentTarget) return;
     event.preventDefault();
     onClose();
   }}>

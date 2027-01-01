@@ -4,7 +4,7 @@ import { checkBuild, checkText, checkWorker, coloringFiles, coloringSource, depl
 
 const sha = "a".repeat(40);
 const targets = ["staging", "rehearsal", "production"];
-const branches = { staging: "dev-v0.3.0", rehearsal: "react", production: "main" };
+const branches = { staging: "dev-v0.3.1", rehearsal: "react", production: "main" };
 const production = { SHK_DEPLOY_TARGET: "production", WORKERS_CI_BRANCH: "main", WORKERS_CI_COMMIT_SHA: sha };
 
 test("only a matching target, branch and commit may build, with a single revision for rehearsal", () => {
@@ -13,7 +13,7 @@ test("only a matching target, branch and commit may build, with a single revisio
       WORKERS_CI_BRANCH: branches[target] };
     checkBuild(target, sha, env);
     for (const other of targets.filter(t => t !== target)) assert.throws(() => checkBuild(other, sha, env));
-    for (const branch of [...Object.values(branches), "games-v0.3.0"]) {
+    for (const branch of [...Object.values(branches), "dev-v0.3.0", "games-v0.3.0", "games-v0.4.0"]) {
       if (branch !== branches[target]) {
         assert.throws(() => checkBuild(target, sha, { ...env, WORKERS_CI_BRANCH: branch }), /Unexpected build branch/u);
       }
@@ -48,7 +48,7 @@ test("production only accepts the dedicated Worker and bare domain with all prev
 });
 
 test("deploy verification rejects changed output, revision, target or Linux evidence", () => {
-  const saved = { target: "staging", branch: "dev-v0.3.0", commit: sha,
+  const saved = { target: "staging", branch: "dev-v0.3.1", commit: sha,
     artifactSha256: "a".repeat(64), linux: { run: 13, attempt: 1 } };
   verifyArtifact(saved, { ...saved });
   for (const change of [{ artifactSha256: "b".repeat(64) }, { commit: "b".repeat(40) },
@@ -171,14 +171,28 @@ test("staging and production accept the emitted Bible Reader asset families", ()
     "assets/assets/StrongsOccurrencePreview-AbCdEF12.js",
     "assets/assets/StrongsCatalog-AbCdEF12.js", "bundle/assets/StrongsCatalog-AbCdEF12.css",
     "assets/assets/StrongsPreview-AbCdEF12.js", "assets/assets/citationChapter-AbCdEF12.js",
+    "assets/assets/devotional-AbCdEF12.js", "bundle/assets/devotional-AbCdEF12.js",
+    "assets/assets/devotional-link-AbCdEF12.js",
+    "assets/assets/external-study-links-AbCdEF12.js", "assets/assets/useDailyDate-AbCdEF12.js",
+    "assets/assets/split-verse-pairs-AbCdEF12.js", "bundle/assets/split-verse-pairs-AbCdEF12.js",
     "assets/assets/ReaderChapterButton-AbCdEF12.js", "bundle/assets/ReaderChapterButton-AbCdEF12.js",
     "assets/assets/red-letter-preference-AbCdEF12.js", "bundle/assets/red-letter-preference-AbCdEF12.js",
+    "assets/assets/VerseSelection-AbCdEF12.js", "bundle/assets/VerseSelection-AbCdEF12.js",
+    "assets/assets/VerseSelectionActions-AbCdEF12.js", "bundle/assets/VerseSelectionActions-AbCdEF12.js",
     "assets/assets/ReaderDialog-AbCdEF12.js", "bundle/assets/ReaderDialog-AbCdEF12.js",
     "assets/assets/words-of-jesus-AbCdEF12.js", "bundle/assets/words-of-jesus-AbCdEF12.js"]) {
     assert(readerAsset("staging", name));
     assert(readerAsset("production", name));
     for (const target of ["rehearsal", "unknown"]) assert(!readerAsset(target, name));
     assert(!readerAsset("staging", name + ".map"));
+  }
+  for (const target of ["production", "staging"]) {
+    for (const name of ["external-study-links", "useDailyDate"]) {
+      assert(!readerAsset(target, "bundle/assets/" + name + "-AbCdEF12.js"));
+      assert(!readerAsset(target, "assets/assets/" + name + "-AbCdEF12.css"));
+    }
+    assert(!readerAsset(target, "assets/assets/split-verse-pairs-AbCdEF12.css"));
+    assert(!readerAsset(target, "bundle/assets/split-verse-pairs-AbCdEF12.css"));
   }
   assert(!readerAsset("staging", "bundle/assets/PassageBookOptions-AbCdEF12.js"));
   assert(!readerAsset("staging", "bundle/assets/StrongsPreview-AbCdEF12.js"));
@@ -190,6 +204,9 @@ test("staging and production accept the emitted Bible Reader asset families", ()
   assert(!readerAsset("staging", "assets/assets/BibleReader-extra-AbCdEF12.js"));
   assert(!readerAsset("staging", "assets/assets/words-of-jesus-AbCdEF12.css"));
   for (const name of ["assets/assets/words-of-jesus-AbCdEF12.css", "bundle/assets/words-of-jesus-AbCdEF12.css",
+    "assets/assets/VerseSelectionActions-AbCdEF12.css", "bundle/assets/VerseSelectionActions-AbCdEF12.css",
+    "assets/assets/passage-picker-AbCdEF12.js", "bundle/assets/passage-picker-AbCdEF12.js",
+    "bundle/assets/strongs-catalog-AbCdEF12.js",
     "bundle/assets/ChoicePicker-AbCdEF12.css", "bundle/assets/ChoicePicker-AbCdEF12.js",
     "bundle/assets/citationChapter-AbCdEF12.js", "bundle/assets/StrongsOccurrencePreview-AbCdEF12.js",
     "bundle/assets/StrongsPreview-AbCdEF12.js", "bundle/assets/TranslationPicker-AbCdEF12.js"]) {
@@ -198,11 +215,14 @@ test("staging and production accept the emitted Bible Reader asset families", ()
     assert(!readerAsset("production", name + ".map"));
   }
   assert(!readerAsset("production", "bundle/assets/StrongsPreview-AbCdEF12.css"));
+  assert(!readerAsset("production", "bundle/assets/devotional-link-AbCdEF12.js"));
+  assert(!readerAsset("production", "assets/assets/devotional-AbCdEF12.css"));
+  assert(!readerAsset("production", "bundle/assets/passage-picker-AbCdEF123.js"));
 });
 
 test("split game assets retain the target and output-root restrictions", () => {
-  const components = ["GlassCovers", "HangmanGame", "VerseUnscramble", "MostMentioned", "TriviaGame", "PassphraseGame", "TwentyQuestions"];
-  const scripts = ["reviewGames", "GameArt", "relatedGames", "lazyGame", "useCover", "triviaRound", "satchelRound",
+  const components = ["GlassCovers", "WordSearch", "HangmanGame", "VerseUnscramble", "MostMentioned", "ReferenceGames", "TriviaGame", "PassphraseGame", "TwentyQuestions"];
+  const scripts = ["reviewGames", "GameArt", "relatedGames", "lazyGame", "ReferenceChapters", "searchVerses", "hangman", "useCover", "triviaRound", "satchelRound",
     "MemoryMatch", "StoryShuffleGame", "WhoseSatchel", "celebrationClips"];
   for (const root of ["assets", "bundle"]) {
     for (const name of [...components, ...scripts, "react", "router"]) {

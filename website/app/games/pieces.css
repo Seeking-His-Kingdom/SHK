@@ -76,7 +76,8 @@
 @container light (width < 33rem) {
   .pieces-tools { max-width: min(20rem, 39svh); }
 }
-@container play (min-width: 30rem) and (min-aspect-ratio: 6/5) {
-  .game-page[data-expanded] .pieces-tools { max-width: min(20rem, 100cqh); }
-  .pieces-tools p { margin-block: .65rem .35rem; }
+.game-page[data-expanded] .pieces-tools { max-width: min(32rem, 120cqh); }
+@container play (max-height: 30rem) {
+  .game-page[data-expanded] .pieces-tools p { margin-block: .65rem .35rem; }
+  .game-page[data-expanded] .pieces-tools .light-count { margin-top: .4rem; }
 }

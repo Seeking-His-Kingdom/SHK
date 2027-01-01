@@ -1,3 +1,4 @@
+import type { PassageVerse } from "./PassageVerses";
 import type { PassageCatalog } from "./PassageBookOptions";
 import type { LocatedVerse, PassageRequest, ScriptureChapter, ScriptureResult } from "./lookup";
 import type { PassageReference } from "./preview-references";
@@ -85,14 +86,37 @@ export function selectedChapterPassages(chapter: ScriptureChapter, addresses: Re
   return ranges.map(verseRange => ({ ...location, ...verseRange }));
 }
 
+export function verseAddress({ book, chapter, verse }: PassageVerse) {
+  return book + "." + chapter + "." + verse.label;
+}
+
+export function selectedRows(rows: readonly PassageVerse[], addresses?: ReadonlySet<string>) {
+  const selected = new Map<string, PassageVerse>();
+  if (addresses?.size) {
+    for (const row of rows) {
+      const key = verseAddress(row);
+      if (addresses.has(key)) selected.set(key, row);
+    }
+  }
+  return [...selected.values()];
+}
+
+// Exact, single-number verses from a citation or a word search have no markup layer.
+export function excerptVerse(address: string, text: string): PassageVerse {
+  const location = parseReaderLocation(address);
+  if (!location?.verse || location.endVerse) throw new Error("Invalid verse address");
+  const { book, chapter, verse: label } = location;
+  return { book, chapter: Number(chapter), verse: { label, covers: [label], text } };
+}
+
 /** Compress selected excerpts without pulling in the verses omitted from the display. */
 export function selectedExcerptPassages(verses: readonly Pick<LocatedVerse, "book" | "chapter" | "verse">[],
-  addresses: ReadonlySet<string>): PassageReference[] {
+  addresses?: ReadonlySet<string>): PassageReference[] {
   const ranges: PassageReference[] = [];
   const counted = new Set<string>();
   for (const { book, chapter, verse } of verses) {
     const address = `${book}.${chapter}.${verse.label}`;
-    if (!addresses.has(address) || counted.has(address)) continue;
+    if ((addresses && !addresses.has(address)) || counted.has(address)) continue;
     counted.add(address);
     const first = verse.covers[0] ?? verse.label;
     const last = verse.covers.at(-1) ?? first;

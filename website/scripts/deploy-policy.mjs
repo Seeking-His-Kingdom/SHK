@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 // Keep this allowlist independent of the build configuration it checks.
 const targets = {
-  staging: { branch: "dev-v0.3.0", worker: "shk-react-staging", hostname: "staging.seekinghiskingdom.org" },
+  staging: { branch: "dev-v0.3.1", worker: "shk-react-staging", hostname: "staging.seekinghiskingdom.org" },
   rehearsal: { branch: "react", worker: "shk-website-rehearsal", hostname: "rehearsal.seekinghiskingdom.org" },
   production: { branch: "main", worker: "shk-website-production", hostname: "seekinghiskingdom.org" },
 };
@@ -64,8 +64,8 @@ const gameCode = /^(?:ChildrenPreview|DailyGamesPreview|GroupGamesPreview|QuizGa
 const gameStyle = /^(?:ChildrenPreview|GroupGamesPreview|QuizGamesPreview|WordGamesPreview|GamePage|Scriptle|useTimerSound)-[A-Za-z0-9_-]+\.css$/u;
 // Dedicated game downloads have a standard eight-character Vite hash.
 // Keep shared logic, sounds and framework code out of the stylesheet list.
-const onDemandGame = /^(?:GlassCovers|HangmanGame|VerseUnscramble|MostMentioned|TriviaGame|PassphraseGame|TwentyQuestions)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
-const gameScript = /^(?:reviewGames|GameArt|relatedGames|lazyGame|useCover|triviaRound|satchelRound|MemoryMatch|StoryShuffleGame|WhoseSatchel|celebrationClips)-[A-Za-z0-9_-]{8}\.js$/u;
+const onDemandGame = /^(?:GlassCovers|WordSearch|HangmanGame|VerseUnscramble|MostMentioned|ReferenceGames|TriviaGame|PassphraseGame|TwentyQuestions)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
+const gameScript = /^(?:reviewGames|GameArt|relatedGames|lazyGame|ReferenceChapters|searchVerses|hangman|useCover|triviaRound|satchelRound|MemoryMatch|StoryShuffleGame|WhoseSatchel|celebrationClips)-[A-Za-z0-9_-]{8}\.js$/u;
 const workerRuntime = /^(?:react|router)-[A-Za-z0-9_-]{8}\.js$/u;
 const bookCatalog = /^book-catalog-[A-Za-z0-9_-]{8}\.js$/u;
 // Vite splits the subject data and shared reader styles out of the game hubs.
@@ -112,14 +112,17 @@ export function gameAsset(target, name) {
 const readerModule = /^(?:assets|bundle)\/assets\/(?:BibleReader|bible-reader|GospelParallelsLayout|GreekVocabulary|RandomVerseTool|ScsTool|StrongsCatalog|TestamentConnectionsLayout|testament-connections-model|testament-connections)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const readerSharedAsset = /^(?:(?:assets|bundle)\/assets\/(?:passage-picker|strongs-catalog)-[A-Za-z0-9_-]{8}\.css|assets\/assets\/StrongsOccurrencePreview-[A-Za-z0-9_-]{8}\.js)$/u;
 const passageModules = /^assets\/assets\/(?:PassageBookOptions|PassageVerses)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
-const browserReaderLogicModule = /^assets\/assets\/(?:StrongsPreview|citationChapter)-[A-Za-z0-9_-]{8}\.js$/u;
-const readerLogicModule = /^(?:assets|bundle)\/assets\/(?:ReaderChapterButton|ReaderDialog|red-letter-preference|words-of-jesus)-[A-Za-z0-9_-]{8}\.js$/u;
+const browserReaderLogicModule = /^assets\/assets\/(?:StrongsPreview|citationChapter|devotional-link|external-study-links|useDailyDate)-[A-Za-z0-9_-]{8}\.js$/u;
+const readerLogicModule = /^(?:assets|bundle)\/assets\/(?:devotional|ReaderChapterButton|ReaderDialog|VerseSelection|VerseSelectionActions|red-letter-preference|split-verse-pairs|words-of-jesus)-[A-Za-z0-9_-]{8}\.js$/u;
 
 // Without the staging reviewer UI, the production bundler splits these shared Reader components out.
 const productionReaderChunk = /^(?:(?:assets|bundle)\/assets\/words-of-jesus-[A-Za-z0-9_-]{8}\.css|bundle\/assets\/(?:ChoicePicker-[A-Za-z0-9_-]{8}\.(?:css|js)|(?:citationChapter|StrongsOccurrencePreview|StrongsPreview|TranslationPicker)-[A-Za-z0-9_-]{8}\.js))$/u;
 
+// With shared verse selection, production also extracts the picker and its styles.
+const productionSelectionChunk = /^(?:(?:assets|bundle)\/assets\/(?:VerseSelectionActions-[A-Za-z0-9_-]{8}\.css|passage-picker-[A-Za-z0-9_-]{8}\.js)|bundle\/assets\/strongs-catalog-[A-Za-z0-9_-]{8}\.js)$/u;
+
 export function readerAsset(target, name) {
-  if (target === "production" && productionReaderChunk.test(name)) return true;
+  if (target === "production" && (productionReaderChunk.test(name) || productionSelectionChunk.test(name))) return true;
   return includesContent(target) && (readerModule.test(name) || readerSharedAsset.test(name) || passageModules.test(name)
     || readerLogicModule.test(name) || browserReaderLogicModule.test(name));
 }

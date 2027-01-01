@@ -9,7 +9,8 @@ import { chapterAddress, parseReaderLocation, passageRequest, readerError, readR
 import { hasScriptureSearchWords } from "./scripture-text-search";
 import { ScriptureSearchResults } from "./ScriptureSearchResults";
 
-export type ReaderControl = { kind: "chapter" | "edition" }
+export type ReaderControl = { kind: "chapter" }
+  | { kind: "edition"; references?: readonly PassageReference[] }
   | { kind: "search"; input?: string; wording?: { query: string; page: number } };
 
 const titles = { chapter: "Choose a passage", edition: "Bible edition", search: "Search by reference" };
@@ -49,7 +50,7 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
   const [message, setMessage] = useState("");
   const [offer, setOffer] = useState<PassageReference | null>(null);
   const [busy, setBusy] = useState(false);
-  const example = singleChapter ? "John 1:1" : catalog.books.GEN ? "Genesis 1:1; Gen 1:3–5"
+  const example = singleChapter ? (catalog.books.JHN ? "John 1:1" : "Genesis 1:1") : catalog.books.GEN ? "Genesis 1:1; Gen 1:3–5"
     : catalog.books.JHN ? "John 1:1; Jn 1:3–5" : `${bookName(passage.book, catalog)} ${passage.chapter}`;
   const hintId = `${headingId}-reference-hint`;
   const inputId = `${headingId}-search-input`;
@@ -99,7 +100,7 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
         }
         if (singleChapter && (selections.length > 1 || !catalog.books[first.book]
           || (first.endChapter && first.endChapter !== first.chapter))) {
-          setMessage("Choose a single New Testament chapter or a verse within it.");
+          setMessage("Choose one chapter covered by both translations, or a verse within it.");
           return;
         }
         if (selections.length > 1) return onOpen(edition, selections);
@@ -113,6 +114,8 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
 
       const target = await getPreviewEdition(chosenEdition);
       if (action.signal.aborted) return;
+      // Repeat a multi-reference lookup in the new edition. Each row handles its own coverage.
+      if (control.references) return onOpen(chosenEdition, control.references);
       let result = await resolveTranslationSwitch(catalog.lookup, target.lookup, passageRequest(passage));
       if (!result.ok && result.status === "unavailable-text") {
         result = await resolveTranslationSwitch(catalog.lookup, target.lookup, {
@@ -188,6 +191,9 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
         )}
         {control.kind === "edition" && <TranslationPicker label="Edition" editions={editions}
           value={chosenEdition} onChange={changeEdition} />}
+        {control.kind === "edition" && control.references && (
+          <p className="reader-dialog__hint">Look up all {control.references.length} references by number. Verse numbering can vary by edition.</p>
+        )}
         {control.kind === "search" && <div className="reader-dialog__search">
           {allowWordingSearch && <div className="reader-dialog__search-modes" role="group" aria-label="Search method">
             <button type="button" aria-pressed={!textSearch} disabled={busy} onClick={() => chooseSearchMode(false)}>Reference</button>
@@ -204,7 +210,7 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
             {textSearch ? "Search KJV" : "Open passage"}
           </button>}
           {!textSearch && <p className="reader-dialog__hint" id={hintId}>{singleChapter
-            ? "Enter a New Testament chapter or verse reference." : "Separate multiple references with semicolons."}</p>}
+            ? "Enter one chapter or verse using KJV numbering." : "Separate multiple references with semicolons."}</p>}
         </div>}
         <p className="reader-dialog__message" role="status">{busy ? "Checking passage…" : message}</p>
         {!allowWordingSearch && <div className="reader-dialog__actions">

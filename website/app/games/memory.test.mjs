@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { URL } from "node:url";
-import { coverMiss, deal, flip, memoryCatalog, outcome, sizes } from "./memoryRound.ts";
+import { characters, coverMiss, deal, flip, memoryCatalog, outcome, sizes } from "./memoryRound.ts";
 
 const ids = board => board.deck.map(p => p.id);
 const pick = (b, i, j) => flip(flip(b, i), j);
@@ -15,6 +15,26 @@ function miss(board) {
   const j = board.deck.findIndex(p => !board.found.includes(p.id) && p.id !== board.deck[i].id);
   return pick(board, i, j);
 }
+
+test("both children can choose from all distinct animal and portrait icons", () => {
+  const allowed = memoryCatalog().flat().filter(p => p.kind === "portrait" || p.kind === "animal");
+  assert.deepEqual(new Set(characters), new Set(allowed.map(p => p.name)));
+  assert.equal(characters.length, new Set(characters).size);
+  for (const name of ["Lion", "Panda", "Girl", "Boy"]) assert.ok(characters.includes(name));
+});
+
+test("the winning character follows the player through replay, leaving solo and ties alone", () => {
+  const icons = ["Girl", "Whale"];
+  const finish = board => {
+    while (!outcome(board)) board = pair(board);
+    return board;
+  };
+  const first = finish(deal(6, 2));
+  assert.equal(outcome(first, icons), "Girl wins!");
+  assert.equal(outcome(finish(deal(6, 2, first)), icons), "Whale wins!");
+  assert.equal(outcome(finish(deal(12, 2)), icons), "It’s a tie!");
+  assert.equal(outcome(finish(deal(6, 1)), icons), "You found every pair!");
+});
 
 test("all board sizes have exactly two copies per distinct picture and fresh replay pictures", () => {
   assert.deepEqual(sizes, [6, 12, 20]);

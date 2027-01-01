@@ -1,11 +1,13 @@
 import { reviewGames } from "./reviewGames.ts";
 import staged from "../../staging-assets/games/scriptle.v1.json" with { type: "json" };
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SeeScripture } from "../shared/SeeScripture";
+import { useDailyDate } from "../shared/scripture/useDailyDate";
 import { GamePage } from "./GamePage";
 import { sections } from "./bookOrder";
 import { relatedCards } from "./GameArt";
-import { findChoices, localDay, type Mode } from "./triviaRound";
+import { findChoices, type Mode } from "./triviaRound";
+import { readScriptle, restoreScriptle, saveScriptle, scriptleDay, subscribeScriptle } from "./scriptleDaily";
 import {
   compare, compareNames, dailyRound, eraGap, eraGroups, eras, frequencyBands, guessLimit, initial, makeRoster,
   outcome, randomRound, resolveName, submitGuess,
@@ -23,10 +25,15 @@ const people = makeRoster(sections, local ?? (reviewGames ? staged as ScriptlePr
 const alphabetical = [...people].sort(compareNames);
 const modes: Mode[] = ["Unlimited", "Daily"];
 
-export function Scriptle({ dailyEntry = false }: { dailyEntry?: boolean }) {
+export function Scriptle({ dailyEntry = false, embeddedDate }: { dailyEntry?: boolean; embeddedDate?: string }) {
+  const today = useDailyDate(!embeddedDate);
+  const date = embeddedDate ?? today;
   const parent = dailyEntry ? { title: "Daily Games", to: "/games/daily" } :
     { title: "Quiz Games", to: "/games/quiz" };
-  return <GamePage parent={parent} title="Scriptle"
+  return <GamePage parent={parent} title="Scriptle" embedded={!!embeddedDate}
+    shortcut={embeddedDate && <time dateTime={embeddedDate}>{new Date(embeddedDate).toLocaleDateString("en-US", {
+      timeZone: "UTC", year: "numeric", month: "short", day: "numeric",
+    })}</time>}
     help={<>
       <p>Each tile describes your guess. Green means a match. Arrows point toward the answer.</p>
       <p><strong>Name</strong> shows the first letter of the displayed name. Yellow means the same initial. Red means a different one. Follow ↑ for a name earlier in the A–Z list or ↓ for a later one, even when the initials match.</p>
@@ -44,13 +51,14 @@ export function Scriptle({ dailyEntry = false }: { dailyEntry?: boolean }) {
     </>}
     instructions={<>
       <p>Find the hidden person in six guesses. Pick a name or search for one, then tap Guess. Use the six clues to narrow your next choice. Arrows point toward the answer. Your newest guess appears first.</p>
-      <p>Unlimited gives you a new person each round. Daily uses your device’s date. You can switch between the two rounds without losing your guesses on this page.</p>
+      <p>Daily changes at midnight Central time. Open the calendar on Daily to play an earlier puzzle. This browser remembers your guesses for each date.</p>
+      {!embeddedDate && <p>Unlimited gives you a new person each round. You can switch between the two rounds without losing your guesses on this page.</p>}
       <p>Each person has one Scripture passage. Its book gives you the section. Scriptle uses the first verse to assign the story era. For example, Noah and Joseph both appear in Genesis, but their passages fall in different eras.</p>
       <GroupGuide title="Book groups by section" groups={sections} />
       <GroupGuide title="Story eras in order" groups={eraGroups} />
     </>}
-    related={relatedCards(dailyEntry ? "dailyScriptle" : "scriptle")}>
-    <Board initialMode={dailyEntry ? "Daily" : "Unlimited"} />
+    related={embeddedDate ? [] : relatedCards(dailyEntry ? "dailyScriptle" : "scriptle")}>
+    {date && <Board initialMode={dailyEntry || embeddedDate ? "Daily" : "Unlimited"} date={date} embedded={!!embeddedDate} />}
   </GamePage>;
 }
 
@@ -66,14 +74,13 @@ function GroupGuide({ title, groups }: { title: string; groups: { name: string; 
   </details>;
 }
 
-function Board({ initialMode }: { initialMode: Mode }) {
+function Board({ initialMode, date, embedded }: { initialMode: Mode; date: string; embedded: boolean }) {
   const [mode, setMode] = useState(initialMode);
-  const [rounds, setRounds] = useState<Record<Mode, Round>>(() => ({
-    Unlimited: randomRound(people), Daily: dailyRound(people, localDay(new Date())),
-  }));
+  const [unlimited, setUnlimited] = useState(() => randomRound(people));
+  const saved = useSyncExternalStore(subscribeScriptle, () => readScriptle(date), () => null);
   const latest = useId();
   const heading = useRef<HTMLHeadingElement>(null);
-  const round = rounds[mode];
+  const round = mode === "Daily" ? restoreScriptle(people, date, saved) : unlimited;
   const { answer, guesses } = round;
   const status = outcome(round);
   const left = guessLimit - guesses.length;
@@ -84,22 +91,30 @@ function Board({ initialMode }: { initialMode: Mode }) {
     requestAnimationFrame(() => {
       const el = heading.current;
       el?.focus({ preventScroll: true });
-      el?.closest(".scriptle")?.scrollIntoView({ block: "start" });
+      const board = el?.closest(".scriptle");
+      // Keep the room above Search when the new clues are already in view.
+      const newest = board?.querySelector(".scriptle-history li")?.getBoundingClientRect();
+      const nav = document.querySelector(".mobile-bottom-nav")?.getBoundingClientRect();
+      if (board && newest && !board.closest("[data-expanded]") &&
+          board.getBoundingClientRect().top >= (document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0) &&
+          newest.bottom <= (nav?.height ? nav.top : window.innerHeight)) return;
+      board?.scrollIntoView({ block: "start" });
     });
   }
 
   function update(next: Round) {
-    setRounds({ ...rounds, [mode]: next });
+    if (mode === "Daily") saveScriptle(date, next);
+    else setUnlimited(next);
     focusRound();
   }
 
   return <section className="scriptle" aria-label="Scriptle">
-    <div className="scriptle-modes" role="group" aria-label="Game mode">
+    {!embedded && <div className="scriptle-modes" role="group" aria-label="Game mode">
       {modes.map(m => <button key={m} type="button" aria-pressed={mode === m}
         onClick={() => setMode(m)}>
         <ModeIcon daily={m === "Daily"} />{m}
       </button>)}
-    </div>
+    </div>}
     <div className="scriptle-heading">
       <span aria-hidden="true" className="scriptle-seal">{playing ? "?" : won ? "✓" : "×"}</span>
       <div>
@@ -110,7 +125,7 @@ function Board({ initialMode }: { initialMode: Mode }) {
     </div>
     {playing ? <>
       {!guesses.length && <p className="scriptle-intro">Compare name, length, gender, section, era and frequency. The first arrow points up or down the A–Z list.</p>}
-      <Picker key={mode+guesses.length} guesses={guesses}
+      <Picker key={(mode === "Daily" ? date : mode) + guesses.length} guesses={guesses}
         onGuess={person => update(submitGuess(round, person))} />
     </> : <>
       <div className="scriptle-solution" id={latest}>
@@ -123,7 +138,7 @@ function Board({ initialMode }: { initialMode: Mode }) {
         </div>
       </div>
       <button type="button" className="scriptle-primary" onClick={() =>
-        update(mode === "Daily" ? dailyRound(people, localDay(new Date())) : randomRound(people, answer))}>
+        update(mode === "Daily" ? dailyRound(people, scriptleDay(date)) : randomRound(people, answer))}>
         {mode === "Daily" ? "Replay Daily" : "Play again"}
       </button>
     </>}
@@ -174,9 +189,14 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
       const frame = play?.closest("[data-expanded]") ? play.getBoundingClientRect() : null;
       const above = box.top - Math.max(top, frame?.top ?? header?.getBoundingClientRect().bottom ?? 0) - 8;
       const below = Math.min(bottom, frame?.bottom ?? (footer?.height ? footer.top : bottom)) - box.bottom - 8;
-      const up = above >= Math.min(menu.scrollHeight + 2, 3 * 44 + 2) || above >= below;
+      const clues = form.parentElement?.querySelector(".scriptle-history")?.getBoundingClientRect();
+      const cluesBelow = clues && clues.top >= box.bottom;
+      // Use the full opening above the field. Only drop across clues if there
+      // isn't even room for two rows, and keep that fallback compact.
+      const up = above >= below || above >= Math.min(menu.scrollHeight + 2, 2 * 44 + 2);
+      const room = up ? above : cluesBelow ? Math.min(below, 3 * 44 + 2) : below;
       menu.dataset.side = up ? "above" : "below";
-      menu.style.setProperty("--room", Math.max(0, up ? above : below) + "px");
+      menu.style.setProperty("--room", Math.max(0, room) + "px");
     };
     const dismiss = (event: PointerEvent) => {
       if (!form.contains(event.target as Node)) setView("closed");
@@ -185,6 +205,7 @@ function Picker({ guesses, onGuess }: { guesses: Person[]; onGuess: (person: Per
     const controller = new AbortController();
     const { signal } = controller;
     document.addEventListener("pointerdown", dismiss, { signal });
+    header?.addEventListener("transitionend", position, { signal });
     play?.addEventListener("scroll", position, { signal });
     for (const target of [window, viewport]) {
       target?.addEventListener("scroll", position, { signal });

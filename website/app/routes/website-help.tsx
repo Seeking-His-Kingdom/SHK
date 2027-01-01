@@ -26,13 +26,15 @@ export default function WebsiteHelp() {
 
         <section aria-labelledby="website-help-scripture">
           <h2 id="website-help-scripture">Read and find Scripture</h2>
-          <p>Visit <Link to={destinations.daily.path}>Daily</Link> for today’s Scripture and Bible in a Year readings.</p>
+          <p>Visit <Link to={destinations.daily.path}>Daily</Link> for today’s Scripture and Bible in a Year readings. Use the arrows to move one day at a time, or open the calendar to choose an earlier date or return to today.</p>
           {readerAvailable && <>
             <p>
               In <Link to={readerPath}>Immersive Bible</Link>, select the chapter name to choose a book and chapter.
               Select the translation abbreviation to switch editions.
             </p>
             <ul>
+              <li><strong>Change reading modes.</strong> Select the four squares beside Search to open <strong>Modes and tools</strong>.
+                Choose Split View, Words of Jesus, SHK’s Favorite Verses or Daily Devotional. Choose Single View to return to ordinary reading.</li>
               <li><strong>Find a passage.</strong> Open the reader’s search and choose <strong>Reference</strong>. Try John 3:16 or Jn 3:16.</li>
               <li><strong>Find specific wording.</strong> Choose <strong>Word or phrase (KJV)</strong> to look up wording in the King James Version.</li>
               <li><strong>Copy or share a passage.</strong> Select the verses you want, then choose <strong>Copy</strong> or <strong>Share</strong> below the selection.</li>

@@ -41,7 +41,7 @@ export function GlassFinish({ message, reading, back, play, next, resume, childr
   return <>
     <GlassBar back={back} reading={reading}>{message}</GlassBar>
     <div className="light-workspace light-finished">
-      <div className="light-window">{children}</div>
+      <div className="light-stage"><div className="light-window">{children}</div></div>
       <div className="light-actions">
         {resume && <button type="button" onClick={resume}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M3 21Q2 15 9 14L20 2Q24 1 22 5L11 17Q10 24 3 21Z" /></svg>

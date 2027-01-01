@@ -7,18 +7,19 @@ import { useNavigate } from "react-router";
 import { colorAddress, colorLocation } from "./colorAddress";
 import type { Picture } from "./colorCard";
 import { SeeScripture } from "../shared/SeeScripture";
+import { ShareLinkButton } from "../shared/ShareLinkButton";
 import { usePreviewLocation } from "../shared/site-map/current";
 import { GamePage, GameTool, useCompactGameSettings, useGameExpanded } from "./GamePage";
 import { previews } from "./previews";
 import { relatedGames } from "./relatedGames";
 import { PiecesCover, WindowCover } from "./GlassCovers";
 import { completedPicture } from "./colorExport";
-import { PictureExport } from "./PictureExport";
+import { FinishedPictureExport, PictureExport } from "./PictureExport";
 import { ColorPage } from "./ColorPage";
 import { StudioPlate } from "./EngravedPage";
-import { paletteFor, swatch, side, type Ink, type Scene } from "./colorArt";
+import { swatch, side, type Ink, type Scene } from "./colorArt";
 import {
-  blank, collections as released, color, fillZoom, fit, focus, nextInk, pageKey, paintProgress, pictureProgress, pictureTotals, restore, stepInk, swatchText, undo, zoomLimit, zoomPicture,
+  blank, collections as released, color, fillZoom, fit, focus, nextInk, pageKey, pagePalette, paintProgress, pictureProgress, pictureTotals, restore, stepInk, swatchText, undo, zoomLimit, zoomPicture,
   type Collection, type Drawing, type Mode, type Page, type Paint, type PictureStatus as Status,
 } from "./colorBook";
 import "./bible-color.css";
@@ -235,11 +236,12 @@ export default function BibleInColor() {
     void navigate(colorAddress(value,story,card),{replace:true,preventScrollReset:true});
   }
   function show(nextStory?:Collection,picture?:Picture) {
-    focusNext.current=picture && card && nextStory ?
+    focusNext.current=picture && root.current?.closest("[data-expanded]") ? ".bic-picture-toggle" :
+      picture && card && nextStory ?
       (nextStory.pictures.indexOf(picture)>nextStory.pictures.indexOf(card) ? ".bic-forward" : ".bic-previous") :
       !nextStory ? '[data-story="'+story?.id+'"]' :
       !picture && card ? '[data-picture="'+card.id+'"]' :
-      picture && root.current?.closest("[data-expanded]") ? ".bic-picture-toggle" : ".bic h2";
+      ".bic h2";
     void navigate(colorAddress(mode,nextStory,picture),{preventScrollReset:true});
   }
   function save(key:string, drawing:Drawing, current:Scene) {
@@ -277,9 +279,9 @@ export default function BibleInColor() {
       <p>Use Export to save your progress as an image, print a blank template, or download the completed picture.</p>
       <p>Each mode keeps its own progress in this browser when storage is available. Start over clears only the open picture in that mode.</p></>}
     instructions={<><p>In Color by Number, pick a color, then tap the highlighted spaces with its number. The next color is selected when you finish a number. Find zooms in on a matching space.</p>
-      <p>In Free Color, tap any space to paint or repaint it. Use Erase to remove a color. Choose Done whenever you like.</p>
-      <p>In full screen, use the bottom arrows to switch colors. Tap the current color or the palette button for all colors and tools.</p>
-      <p>Zoom with + or − and drag to pan. In full screen, scroll over the picture to zoom at the pointer. Outside full screen, hold Ctrl while scrolling.</p>
+      <p>In Free Color, tap any space to paint or repaint it. Use Erase in the palette to remove a color. Choose Finish when you’re ready, even if some spaces are blank.</p>
+      <p>In full screen, tap the current color to open the palette or use the bottom arrows to switch colors. On small screens, the gold checkmark means Finish.</p>
+      <p>Pinch with two fingers or use + and − to zoom. Drag to pan. In full screen, scroll over the picture to zoom at the pointer. Outside full screen, hold Ctrl while scrolling.</p>
       <p>On a keyboard, focus the picture and use the arrows to move between spaces, then press Enter to paint.</p></>}
     related={related}>
     <BookTools mode={mode} switchMode={switchMode} compact={compact} toggleCompact={()=>changeLayout(!compact)}
@@ -334,15 +336,6 @@ function ZoomControls({scene,view,setView,aspect=1}: {scene:Scene; view:typeof f
   </>;
 }
 
-// A fast pan can start a browser fling that consumes the next tap on Close.
-// Only the zoomed preview handles its own scrolling.
-function containPreviewDrag(element: HTMLDivElement | null) {
-  if (!element) return;
-  const preventScroll=(event:TouchEvent)=>event.preventDefault();
-  element.addEventListener("touchmove",preventScroll,{passive:false});
-  return ()=>element.removeEventListener("touchmove",preventScroll);
-}
-
 function PicturePreview({card}: {card:Picture}) {
   const panel=useRef<HTMLDialogElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
@@ -370,7 +363,7 @@ function PicturePreview({card}: {card:Picture}) {
         <h2>{card.title}</h2>
         <button type="button" aria-label="Close preview" onClick={()=>panel.current?.close()}>×</button>
       </header>
-      <div className="bic-original" ref={view.zoom>1 ? containPreviewDrag : undefined}>
+      <div className="bic-original">
         {open && !scene ? pending : scene && <ColorPage purpose="preview" scene={scene} {...completedPicture(scene)} view={view} setView={setView}/>}
       </div>
       <div className="bic-zoom">
@@ -398,7 +391,7 @@ function Studio({collection,scene,mode,initial,save,choose,switchMode}: StudioPr
   const [ratio,setRatio]=useState(1);
   const aspect=expanded ? ratio : 1;
   const [panel,setPanel]=useState<"picture"|"palette"|null>(null);
-  const toggle=useRef<HTMLButtonElement>(null);
+  const paletteToggle=useRef<HTMLButtonElement>(null);
   const settings=useCompactGameSettings();
   const pictureToggle=useRef<HTMLButtonElement>(null);
   const pictureId=useId();
@@ -419,7 +412,7 @@ function Studio({collection,scene,mode,initial,save,choose,switchMode}: StudioPr
 
   const closeTools=useCallback(()=>{
     setPanel(null);
-    const trigger=pictureOpen ? pictureToggle : toggle;
+    const trigger=pictureOpen ? pictureToggle : paletteToggle;
     trigger.current?.focus({preventScroll:true});
   },[pictureOpen]);
   useEffect(()=>{
@@ -435,13 +428,24 @@ function Studio({collection,scene,mode,initial,save,choose,switchMode}: StudioPr
   },[overlay,closeTools]);
 
   const position=collection.pictures.findIndex(item=>item.id===scene.id);
+  const picture=collection.pictures[position]!;
   const previousPicture=collection.pictures[position-1];
   const nextPicture=collection.pictures[position+1];
-  const inks=paletteFor(scene);
+  const inks=pagePalette(scene,mode);
   const name=(c: Ink)=>swatch(scene,c).name;
   const numbered=mode==="number";
   const [page,setPage]=useState<Page>({drawing:initial,undo:[]});
   const {drawing}=page;
+  const finishHeading=useRef<HTMLDivElement>(null);
+  const palette=useRef<HTMLDivElement>(null);
+  const previouslyFinished=useRef(drawing.finished);
+  useLayoutEffect(()=>{
+    if(drawing.finished!==previouslyFinished.current){
+      previouslyFinished.current=drawing.finished;
+      if(drawing.finished)finishHeading.current?.focus({preventScroll:expanded});
+      else (expanded ? paletteToggle.current : palette.current?.querySelector<HTMLButtonElement>("button:enabled"))?.focus({preventScroll:true});
+    }
+  },[drawing.finished,expanded]);
   // Count unpainted spaces once per drawing, never per swatch or pan.
   const counts=useMemo(()=>{
     const totals=new Map<Ink,number>();
@@ -527,6 +531,17 @@ function Studio({collection,scene,mode,initial,save,choose,switchMode}: StudioPr
     else select(active);
   }
 
+  const action=numbered ?
+    <button className="bic-find" aria-label={"Find "+number} title={"Find "+number} onClick={find}>
+      Find{!expanded && " "+number}
+    </button> :
+    <button className="bic-primary bic-finish-button" aria-label="Finish" title="Finish" disabled={!count}
+      onClick={()=>commit({...page,drawing:{...drawing,finished:true}})}>
+      {expanded && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>}
+      <span>Finish</span>
+    </button>;
+
   const details=expanded && <button ref={pictureToggle} className="bic-picture-toggle" aria-expanded={pictureOpen}
     aria-controls={pictureId} aria-label={"More, "+scene.label+", "+scene.title}
     title={settings ? "More options" : scene.title+" · "+scene.reference}
@@ -564,7 +579,7 @@ function Studio({collection,scene,mode,initial,save,choose,switchMode}: StudioPr
     </div>
   );
   const extent="min(100%, "+(100*view.zoom)+"cqmin)";
-  return <div className="bic-studio" data-print={scene.engraving ? true : undefined}>
+  return <div className="bic-studio" data-print={scene.engraving ? true : undefined} data-finished={drawing.finished || undefined}>
     <div className="bic-head" hidden={expanded && !pictureOpen} id={pictureId}>
       <div className="bic-current">
         <h2 tabIndex={-1}><small>{scene.label}</small> {scene.title}</h2>
@@ -587,12 +602,31 @@ function Studio({collection,scene,mode,initial,save,choose,switchMode}: StudioPr
       </div>
       {overlay && <div className="bic-dismiss" onClick={closeTools}/>}
     </div>
-    <div className="bic-controls">
+    {drawing.finished ? <section className="bic-finish" aria-label="Finished picture">
+      <div className="bic-finish-heading" tabIndex={-1} ref={finishHeading}>
+        <strong role="status"><span aria-hidden="true">✓</span> Picture complete</strong>
+        {expanded && <h2>{scene.label} · {scene.title}</h2>}
+        {expanded && <SeeScripture source={scene.reference} variant="compact"/>}
+      </div>
+      <button className="bic-primary" onClick={()=>choose(nextPicture)}>
+        {nextPicture ? "Next picture" : "Back to collection"}
+        <NavigationIcon name="chevron"/>
+      </button>
+      <div className="bic-finish-links">
+        <FinishedPictureExport scene={scene} drawing={drawing} numbered={numbered}/>
+        <ShareLinkButton path={colorAddress(mode,collection,picture)} title={scene.title+" · Bible in Color"} label="Share link"/>
+      </div>
+      <div className="bic-zoom">
+        <ZoomControls scene={scene} view={view} setView={setView} aspect={aspect}/>
+        {!numbered && <button onClick={()=>commit({...page,drawing:{...drawing,finished:false}})}>Keep coloring</button>}
+      </div>
+    </section> : <div className="bic-controls">
       <div className="bic-bar">
-        {expanded && !drawing.finished && <div className="bic-cycle" role="group" aria-label="Color selection">
+        {expanded && <div className="bic-cycle" role="group" aria-label="Color selection">
           <button aria-label="Previous color" title="Previous color" disabled={!canCycle} onClick={()=>cycle(-1)}><NavigationIcon name="chevron"/></button>
-          <button className="bic-picked" aria-expanded={open} aria-controls={panelId}
-            aria-label={"Current color: "+inkTitle} title={inkTitle} onClick={()=>setPanel(open ? null : "palette")}>
+          <button ref={paletteToggle} className="bic-picked" aria-expanded={open} aria-controls={panelId}
+            aria-label={"Current color: "+inkTitle+", "+(open ? "close" : "open")+" palette"}
+            title={open ? "Close palette" : "Open palette"} onClick={()=>setPanel(open ? null : "palette")}>
             <span className="bic-chip" style={{background:ink ? swatchColor : "transparent",color:ink ? swatchText(swatchColor) : undefined}}>
               {!ink ? "×" : numbered ? number : ""}
             </span>
@@ -602,35 +636,24 @@ function Studio({collection,scene,mode,initial,save,choose,switchMode}: StudioPr
           </button>
           <button aria-label="Next color" title="Next color" disabled={!canCycle} onClick={()=>cycle(1)}><NavigationIcon name="chevron"/></button>
         </div>}
-        {expanded && drawing.finished && <strong className="bic-complete" role="status">Picture complete</strong>}
         <div className="bic-zoom">
           <ZoomControls scene={scene} view={view} setView={setView} aspect={aspect}/>
-          {numbered && !drawing.finished && <button className="bic-find" aria-label={"Find "+number}
-            title={"Find "+number} onClick={find}>Find{!expanded && " "+number}</button>}
-          {!drawing.finished && <button className="bic-undo" aria-label="Undo" title="Undo" onClick={()=>commit(undo(page))} disabled={!page.undo.length}>
+          {!expanded && numbered && action}
+          <button className="bic-undo" aria-label="Undo" title="Undo" onClick={()=>commit(undo(page))} disabled={!page.undo.length}>
             {expanded ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-3"/>
             </svg> : "Undo"}
-          </button>}
+          </button>
         </div>
-        {expanded && <button ref={toggle} className="bic-all" aria-expanded={open} aria-controls={panelId}
-          title={open ? "Collapse controls" : "Palette and tools"} aria-label={open ? "Collapse controls" : "Palette and tools"}
-          onClick={()=>setPanel(open ? null : "palette")}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M12 2a10 10 0 1 0 0 20c2 0 3-1.6 2-3.2-1.2-2 .2-3.8 2.2-3.8H18c2.5 0 4-2 4-4 0-5-4.8-9-10-9Z"/>
-            <path d="M6 12h.1M9 7.8h.1M14 7h.1M18 10h.1" strokeWidth="3" strokeLinecap="round"/>
-          </svg>
-          <span>{open ? "Close" : "Tools"}</span>
-        </button>}
+        {expanded && action}
       </div>
       <div className="bic-tray" id={panelId} hidden={expanded && !open}>
         <div className="bic-count" role="status">
-          <span>{drawing.finished ? "Picture complete" : modes[mode]}</span>
+          <span>{modes[mode]}</span>
           <span>{count} / {total}</span>
           <progress value={count} max={total} aria-label="Areas colored"/>
         </div>
-        {!drawing.finished && <>
-          <div className="bic-palette" role="group" aria-label="Palette">
+          <div className="bic-palette" ref={palette} role="group" aria-label="Palette">
             {inks.map((c,i)=>{
               const remaining=left(c);
               const done=numbered&&!remaining;
@@ -645,16 +668,13 @@ function Studio({collection,scene,mode,initial,save,choose,switchMode}: StudioPr
           </div>
           <p className="bic-note" aria-live="polite">
             {notice || (ink===null ? "Tap a space to erase." : numbered ?
-              "Tap "+(inks.indexOf(ink)+1)+" · "+name(ink)+" · "+left(ink)+" left" : "Paint with "+name(ink))}
+              "Tap "+number+" · "+name(ink)+" · "+left(ink)+" left" : "Paint with "+name(ink))}
           </p>
-        </>}
         <div className="bic-actions">
-          {!numbered && !drawing.finished && <button aria-pressed={!ink} onClick={erase}>Erase</button>}
-          {!numbered && <button className="bic-primary" disabled={!count}
-            onClick={()=>commit({...page,drawing:{...drawing,finished:!drawing.finished}})}>
-            {drawing.finished ? "Keep coloring" : "Done"}</button>}
+          {!numbered && <button aria-pressed={!ink} onClick={erase}>Erase</button>}
+          {!expanded && !numbered && action}
         </div>
       </div>
-    </div>
+    </div>}
   </div>;
 }

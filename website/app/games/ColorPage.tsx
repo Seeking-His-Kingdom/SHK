@@ -1,9 +1,9 @@
 import { memo, useId, useRef, useState, type PointerEvent } from "react";
-import { margin, paletteFor, swatch, side, type Scene } from "./colorArt";
+import { margin, swatch, side, type Scene } from "./colorArt";
 import { lineStyle } from "./colorExport";
 import { Engraving } from "./EngravedPage";
 import { hitArea } from "./engraving";
-import { fit, focus, numberMarkers, pictureFrame, type Paint } from "./colorBook";
+import { fit, focus, numberMarkers, pagePalette, pictureFrame, pinchPicture, type Paint } from "./colorBook";
 
 type Props = {
   purpose: "play" | "cover" | "preview" | "export";
@@ -19,7 +19,7 @@ type Props = {
 };
 
 function number(scene: Scene, i: number) {
-  return paletteFor(scene).indexOf(scene.pattern[i]!)+1;
+  return pagePalette(scene,"number").indexOf(scene.pattern[i]!)+1;
 }
 
 const NumberBadge=memo(function NumberBadge({scene,i,transform,selected}:{scene:Scene; i:number; transform:string; selected:boolean}) {
@@ -67,6 +67,27 @@ function PaperGrain({ id }: { id: string }) {
   </>;
 }
 
+type Contact = { clientX:number; clientY:number };
+function measurePinch(a:Contact,b:Contact,box:DOMRect) {
+  const size=Math.min(box.width,box.height);
+  return {
+    x:((a.clientX+b.clientX-box.width)/2-box.left)/size,
+    y:((a.clientY+b.clientY-box.height)/2-box.top)/size,
+    distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),
+  };
+}
+
+// Leave one-finger page scrolling at fit. During a pinch or a zoomed pan,
+// prevent a browser fling from swallowing the next tap on the controls.
+function containGesture(element:SVGSVGElement|null) {
+  if (!element) return;
+  const contain=(event:TouchEvent)=>{
+    if (event.cancelable && (event.touches.length>1 || element.hasAttribute("data-zoomed"))) event.preventDefault();
+  };
+  element.addEventListener("touchmove",contain,{passive:false});
+  return ()=>element.removeEventListener("touchmove",contain);
+}
+
 export function ColorPage({ purpose, scene, colors, numbered, outline, ink, paint, view:camera=fit, aspect=1, setView }: Props) {
   const id = useId();
   const hitMap=useRef<Uint16Array|null>(null);
@@ -74,6 +95,8 @@ export function ColorPage({ purpose, scene, colors, numbered, outline, ink, pain
   const view=pictureFrame(camera,aspect);
   const [panning,setPanning]=useState(false);
   const drag = useRef<{ id: number; index: number; x: number; y: number; start: typeof view; moved: boolean } | null>(null);
+  const contacts=useRef(new Map<number,Contact>());
+  const pinch=useRef<{ box:DOMRect; start:ReturnType<typeof measurePinch>; camera:typeof fit }|null>(null);
   const labels = scene.labels;
   const freeAreas=numbered ? undefined : scene.engraving?.freeAreas;
   const stops=freeAreas?.map(group=>group[0]!) ?? null;
@@ -82,7 +105,22 @@ export function ColorPage({ purpose, scene, colors, numbered, outline, ink, pain
   const interactive = !!setView;
 
   function start(event: PointerEvent<SVGSVGElement>) {
-    if (!interactive || !event.isPrimary || event.button !== 0) return;
+    if (!interactive || event.button !== 0) return;
+    if (event.pointerType==="touch") {
+      const points=contacts.current;
+      if (points.size>=2) return;
+      points.set(event.pointerId,event.nativeEvent);
+      if (points.size===2) {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        const [a,b]=points.values();
+        const box=event.currentTarget.getBoundingClientRect();
+        pinch.current={box,start:measurePinch(a!,b!,box),camera};
+        drag.current=null;
+        setPanning(true);
+        return;
+      }
+    }
+    if (!event.isPrimary || pinch.current) return;
     let index = Number((event.target as Element).closest("[data-field]")?.getAttribute("data-field") ?? -1);
     if (index<0 && scene.engraving && hitMap.current) {
       const bounds=event.currentTarget.getBoundingClientRect();
@@ -95,6 +133,16 @@ export function ColorPage({ purpose, scene, colors, numbered, outline, ink, pain
     setCursor(null);
   }
   function move(event: PointerEvent<SVGSVGElement>) {
+    const points=contacts.current;
+    if (points.has(event.pointerId)) {
+      points.set(event.pointerId,event.nativeEvent);
+      if (pinch.current) {
+        const [a,b]=points.values();
+        const {box,start,camera}=pinch.current;
+        setView?.(pinchPicture(scene,camera,aspect,start,measurePinch(a!,b!,box)));
+        return;
+      }
+    }
     const handle = drag.current;
     if (!handle || event.pointerId !== handle.id) return;
     const dx=event.clientX-handle.x, dy=event.clientY-handle.y;
@@ -106,15 +154,16 @@ export function ColorPage({ purpose, scene, colors, numbered, outline, ink, pain
     const units=width/event.currentTarget.getBoundingClientRect().width;
     setView?.(focus(x+width/2-dx*units,y+height/2-dy*units,view.zoom));
   }
-  function cancel() {
+  function cancel(event:PointerEvent<SVGSVGElement>) {
+    if (contacts.current.delete(event.pointerId)) pinch.current=null;
+    else if (drag.current?.id!==event.pointerId) return;
     drag.current=null;
     setPanning(false);
   }
   function end(event: PointerEvent<SVGSVGElement>) {
     const handle = drag.current;
-    if (handle?.id !== event.pointerId) return;
-    cancel();
-    if (!handle.moved && handle.index>=0) paint?.(handle.index);
+    cancel(event);
+    if (handle?.id===event.pointerId && !handle.moved && handle.index>=0) paint?.(handle.index);
   }
   function describe(stop: number) {
     const i=targetAt(stop);
@@ -134,7 +183,7 @@ export function ColorPage({ purpose, scene, colors, numbered, outline, ink, pain
   const original = purpose==="preview" && print && !print.glass;
   const showTargets=purpose==="play" && numbered;
   const artwork=<svg className="bic-art" style={scene.paper ? {isolation:"isolate"} : undefined} viewBox={[view.x,view.y,view.width,view.height].join(" ")} aria-hidden={!interactive}
-      tabIndex={paint ? 0 : undefined} role={paint ? "group" : "img"}
+      ref={interactive ? containGesture : undefined} tabIndex={paint ? 0 : undefined} role={paint ? "group" : "img"}
       aria-label={scene.title+(paint ? (scene.title.endsWith("?") ? " " : ". ")+"Arrow keys move between areas. Enter paints." : "")}
       data-zoomed={view.zoom>1 || undefined} data-panning={panning || undefined}
       onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onLostPointerCapture={cancel}
@@ -187,7 +236,7 @@ export function ColorPage({ purpose, scene, colors, numbered, outline, ink, pain
       {showTargets && numberMarkers(scene,colors,ink,view).map(({i,x,y,scale})=>
         <NumberBadge key={i} i={i} scene={scene} transform={"translate("+x+" "+y+") scale("+scale+")"} selected={ink===scene.pattern[i]}/>
       )}
-      {cursor!==null && <circle cx={labels[targetAt(cursor)]![0]} cy={labels[targetAt(cursor)]![1]} r="11"
+      {paint && cursor!==null && <circle cx={labels[targetAt(cursor)]![0]} cy={labels[targetAt(cursor)]![1]} r="11"
         fill="none" stroke="#e52254" strokeWidth="4" pointerEvents="none"/>}
     </svg>;
   return <>

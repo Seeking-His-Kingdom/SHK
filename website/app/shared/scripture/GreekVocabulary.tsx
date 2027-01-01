@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import { Link } from "react-router";
 import { NavigationIcon } from "../NavigationIcon";
@@ -11,6 +11,7 @@ import { VocabularyTank } from "./VocabularyTank";
 import { dailyReviewTarget, initialPractice, localVocabularyDay, practiceCourse, practiceReviewIds, practiceSummary, readPracticeProgress,
   recordDailyAnswer, recordStudyAnswer, remainingInRound, settlePracticeDays, startDailyReview, startStudyRound,
   type PracticeCourse, type PracticeProgress } from "./vocabulary-practice";
+import { vocabularySession, type PracticeUpdate } from "./vocabulary-storage";
 import "./greek-vocabulary.css";
 
 type Mode = "placement" | "free";
@@ -45,7 +46,7 @@ const settings = {
 const scopeLabels: Record<ProgressScope, string> = {
   wordsOfJesus: "Words of Jesus", newTestament: "Full New Testament", torah: "Torah", oldTestament: "Full Old Testament",
 };
-const storageKey = (language: CourseLanguage, version = 2) => "shk." + language + "-vocabulary.progress.v" + version;
+
 
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={"greek-study__panel " + className}>{children}</section>;
@@ -137,16 +138,6 @@ function PracticeSetup({ data, progress, start }: {
   </Panel>;
 }
 
-function readProgress(course: PracticeCourse, date: number) {
-  const { language } = course.model;
-  try {
-    const saved = window.localStorage.getItem(storageKey(language)) ?? window.localStorage.getItem(storageKey(language, 1));
-    return { progress: saved ? readPracticeProgress(saved, course, date) : initialPractice(course, date), warning: "" };
-  } catch {
-    return { progress: initialPractice(course, date), warning: "Saved progress could not be loaded. You can import a backup below." };
-  }
-}
-
 function guidedPrompt(course: PracticeCourse, progress: PracticeProgress, mode: GuidedMode): GuidedPrompt | null {
   const round = mode === "study" ? progress.round : progress.daily;
   const id = round && remainingInRound(round);
@@ -164,60 +155,29 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
   const { name } = courseDisplay[language];
   const practice = useMemo(() => practiceCourse(model), [model]);
   const { scopes } = settings[language];
-  const [saved] = useState(() => readProgress(practice, localVocabularyDay(Date.now())));
-  const [progress, setProgress] = useState(saved.progress);
-  const latest = useRef(saved.progress);
-  const [message, setMessage] = useState(saved.warning);
+  const [session] = useState(() => vocabularySession(practice, localVocabularyDay(Date.now()), () => window.localStorage));
+  const [progress, setProgress] = useState(session.progress);
+  const [warning, setWarning] = useState(session.warning);
+  const [message, setMessage] = useState("");
   const [view, setView] = useState<View>({ kind: "home" });
   const [progressScope, setProgressScope] = useState<ProgressScope>(scopes[0]);
   const importInput = useRef<HTMLInputElement>(null);
   const options = useRef<HTMLDetailsElement>(null);
   const resetLink = useRef<HTMLButtonElement>(null);
 
-  function persist(next: PracticeProgress) {
-    try { window.localStorage.setItem(storageKey(language), JSON.stringify(next)); }
-    catch { setMessage("This browser could not save progress. Export a backup to keep it."); }
-  }
-
-  function update(transform: (current: PracticeProgress, date: number) => PracticeProgress) {
-    const date = localVocabularyDay(Date.now());
-    let current = latest.current;
-    try {
-      const stored = window.localStorage.getItem(storageKey(language));
-      if (stored && stored !== JSON.stringify(current)) current = readPracticeProgress(stored, practice, date);
-    } catch {
-      // A malformed or unavailable backup does not invalidate the in-memory work.
-    }
-    const next = transform(current, date);
-    latest.current = next;
+  const update = useCallback((transform?: PracticeUpdate, replace = false) => {
+    const next = session.update(localVocabularyDay(Date.now()), transform, replace);
     setProgress(next);
-    persist(next);
+    setWarning(session.warning);
     return next;
-  }
+  }, [session]);
 
   useEffect(() => {
-    const synchronize = () => {
-      const date = localVocabularyDay(Date.now());
-      let next = settlePracticeDays(practice, latest.current, date);
-      try {
-        const key = storageKey(language);
-        const stored = window.localStorage.getItem(key);
-        if (stored) next = readPracticeProgress(stored, practice, date);
-        if ((stored || !saved.warning) && stored !== JSON.stringify(next)) {
-          window.localStorage.setItem(key, JSON.stringify(next));
-        }
-      } catch {
-        // The working session remains usable and can be exported manually.
-      }
-      if (JSON.stringify(next) !== JSON.stringify(latest.current)) {
-        latest.current = next;
-        setProgress(next);
-      }
-    };
+    const synchronize = () => { update(); };
     synchronize();
     const interval = window.setInterval(synchronize, 60_000);
     const onStorage = (event: StorageEvent) => {
-      if (event.key === storageKey(language) && event.newValue) synchronize();
+      if (event.key === session.key || event.key === null) synchronize();
     };
     window.addEventListener("storage", onStorage);
     window.addEventListener("focus", synchronize);
@@ -226,19 +186,19 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("focus", synchronize);
     };
-  }, [language, practice, saved.warning]);
+  }, [session, update]);
 
   useEffect(() => {
     if (view.kind !== "quiz" && view.kind !== "guided") resetLink.current?.focus();
   }, [view.kind]);
 
   function goHome() {
-    update((previous, date) => settlePracticeDays(practice, previous, date));
+    update();
     setView({ kind: "home" });
   }
 
   function exportProgress() {
-    const current = update((previous, date) => settlePracticeDays(practice, previous, date));
+    const current = update();
     const object = new Blob([JSON.stringify(current, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(object);
     const link = document.createElement("a");
@@ -256,7 +216,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
     if (!file) return;
     try {
       const restored = readPracticeProgress(await file.text(), practice, localVocabularyDay(Date.now()));
-      update(() => restored);
+      update(() => restored, true);
       setMessage("Progress restored.");
       if (options.current) options.current.open = false;
       setView({ kind: "home" });
@@ -371,7 +331,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
         {progress.changes.missedDays > 0 && progress.changes.checkedIn && <button type="button" onClick={openCheckIn}>View check-in</button>}
         {hasRecap && <button type="button" onClick={() => setView({ kind: "recap" })}>Today’s recap</button>}
       </div>}
-      {message && <p className="greek-study__notice" role="status">{message}</p>}
+      {(warning || message) && <p className="greek-study__notice" role="status">{warning || message}</p>}
     </Panel>
   </div>;
 
@@ -456,7 +416,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
         onFirstAnswer={answer => update((current, date) => prompt.mode === "study"
           ? recordStudyAnswer(practice, current, date, prompt.session, answer.id, answer.correct)
           : recordDailyAnswer(practice, current, date, prompt.session, answer.id, answer.correct))}
-        onFinish={([answer]) => showGuided(prompt.mode, latest.current, prompt.session, answer?.correct ? answer.id : undefined)} />
+        onFinish={([answer]) => showGuided(prompt.mode, session.progress, prompt.session, answer?.correct ? answer.id : undefined)} />
       <CorrectVocabularyAnswer model={model} id={answered ? undefined : view.previousCorrect} />
     </Panel>;
   } else if (view.kind === "guided-result") {
@@ -504,6 +464,7 @@ function VocabularyLearning({ data }: { data: VocabularyData }) {
       <button className="greek-study__back" type="button" ref={resetLink} onClick={goHome}>← Vocabulary home</button>
       {view.kind === "guided" && hasRecap && <button type="button" onClick={() => setView({ kind: "recap" })}>Finish for today</button>}
     </div>
+    {warning && <p className="greek-study__notice" role="status">{warning}</p>}
     {content}
   </div>;
 }

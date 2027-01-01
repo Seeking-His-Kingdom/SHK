@@ -6,7 +6,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
-import { checkReleaseTrivia, hasTriviaException } from "./release-trivia.mjs";
+import { checkReleaseTrivia, hasTriviaException, usesPinnedTrivia } from "./release-trivia.mjs";
 
 const assets = fileURLToPath(new URL("../staging-assets/", import.meta.url));
 const [sourceFolder, targetVersion, buildVersion, deploymentTarget, exportedAt, releaseTag] = process.argv.slice(2);
@@ -167,7 +167,7 @@ const ai = trivia.data.ai.filter(row => deploymentTarget === "staging" || row.re
 });
 assert.equal(new Set([...templates, ...ai].map(row => row.id)).size, templates.length + ai.length, "Duplicate Trivia IDs");
 const triviaExport = { metadata: metadata({ trivia: trivia.source }), templates, ai };
-if (deploymentTarget === "production" && targetVersion === "v0.3.0") {
+if (deploymentTarget === "production" && usesPinnedTrivia(targetVersion)) {
   checkReleaseTrivia(triviaExport, await readFile(join(assets, "games/trivia-extra.v1.json")));
 }
 

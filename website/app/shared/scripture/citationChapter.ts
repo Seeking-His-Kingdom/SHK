@@ -19,5 +19,5 @@ export function fullReaderUrl(query: URLSearchParams) {
 
 export async function readCitations(selections: readonly Selection[]) {
   const catalog = await getPreviewEdition(selections[0]!.edition.toLowerCase());
-  return loadReading(catalog, selections);
+  return { ...await loadReading(catalog, selections), catalog };
 }

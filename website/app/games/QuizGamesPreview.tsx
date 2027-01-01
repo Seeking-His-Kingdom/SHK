@@ -9,6 +9,7 @@ import { books, choose, unplace, startRound, prompts, answer, startChallenge, sc
 import "./book-order.css";
 import { lazyGame } from "./lazyGame";
 
+const ReferenceGames = lazyGame(() => import("./ReferenceGames").then(m => m.ReferenceGames));
 const MostMentioned = lazyGame(() => import("./MostMentioned").then(m => m.MostMentioned));
 const Scriptle = lazyGame(() => import("./Scriptle").then(m => m.Scriptle));
 const TriviaGame = lazyGame(() => import("./TriviaGame").then(m => m.TriviaGame));
@@ -38,6 +39,8 @@ export default function QuizGamesPreview() {
   }, [playing]);
 
   if (!playing) return <HubPage heading={parent.title} groups={[{ id: "quiz-games", items: gameCards(games) }]} />;
+  if (playing === previews.distribution) return <ReferenceGames key={key} game="distribution" />;
+  if (playing === previews.timeline) return <ReferenceGames key={key} game="timeline" />;
   if (playing === previews.mentioned) return <MostMentioned key={key} />;
   if (playing === previews.scriptle) return <Scriptle key={key} />;
   if (playing === previews.trivia) return <TriviaGame key={key} />;

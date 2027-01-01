@@ -1,3 +1,5 @@
+import { recentReads } from "./recent-reads.ts";
+
 export type ScriptureDataReader = (relativePath: string) => Promise<Uint8Array>;
 
 type Identity = {
@@ -268,21 +270,6 @@ async function readVerified(reader: ScriptureDataReader, asset: Asset): Promise<
   }
 }
 
-function readCached<T>(
-  cache: Map<ChapterAsset, Promise<ScriptureResult<T>>>,
-  key: ChapterAsset,
-  load: () => Promise<ScriptureResult<T>>,
-): Promise<ScriptureResult<T>> {
-  const found = cache.get(key);
-  if (found) return found;
-  const pending = load().then((result) => {
-    if (!result.ok) cache.delete(key);
-    return result;
-  });
-  cache.set(key, pending);
-  return pending;
-}
-
 /** One lookup pins an edition revision and shares its own chapter and annotation caches. */
 export function createScriptureLookup(
   manifest: unknown,
@@ -315,11 +302,12 @@ export function createScriptureLookup(
     books.set(book, chapters);
   }
 
-  const chapters = new Map<ChapterAsset, Promise<ScriptureResult<ScriptureChapter>>>();
-  const annotations = new Map<ChapterAsset, Promise<ScriptureResult<StrongsChapter>>>();
+  // Bound long reading sessions per edition. Word links are much larger than text.
+  const readChapter = recentReads<ChapterAsset, ScriptureResult<ScriptureChapter>>(48, result => result.ok);
+  const readAnnotations = recentReads<ChapterAsset, ScriptureResult<StrongsChapter>>(12, result => result.ok);
 
   function chapterResult(book: string, entry: ChapterAsset) {
-    return readCached(chapters, entry, async () => {
+    return readChapter(entry, async () => {
       const result = await readVerified(readData, entry);
       if (!result.ok) return result;
       const identity = { edition, revision, book, chapter: entry.number };
@@ -427,7 +415,7 @@ export function createScriptureLookup(
     if (!entry) return failure("outside-coverage");
     const asset = entry.strongs;
     if (!asset) return failure("annotations-unavailable");
-    return readCached(annotations, entry, async () => {
+    return readAnnotations(entry, async () => {
       const chapter = await chapterResult(address.book, entry);
       if (!chapter.ok) return chapter;
       const result = await readVerified(readData, asset);

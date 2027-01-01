@@ -1,5 +1,5 @@
 /* Shared reader and triggers must be usable without game or page-specific CSS. */
-button.see-scripture[data-variant="card"], .scripture-reading button, .scripture-reading__actions a {
+button.see-scripture[data-variant="card"], .scripture-reading :is(.scripture-reading__head, .scripture-reading__actions, .scripture-reading__passage) > button:not(.scripture-excerpt), .scripture-reading__actions a {
   box-sizing: border-box;
   background: #16334a;
   border: 1px solid #8fa9b8;
@@ -12,7 +12,7 @@ button.see-scripture[data-variant="card"], .scripture-reading button, .scripture
   cursor: pointer;
   text-wrap: balance;
 }
-button.see-scripture[data-variant="card"]:hover, .scripture-reading button:hover,
+button.see-scripture[data-variant="card"]:hover, .scripture-reading :is(.scripture-reading__head, .scripture-reading__actions, .scripture-reading__passage) > button:not(.scripture-excerpt):hover,
 .scripture-reading__actions a:hover { background: #28566d; }
 button.see-scripture[data-variant="compact"] {
   display: inline;
@@ -26,7 +26,7 @@ button.see-scripture[data-variant="compact"] {
   text-underline-offset: .18em;
   cursor: pointer;
 }
-button.see-scripture:focus-visible, .scripture-reading button:focus-visible,
+button.see-scripture:focus-visible, .scripture-reading :is(.scripture-reading__head, .scripture-reading__actions, .scripture-reading__passage) > button:not(.scripture-excerpt):focus-visible,
 .scripture-reading__actions a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
@@ -107,7 +107,18 @@ button.see-scripture[data-variant="card"] {
   scrollbar-color: #a18d64 #fff9eb;
 }
 .scripture-reading .scripture-reading__body:focus-visible { outline: 2px solid #a37522; outline-offset: -3px; }
-.scripture-reading .scripture-reading__body p {
+.scripture-reading__body button.scripture-excerpt {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  user-select: text;
   margin: 0;
   padding: .34rem .65rem;
   text-wrap: wrap;
@@ -123,13 +134,13 @@ button.see-scripture[data-variant="card"] {
   font: bold 1rem/1.4 var(--font-family-body, system-ui, sans-serif);
   color: #76501a;
 }
-.scripture-reading__passage button { margin: .4rem .8rem; font-size: 1rem; }
+.scripture-reading__passage > button[data-group] { margin: .4rem .8rem; font-size: 1rem; }
 .scripture-reading__body sup {
   color: #82551c;
   font: bold .76rem/1 system-ui, sans-serif;
   padding-right: .15rem;
 }
-.scripture-reading .scripture-reading__body p[data-cited] {
+.scripture-reading__body button.scripture-excerpt[data-cited] {
   background: #ffebb6;
   border-left-color: #ac741f;
 }
@@ -195,3 +206,21 @@ button.see-scripture[data-variant="card"] {
 }
 .citation-bible__page > header button:hover { background: var(--color-surface-group); }
 .citation-bible__page > header svg { width: 1.15rem; height: 1.15rem; transform: rotate(180deg); }
+
+.scripture-reading__body button.scripture-excerpt[aria-pressed="true"] {
+  background: #dcebf4;
+  border-left-color: #235576;
+}
+.scripture-reading__body button.scripture-excerpt:focus-visible {
+  outline: 2px solid #235576;
+  outline-offset: -2px;
+}
+.scripture-reading__body .reader__selection-actions {
+  font: 600 .875rem/1.35 var(--font-family-body, system-ui, sans-serif);
+  padding-inline: .65rem;
+}
+.scripture-reading__body .reader__selection-actions > button {
+  color: #14496a;
+  min-height: 40px;
+}
+.scripture-reading__body .reader__selection-actions > [role="status"] { color: #35495b; }

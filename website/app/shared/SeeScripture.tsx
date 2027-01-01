@@ -4,6 +4,8 @@ import { createPath, Link, useLocation, useNavigate } from "react-router";
 import { NavigationIcon } from "./NavigationIcon";
 import { parseCitations, type Selection } from "./scripture/citation";
 import { citationEditionName, citationReaderEnabled, fullReaderUrl, readCitations } from "./scripture/citationChapter";
+import { excerptVerse } from "./scripture/reader-location";
+import { useExcerptSelection } from "./scripture/VerseSelection";
 import "./see-scripture.css";
 
 declare const __SHK_CONTENT__: boolean;
@@ -28,6 +30,36 @@ export function SeeScripture({ edition = "KJV", ...props }: Props) {
   return <ReadingDialog key={edition + ":" + props.source} {...props} selections={selections} />;
 }
 
+function CitationVerses({ reading, chapter, onExpand }: {
+  reading: Reading;
+  chapter: string | null;
+  onExpand: (group: number, chapter: string, button: HTMLButtonElement) => void;
+}) {
+  const current = chapter ? reading.chapters.get(chapter) : undefined;
+  const groups = chapter && current ? [{ chapter, heading: current.title, verses: current.verses }] : reading.groups;
+  const verses = groups.flatMap(group => group.verses.map(row => excerptVerse(group.chapter + "." + row.label, row.text)));
+  const renderVerse = useExcerptSelection(verses, reading.catalog);
+  if (current) return current.verses.map(({ label, text, cited }, index) =>
+    <div key={label}>{renderVerse(index, <><sup>{label}</sup>{" "}{text}</>, cited)}</div>);
+
+  // A chapter may contain several disjoint ranges. Offer context once, after the last one.
+  const chapterEnds = new Map(groups.map((group, index) => [group.chapter, index]));
+  let offset = 0;
+  return groups.map(({ heading, chapter, verses }, index) => {
+    const start = offset;
+    offset += verses.length;
+    return <div className="scripture-reading__passage" key={heading + index}>
+      {groups.length > 1 && <h4>{heading}</h4>}
+      {verses.map(({ label, text }, position) =>
+        <div key={label}>{renderVerse(start + position, <><sup>{label}</sup>{" "}{text}</>)}</div>)}
+      {chapterEnds.size > 1 && chapterEnds.get(chapter) === index &&
+        <button type="button" data-group={index} onClick={event => onExpand(index, chapter, event.currentTarget)}>
+          See all of {reading.chapters.get(chapter)?.title}
+        </button>}
+    </div>;
+  });
+}
+
 function ReadingDialog({ source, selections, variant = "card", label, children, className }: Props & { selections: Selection[] }) {
   const citation = selections[0]!;
   const chapterOnly = selections.length === 1 && citation.first === undefined;
@@ -40,9 +72,6 @@ function ReadingDialog({ source, selections, variant = "card", label, children, 
   const [reading, setReading] = useState<Reading | "loading" | "error">("loading");
   const [chapter, setChapter] = useState<string | null>(null);
   const current = chapter && typeof reading !== "string" ? reading.chapters.get(chapter) : undefined;
-
-  // A chapter may contain several disjoint ranges. Offer context once, after the last one.
-  const chapterEnds = new Map(typeof reading === "string" ? [] : reading.groups.map((g, i) => [g.chapter, i]));
 
   async function load() {
     setReading("loading");
@@ -66,8 +95,8 @@ function ReadingDialog({ source, selections, variant = "card", label, children, 
     const page = body.current;
     if (!open || !page || typeof reading === "string") return;
     // Anchor to a verse, not a pixel offset. Wrapping can change dramatically on rotation.
-    const rows = Array.from(page.querySelectorAll<HTMLElement>("h4, p, button"));
-    let place = current ? page.querySelector<HTMLElement>("p[data-cited]") : null;
+    const rows = Array.from(page.querySelectorAll<HTMLElement>("h4, .scripture-excerpt, button[data-group]"));
+    let place = current ? page.querySelector<HTMLElement>(".scripture-excerpt[data-cited]") : null;
     let width = page.clientWidth;
     const align = () => {
       page.scrollTop = place ? Math.max(0, place.offsetTop - 4) : 0;
@@ -124,6 +153,7 @@ function ReadingDialog({ source, selections, variant = "card", label, children, 
         onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}
         onClose={event => {
           event.stopPropagation();
+          if (event.target !== event.currentTarget) return;
           chapterOrigin.current = null;
           setOpen(false);
           setChapter(null);
@@ -144,20 +174,10 @@ function ReadingDialog({ source, selections, variant = "card", label, children, 
           aria-label={chapterOnly ? "Entire chapter" : current ? "Entire chapter, highlighting " + source : "Cited passage"}>
           {reading === "loading" ? <div role="status">Loading Scripture…</div>
             : reading === "error" ? <div role="alert">This passage couldn’t load. Please try again.</div>
-            : current ? current.verses.map(({ label, text, cited }) =>
-              <p key={label} data-cited={cited ? "" : undefined}><sup>{label}</sup>{" "}{text}</p>)
-            : reading.groups.map(({ heading, chapter, verses }, index) =>
-              <div className="scripture-reading__passage" key={heading + index}>
-                {reading.groups.length > 1 && <h4>{heading}</h4>}
-                {verses.map(({ label, text }) => <p key={label}><sup>{label}</sup>{" "}{text}</p>)}
-                {chapterEnds.size > 1 && chapterEnds.get(chapter) === index &&
-                  <button type="button" data-group={index} onClick={event => {
-                    chapterOrigin.current = { group: index, offset: event.currentTarget.offsetTop - (body.current?.scrollTop ?? 0) };
-                    setChapter(chapter);
-                  }}>
-                    See all of {reading.chapters.get(chapter)?.title}
-                  </button>}
-              </div>)}
+            : <CitationVerses key={chapter} reading={reading} chapter={chapter} onExpand={(group, key, button) => {
+                chapterOrigin.current = { group, offset: button.offsetTop - (body.current?.scrollTop ?? 0) };
+                setChapter(key);
+              }} />}
         </div>
         {reading !== "loading" && <div className="scripture-reading__actions">
           {reading === "error"

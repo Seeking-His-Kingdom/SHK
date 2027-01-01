@@ -62,12 +62,12 @@ type GlassProps = {
   drawing?: Drawing;
   onFill?: (index: number) => void;
   partial?: boolean;
-  numbered?: boolean;
+  numberedColors?: readonly number[];
   highlight?: number;
   puzzle?: boolean;
 };
 
-export function GlassArt({ picture, drawing, onFill, partial, numbered, highlight, puzzle }: GlassProps) {
+export function GlassArt({ picture, drawing, onFill, partial, numberedColors, highlight, puzzle }: GlassProps) {
   const id = useId();
   const arch = windowFrame(picture);
   const tone = drawing?.tone ?? "bright";
@@ -99,7 +99,7 @@ export function GlassArt({ picture, drawing, onFill, partial, numbered, highligh
       {picture.panes.map(({ name, path, sample }, index) => {
         const paint = drawing ? drawing.panes[index] : partial && [1,3,5,9,10,11].includes(index) ? null : sample;
         const color = paint == null ? null : colors[paint];
-        const label = puzzle ? name + (color ? ", placed" : ", opening") : name + ", " + (color ? color.name + " " + color.motif : numbered ? "number " + (sample + 1) + ", " + colors[sample]!.name : "clear");
+        const label = puzzle ? name + (color ? ", placed" : ", opening") : name + ", " + (color ? color.name + " " + color.motif : numberedColors ? "number " + (numberedColors.indexOf(sample) + 1) + ", " + colors[sample]!.name : "clear");
         return <g key={name}>
           <path d={path} className="light-pane" fill={color?.[tone] ?? (puzzle ? highlight === index ? "#ffdb75" : "#d5e6ef" : "#f5f7ef")}
             role={onFill ? "button" : undefined} tabIndex={onFill ? 0 : undefined}
@@ -118,13 +118,13 @@ export function GlassArt({ picture, drawing, onFill, partial, numbered, highligh
         </g>;
       })}
       <g pointerEvents="none" aria-hidden="true" mask={puzzle ? "url(#" + id + "details)" : undefined}><Inlays picture={picture} /></g>
-      {numbered && picture.panes.map(({ name, label: [x, y], sample }, i) =>
+      {numberedColors && picture.panes.map(({ name, label: [x, y], sample }, i) =>
         drawing?.panes[i] === null && <g key={name} transform={`translate(${x} ${y})`}
           className="light-number" aria-hidden="true" pointerEvents={onFill ? "all" : "none"}
           onClick={onFill && (() => onFill(i))}>
           {highlight === i && <circle r="22" pointerEvents="none" fill="#ffcb49" stroke="#8c4107" strokeWidth="2" />}
           <circle r={picture.panel ? 13.5 : 15} fill="#fffdf6" stroke="#52637b" strokeWidth="1.5" />
-          <text y={picture.panel ? 7 : 8} fill="#172d4b" fontWeight="800" fontSize={picture.panel ? 20 : 23} textAnchor="middle">{sample + 1}</text>
+          <text y={picture.panel ? 7 : 8} fill="#172d4b" fontWeight="800" fontSize={picture.panel ? 20 : 23} textAnchor="middle">{numberedColors.indexOf(sample) + 1}</text>
         </g>)}
     </g>
     <path d={arch} fill="none" strokeLinejoin="round" stroke="#11243b" strokeWidth="6" pointerEvents="none" />

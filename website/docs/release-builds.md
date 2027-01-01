@@ -4,13 +4,13 @@ The build target selects the Worker and its only allowed hostname. Without a tar
 
 | SHK_DEPLOY_TARGET | Source branch | Worker | Host | Reviewer tools |
 | --- | --- | --- | --- | --- |
-| staging | dev-v0.3.0 | shk-react-staging | staging.seekinghiskingdom.org | Yes, behind Access |
+| staging | dev-v0.3.1 | shk-react-staging | staging.seekinghiskingdom.org | Yes, behind Access |
 | rehearsal | react, pinned to one revision | shk-website-rehearsal | rehearsal.seekinghiskingdom.org | No, behind Access |
 | production | main | shk-website-production | seekinghiskingdom.org | No |
 
 ## Protected staging transition
 
-The table describes the required configuration for this revision. Leave the existing staging trigger on `react` until local approval and an authorized push to `dev-v0.3.0`. Record both Worker versions, branch tips and Access checks first. Verify the exact Linux run and the inclusion of the reviewer roadmap on the new branch. With hosting approval, change only the existing staging branch filter. Keep Access, commands, domain and preview restrictions in place. The Games branch has no deployment trigger.
+The table describes the required configuration for this revision. Leave the existing staging trigger on `dev-v0.3.0` until local approval and an authorized push to `dev-v0.3.1`. Record both Worker versions, branch tips and Access checks first. Verify the exact Linux run and the inclusion of the reviewer roadmap on the new branch. With hosting approval, change only the existing staging branch filter. Keep Access, commands, domain and preview restrictions in place. The Games branch has no deployment trigger.
 
 Match the first guarded build and active staging version to the approved commit. Check anonymous Access redirects for Home, a nested route and an asset, then check signed-in navigation and the roadmap. Confirm production is unchanged and still blocks indexing. If verification fails, stop, keep Access active and review recovery to the recorded staging version with the owner. Obtain approval for any additional push.
 

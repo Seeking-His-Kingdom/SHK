@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { inks, paletteFor, swatch, side, margin } from "./colorArt.ts";
-import { available, blank, collections, color, fillZoom, fit, focus, nextInk, pageKey, pictureFrame, progress, restore, stepInk, swatchText, undo, zoomPicture } from "./colorFixtures.mjs";
+import { available, blank, collections, color, fillZoom, fit, focus, nextInk, noah, pageKey, pagePalette, pictureFrame, pinchPicture, progress, restore, stepInk, swatchText, undo, zoomLimit, zoomPicture } from "./colorFixtures.mjs";
 import { previews } from "./previews.ts";
 import { parseCitation } from "../shared/scripture/citation.ts";
 import { days } from "./creationDays.ts";
@@ -177,6 +177,34 @@ test("wheel zoom keeps the picture point at the pointer across fit and rectangul
   }
 });
 
+test("a pinch keeps the chosen detail between the fingers as they move together or apart",()=>{
+  const scene=scenes[0];
+  const start={x:.08,y:-.09,distance:100}, end={x:.14,y:-.04,distance:217};
+  for(const aspect of [1,1.6,1/1.6]){
+    const point=(view,p)=>{
+      const f=pictureFrame(view,aspect);
+      return [f.x+f.width/2+p.x*side/view.zoom,f.y+f.height/2+p.y*side/view.zoom];
+    };
+    const zoomed=pinchPicture(scene,fit,aspect,start,end);
+    assert.equal(zoomed.zoom,2.17);
+    const [x,y]=point(fit,start),[u,v]=point(zoomed,end);
+    assert.ok(Math.hypot(x-u,y-v)<1e-7);
+    assert.deepEqual(pinchPicture(scene,zoomed,aspect,end,start),fit);
+    assert.equal(zoomPicture(scene,zoomed,aspect,1).zoom,2.5);
+    assert.equal(zoomPicture(scene,zoomed,aspect,-1).zoom,2);
+  }
+});
+
+test("pinching respects picture limits, including a collapsed finger span",()=>{
+  const p={x:0,y:0,distance:0},near={...p,distance:10},far={...p,distance:850};
+  for(const scene of [scenes[0],noah.pictures[0]])for(const aspect of [1,5,.4]){
+    const large=pinchPicture(scene,fit,aspect,near,far);
+    assert.equal(large.zoom,zoomLimit(scene,aspect));
+    assert.deepEqual(pinchPicture(scene,large,aspect,far,p),fit);
+    assert.deepEqual(pinchPicture(scene,large,aspect,p,near),large);
+  }
+});
+
 test("wheel and button zoom use gradual, reversible stops at every aspect ratio",()=>{
   const scene=scenes[0];
   // Before the width fills, only the vertical axis can move.
@@ -197,6 +225,22 @@ test("wheel and button zoom use gradual, reversible stops at every aspect ratio"
       }
       assert.deepEqual(zoomPicture(scene,view,aspect,direction),view);
     }
+  }
+});
+
+test("picture numbers are consecutive and stable while Free Color keeps all swatches",()=>{
+  for(const story of [...collections,noah]) for(const scene of story.pictures) {
+    const inks=pagePalette(scene,"number");
+    assert.deepEqual(pagePalette(scene,"free"),paletteFor(scene));
+    assert.deepEqual(inks,paletteFor(scene).filter(c=>scene.pattern.includes(c)));
+    assert.equal(inks.length,story.totals[scene.id].colors);
+    const numbers=scene.pattern.map(c=>inks.indexOf(c)+1);
+    assert.deepEqual([...new Set(numbers)].sort((a,b)=>a-b),inks.map((_,i)=>i+1));
+    const saved=scene.pattern.map(c=>c===inks[0] ? c : null);
+    const restored=restore(scene,"number",JSON.stringify({colors:saved}));
+    assert.deepEqual(restored.colors,saved);
+    assert.equal(nextInk(scene,restored,inks[0]),inks[1]);
+    assert.deepEqual(pagePalette(scene,"number"),inks);
   }
 });
 

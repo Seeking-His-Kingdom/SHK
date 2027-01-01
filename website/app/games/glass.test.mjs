@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clearWindow, colors, firstOpen, matchNumber, paintPane, shuffleColors, startDrawing, undoPaint } from "./glass.ts";
+import { clearWindow, colors, firstOpen, matchNumber, paintPane, shuffleColors, startDrawing, undoPaint, windowPalette } from "./glass.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { URL } from "node:url";
 import { glassCatalog, pictures } from "./glassScenes.ts";
@@ -60,6 +60,30 @@ test("replaying a window starts fresh while other pictures keep their work", () 
 
 test("the picture chooser and parent readings start at Bethlehem and follow the Gospel stories", () => {
   assert.deepEqual(pictures.map(p => p.name), ["Bethlehem", "Calm Sea", "Lost Sheep"]);
+});
+
+test("a window numbers just the paints needed for its starting pieces, even after shuffling", () => {
+  for (const original of playable) {
+    assert.deepEqual(windowPalette(original, "free"), [...colors.keys()]);
+    for (const picture of [original, shuffleColors(original, () => .8)]) {
+      for (const mode of ["quick", "full", "series"]) {
+        let drawing = startDrawing(picture, mode);
+        const palette = windowPalette(picture, mode);
+        const targets = picture.panes.filter((_, i) => drawing.panes[i] === null);
+        assert.deepEqual(palette, [...new Set(targets.map(p => p.sample))].sort((a, b) => a - b));
+        for (const sample of palette) {
+          let i;
+          while ((i = firstOpen(picture, drawing, sample)) >= 0) {
+            const next = matchNumber(picture, drawing, i, sample);
+            assert.notEqual(next, drawing);
+            drawing = next;
+          }
+          assert.deepEqual(windowPalette(picture, mode), palette);
+        }
+        assert.deepEqual(drawing.panes, picture.panes.map(p => p.sample));
+      }
+    }
+  }
 });
 
 test("every numbered window accepts just its matching color and finishes on the last piece", () => {

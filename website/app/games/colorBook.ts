@@ -156,13 +156,27 @@ export function available(scene: Scene, drawing: Drawing, ink: Ink) {
   return scene.pattern.filter((s,i) => ink === s && !drawing.colors[i]).length;
 }
 
+// Number the inks used by the picture, not the full set available for free
+// painting. All badges and controls share the same order, even after a reload.
+const numberedInks = new WeakMap<Scene, readonly Ink[]>();
+export function pagePalette(scene: Scene, mode: Mode): readonly Ink[] {
+  if (mode === "free") return paletteFor(scene);
+  let palette = numberedInks.get(scene);
+  if (!palette) {
+    const used = new Set(scene.pattern);
+    palette = paletteFor(scene).filter(ink => used.has(ink));
+    numberedInks.set(scene, palette);
+  }
+  return palette;
+}
+
 export function nextInk(scene: Scene, drawing: Drawing, ink: Ink) {
-  return available(scene,drawing,ink) ? ink : paletteFor(scene).find(c => available(scene,drawing,c)) ?? ink;
+  return available(scene,drawing,ink) ? ink : pagePalette(scene,"number").find(c => available(scene,drawing,c)) ?? ink;
 }
 
 // Color arrows follow the displayed palette, skipping completed numbers.
 export function stepInk(scene:Scene, drawing:Drawing, mode:Mode, ink:Ink, direction:1|-1) {
-  const inks=paletteFor(scene);
+  const inks=pagePalette(scene,mode);
   const start=inks.indexOf(ink);
   for(let step=1;step<=inks.length;step++){
     const candidate=inks[(start+step*direction+inks.length)%inks.length]!;
@@ -199,6 +213,21 @@ export function fillZoom(aspect:number) {
 // in units of the shorter screen edge, unchanged as fit becomes full bleed.
 export function zoomLimit(scene:Scene,aspect:number) {
   return Math.max(fillZoom(aspect),scene.maxZoom ?? (scene.engraving ? 6 : 4));
+}
+
+// Midpoints use the same short-edge units as wheel zoom. Measure each
+// move from the original pair so small rounding errors cannot accumulate.
+type Pinch = { x:number; y:number; distance:number };
+export function pinchPicture(scene:Scene,view:typeof fit,aspect:number,start:Pinch,now:Pinch) {
+  if (!start.distance) return view;
+  const frame=pictureFrame(view,aspect);
+  const level=Math.min(zoomLimit(scene,aspect),Math.round(100*view.zoom*now.distance/start.distance)/100);
+  if (level<=1) return fit;
+  return focus(
+    frame.x+frame.width/2+side*(start.x/view.zoom-now.x/level),
+    frame.y+frame.height/2+side*(start.y/view.zoom-now.y/level),
+    level,
+  );
 }
 
 export function zoomPicture(scene:Scene,view:typeof fit,aspect:number,direction:1|-1,dx=0,dy=0) {

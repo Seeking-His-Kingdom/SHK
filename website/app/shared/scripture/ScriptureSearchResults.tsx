@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { bibleBookSections } from "./book-catalog";
-import { displayPassage } from "./PassageBookOptions";
-import { getKjvSearchCorpus, previewReaderHref } from "./preview";
-import { parseReaderLocation, passageRequest } from "./reader-location";
+import { useExcerptSelection } from "./VerseSelection";
+import { displayPassage, type PassageCatalog } from "./PassageBookOptions";
+import { getKjvSearchCorpus, getPreviewEdition, previewReaderHref } from "./preview";
+import { excerptVerse, parseReaderLocation, passageRequest } from "./reader-location";
 import { searchScriptureText, type ScriptureSearchHit } from "./scripture-text-search";
 
 export const scriptureQueryParam = "q";
 const pageSize = 25;
-const catalog = { bookNames: new Map<string, string>(bibleBookSections.flatMap(({ books }) => books.map(({ id, name }) => [id, name] as const))) };
 const formatCount = new Intl.NumberFormat("en-US");
 
 export function withoutScriptureSearch(search: string) {
@@ -26,9 +25,29 @@ function HighlightedVerse({ text, matches }: Pick<ScriptureSearchHit, "text" | "
     if (previous && match.start <= previous.end) previous.end = Math.max(previous.end, match.end);
     else ranges.push({ ...match });
   }
-  return <p>{ranges.map(({ start, end }, index) => <span key={start}>
+  return <>{ranges.map(({ start, end }, index) => <span key={start}>
     {text.slice(ranges[index - 1]?.end ?? 0, start)}<mark>{text.slice(start, end)}</mark>
-  </span>)}{text.slice(ranges.at(-1)?.end ?? 0)}</p>;
+  </span>)}{text.slice(ranges.at(-1)?.end ?? 0)}</>;
+}
+
+function SearchHits({ hits, catalog, returnTo }: {
+  hits: readonly ScriptureSearchHit[];
+  catalog: PassageCatalog;
+  returnTo: string;
+}) {
+  const verses = hits.map(hit => excerptVerse(hit.reference, hit.text));
+  const renderVerse = useExcerptSelection(verses, catalog);
+  return <ul className="reader__word-search-results">
+    {hits.map((hit, index) => {
+      const reference = parseReaderLocation(hit.reference)!;
+      const path = previewReaderHref(hit.edition, passageRequest(reference));
+      const label = displayPassage(reference, catalog);
+      return <li key={hit.reference}>
+        <h4>{path ? <Link to={path} preventScrollReset state={{ searchResultsReturn: returnTo }}>{label}</Link> : label}</h4>
+        {renderVerse(index, <HighlightedVerse text={hit.text} matches={hit.matches} />)}
+      </li>;
+    })}
+  </ul>;
 }
 
 export function ScriptureSearchResults({ search, hidden }: { search: { query: string; page: number }; hidden: boolean }) {
@@ -36,14 +55,14 @@ export function ScriptureSearchResults({ search, hidden }: { search: { query: st
   const location = useLocation();
   const [attempt, setAttempt] = useState(0);
   const [pageSelection, setPageSelection] = useState({ search, page: search.page });
-  const [response, setResponse] = useState<{ query: string; attempt: number; hits: ScriptureSearchHit[] | null }>();
+  const [response, setResponse] = useState<{ query: string; attempt: number; catalog?: PassageCatalog; hits: ScriptureSearchHit[] | null }>();
   const region = useRef<HTMLElement>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let current = true;
-    void getKjvSearchCorpus().then(corpus => {
-      if (current) setResponse({ query, attempt, hits: searchScriptureText(corpus, query) });
+    void Promise.all([getKjvSearchCorpus(), getPreviewEdition("kjv")]).then(([corpus, catalog]) => {
+      if (current) setResponse({ query, attempt, catalog, hits: searchScriptureText(corpus, query) });
     }).catch(() => {
       if (current) setResponse({ query, attempt, hits: null });
     });
@@ -83,17 +102,7 @@ export function ScriptureSearchResults({ search, hidden }: { search: { query: st
           <h3 tabIndex={-1} ref={resultsHeading} className="reader__word-search-count">
             {formatCount.format(hits.length)} {hits.length === 1 ? "verse" : "verses"} found
           </h3>
-          <ul className="reader__word-search-results">
-            {results?.map(hit => {
-              const reference = parseReaderLocation(hit.reference);
-              const path = reference && previewReaderHref(hit.edition, passageRequest(reference));
-              const label = reference ? displayPassage(reference, catalog) : hit.reference;
-              return <li key={hit.reference}>
-                <h4>{path ? <Link to={path} preventScrollReset state={{ searchResultsReturn: returnTo }}>{label}</Link> : label}</h4>
-                <HighlightedVerse text={hit.text} matches={hit.matches} />
-              </li>;
-            })}
-          </ul>
+          {results && response?.catalog && <SearchHits key={returnTo} hits={results} catalog={response.catalog} returnTo={returnTo} />}
           {pageCount > 1 && <nav className="reader__chapter-nav reader__word-search-pages" aria-label="Search result pages">
             <button type="button" disabled={page === 1} onClick={() => showPage(page - 1)}>Previous</button>
             <span>Page {formatCount.format(page)} of {formatCount.format(pageCount)}</span>

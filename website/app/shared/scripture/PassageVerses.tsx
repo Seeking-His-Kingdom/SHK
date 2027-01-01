@@ -187,7 +187,7 @@ export function PassageVerses({ verses, bookNames, language, direction, redLette
                   {!notesInMargin && noteButton}
                 </span>
               </p>
-            ) : <p>Verses {row.label} contain a source note only.</p>}
+            ) : <p>Source note only for {row.covers.length > 1 ? "verses" : "verse"} {row.label}.</p>}
             {selectionActions?.address === key && selectionActions.content}
             {selected && wordLinkLanguage && <div className="passage-picker__word-definitions" id={definitionId}>
               <p><strong>{selected.text}</strong></p>

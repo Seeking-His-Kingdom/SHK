@@ -107,6 +107,94 @@
 .game-page .memory-options svg { width: clamp(1.65rem, 9cqi, 2.6rem); height: clamp(1.65rem, 9cqi, 2.6rem); }
 .memory-options svg + svg { margin-left: -.5rem; }
 .memory .memory-options [aria-label] { font-size: 1.25rem; }
+.memory-players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.memory .memory-players button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(.18rem, 1.4cqi, .65rem);
+  padding: .25rem;
+  font-size: clamp(.86rem, 4cqi, 1rem);
+  border-radius: .85rem;
+  background: #fff6db;
+  border: 2px solid var(--honey);
+  color: #142942;
+}
+.game-page .memory-players button svg:first-child {
+  width: clamp(2rem, 11cqi, 3rem);
+  height: clamp(2rem, 11cqi, 3rem);
+}
+.game-page .memory-players button svg:last-child { width: 1rem; stroke-width: 3; }
+.memory-picker {
+  box-sizing: border-box;
+  width: min(94vw, 32rem);
+  max-height: 94dvh;
+  padding: 0 clamp(.65rem, 3vw, 1rem) 1rem;
+  border: 1px solid #7398ae;
+  border-radius: 1.2rem;
+  background: var(--play-panel, #152e45);
+  color: var(--play-ink, #fff6df);
+  overscroll-behavior: contain;
+}
+.memory-picker::backdrop { background: #050e1bbd; }
+.memory-picker header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: inherit;
+  gap: .4rem;
+  padding-block: .55rem;
+}
+.game-page .memory-picker h2 { font-size: clamp(1rem, 4vw, 1.35rem); }
+.memory-characters {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(.4rem, 1.8vw, .65rem);
+}
+.memory .memory-characters button {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 24%;
+  border: 2px solid transparent;
+  background: #fff6db;
+  touch-action: manipulation;
+}
+.game-page .memory-characters button svg {
+  position: absolute;
+  width: 86%;
+  height: 86%;
+  inset: 7%;
+}
+.memory-characters button[aria-pressed=true] { background: #b2f6dc; border-color: #33b998; }
+.memory-characters button:disabled { cursor: default; background: #9aaebb; }
+.memory-characters button:disabled svg { opacity: .5; }
+.memory-characters button span {
+  position: absolute;
+  right: -.25rem;
+  bottom: -.25rem;
+  padding: .12rem .28rem;
+  font: bold .78rem/1.15 system-ui, sans-serif;
+  border-radius: .65rem;
+  color: white;
+  background: #086653;
+}
+.memory-characters button:disabled span { background: #334b60; }
+.memory-players button:hover, .memory-characters button:enabled:hover { border-color: #e19320; background: #ffdf89; }
+@media (width < 26rem) {
+  .memory-characters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (height < 31rem) {
+  .memory-picker { width: min(94vw, 36rem); }
+  .memory-picker header { padding-block: .25rem; }
+  .memory-characters { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
 .memory .memory-start {
   width: min(100%, 18rem);
   justify-self: center;
@@ -144,6 +232,7 @@
 }
 .memory-scores > span[data-current=true] { border-color: #ffeeb6; background: var(--honey); color: #142942; }
 .game-page .memory-scores svg { width: 2rem; height: 2rem; }
+.memory-scores [role=img] { display: grid; }
 .memory-scores strong {
   display: grid;
   place-items: center;
@@ -236,4 +325,10 @@
   .memory-scores > span { width: 100%; }
   .memory-count { padding: 0; }
   .memory-grid { grid-column: 2; grid-row: 1 / 3; }
+  .game-page .memory-players button svg:first-child { width: 2rem; height: 2rem; }
+}
+@container play (min-aspect-ratio: 6/5) and (height < 19rem) {
+  .memory .memory-choices { gap: .2rem; }
+  .memory .memory-choices h2 { font-size: 1rem; }
+  .memory .memory-start { margin-block: 0 .25rem; }
 }

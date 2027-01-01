@@ -160,11 +160,6 @@
   .dress-tabs { grid-template-columns: repeat(3, 1fr); }
   .dress-options button { height: clamp(4rem, 10cqw, 6rem); }
 }
-.game-page[data-expanded] .kids-play:has(.dress-room) {
-  height: 100%;
-  box-sizing: border-box;
-  grid-template-rows: minmax(0, 1fr);
-}
 .game-page[data-expanded] .dress-room { max-width: none; height: 100%; grid-template-rows: minmax(15rem, 1fr) auto; }
 .game-page[data-expanded] .dress-stage { height: 100%; }
 @container play (min-width: 36rem) and (min-aspect-ratio: 4/5) {

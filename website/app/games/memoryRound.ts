@@ -23,6 +23,12 @@ const pictures: Original[] = [
     .map(name => ({ kind: "object" as const, name })),
 ];
 
+// Only the original animals and portraits have player icons. The card
+// catalog can grow independently, including objects and illustrations.
+export const characters = pictures.filter(p => p.kind === "animal" || p.kind === "portrait").map(p => p.name);
+export type Character = typeof characters[number];
+export type PlayerIcons = readonly [Character, Character];
+
 type Face = { id: string; name: string; family: string };
 export type MemoryPreview = { faces: (Face & { image: string })[] };
 export type Picture = Face & (Original | { kind: "illustration"; image: string });
@@ -93,10 +99,11 @@ export function coverMiss(board: Board): Board {
   return board.open.length === 2 ? endTurn(board) : board;
 }
 
-export function outcome(board: Board) {
+export function outcome(board: Board, icons?: PlayerIcons) {
   if (board.found.length * 2 !== board.deck.length) return;
   if (board.players === 1) return "You found every pair!";
   const [one, two] = board.scores;
   if (one === two) return "It’s a tie!";
-  return one > two ? "Player 1 wins!" : "Player 2 wins!";
+  const winner = one > two ? 0 : 1;
+  return (icons?.[winner] ?? "Player " + (winner + 1)) + " wins!";
 }

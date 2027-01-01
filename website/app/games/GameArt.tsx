@@ -213,6 +213,41 @@ function Verse() {
   );
 }
 
+function Distribution() {
+  return <Picture light="#358c93" dark="#192c57">
+    <path d="M9 29Q30 22 50 34Q70 22 91 29V77Q70 70 50 82Q30 70 9 77Z" fill="#df9446" stroke="#152846" strokeWidth="4"/>
+    <path d="M12 23Q31 18 50 29Q69 18 88 23V71Q68 66 50 77Q32 66 12 71Z" fill="#fff0c8"/>
+    <path d="M50 29V76" stroke="#be8a54" strokeWidth="3"/>
+    <path fill="#176681" d="M17 62V46H23V62ZM26 62V31H32V62ZM35 63V52H41V63Z"/>
+    <path fill="#c2633e" d="M58 63V53H64V63ZM67 62V37H73V62ZM76 62V48H82V62Z"/>
+    <Spark x={49} y={13} size={.85} />
+  </Picture>;
+}
+
+function Timeline() {
+  return <Picture light="#d76e4f" dark="#683d68">
+    <path fill="#f6cd80" d="M9 22Q27 16 49 23T91 21V80Q75 87 50 80T9 81Z"/>
+    <path fill="#ffeec3" d="M15 27Q27 23 49 29T85 27V75Q75 80 50 74T15 75Z"/>
+    <path fill="none" stroke="#a55639" strokeWidth="4" strokeDasharray="6 4" d="M24 62Q37 30 48 53T75 42" />
+    <circle cx="24" cy="62" r="6" fill="#136977" stroke="#183950" strokeWidth="2"/>
+    <path fill="#17868c" stroke="#20314d" strokeWidth="2.8" d="M72 51Q57 33 57 27A15 15 0 1 1 87 27Q87 33 72 51Z"/>
+    <circle cx="72" cy="27" r="6" fill="#ffecab"/>
+    <Spark x={22} y={18} size={.9} />
+  </Picture>;
+}
+
+function WordGrid() {
+  return <Picture light="#49bda6" dark="#134467">
+    <g transform="rotate(-7 50 50)">
+      <rect x="11" y="10" width="78" height="80" rx="8" fill="#fff4ce" stroke="#164653" strokeWidth="3"/>
+      <path d="M25 24L75 74" stroke="#fbb447" strokeWidth="19" strokeLinecap="round"/>
+      <path d="M49 17l-7 14m7-14 7 14m-11-5h8M69 30l6-13 6 13m-10-5h8M20 42v14h11M69 43h12m-6 0v13M20 67h11l-11 13h11M43 68h12m-6 0v12" fill="none" stroke="#8f704b" strokeWidth="3.4"/>
+      <path d="M18 31V17h5q12 7 0 14ZM43 56l6-14 6 14m-10-5h8M69 67l6 7 6-7m-6 7v7" fill="none" stroke="#144456" strokeWidth="3.6"/>
+    </g>
+    <Spark x={10} y={12} size={.8} />
+  </Picture>;
+}
+
 const pictures = new Map<string, ReactElement>([
   [previews.disciples.id, <Disciples />],
   [previews.questions.id, <Questions />],
@@ -223,8 +258,11 @@ const pictures = new Map<string, ReactElement>([
   [previews.scriptle.id, <Scriptle />],
   [previews.dailyScriptle.id, <Scriptle />],
   [previews.mentioned.id, <Rankings />],
+  [previews.distribution.id, <Distribution />],
+  [previews.timeline.id, <Timeline />],
   [previews.hangman.id, <Hangman />],
   [previews.verse.id, <Verse />],
+  [previews.search.id, <WordGrid />],
 ]);
 
 export function gameCards(games: readonly (typeof previews)[keyof typeof previews][]) {

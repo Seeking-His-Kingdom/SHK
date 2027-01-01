@@ -9,11 +9,13 @@ import { ShareLinkButton } from "../ShareLinkButton";
 import { TranslationPicker } from "../TranslationPicker";
 import { currentSiteMap, parallelGospelsName } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
+import { useVerseSelection } from "./VerseSelection";
+import VerseSelectionActions from "./VerseSelectionActions";
 import { PassageVerses } from "./PassageVerses";
 import { readGospelRange, type GospelRange, type GospelReading } from "./gospel-parallel-readings";
 import type { ScriptureResult } from "./lookup";
 import { getPreviewEdition, previewEditions, usePreviewEdition } from "./preview";
-import { parseReaderLocation, readerError, readerLocation } from "./reader-location";
+import { parseReaderLocation, readerError, readerLocation, selectedRows, verseAddress } from "./reader-location";
 import { useRedLetterPreference } from "./red-letter-preference";
 import type { PassageReference } from "./preview-references";
 import { supportsWordsOfJesus } from "./words-of-jesus";
@@ -49,7 +51,7 @@ const episodes = episodeIndex.episodes.map(({ id, sourceTitle, passages }) => ({
   }),
 }));
 type Episode = (typeof episodes)[number];
-type EpisodeText = { bookNames: ReadonlyMap<string, string>; readings: ReadonlyMap<string, ScriptureResult<GospelReading>> };
+type EpisodeText = { catalog: Awaited<ReturnType<typeof getPreviewEdition>>; readings: ReadonlyMap<string, ScriptureResult<GospelReading>> };
 
 function contextUrl(edition: string, reference: PassageReference) {
   return readerPath + "?" + new URLSearchParams({ edition, ref: readerLocation(reference) });
@@ -92,13 +94,14 @@ function Account({ references, text, edition, redLetter, shareQuery, linkedVerse
 }) {
   const navigate = useNavigate();
   const account = useRef<HTMLDivElement>(null);
-  const [selection, setSelection] = useState<ReadonlySet<string>>(() => new Set(linkedVerses));
+  const { addresses: selection, toggle, clear } = useVerseSelection(edition.id, new Set(linkedVerses));
   const passages = references.map(reference => ({ reference, reading: text?.readings.get(readerLocation(reference)) }));
-  const verseKeys = passages.map(({ reading }) => new Set(reading?.ok ? reading.value.verses
-    .filter(({ verse }) => verse.text.trim()).map(({ book, chapter, verse }) => `${book}.${chapter}.${verse.label}`) : []));
-  const selectedKeys = [...selection].filter(address => verseKeys.some(keys => keys.has(address)));
+  const rows = passages.map(({ reading }) => reading?.ok ? reading.value.verses.filter(({ verse }) => verse.text.trim()) : []);
+  const selected = selectedRows(rows.flat(), selection);
+  const visible = new Set(selected.map(verseAddress));
+  const selectedKeys = [...selection ?? []].filter(address => visible.has(address));
   const anchor = selectedKeys.at(-1);
-  const actionPassage = verseKeys.findIndex(keys => anchor && keys.has(anchor));
+  const actionPassage = rows.findIndex(group => group.some(row => verseAddress(row) === anchor));
   const selectionQuery = new URLSearchParams(shareQuery);
   for (const address of selectedKeys) selectionQuery.append("verse", address);
 
@@ -109,19 +112,10 @@ function Account({ references, text, edition, redLetter, shareQuery, linkedVerse
     if (row?.getClientRects().length) row.scrollIntoView({ block: "center" });
   }, [linkedAnchor, text]);
 
-  function toggleVerse(address: string) {
-    setSelection(previous => {
-      const next = new Set(previous);
-      if (next.has(address)) next.delete(address);
-      else next.add(address);
-      return next;
-    });
-  }
-
   function clearSelection(address: string) {
     account.current?.querySelector<HTMLButtonElement>(`[data-verse-address="${CSS.escape(address)}"] .reader__verse-number`)
       ?.focus({ preventScroll: true });
-    setSelection(new Set());
+    clear();
   }
 
   return <div className="gospel-layout__account" ref={account}>
@@ -140,15 +134,14 @@ function Account({ references, text, edition, redLetter, shareQuery, linkedVerse
               Verse text omitted: {reading.value.omitted.join(", ")}.
             </p>}
             {reading.value.verses.length > 0 && (
-              <PassageVerses verses={reading.value.verses} bookNames={text.bookNames} language={edition.language}
+              <PassageVerses verses={reading.value.verses} bookNames={text.catalog.bookNames} language={edition.language}
                 direction="ltr" redLetter={redLetter} followCrossReference={target => void navigate(contextUrl(edition.id, target))}
-                selectedLabels={selection} onToggleSelection={toggleVerse} selectionActions={anchor && index === actionPassage ? {
+                selectedLabels={selection} onToggleSelection={toggle} selectionActions={anchor && index === actionPassage ? {
                   address: anchor,
-                  content: <div className="gospel-layout__selection" role="group" aria-label="Verse selection">
-                    <ShareLinkButton path={`${parallelsPath}?${selectionQuery}`}
-                      title={`${gospels[reference.book]} · ${episode.title} · ${parallelGospelsName}`} />
-                    <button type="button" onClick={() => clearSelection(anchor)}>Clear selection</button>
-                  </div>,
+                  content: <VerseSelectionActions catalog={text.catalog} verses={selected} onClear={() => clearSelection(anchor)}
+                    onOpenReference={target => void navigate(contextUrl(edition.id, target))}
+                    share={<ShareLinkButton path={`${parallelsPath}?${selectionQuery}`}
+                      title={`${gospels[reference.book]} · ${episode.title} · ${parallelGospelsName}`} />} />,
                 } : undefined} />
             )}
           </> : <p>{reading && !reading.ok ? readerError(reading.status) : "This passage could not be loaded."}</p>}
@@ -182,7 +175,7 @@ function EpisodeReadings({ episode, onlyBook, edition, redLetter, selectedGospel
         const entries = await Promise.all(requests.map(async range =>
           [readerLocation(range), await readGospelRange(catalog, range)] as const));
         if (current) setText({
-          bookNames: catalog.bookNames,
+          catalog,
           readings: new Map(entries),
         });
       }).catch(() => { if (current) setText(null); });

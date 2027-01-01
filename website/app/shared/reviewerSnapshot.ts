@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Dec 30, 2026";
+export const updated = "Jan 1, 2027";
 
 export interface Candidate {
   letter: string;
@@ -170,7 +170,7 @@ export const targets: Target[] = [
     ],
   },
   {
-    version: "v0.3.0", state: "Active", title: "Initial content and games", focus: "Games and Website integration review",
+    version: "v0.3.0", state: "Complete", title: "Initial content and games", focus: "Released",
     phases: [
       { id: "P1", title: "Preparation", state: "Complete", from: "A",
         children: [
@@ -707,10 +707,58 @@ export const targets: Target[] = [
     ],
     history: [],
   },
+  {
+    version: "v0.3.1", state: "Active", title: "Website maintenance and Daily update",
+    focus: "Protected staging and phone review",
+    phases: [
+      { id: "P1", from: "A", title: "Website fixes and reader review", state: "Complete",
+        children: [
+          "Change translations after looking up references",
+          "Select verses in results and passage windows",
+          "Compare more translations in Split View",
+          "Finish, share and advance in Bible in Color",
+          "Simplify the full-screen coloring toolbar",
+          "Show more Scriptle name suggestions",
+          "Check website performance and data use",
+          "Open devotional readings directly in the reader",
+          "Protect vocabulary progress when storage fails",
+          "Reduce repeated Scripture downloads",
+          "Verify the reader files in the build",
+          "Number colors for each picture",
+          "Restore pinch zoom in Bible in Color",
+          "Improve full-screen layouts in both Light games",
+          "Choose characters for two-player Memory Match",
+          "Prepare the release checks",
+          "Add Bible Reference Distribution, Timeline Links and Word Search",
+        ].map((title, i): Work => ({ id: "S" + (i + 1), title, state: "Complete" })),
+      },
+      { id: "P2", from: "B", title: "Daily system update", state: "Complete",
+        children: [
+          "Daily Psalm", "Daily Devotional in Immersive Bible", "Reader modes and tools",
+          "Next Steps and Daily layout", "Browse earlier readings", "Daily Verse and Key Scripture updates",
+          "Compact Psalm and Proverb readings", "Daily translation picker",
+          "Use the selected translation in the reader", "Read in another app", "Play Scriptle on Daily",
+        ].map((title, i): Work => ({ id: "S" + (i + 1), title, state: "Complete" })),
+      },
+      { id: "P3", from: "C", title: "Staging and release review", state: "In progress",
+        children: [{ id: "S1", title: "Protected staging and phone review", state: "Current" }],
+      },
+    ],
+    history: [],
+  },
+  {
+    version: "v0.4.0", state: "Active", title: "Accounts, identity and persistence",
+    focus: "Accounts and Games development",
+    phases: [
+      { id: "P1", title: "Database and backend foundations", state: "Awaiting closure" },
+      { id: "P2", title: "Authentication and account security", state: "In progress" },
+      { id: "P3", title: "Games development", state: "In progress" },
+    ],
+    history: [],
+  },
 ];
 
 export const future: FutureTarget[] = [
-  { letter: "A", title: "Accounts, identity, staff and persistence", description: "Shared accounts and saved progress." },
   { letter: "B", title: "Testimony, prayer and moderation", description: "Participation and safety features coordinated with accounts." },
   { letter: "C", title: "First public launch", description: "The React site is live. No date has been set for the v1.0.0 launch.", milestone: true },
 ];

@@ -1,4 +1,4 @@
-import type { OriginalDetail, Picture } from "./glassScenes";
+import type { OriginalDetail, Pane, Picture } from "./glassScenes";
 
 export const colors = [
   { name: "Gold", motif: "stars", bright: "#ffca28", soft: "#ffe07e" },
@@ -114,11 +114,24 @@ const starters = {
   boat: ["Sun", "Large sail", "Small sail", "Boat", "Near wave"],
 };
 
+function quickTarget(picture: Picture, pane: Pane) {
+  return picture.panel ? pane.quick : starters[picture.detail].includes(pane.name);
+}
+
+// A paint's position in this list is its number. Keep the original sample
+// for painting, and use the starting targets so numbers never shift mid-game.
+export function windowPalette(picture: Picture, mode: Coloring) {
+  const palette = colors.map((_, i) => i);
+  if (mode === "free") return palette;
+  const targets = mode === "quick" ? picture.panes.filter(p => quickTarget(picture, p)) : picture.panes;
+  const used = new Set(targets.map(p => p.sample));
+  return palette.filter(sample => used.has(sample));
+}
+
 export function startDrawing(picture: Picture, mode: Coloring, previous?: Drawing): Drawing {
   const drawing = clearWindow(picture.panes.length, previous);
   if (mode === "quick") {
-    const open = picture.panel ? picture.panes.filter(p => p.quick).map(p => p.name) : starters[picture.detail];
-    drawing.panes = picture.panes.map(p => open.includes(p.name) ? null : p.sample);
+    drawing.panes = picture.panes.map(p => quickTarget(picture, p) ? null : p.sample);
   }
   return drawing;
 }

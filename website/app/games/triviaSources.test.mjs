@@ -15,11 +15,18 @@ const path = new URL("../../staging-assets/games/trivia-extra.v1.json", import.m
 const preview = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
 const combined = playable(humanQuestions, templateQuestions, questionsWithPreview(preview));
 
-test("the v0.3.0 exception excludes new banks, added questions and later releases", () => {
+test("only v0.3.0 and v0.3.1 can use the same unchanged Trivia bank", () => {
   const supplement = readFileSync(path);
   checkReleaseTrivia(snapshot, supplement);
-  assert(!hasTriviaException("v0.3.1", snapshot.metadata.sources.trivia.sha256));
-  assert(!hasTriviaException("v0.3.0", "other"));
+  const bank = snapshot.metadata.sources.trivia.sha256;
+  for (const version of ["v0.3.0", "v0.3.1"]) {
+    assert(hasTriviaException(version, bank));
+    assert(!hasTriviaException(version, "other"));
+  }
+  assert(!hasTriviaException("v0.3.2", bank));
+  assert(!hasTriviaException("v0.4.0", bank));
+  const templates = snapshot.templates.map((q, i) => i === 0 ? { ...q, prompt: q.prompt + " edit" } : q);
+  assert.throws(() => checkReleaseTrivia({ ...snapshot, templates }, supplement));
   assert.throws(() => checkReleaseTrivia({ ...snapshot, ai: [...snapshot.ai, snapshot.ai[0]] }, supplement));
   assert.throws(() => checkReleaseTrivia(snapshot, "{}"));
 });

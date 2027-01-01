@@ -449,6 +449,12 @@
   align-items: center;
   padding: clamp(6px, 2cqmin, 1rem);
 }
+/* Dress Up and the two Light games fit the art around their controls. */
+.game-page[data-expanded] .kids-play:has(.dress-room, .light-studio) {
+  height: 100%;
+  box-sizing: border-box;
+  grid-template-rows: minmax(0, 1fr);
+}
 .game-page[data-expanded] .kids-session { scroll-margin: 0; }
 .game-page[data-expanded] .kids-bar {
   display: flex;

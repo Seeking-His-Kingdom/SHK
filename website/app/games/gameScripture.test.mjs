@@ -34,7 +34,7 @@ test("every Trivia citation opens the exact passage and highlights the same vers
 });
 
 test("unsupported editions and ambiguous or reversed ranges never fall back to KJV", () => {
-  assert.equal(parseCitation("Proverbs 3:5", "WEB"), null);
+  assert.equal(parseCitation("Proverbs 3:5", "UNKNOWN"), null);
   for (const source of ["John 0:4", "John 1:2–1", "John 1:2–2:4", "Mark 1:1, 3", "John 1:1; 2:3"]) {
     assert.equal(parseCitation(source, "KJV"), null);
   }
@@ -67,7 +67,7 @@ test("chapter citations show all verses without marking an arbitrary selection",
   assert.ok(!reading.chapter.some(v => v.cited));
   assert.throws(() => prepareReading(chapter, []), /Empty/);
   assert.equal(parseCitation("John 0", "KJV"), null);
-  assert.equal(parseCitation("John 3", "WEB"), null);
+  assert.equal(parseCitation("John 3", "WLC"), null);
 });
 
 test("parent citations keep the BBE edition, exact ranges and chapter highlights", () => {
@@ -160,7 +160,7 @@ test("malformed or unavailable parts cannot turn into a partial or substituted r
   for (const source of ["Matthew 2:1,", "Luke 15, 4", "Luke 15:4; 6", "Luke 15:4, 8–3", "John 3:4–2:5"]) {
     assert.equal(parseCitations(source, "BBE"), null, source);
   }
-  assert.equal(parseCitations("Matthew 2:1–2, 9–10", "WEB"), null);
+  assert.equal(parseCitations("Matthew 2:1–2, 9–10", "LXX2012"), null);
   await assert.rejects(loadReading(kjv, parseCitations("Matthew 2:1–2, 9–10", "BBE")), /Invalid edition/);
   await assert.rejects(loadReading(bbe, parseCitations("Matthew 2:1–2, 99", "BBE")), /unavailable/);
   await assert.rejects(loadReading(bbe, parseCitations("Matthew 2:1–2; Unknown 1:1", "BBE")), /Unknown book/);

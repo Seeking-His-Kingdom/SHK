@@ -7,14 +7,25 @@ type StudyLink = { label: string; href: string };
 type StudyProvider = { name: string; edition: string; links: StudyLink[]; unverified?: boolean };
 type KjvFallback = { addresses: readonly StudyAddress[]; unverified: boolean };
 
+// Keep these explicit until the edition catalogue grows. See daily-providers.md.
+// WEBUS and Gateway WEB differ from our Updated text. BLB WEB means Webster's.
 const gatewayEditions = new Map([["kjv", "KJV"], ["asv", "ASV"]]);
 const blueLetterEditions = new Map([["kjv", "KJV"], ["asv", "ASV"], ["bbe", "BBE"]]);
 const youVersionEditions = new Map([
   ["kjv", { version: 1, code: "KJV" }],
   ["asv", { version: 12, code: "ASV" }],
-  ["web", { version: 206, code: "WEBUS" }],
   ["bsb", { version: 3034, code: "BSB" }],
 ]);
+
+export function devotionalProviders(edition: string) {
+  // The devotional has already been checked against the KJV plan addresses.
+  // Ad hoc study links below must map their addresses before falling back.
+  return {
+    gateway: gatewayEditions.get(edition) ?? "KJV",
+    blueLetter: blueLetterEditions.get(edition) ?? "KJV",
+    youVersion: youVersionEditions.get(edition) ?? youVersionEditions.get("kjv")!,
+  };
+}
 
 export function studyAddresses(verses: readonly SelectedStudyVerse[]): StudyAddress[] {
   const addresses = verses.flatMap(({ book, chapter, verse }) => verse.text

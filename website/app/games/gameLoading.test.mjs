@@ -95,7 +95,7 @@ test("game hubs leave the catalogs and celebrations to the games that need them"
   for (const part of chunks) {
     assert(!Object.keys(part.modules).some(id => id.includes("local-preview")));
     assert(!part.code.includes("/local-preview/"));
-    if (Object.keys(part.modules).some(id => /[\\/](relatedGames\.ts|gameSubjects\.ts|subjects\.v1\.json)$/.test(id))) {
+    if (Object.keys(part.modules).some(id => /[\\/](relatedGames\.ts|gameSubjects\.ts|subjects\.v1\.json|hangman\.ts|ReferenceGames\.tsx|ReferenceChapters\.tsx|searchVerses\.json|WordSearch\.tsx)$/.test(id))) {
       assert(gameAsset("production", "assets/" + part.fileName), part.fileName);
     }
   }
@@ -132,16 +132,23 @@ test("game hubs leave the catalogs and celebrations to the games that need them"
     assert(!coloring.includes(module), "Bible in Color imports " + module);
   }
 
+  const searchGame = chunks.find(c => c.name === "WordSearch");
+  const passages = chunks.find(c => c.name === "searchVerses");
+  assert.ok(passages && searchGame?.dynamicImports.includes(passages.fileName), "Word Search lazy loads Key Verses");
+
   const catalogs = {
-    "game-subjects.v1.json": ["HangmanGame", "PassphraseGame", "TwentyQuestions"],
+    "game-subjects.v1.json": ["WordSearch", "HangmanGame", "PassphraseGame", "TwentyQuestions"],
     "scriptle.v1.json": ["Scriptle"],
     "trivia-extra.v1.json": ["TriviaGame"],
     "satchel.v1.json": ["WhoseSatchel"],
     "shuffle.v1.json": ["StoryShuffleGame"],
     "memory.v1.json": ["MemoryMatch"],
     "verse-word-counts.v1.json": ["VerseUnscramble"],
-    "subjects.v1.json": ["HangmanGame", "PassphraseGame", "TwentyQuestions", "Scriptle"],
+    "subjects.v1.json": ["WordSearch", "HangmanGame", "PassphraseGame", "TwentyQuestions", "Scriptle"],
     "trivia.v1.json": ["TriviaGame"],
+    "searchVerses.json": [],
+    "nameReferences.json": ["ReferenceGames"],
+    "nameChapters.json": ["ReferenceChapters"],
     "names.json": ["MostMentioned"],
     "shuffleRound.ts": ["StoryShuffleGame"],
     "satchelRound.ts": ["WhoseSatchel", "MemoryMatch"],

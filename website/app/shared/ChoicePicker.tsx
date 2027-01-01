@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import "./choice-picker.css";
 
-export type Choice = { id: string; label: string; group?: string; detail?: string };
+export type Choice = { id: string; label: string; shortLabel?: string; group?: string; detail?: string };
 type Props = {
   label: string;
   value: string;
@@ -112,7 +112,7 @@ export function ChoicePicker({label,value,choices,onChange,id}: Props) {
       aria-controls={open?uid+"-list":undefined} aria-haspopup="listbox"
       aria-activedescendant={open?uid+"-"+active:undefined} onKeyDown={keyDown}
       onClick={()=>setCursor(open?null:active)}>
-      <span>{choices[selected]?.label}</span>
+      <span>{choices[selected]?.shortLabel ?? choices[selected]?.label}</span>
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
         <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
       </svg>

@@ -1,203 +1,235 @@
+import { SeeScripture } from "../shared/SeeScripture";
 import { PageHeading } from "../shared/PageHeading";
 import { ContextualLink } from "../shared/ContextualLink";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import bibleInAYear from "../data/bible-in-a-year.v1.json";
-import kjvChapterLengths from "../data/kjv-chapter-lengths.v1.json";
-import type { LocatedVerse, ScriptureChapter } from "../shared/scripture/lookup";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { lazyGame } from "../games/lazyGame";
+import { dailyPsalm, dailyPsalmStart } from "../shared/scripture/daily-date";
+import { dailyEdition, dailyEditions, readDailyEdition, rememberDailyEdition, type DailyEdition } from "../shared/scripture/daily-edition";
+import { useDailyDate } from "../shared/scripture/useDailyDate";
+import { devotionalPlan, devotionalSearch, type DevotionalPlan } from "../shared/scripture/devotional";
+import { DailyDatePicker } from "../shared/scripture/DailyDatePicker";
+import { dailyReadingDate } from "../shared/scripture/daily-navigation";
+import { missionObjectives, type missionPaths } from "../shared/mission";
+import { NavigationIcon } from "../shared/NavigationIcon";
+import { currentSiteMap } from "../shared/site-map/current";
+import { requireDestinationUrl } from "../shared/site-map/projection";
+import type { LocatedVerse } from "../shared/scripture/lookup";
 import {
-  getScripturePreview, previewReaderHref, readingFrom, scripturePreviewEnabled, usePreviewEdition,
+  getDailyVerse, previewReaderHref, scripturePreviewEnabled,
 } from "../shared/scripture/preview";
 import type { Reading } from "../shared/scripture/preview";
 
-const planByDate: Readonly<Record<string, { day: number; passages: readonly string[] } | undefined>> = bibleInAYear.readingsByDate;
-const kjvBooks: Readonly<Record<string, { id: string; chapterLengths: readonly number[] } | undefined>> = kjvChapterLengths;
+const readerPath = requireDestinationUrl(currentSiteMap, "immersive-bible");
+const psalmStartLabel = new Date(dailyPsalmStart).toLocaleDateString("en-US", {
+  timeZone: "UTC", month: "short", day: "numeric", year: "numeric",
+});
+const Scriptle = lazyGame(() => import("../games/Scriptle").then(module => module.Scriptle));
 
-// Open Bible Data uses a different verse numbering scheme for these two readings.
-const kjvReferences: Readonly<Record<string, string | undefined>> = {
-  "3 John 1:13–15": "3 John 1:13–14",
-  "Revelation 12:18–13:18": "Revelation 13:1–18",
-};
+function DailyScriptle({ date }: { date: string }) {
+  const board = useRef<HTMLDivElement>(null);
+  const [loadGame, setLoadGame] = useState(() => typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    if (loadGame || !board.current) return;
+    // Start as the heading comes into view, then keep the game mounted while reading.
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) setLoadGame(true);
+    }, { rootMargin: "0px 0px 40px" });
+    observer.observe(board.current);
+    return () => observer.disconnect();
+  }, [loadGame]);
 
-function getChapterLinks(reference: string) {
-  const [, name, startChapter, startVerse, endChapter, endVerse] =
-    /^(.+) (\d+):(\d+)(?:–(?:(\d+):)?(\d+))?$/.exec(reference) ?? [];
-  if (!name || !startChapter || !startVerse) return [];
-
-  const book = kjvBooks[name];
-  if (!book) return [];
-
-  const first = Number(startChapter);
-  const last = Number(endChapter ?? startChapter);
-  return book.chapterLengths.slice(first - 1, last).map((chapterLength, offset) => {
-    const chapter = first + offset;
-    const from = chapter === first ? startVerse : "1";
-    const to = chapter === last ? endVerse ?? startVerse : String(chapterLength);
-    const range = from === to ? from : `${from}-${to}`;
-    return {
-      reference: `${name} ${chapter}:${range.replace("-", "–")}`,
-      youVersion: `https://www.bible.com/bible/1/${book.id}.${chapter}.${range}.KJV`,
-    };
-  });
+  const preview = <div className="daily-game-preview">
+    {loadGame && <span role="status">Loading Scriptle…</span>}
+  </div>;
+  // Keep the section in the tab order while Suspense is replacing the preview.
+  return <section className="daily-scriptle" aria-labelledby="daily-scriptle-title"
+    tabIndex={0} onFocus={loadGame ? undefined : () => setLoadGame(true)}>
+    <h2 id="daily-scriptle-title"><NavigationIcon name="gamepad" /> Daily Scriptle</h2>
+    <div id="daily-game" ref={board}>
+      {loadGame ? <Suspense fallback={preview}>
+        <Scriptle embeddedDate={date} />
+      </Suspense> : preview}
+    </div>
+  </section>;
 }
 
-function DevotionalReadings({ passages }: { passages: readonly string[] }) {
-  const references = passages.map((passage) => kjvReferences[passage] ?? passage);
-  const chapters = references.flatMap(getChapterLinks);
+function DevotionalReadings({ plan, isToday }: { plan: DevotionalPlan; isToday: boolean }) {
+  const { references, chapters, providers } = plan;
   const search = references.join("; ").replaceAll("–", "-");
-  const gateway = new URLSearchParams({ search, version: "KJV" });
-  const blueLetterBible = new URLSearchParams({ mvText: search, t: "KJV" });
+  const gateway = new URLSearchParams({ search, version: providers.gateway });
+  const blueLetterBible = new URLSearchParams({ mvText: search, t: providers.blueLetter });
 
   return (
     <>
       <ul>
         {references.map((reference) => <li key={reference}>{reference}</li>)}
       </ul>
-      <div className="daily-reader-options">
-        <a href={`https://www.biblegateway.com/passage/?${gateway}`}>Read all in Bible Gateway (KJV)</a>
-        <a href={`https://www.blueletterbible.org/tools/MultiVerse.cfm?${blueLetterBible}`}>Read all in Blue Letter Bible (KJV)</a>
-        <details>
-          <summary>Read in YouVersion (KJV)</summary>
-          <ul>
-            {chapters.map(({ reference, youVersion }) => (
-              <li key={reference}><a href={youVersion}>{reference}</a></li>
-            ))}
-          </ul>
-        </details>
-      </div>
+      {plan.notice && <p role="status">{plan.notice}</p>}
+      {scripturePreviewEnabled && <ContextualLink className="daily-read" to={readerPath + devotionalSearch(plan.date, plan.requested)}>
+        {isToday ? "Read Today’s Devotional" : "Read Devotional"}
+      </ContextualLink>}
+      <details className="daily-reader-options">
+        <summary>Read in another app</summary>
+        <div>
+          {plan.edition !== "kjv" && providers.gateway === "KJV" &&
+            <small>Links use KJV where the selected edition is unavailable.</small>}
+          <a href={`https://www.biblegateway.com/passage/?${gateway}`}>Read all in Bible Gateway ({providers.gateway})</a>
+          <a href={`https://www.blueletterbible.org/tools/MultiVerse.cfm?${blueLetterBible}`}>Read all in Blue Letter Bible ({providers.blueLetter})</a>
+          <details>
+            <summary>Read in YouVersion ({providers.youVersion.code})</summary>
+            <ul>
+              {chapters.map(({ reference, youVersion }) => (
+                <li key={reference}><a href={youVersion}>{reference}</a></li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      </details>
     </>
   );
 }
 
-const dailyDateFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/Chicago",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-function getDateKey() {
-  return dailyDateFormatter.format(new Date()).replace("/", "-");
+function DailyChapter({ reference, edition }: { reference: string; edition: string }) {
+  return (
+    <SeeScripture source={reference} edition={edition.toUpperCase()} label="Read" variant="compact">
+      <NavigationIcon name="bible" />
+      {reference}
+    </SeeScripture>
+  );
 }
 
-function subscribeToDate(onChange: () => void) {
-  const interval = window.setInterval(onChange, 60_000);
-  window.addEventListener("focus", onChange);
-  return () => {
-    window.clearInterval(interval);
-    window.removeEventListener("focus", onChange);
-  };
-}
-
-type DailyReadings = {
+type DailyReading = {
   key: string;
   selection?: { id: string; reference: string };
   verse: Reading<LocatedVerse>;
-  proverb: Reading<ScriptureChapter>;
 };
 
-function useDailyScripture(dateKey: string | null, day: number | undefined, edition: string, attempt: number) {
-  const [readings, setReadings] = useState<DailyReadings | null>(null);
-  const key = [dateKey, edition, attempt].join("/");
+function useDailyVerse(date: string | null, edition: DailyEdition, attempt: number) {
+  const [reading, setReading] = useState<DailyReading | null>(null);
+  const key = [date, edition, attempt].join("/");
   useEffect(() => {
-    if (!scripturePreviewEnabled || !dateKey || day === undefined) return;
+    if (!scripturePreviewEnabled || !date) return;
     let current = true;
-
-    function update(reading: Partial<DailyReadings>) {
-      if (current) {
-        setReadings((previous) => ({
-          ...(previous?.key === key ? previous
-            : { key, verse: { status: "loading" }, proverb: { status: "loading" } }),
-          ...reading,
-        }));
-      }
-    }
-
-    void getScripturePreview(edition).then(({ lookup, versesByDate }) => {
-      if (!current) return;
-      const selection = versesByDate[dateKey];
-      update({ selection, verse: { status: selection ? "loading" : "unavailable" } });
-      if (selection) {
-        void lookup.getVerse(selection.id).then((result) => update({ verse: readingFrom(result) }),
-          () => update({ verse: { status: "error" } }));
-      }
-      void lookup.getChapter("PRO." + day).then((result) => update({ proverb: readingFrom(result) }),
-        () => update({ proverb: { status: "error" } }));
-    }, () => update({ verse: { status: "error" }, proverb: { status: "error" } }));
+    void getDailyVerse(date.slice(5), edition).then(result => {
+      if (current) setReading(result ? { key, ...result } : { key, verse: { status: "unavailable" } });
+    }).catch(() => {
+      if (current) setReading({ key, verse: { status: "error" } });
+    });
     return () => { current = false; };
-  }, [dateKey, day, edition, key]);
-  return readings?.key === key ? readings : undefined;
+  }, [date, edition, key]);
+  return reading?.key === key ? reading : undefined;
 }
 
+// Constrain each set of links to destinations offered on its mission hub.
+const featured: { [Id in keyof typeof missionPaths]: readonly (typeof missionPaths)[Id][number]["destinations"][number][] } = {
+  find: ["start-here", "beliefs", "find-church"],
+  grow: ["bible", "tools", "games"],
+  build: ["shk-social", "involvement", "contact-feedback"],
+};
+
+const nextSteps = missionObjectives.map(({ id, label }) => {
+  const links = featured[id]
+    .map(key => {
+      const destination = currentSiteMap.find(item => item.id === key);
+      if (!destination?.url) throw new Error("Missing Daily link " + key);
+      return { name: destination.name, url: destination.url };
+    });
+  return { label, url: requireDestinationUrl(currentSiteMap, id), links };
+});
+
 export default function Daily() {
-  // Resolve the date after hydration so the prerendered page never locks to the build date.
-  const dateKey = useSyncExternalStore(subscribeToDate, getDateKey, () => null);
+  const { pathname, search, state } = useLocation();
+  const navigate = useNavigate();
+  const today = useDailyDate();
+  const date = today && dailyReadingDate(new URLSearchParams(search).get("date"), today);
+
+  function chooseDate(day: string) {
+    const params = new URLSearchParams(search);
+    if (day === today) params.delete("date");
+    else params.set("date", day);
+    // One history entry lets Back return to the page that opened Daily.
+    void navigate({ pathname, search: params.toString() }, { replace: true, preventScrollReset: true, state });
+  }
+
+  const dateKey = date?.slice(5);
+  const psalm = date ? dailyPsalm(date) : null;
   const [month, day] = dateKey?.split("-").map(Number) ?? [];
-  const edition = usePreviewEdition();
+  const [edition, setEdition] = useState(readDailyEdition);
   const [attempt, setAttempt] = useState(0);
-  const readings = useDailyScripture(dateKey, day, edition, attempt);
+  const readings = useDailyVerse(date, edition, attempt);
   const verse = readings?.verse;
-  const proverb = readings?.proverb;
   const verseHref = verse?.status === "ready" && readings?.selection
     ? previewReaderHref(verse.value.edition, { kind: "verse", reference: readings.selection.id }) : null;
-  const proverbHref = proverb?.status === "ready" ? previewReaderHref(proverb.value.edition, {
-    kind: "chapter", reference: `${proverb.value.book}.${proverb.value.chapter}`,
-  }) : null;
-  const plan = dateKey ? planByDate[dateKey] : undefined;
+  const plan = date ? devotionalPlan(date, edition) : undefined;
   const retry = () => setAttempt((current) => current + 1);
 
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Daily | Seeking His Kingdom</title>
-      <PageHeading share>Daily</PageHeading>
-      <div className="content-page__panel">
-        <h2>Daily Verse</h2>
+      <PageHeading share={date ? { path: pathname + "?date=" + date, title: "Daily · " + plan?.label + ", " + date.slice(0, 4) } : true}>Daily</PageHeading>
+      {today && date && <DailyDatePicker date={date} today={today} onChange={chooseDate} />}
+      <div className="content-page__panel daily-panel">
+        <div className="daily-verse-header">
+          <h2>Daily Verse</h2>
+          {date && scripturePreviewEnabled && <label className="daily-translation" title={dailyEditions[edition]}>
+            <span aria-hidden="true">{edition.toUpperCase()}</span><NavigationIcon name="chevron" />
+            <select aria-label="Daily translation" value={edition} onChange={event => {
+              const next = dailyEdition(event.currentTarget.value);
+              setEdition(next);
+              rememberDailyEdition(next);
+            }}>
+              {Object.entries(dailyEditions).map(([id, name]) =>
+                <option key={id} value={id}>{id.toUpperCase()} · {name}</option>)}
+            </select>
+          </label>}
+        </div>
         {dateKey && (
-          <p><strong>{readings?.selection?.reference ?? `Chapter ${month}, verse ${day}`}</strong>{verse?.status === "ready" && ` (${verse.value.edition.toUpperCase()})`}</p>
+          <p className="daily-reference"><strong>{readings?.selection?.reference ?? `Chapter ${month}, verse ${day}`}</strong></p>
         )}
         <div aria-live="polite">
           {verse?.status === "ready" ? <blockquote className="content-page__scripture">{verse.value.verse.text}</blockquote>
-            : verse?.status === "error" ? <><p>Today’s verse could not be loaded.</p><button type="button" onClick={retry}>Retry verse</button></>
+            : verse?.status === "error" ? <><p>This verse could not be loaded.</p><button type="button" onClick={retry}>Retry verse</button></>
             : verse?.status === "unavailable" && !readings?.selection ? <p>No Daily Verse is selected for this date.</p>
-            : scripturePreviewEnabled && dateKey && (!verse || verse.status === "loading") ? <p>Loading today’s verse…</p>
-            : <p>Today’s verse text is unavailable.</p>}
+            : scripturePreviewEnabled && dateKey && (!verse || verse.status === "loading") ? <p>Loading verse…</p>
+            : <p>Verse text is unavailable.</p>}
         </div>
         {verseHref && <p><ContextualLink to={verseHref}>Read verse in context</ContextualLink></p>}
 
-        <section aria-labelledby="daily-proverb">
-          <h2 id="daily-proverb">Daily Proverb</h2>
-          {day !== undefined && (
-            <p><strong>Proverbs {day}</strong>{proverb?.status === "ready" && ` (${proverb.value.edition.toUpperCase()})`}</p>
-          )}
-          {proverbHref && <p><ContextualLink to={proverbHref}>Open chapter in Bible Reader</ContextualLink></p>}
-          <div aria-live="polite">
-            {proverb?.status === "ready" ? (
-              <ol>
-                {proverb.value.verses.filter(({ text }) => text.trim()).map(({ label, text }) => (
-                  <li key={label} value={/^[1-9]\d*$/.test(label) ? Number(label) : undefined}>{text}</li>
-                ))}
-              </ol>
-            ) : proverb?.status === "error" ? <><p>Today’s chapter could not be loaded.</p><button type="button" onClick={retry}>Retry chapter</button></>
-              : scripturePreviewEnabled && dateKey && (!proverb || proverb.status === "loading") ? <p>Loading today’s chapter…</p>
-              : <p>Today’s chapter text is unavailable.</p>}
+        {day && <div className="daily-chapters" role="group" aria-label="Daily chapters">
+          <div>
+            <h2 id="daily-psalm">Daily Psalm</h2>
+            {psalm ? <DailyChapter reference={`Psalm ${psalm}`} edition={edition} /> :
+              <p className="daily-psalm-start">
+                {today && today < dailyPsalmStart ? "Starts" : "Started"}{" "}
+                <time dateTime={dailyPsalmStart}>{psalmStartLabel}</time>
+              </p>}
           </div>
-        </section>
+          <div>
+            <h2 id="daily-proverb">Daily Proverb</h2>
+            <DailyChapter reference={`Proverbs ${day}`} edition={edition} />
+          </div>
+        </div>}
 
         <section aria-labelledby="daily-devotional">
           <h2 id="daily-devotional">Daily Devotional</h2>
-          <h3>Bible in a Year</h3>
-          {plan && <DevotionalReadings passages={plan.passages} />}
+          <h3>Bible in a Year{plan?.day && " · Day " + plan.day}</h3>
+          {plan?.day && <DevotionalReadings plan={plan} isToday={date === today} />}
           {dateKey === "02-29" && <p>February 29 is a catch-up day.</p>}
         </section>
 
-        <section aria-labelledby="daily-reflection">
-          <h2 id="daily-reflection">Daily Reflection</h2>
-          <p>What were your thoughts on today’s reading?</p>
-          <h3>Share a Response</h3>
-          <p><em>Optional sharing is still being planned.</em></p>
-        </section>
+        {date && scripturePreviewEnabled && <DailyScriptle date={date} />}
 
         <section aria-labelledby="daily-next-steps">
           <h2 id="daily-next-steps">Next Steps</h2>
-          <p><em>Next steps to be added.</em></p>
+          <div className="daily-next-steps">
+            {nextSteps.map(({ label, url, links }) => <div key={url}>
+              <h3><ContextualLink to={url}>{label}<NavigationIcon name="chevron" /></ContextualLink></h3>
+              <ul>
+                {links.map(link => <li key={link.url}><ContextualLink to={link.url}>{link.name}</ContextualLink></li>)}
+              </ul>
+            </div>)}
+          </div>
         </section>
       </div>
     </article>

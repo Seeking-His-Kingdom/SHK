@@ -498,8 +498,9 @@
   width: min(100%, max(22rem, 74svh));
   box-shadow: 0 4px 15px #0005;
 }
-.bic-surface .bic-art { touch-action: manipulation; cursor: crosshair; }
-.bic-surface .bic-art[data-zoomed] { touch-action: none; }
+.bic-surface .bic-art { touch-action: pan-y; cursor: crosshair; }
+.bic-surface .bic-art[data-zoomed], .game-page[data-expanded] .bic-surface .bic-art,
+.bic-original .bic-art { touch-action: none; }
 .bic-surface .bic-art[data-panning] { cursor: grabbing; }
 .bic-tray:not([hidden]) { display: contents; }
 .bic-count { order: -1; }
@@ -771,6 +772,12 @@
   gap: 0;
   width: auto;
 }
+.game-page[data-expanded] .bic-bar .bic-zoom::after {
+  content: "";
+  height: 1.25rem;
+  border-inline-start: 1px solid var(--bic-line);
+}
+.game-page[data-expanded] .bic-bar .bic-undo { order: 1; }
 .game-page[data-expanded] .bic-bar button {
   display: inline-flex;
   white-space: nowrap;
@@ -786,15 +793,27 @@
   line-height: 1;
 }
 .game-page[data-expanded] .bic-bar button:enabled:hover { background: color-mix(in srgb, var(--bic-gold) 14%, transparent); }
-.game-page[data-expanded] .bic-bar button.bic-all {
+.game-page[data-expanded] .bic-bar .bic-picked[aria-expanded=true] {
+  background: color-mix(in srgb, var(--bic-gold) 16%, transparent);
+  box-shadow: inset 0 0 0 1px var(--bic-gold);
+}
+.game-page[data-expanded] .bic-bar > button {
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+}
+.game-page[data-expanded] .bic-bar > .bic-find {
   border: 1px solid var(--bic-line);
   color: var(--bic-gold);
   background: var(--bic-panel);
-  min-height: 44px;
 }
-.game-page[data-expanded] .bic-bar button.bic-all:is(:hover,[aria-expanded=true]) {
+.game-page[data-expanded] .bic-bar > .bic-finish-button,
+.game-page[data-expanded] .bic-bar > .bic-find:hover {
   background: var(--bic-gold);
   color: var(--play-on-accent);
+}
+.game-page[data-expanded] .bic-bar > .bic-finish-button:enabled:hover {
+  background: color-mix(in srgb, var(--bic-gold) 85%, white);
 }
 .game-page[data-expanded] .bic-bar svg { width: 21px; height: 21px; }
 .bic-cycle button:first-child svg { transform: rotate(180deg); }
@@ -811,8 +830,77 @@
 }
 .bic-ink-name { min-width: 7.4rem; text-align: left; line-height: 1.15; }
 .bic-ink-name small { display: block; font-size: .77rem; color: var(--bic-quiet); }
-.game-page[data-expanded] .bic-bar .bic-find { color: var(--bic-gold); }
-.bic-complete { color: var(--bic-gold); }
+.bic-finish {
+  grid-area: tools;
+  display: grid;
+  justify-self: center;
+  align-self: start;
+  width: min(100%, 26rem);
+  gap: .55rem;
+  padding: .8rem;
+  background: var(--play-bg, var(--bic-panel));
+  border: 1px solid var(--bic-line);
+  border-radius: 1rem;
+  text-align: center;
+  font-size: .92rem;
+}
+.bic-finish-heading { display: grid; justify-items: center; gap: .3rem; }
+.bic-finish-heading strong[role=status] {
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--bic-gold);
+}
+.bic-finish-heading h2 {
+  font: bold clamp(1.1rem, 3.2cqw, 1.5rem)/1.15 Georgia, serif;
+  text-wrap: balance;
+}
+.bic .bic-finish-heading button.see-scripture { padding-block: .35rem; }
+.bic-finish .bic-primary, .bic-finish-links > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+}
+.bic-finish-links { display: flex; flex-wrap: wrap; gap: .38rem; }
+.bic-finish-links > a {
+  color: var(--bic-gold);
+  text-decoration: none;
+  background: var(--bic-panel);
+  border: 1px solid var(--bic-line);
+  border-radius: .7rem;
+}
+.bic-finish-links > a:hover { border-color: currentColor; }
+.bic .bic-finish-links > :is(button,a), .bic .bic-finish .bic-zoom button:nth-child(4) {
+  flex: 1 1 auto;
+  padding: .3rem .45rem;
+  min-height: 44px;
+  font-size: .85rem;
+}
+.bic .bic-finish-links > [role=status] { flex-basis: 100%; color: var(--bic-quiet); }
+.bic-finish .bic-zoom { flex-wrap: wrap; }
+.bic-finish .bic-zoom button:nth-child(2) { width: auto; }
+.game-page[data-expanded] .bic-finish {
+  align-self: center;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@container play (orientation: landscape) and (width >= 31rem) {
+  .game-page[data-expanded] .bic-studio[data-finished] {
+    grid-template: "art tools" minmax(0,1fr) / minmax(0,1fr) clamp(min(20rem,56cqw),32cqw,23rem);
+  }
+}
+@container play (orientation: portrait) or (width < 31rem) {
+  .game-page[data-expanded] .bic-finish { max-height: 48cqh; }
+}
+@container play (height < 35rem) or (width < 26rem) {
+  .game-page[data-expanded] .bic-finish { padding: .42rem; gap: .32rem; }
+  .bic-finish-heading { gap: .15rem; }
+  .bic-finish-heading h2 { font-size: 1.06rem; }
+  .bic .bic-finish-links > :is(button,a) { font-size: .8rem; padding-inline: .25rem; }
+}
 .game-page[data-expanded] .bic-tray:not([hidden]) {
   position: absolute;
   bottom: calc(100% + .4rem);
@@ -838,10 +926,10 @@
   gap: .1rem;
 }
 @container coloring (width < 44rem) {
-  .bic-ink-name, .bic-all span { display: none; }
+  .bic-ink-name { display: none; }
   .game-page[data-expanded] .bic-bar { gap: clamp(3px,1.5cqw,8px); padding: 4px 2px; }
-  .game-page[data-expanded] .bic-bar button {
-    width: clamp(31px,10.45cqw,44px);
+  .game-page[data-expanded] .bic-bar :is(.bic-cycle, .bic-zoom) button {
+    width: clamp(31px,11cqw,44px);
     min-width: 0;
     padding: 0;
     font-size: clamp(.74rem,3.6cqw,.93rem);
@@ -849,7 +937,11 @@
   .game-page[data-expanded] .bic-bar .bic-zoom button:nth-child(2) { width: 3.1em; }
   .game-page[data-expanded] .bic-bar .bic-zoom :is(:first-child,:nth-child(3)) { font-size: 1.25rem; }
   .bic-chip { width: min(9.6cqw,32px); height: min(9.6cqw,32px); }
-  .bic-complete { font-size: .87rem; }
+}
+@container coloring (width < 29rem) {
+  .game-page[data-expanded] .bic-bar > button { padding-inline: .35rem; font-size: .86rem; }
+  .game-page[data-expanded] .bic-bar > .bic-finish-button { width: 44px; }
+  .bic-bar .bic-finish-button span { display: none; }
 }
 @container coloring (width < 19.5rem) {
   .game-page[data-expanded] .bic-bar { flex-wrap: wrap; }

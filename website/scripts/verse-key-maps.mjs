@@ -51,7 +51,7 @@ export function projectReferences(references, profile, hebrew) {
   return [...new Set(refs.filter(Boolean))];
 }
 
-export async function projectKeys(root,assets,snapshot) {
+export async function loadVerseProfiles(root,assets) {
   const read = file=>readFile(resolve(root,file));
   const index=JSON.parse(await readFile(resolve(assets,"scripture/index.json")));
   const candidateBytes=await read("verse-map-candidate.v1.json");
@@ -78,6 +78,11 @@ export async function projectKeys(root,assets,snapshot) {
     assert.equal(edition.manifestSha256,p.manifestSha256,"Recheck the verse map manifest for "+id);
   }
 
+  return {index,verifiedProfiles,hebrew,first,wlc};
+}
+
+export async function projectKeys(root,assets,snapshot) {
+  const {index,verifiedProfiles,hebrew,wlc}=await loadVerseProfiles(root,assets);
   const editions={};
   for (const {id,revision} of index.editions) {
     const p=verifiedProfiles[id];

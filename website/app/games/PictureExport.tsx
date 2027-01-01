@@ -78,7 +78,7 @@ async function prepare(scene:Scene,choice:ExportChoice,output:ReturnType<typeof 
   return {png,pdf,svg,size};
 }
 
-function DownloadPreview({scene,drawing,numbered,choice,plate}:Options & {plate?:DecodedPlate}) {
+function DownloadPreview({scene,drawing,numbered,choice,plate,quick}:Options & {plate?:DecodedPlate; quick?:boolean}) {
   const output=useMemo(()=>pictureOutput(scene,choice,drawing.colors,numbered),[scene,choice,drawing.colors,numbered]);
   const description=choices.find(option=>option.id===choice)!;
   const vector=useRef<HTMLDivElement>(null);
@@ -112,28 +112,46 @@ function DownloadPreview({scene,drawing,numbered,choice,plate}:Options & {plate?
     }
   }
 
+  const source=!scene.engraving && !result && <div ref={vector} hidden>
+      <ColorPage purpose="export" scene={scene} {...output}/>
+    </div>;
+  const download=result && <a download={result.files.png.name} href={result.picture}>Download PNG</a>;
+  const send=result?.share && <button onClick={()=>share(result.files.png)}>Share image</button>;
+  const retryButton=<button onClick={()=>{setResult(undefined);retry(attempt+1);}}>Try again</button>;
+  if(quick)return <>
+    {source}
+    {result ? <>{download}{send}</> : result===null ? retryButton : <button disabled>Preparing PNG…</button>}
+    {(error || result===null) && <span role="status">{error || "Couldn’t prepare the image."}</span>}
+  </>;
+
   const stem=fileStem(scene.title,choice);
   return <>
-    {!scene.engraving && !result && <div ref={vector} hidden>
-      <ColorPage purpose="export" scene={scene} {...output}/>
-    </div>}
+    {source}
     <div className="bic-preview" aria-busy={result===undefined}>
     {result ? <>
       <img src={result.picture} alt={scene.title+" · "+description.label}/>
       <p>{description.detail}</p>
       <div className="bic-formats">
-        <a download={result.files.png.name} href={result.picture}>Download PNG</a>
+        {download}
         {result.pdf && <a download={stem+".pdf"} href={result.pdf} title="Download printable PDF">PDF</a>}
         {result.svg && <a download={stem+".svg"} href={result.svg} title="Download vector outlines">SVG</a>}
       </div>
-      {result.share && <button onClick={()=>share(result.files.png)}>Share image</button>}
+      {send}
       <span role="status">{error || result.files.size+" × "+result.files.size+" pixels"}</span>
     </> : result===null ? <>
       <p role="alert">Couldn’t prepare this picture. Your drawing is unchanged.</p>
-      <button onClick={()=>{setResult(undefined);retry(attempt+1);}}>Try again</button>
+      {retryButton}
     </> : <p role="status">Preparing picture…</p>}
     </div>
   </>;
+}
+
+// Prepare only the player's own PNG so a tap can open the device share sheet immediately.
+export function FinishedPictureExport(props:Source) {
+  const studio=useStudioPlate();
+  if(props.scene.engraving && !studio?.plate)return studio?.plate===null
+    ? <button onClick={studio.retry}>Retry picture</button> : <button disabled>Opening picture…</button>;
+  return <DownloadPreview {...props} choice="current" plate={studio?.plate ?? undefined} quick/>;
 }
 
 export function PictureExport(props:Source) {

@@ -242,8 +242,7 @@
 }
 .gospel-layout .passage-picker__verse[data-selected] .passage-picker__red-letter { color: var(--scripture-selected-red-letter); }
 
-.gospel-layout__selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.gospel-layout__selection > button {
+.gospel-layout .reader__selection-actions > button {
   min-block-size: 2.75rem;
   padding: 0 var(--space-2);
   border: 0;

@@ -113,27 +113,32 @@ export function PiecesOfLight() {
       {!current && <GlassBar />}
       {!current || !board || !game ? <div className="light-picker">
         <div className="light-pictures">
-          {pictures.map(p => <button key={p.name} type="button" aria-label={p.name} onClick={() => choose(p)}>
-            <GlassArt picture={p} />
-            <span>{p.name}<span aria-hidden="true">{boards[p.detail]?.game.placed.length === p.panes.length ? "✓" : "▶"}</span></span>
-          </button>)}
+          {pictures.map(p => {
+            const complete = boards[p.detail]?.game.placed.length === p.panes.length;
+            return <button key={p.name} type="button" aria-label={p.name} onClick={() => choose(p)}>
+              <GlassArt picture={p} />
+              <span>{p.name}<span aria-hidden="true" data-complete={complete || undefined}>{complete ? "✓" : "▶"}</span></span>
+            </button>;
+          })}
         </div>
       </div> : done ? <GlassFinish message="Your window shines!" reading={current.reference} back={back} play={() => choose(current, true)}>
         <GlassArt picture={current} drawing={drawingFor(current, game.placed)} puzzle />
       </GlassFinish> : <>
         <GlassBar reading={current.reference} hint={hint} back={back}>{current.name}</GlassBar>
         <div className="light-workspace">
-          <div className="light-window" ref={windowRef} onClick={e => {
-            if (grab.current || !e.detail) return;
-            if (game.selected === null) hint();
-            else place(game.selected, hit(game.selected, e.clientX, e.clientY).fits);
-          }}>
-            <GlassArt picture={current} drawing={drawingFor(current, game.placed)} puzzle highlight={highlight}
-              onFill={i => {
-                if (grab.current) return;
-                if (game.selected === null) hint();
-                else place(game.selected, i === game.selected);
-              }} />
+          <div className="light-stage">
+            <div className="light-window" ref={windowRef} onClick={e => {
+              if (grab.current || !e.detail) return;
+              if (game.selected === null) hint();
+              else place(game.selected, hit(game.selected, e.clientX, e.clientY).fits);
+            }}>
+              <GlassArt picture={current} drawing={drawingFor(current, game.placed)} puzzle highlight={highlight}
+                onFill={i => {
+                  if (grab.current) return;
+                  if (game.selected === null) hint();
+                  else place(game.selected, i === game.selected);
+                }} />
+            </div>
           </div>
           <div className="pieces-tools">
             <div className="pieces-tray" role="group" aria-label="Glass pieces">

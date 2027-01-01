@@ -11,6 +11,8 @@ import "./game-page.css";
 type Destination = { title: string; to: string };
 
 type GamePageProps = {
+  /** The host page supplies its own heading, navigation and share link. */
+  embedded?: boolean;
   width?: "narrow" | "standard" | "wide";
   title: string;
   parent: Destination | { title: string; back: () => void };
@@ -76,7 +78,7 @@ function Guide({ label, children, showLabel }: { showLabel?: boolean; label: "He
 }
 
 export function GamePage({
-  title, parent, help, shortcut, instructions, parentNote, children, related, width = "standard", primaryTools,
+  title, parent, help, shortcut, instructions, parentNote, children, related, width = "standard", primaryTools, embedded,
 }: GamePageProps) {
   const { pathname, search } = useLocation();
   const previewId = new URLSearchParams(search).get("preview");
@@ -107,7 +109,7 @@ export function GamePage({
     <NavigationIcon name="sun" />{compact && <span>{day ? "Dark appearance" : "Light appearance"}</span>}
   </button>;
   const viewLabel = expanded ? "Exit full screen" : "Full screen";
-  const share = gameSharePath && <ShareLinkButton compact path={gameSharePath} title={title} />;
+  const share = !embedded && gameSharePath && <ShareLinkButton compact path={gameSharePath} title={title} />;
   const controls = (
     <div className="game-page__guides" role="group" aria-label="Game controls">
       {!expanded && shortcut}
@@ -128,7 +130,8 @@ export function GamePage({
   return (
     <div ref={page} className="game-page" data-priority-tools={priority || undefined} data-content-width={width}
       data-expanded={expanded || undefined} data-day={(expanded && day) || undefined}>
-      <title>{title + " | Seeking His Kingdom"}</title>
+      {!embedded && <title>{title + " | Seeking His Kingdom"}</title>}
+      {embedded ? expanded && <div className="game-page__heading"><strong>{title}</strong></div> :
       <div className="game-page__heading">
         {"back" in parent ?
           <button className="page-back" type="button" onClick={parent.back}
@@ -137,7 +140,7 @@ export function GamePage({
           </button> : <PageBackLink {...parent} />}
         <h1 tabIndex={-1}>{title}</h1>
         {!expanded && share}
-      </div>
+      </div>}
       {hasToolbar ? <div className="game-page__bar">
         <div className="game-page__tools" ref={setTools} />
         {controls}
@@ -145,7 +148,7 @@ export function GamePage({
       <PlayTools.Provider value={{ tools, expanded, settings: compact ? <>{guides}{light}</> : null }}>
         <div className="game-page__play">{children}</div>
       </PlayTools.Provider>
-      {related && related.length > 0 && (
+      {!embedded && related && related.length > 0 && (
         <nav className="game-page__related" aria-label="Related Games">
           <h2>Related Games</h2>
           <div>

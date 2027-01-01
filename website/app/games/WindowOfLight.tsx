@@ -3,7 +3,7 @@ import { useKidsSound } from "./KidsSounds";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ChildrenGame, GuideHand } from "./ChildrenGame";
 import { GlassArt, Motif } from "./GlassArt";
-import { colors, firstOpen, matchNumber, shuffleColors, startDrawing, type Coloring, paintPane, undoPaint, type Drawing, type Paint } from "./glass";
+import { colors, firstOpen, matchNumber, shuffleColors, startDrawing, windowPalette, type Coloring, paintPane, undoPaint, type Drawing, type Paint } from "./glass";
 import type { Picture } from "./glassScenes";
 import { pictures } from "./lightCatalog";
 import { previews } from "./previews";
@@ -58,9 +58,10 @@ function ChooseWindow({ pages, mode, shuffle, changeShuffle, change, choose, ser
     <div className="light-pictures">
       {pages.map(({ picture, drawing }, i) => {
         const started = drawing.undo.length > 0;
+        const complete = started && mode !== "free" && !drawing.panes.includes(null);
         return <button type="button" key={picture.name} aria-label={picture.name} onClick={() => choose(i)}>
           <GlassArt picture={picture} drawing={started ? drawing : undefined} />
-          <span>{picture.name}<span aria-hidden="true">{started && mode !== "free" && !drawing.panes.includes(null) ? "✓" : "▶"}</span></span>
+          <span>{picture.name}<span aria-hidden="true" data-complete={complete || undefined}>{complete ? "✓" : "▶"}</span></span>
         </button>;
       })}
     </div>
@@ -76,7 +77,10 @@ function ColorWindow({ picture, drawing, update, show, mode, number }: {
 }) {
   const { play } = useKidsSound();
   const numbered = mode !== "free";
-  const [brush, setBrush] = useState<Paint>(() => numbered ? picture.panes[firstOpen(picture, drawing)]?.sample ?? 0 : 0);
+  const palette = windowPalette(picture, mode);
+  const nextPaint = (page: Drawing) => palette.find(sample => firstOpen(picture, page, sample) >= 0);
+  const [brush, setBrush] = useState<Paint>(() => numbered ? nextPaint(drawing) ?? palette[0]! : 0);
+  const brushNumber = brush === null ? null : palette.indexOf(brush) + 1;
   const [hint, setHint] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const left = drawing.panes.filter(value => value === null).length;
@@ -89,7 +93,7 @@ function ColorWindow({ picture, drawing, update, show, mode, number }: {
     if (numbered && next === drawing) {
       play("retry");
       setHint(true);
-      setAnnouncement("Try another piece. Look for " + (brush! + 1));
+      setAnnouncement("Try another piece. Look for " + brushNumber);
       return;
     }
     setHint(false);
@@ -100,7 +104,7 @@ function ColorWindow({ picture, drawing, update, show, mode, number }: {
       return;
     }
     if (numbered && firstOpen(picture, next, brush) < 0) {
-      setBrush(picture.panes[firstOpen(picture, next)]!.sample);
+      setBrush(nextPaint(next)!);
     }
     if (next !== drawing && brush !== null) play("paint");
     setAnnouncement(picture.panes[index]!.name + (brush === null ? " cleared" : " colored " + colors[brush]!.name));
@@ -122,25 +126,27 @@ function ColorWindow({ picture, drawing, update, show, mode, number }: {
       {picture.name}{mode === "series" && <small> · {number}/{pictures.length}</small>}
     </GlassBar>
     <div className="light-workspace">
-      <div className="light-window">
-        <GlassArt picture={picture} drawing={drawing} onFill={apply} numbered={numbered}
-          highlight={hint ? target : undefined} />
-        {hint && !numbered && <span className="light-point" style={{ left: guide[0] + "%", top: guide[1] + "%" }}><GuideHand /></span>}
+      <div className="light-stage">
+        <div className="light-window">
+          <GlassArt picture={picture} drawing={drawing} onFill={apply} numberedColors={numbered ? palette : undefined}
+            highlight={hint ? target : undefined} />
+          {hint && !numbered && <span className="light-point" style={{ left: guide[0] + "%", top: guide[1] + "%" }}><GuideHand /></span>}
+        </div>
       </div>
       <div className="light-tools">
-        <p>{numbered ? "Tap " + (brush! + 1) + " on the glass" :
+        <p>{numbered ? "Tap " + brushNumber + " on the glass" :
           hint ? (brush === null ? "Tap glass to clear it" : "Tap any piece of glass") : "Pick a color, then tap the glass"}</p>
         <div className="light-paints" data-numbered={numbered} role="group" aria-label="Paint colors">
-          {colors.map(({ name, motif }, i) => {
-            if (numbered && !picture.panes.some(p => p.sample === i)) return null;
-            const done = numbered && firstOpen(picture, drawing, i) < 0;
-            return <button type="button" key={name} className="light-paint" aria-pressed={brush === i}
-              aria-label={numbered ? (i + 1) + ", " + name : name + ", " + motif} title={name}
-              disabled={done} onClick={() => { setBrush(i); setHint(false); }}
-              style={{ backgroundColor: colors[i]![drawing.tone] }}>
-              {numbered ? <b>{i + 1}</b> :
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><Motif index={i} /></svg>}
-              {(numbered ? done : brush === i) && <span aria-hidden="true">✓</span>}
+          {palette.map((sample, index) => {
+            const { name, motif } = colors[sample]!;
+            const done = numbered && firstOpen(picture, drawing, sample) < 0;
+            return <button type="button" key={name} className="light-paint" aria-pressed={brush === sample}
+              aria-label={numbered ? (index + 1) + ", " + name : name + ", " + motif} title={name}
+              disabled={done} onClick={() => { setBrush(sample); setHint(false); }}
+              style={{ backgroundColor: colors[sample]![drawing.tone] }}>
+              {numbered ? <b>{index + 1}</b> :
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><Motif index={sample} /></svg>}
+              {(numbered ? done : brush === sample) && <span aria-hidden="true">✓</span>}
             </button>;
           })}
         </div>

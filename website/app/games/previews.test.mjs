@@ -67,6 +67,6 @@ test("the Site Map places Children’s Games first and lists the same URLs as th
     for (const game of hub.children) seen.add(game.id);
   }
   assert.deepEqual(seen, new Set(Object.values(previews).map(game => game.id)));
-  assert.deepEqual(gamesFor("quiz-games"), [previews.order, previews.trivia, previews.scriptle, previews.mentioned]);
-  assert.deepEqual(gamesFor("word-games"), [previews.hangman, previews.verse]);
+  assert.deepEqual(gamesFor("quiz-games"), [previews.order, previews.trivia, previews.scriptle, previews.mentioned, previews.distribution, previews.timeline]);
+  assert.deepEqual(gamesFor("word-games"), [previews.hangman, previews.verse, previews.search]);
 });

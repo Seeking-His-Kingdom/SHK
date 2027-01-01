@@ -1,3 +1,4 @@
+import { recentReads } from "./recent-reads";
 import indexPin from "../../../staging-assets/interlinear.json";
 import { parseInterlinearVerse, parseInterlinearWords } from "./interlinear-alignment";
 import type { LocatedVerse, ScriptureResult } from "./lookup";
@@ -12,6 +13,12 @@ type AlignmentIndex = {
   revisions: { kjv: string; grctr: string };
   chapters: Record<string, Asset | undefined>;
 };
+
+// A verse needs two verified assets. Keep the last few chapters for nearby verses.
+const recentAssets = recentReads<string, unknown>(12);
+function readChapterAsset(asset: Asset) {
+  return recentAssets(asset.path + ":" + asset.sha256, () => readPinnedJson(asset.path, asset.sha256));
+}
 
 const books = new Set(indexPin.books);
 export const supportsInterlinearBook = (book: string) => books.has(book);
@@ -41,7 +48,7 @@ async function getGroups(kjv: LocatedVerse, greek: LocatedVerse) {
   const address = [kjv.book, kjv.chapter].join(".");
   const asset = index.chapters[address];
   if (!asset) return null;
-  const data = await readPinnedJson(asset.path, asset.sha256) as {
+  const data = await readChapterAsset(asset) as {
     address: string;
     verses: Record<string, unknown>;
   };
@@ -70,7 +77,7 @@ export async function loadInterlinearWords(greek: LocatedVerse) {
   const reading = catalog.books[book]?.chapters.find(({ number }) => number === chapter);
   if (!asset || !reading || greek.edition !== "grctr" || greek.revision !== catalog.lookup.revision
     || index.format !== 1 || index.offsetUnit !== "utf16" || edition.edition !== "grctr") return null;
-  const study = await readPinnedJson(asset.path, asset.sha256) as {
+  const study = await readChapterAsset(asset) as {
     edition: string;
     revision: string;
     book: string;

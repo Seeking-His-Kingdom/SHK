@@ -18,3 +18,18 @@ export const missionObjectives = [
     description: "Show opportunities to serve the LORD and the body of Christ.",
   },
 ] as const;
+
+export const missionPaths = {
+  find: [
+    { id: "explore", heading: "Explore the Christian faith", destinations: ["start-here", "beliefs"] },
+    { id: "connect", heading: "Connect in person", destinations: ["find-church"] },
+  ],
+  grow: [
+    { id: "read", heading: "Read Scripture", destinations: ["daily", "bible"] },
+    { id: "study", heading: "Study and practice", destinations: ["tools", "biblical-languages", "games"] },
+  ],
+  build: [
+    { id: "connect", heading: "Connect with others", destinations: ["find-church", "shk-social"] },
+    { id: "contribute", heading: "Help shape SHK", destinations: ["involvement", "contact-feedback"] },
+  ],
+} as const;

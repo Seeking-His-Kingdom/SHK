@@ -1,3 +1,4 @@
+import { vocabularySession } from "../../app/shared/scripture/vocabulary-storage.ts";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -247,4 +248,98 @@ test("missed calendar days apply once and send excess relearning ahead of displa
   const beforeMidnight = new Date(2026, 11, 31, 23, 59);
   const afterMidnight = new Date(2027, 0, 1, 0, 1);
   assert.equal(localVocabularyDay(afterMidnight.getTime()) - localVocabularyDay(beforeMidnight.getTime()), 1);
+});
+
+function testStorage() {
+  const values = new Map();
+  return {
+    values, blocked: false, writes: 0,
+    getItem(key) { return values.get(key) ?? null; },
+    setItem(key, value) {
+      if (this.blocked) throw new Error("quota");
+      this.writes++;
+      values.set(key, value);
+    },
+  };
+}
+
+for (const course of [greek, hebrew]) {
+  test(course.model.language + " saves in-memory answers after quota recovery without rewriting on idle", () => {
+    const storage = testStorage();
+    const session = vocabularySession(course, date, () => storage);
+    session.update(date);
+    assert.equal(storage.writes, 0);
+    const { round } = session.update(date, current => startStudyRound(course, current, date));
+    storage.blocked = true;
+    const answer = current => recordStudyAnswer(course, current, date, round.serial, remainingInRound(current.round), true);
+    session.update(date, answer);
+    assert.match(session.warning, /backup/);
+    session.update(date);
+    assert.equal(roundTrip(session.progress, course).changes.studyAnswered, 1);
+    session.update(date, answer);
+    storage.blocked = false;
+    const saved = session.update(date);
+    assert.equal(saved.changes.studyAnswered, 2);
+    assert.equal(session.warning, "");
+    for (let i = 0; i < 100; i++) assert.equal(session.update(date), saved);
+    assert.equal(storage.writes, 2);
+    assert.deepEqual(vocabularySession(course, date, () => storage).progress, saved);
+    assert.equal(session.update(date + 1).date, date + 1);
+    assert.equal(storage.writes, 3);
+  });
+}
+
+test("other tabs synchronize until a failed local save would cause a conflict", () => {
+  const storage = testStorage();
+  const a = vocabularySession(greek, date, () => storage);
+  const b = vocabularySession(greek, date, () => storage);
+  const saved = a.update(date, current => startStudyRound(greek, current, date));
+  assert.deepEqual(b.update(date), saved);
+  storage.blocked = true;
+  const local = b.update(date, () => initialPractice(greek, date, 100));
+  storage.blocked = false;
+  const remote = a.update(date, () => initialPractice(greek, date, 200));
+  assert.equal(b.update(date), local);
+  assert.match(b.warning, /changed elsewhere/);
+  assert.deepEqual(JSON.parse(storage.getItem(a.key)), remote);
+  b.update(date, () => local, true);
+  assert.deepEqual(a.update(date), local);
+});
+
+test("migrate legacy saves, keep broken backups intact and allow explicit recovery", () => {
+  const store = testStorage();
+  const key = "shk.greek-vocabulary.progress.v";
+  store.setItem(key + "1", JSON.stringify(oldSave(greek, [greek.model.order[0]])));
+  const session = vocabularySession(greek, date, () => store);
+  const restored = session.update(date);
+  assert.deepEqual(JSON.parse(store.getItem(key + "2")), restored);
+  assert.ok(store.getItem(key + "1"));
+  store.setItem(key + "2", "invalid");
+  const broken = vocabularySession(greek, date, () => store);
+  broken.update(date);
+  assert.match(broken.warning, /could not be loaded/);
+  assert.equal(store.getItem(broken.key), "invalid");
+  broken.update(date, () => restored, true);
+  assert.equal(broken.warning, "");
+  assert.deepEqual(JSON.parse(store.getItem(broken.key)), restored);
+});
+
+test("a blocked browser can start a session and later save it without erasing an unknown backup", () => {
+  for (const existing of [false, true]) {
+    const store = testStorage();
+    let denied = true;
+    const session = vocabularySession(hebrew, date, () => {
+      if (denied) throw new Error("blocked");
+      return store;
+    });
+    const backup = JSON.stringify(initialPractice(hebrew, date, 100));
+    if (existing) store.setItem(session.key, backup);
+    const work = session.update(date, current => startStudyRound(hebrew, current, date));
+    assert.match(session.warning, /backup/);
+    denied = false;
+    assert.equal(session.update(date), work);
+    assert.equal(store.getItem(session.key), existing ? backup : JSON.stringify(work));
+    if (existing) assert.match(session.warning, /changed elsewhere/);
+    else assert.equal(session.warning, "");
+  }
 });

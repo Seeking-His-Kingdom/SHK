@@ -5,12 +5,12 @@ import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
 const sha = "a".repeat(40);
 const repo = { id: 1080629011 };
 const ok = { status: "completed", conclusion: "success" };
-const run = { ...ok, id: 12, run_attempt: 2, head_branch: "dev-v0.3.0", head_sha: sha, repository: repo,
+const run = { ...ok, id: 12, run_attempt: 2, head_branch: "dev-v0.3.1", head_sha: sha, repository: repo,
   head_repository: repo, event: "push", path: ".github/workflows/shk-sitemap-linux.yml" };
 const step = { ...ok, name: "Run complete Site Map suite" };
 const job = { ...ok, name: "Linux Site Map", head_sha: sha, run_id: 12, steps: [step] };
 
-function check(runs, jobs = [job], branch = "dev-v0.3.0") {
+function check(runs, jobs = [job], branch = "dev-v0.3.1") {
   return requireLinux(sha, branch, async path => {
     if (path === "actions/runs?branch=" + branch + "&event=push&head_sha=" + sha) {
       return { total_count: runs.length, workflow_runs: runs };
@@ -33,7 +33,7 @@ test("staging requires the exact successful Linux push and attempt", async () =>
   for (const change of [{ head_sha: "b".repeat(40) }, { run_id: 11 }, { conclusion: "failure" }]) {
     await assert.rejects(check([run], [{ ...job, ...change }]), /Missing test result/u);
   }
-  await assert.rejects(requireLinux(sha, "dev-v0.3.0", async () => { throw Error("offline"); }));
+  await assert.rejects(requireLinux(sha, "dev-v0.3.1", async () => { throw Error("offline"); }));
 });
 
 test("production requires separate Linux evidence for main", async () => {
@@ -42,7 +42,7 @@ test("production requires separate Linux evidence for main", async () => {
 });
 
 test("only the latest staging and production commits pass final verification", async () => {
-  for (const branch of ["dev-v0.3.0", "main"]) {
+  for (const branch of ["dev-v0.3.1", "main"]) {
     const tip = async path => {
       assert.equal(path, "git/ref/heads/" + branch);
       return { ref: "refs/heads/" + branch, object: { type: "commit", sha } };

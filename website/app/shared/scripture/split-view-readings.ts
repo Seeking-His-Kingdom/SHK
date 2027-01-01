@@ -1,76 +1,100 @@
-import greekManifest from "../../../staging-assets/scripture/grctr/v1-e31393471cf90642f90c8a80/manifest.json";
-import { bookName, type PassageCatalog } from "./PassageBookOptions";
-import { getPreviewEdition } from "./preview";
+import { displayPassage, type PassageCatalog } from "./PassageBookOptions";
+import { getPreviewEdition, previewEditions } from "./preview";
 import type { PassageReference } from "./preview-references";
 import { chapterAddress, parseReaderLocation, readerLocation } from "./reader-location";
-import { resolveFromKjv, resolveKjvAnchor } from "./reader-reference-map";
-import { pairSplitVerses } from "./split-verse-pairs";
+import {
+  comparisonAnchors, nativeReferences, readSplitColumn, splitPair, splitTestament,
+  supportsSplitEdition, verifiedSplitEdition, type SplitPair,
+} from "./split-verse-pairs";
 
 export const splitViewMode = "split";
-const splitBooks = new Set(greekManifest.bookOrder);
-export const supportsSplitViewBook = (book: string) => splitBooks.has(book);
-const verifiedKjvRevision = "v1-c3fb44a9f76fde4c5000297e";
+const editions = previewEditions.filter(verifiedSplitEdition);
+export const comparisonEditions = (book: string) => editions.filter(item => supportsSplitEdition(item.id, book));
+export const splitLabel = (id: string) => id === "grctr" ? "Greek TR" : id === "wlc" ? "Hebrew WLC" : id.toUpperCase();
 
-function displayAnchor(catalog: PassageCatalog, passage: PassageReference) {
-  return bookName(passage.book, catalog) + " " + passage.chapter + (passage.verse ? ":" + passage.verse : "");
+const preferenceKey = (book: string) => "shk.bible-split.v1." + splitTestament(book);
+
+export function preferredSplitPair(book: string, source: string) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(preferenceKey(book)) ?? "null");
+    if (typeof saved?.left === "string" && typeof saved.right === "string") {
+      return splitPair(book, source, saved.source === source ? saved.left : source, saved.right);
+    }
+  } catch { /* Reading also works without browser storage. */ }
+  return splitPair(book, source);
 }
 
-async function exitDestination(
-  source: PassageCatalog, original: PassageReference, kjv: PassageCatalog,
-  passage: PassageReference, returnEdition: string,
-) {
-  if (returnEdition === source.lookup.edition) return { edition: returnEdition, passage: original };
-  const fallback = { edition: "kjv", passage };
-  if (returnEdition === "kjv") return fallback;
-  const target = await getPreviewEdition(returnEdition).catch(() => null);
-  if (!target) return fallback;
-  if (!passage.verse) {
-    const result = await target.lookup.getChapter(chapterAddress(passage));
-    return result.ok ? { edition: returnEdition, passage } : fallback;
+export function saveSplitPair(book: string, source: string, pair: SplitPair) {
+  try {
+    localStorage.setItem(preferenceKey(book), JSON.stringify({ source, ...pair }));
+  } catch { /* The current pair is still in the URL. */ }
+}
+
+async function comparisonLocation(source: PassageCatalog, request: PassageReference) {
+  const id = source.lookup.edition;
+  const address = chapterAddress(request);
+  const ref = request.verse && address + "." + request.verse;
+  const anchors = ref ? comparisonAnchors(id, ref) : [];
+  if (anchors.length) return parseReaderLocation(anchors[0]!)!;
+  // A whole native chapter can occupy a different chapter in the comparison,
+  // e.g. Joel 4 in the Hebrew text. Prefer the chapter containing most of it.
+  if (id === "wlc") {
+    const native = await source.lookup.getChapter(address);
+    if (!native.ok) return null;
+    const counts = new Map<string, number>();
+    for (const verse of native.value.verses) {
+      for (const anchor of comparisonAnchors(id, address + "." + verse.label)) {
+        const key = chapterAddress(parseReaderLocation(anchor)!);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    }
+    const best = [...counts].sort((a, b) => b[1] - a[1])[0];
+    return best ? parseReaderLocation(best[0]) : null;
   }
-  const reference = await resolveFromKjv(kjv, target, readerLocation(passage));
-  const equivalent = reference && parseReaderLocation(reference);
-  return equivalent ? { edition: returnEdition, passage: equivalent } : fallback;
+  return { book: request.book, chapter: request.chapter };
 }
 
-export async function readSplitView(source: PassageCatalog, request: PassageReference, returnEdition: string) {
-  const original = { book: request.book, chapter: request.chapter, verse: request.verse };
-  if (!supportsSplitViewBook(original.book)) return null;
-  const [kjv, greek] = await Promise.all([getPreviewEdition("kjv"), getPreviewEdition("grctr")]);
-  if (kjv.lookup.revision !== verifiedKjvRevision || greek.lookup.revision !== greekManifest.revision) return null;
-  const anchor = original.verse ? await resolveKjvAnchor(source, kjv, readerLocation(original)) : null;
-  const requested = (anchor && parseReaderLocation(anchor.reference)) || original;
-  const address = chapterAddress(requested);
-  const [left, right] = await Promise.all([kjv.lookup.getChapter(address), greek.lookup.getChapter(address)]);
-  if (!left.ok || !right.ok) return null;
-  const rows = pairSplitVerses(left.value, right.value);
-  const selected = requested.verse && rows.find(row => row.label === requested.verse);
-  const passage = { ...requested, verse: selected ? selected.label : undefined };
-  const label = displayAnchor(kjv, requested);
-  const native = displayAnchor(source, original);
-  const sourceLabel = source.lookup.edition.toUpperCase() + " " + native;
-  const message = requested.verse && !selected
-    ? "The exact comparison verse is unavailable. Showing the chapter with no verse selected."
-    : anchor?.correspondence === "different"
-      ? sourceLabel + " has a different verse boundary. Comparing KJV and Greek TR at the same number, " + label + "."
-      : anchor?.correspondence === "unverified"
-        ? "The match to " + sourceLabel + " is unverified. Comparing KJV and Greek TR at the same number, " + label + "."
-        : anchor?.correspondence === "mapped" && anchor.reference !== readerLocation(original)
-          ? sourceLabel + " corresponds to " + label + " in KJV."
-          : !anchor && source.lookup.edition !== "kjv" && source.lookup.edition !== "grctr"
-            ? "Comparing the same chapter number, " + label + ". Chapter boundaries can vary by edition."
-            : undefined;
-  const exit = await exitDestination(source, original, kjv, passage, returnEdition);
-  // Use only shared chapters for the picker and the previous/next arrows.
-  const catalog: PassageCatalog = {
-    ...kjv,
-    bookOrder: greek.bookOrder,
-    books: Object.fromEntries(greek.bookOrder.map(book => {
-      const shared = new Set(greek.books[book]?.chapters.map(chapter => chapter.number));
-      return [book, { chapters: kjv.books[book]?.chapters.filter(chapter => shared.has(chapter.number)) ?? [] }];
-    })),
-  };
-  return { catalog, passage, rows, message, exit, returnEdition };
+export async function readSplitView(source: PassageCatalog, request: PassageReference, returnEdition: string, params: URLSearchParams) {
+  const book = request.book;
+  const choices = comparisonEditions(book);
+  const sourceId = source.lookup.edition;
+  if (![sourceId, "kjv"].every(id => choices.some(item => item.id === id))) return null;
+  // Legacy split links have no column parameters and used the fixed KJV / TR pair.
+  const pair = splitPair(book, sourceId, params.get("left") ?? "kjv", params.get("right"));
+  const left = choices.find(item => item.id === pair.left);
+  const right = choices.find(item => item.id === pair.right);
+  if (!left || !right) return null;
+  const [kjv, first, second, location] = await Promise.all([
+    getPreviewEdition("kjv"), getPreviewEdition(left.id), getPreviewEdition(right.id), comparisonLocation(source, request),
+  ]);
+  if (!location) return null;
+  const address = chapterAddress(location);
+  const result = await kjv.lookup.getChapter(address);
+  if (!result.ok) return null;
+  const chapter = result.value;
+  const [a, b] = await Promise.all([readSplitColumn(first, chapter), readSplitColumn(second, chapter)]);
+  const rows = chapter.verses.map(({ label }, i) => ({ label, left: a.cells[i]!, right: b.cells[i]! }));
+  const selected = location.verse && rows.some(row => row.label === location.verse);
+  const passage = { book, chapter: location.chapter, verse: selected ? location.verse : undefined };
+  const sourceLabel = splitLabel(sourceId) + " " + displayPassage(request, source);
+  const message = request.verse && !selected
+    ? sourceLabel + " has no separate comparison verse. Showing the chapter."
+    : chapterAddress(request) !== address || request.verse !== passage.verse
+      ? sourceLabel + " corresponds to " + displayPassage(passage, kjv) + " in KJV numbering."
+      : undefined;
+
+  // Navigation always uses the comparison numbering, including cross-chapter Hebrew rows.
+  const bookOrder = kjv.bookOrder.filter(id => supportsSplitEdition(left.id, id) && supportsSplitEdition(right.id, id));
+  const catalog = { ...kjv, bookOrder, books: Object.fromEntries(bookOrder.map(id => [id, kjv.books[id]!])) };
+  const returning = choices.some(item => item.id === returnEdition) ? returnEdition : left.id;
+  const native = nativeReferences(returning, readerLocation(passage))[0];
+  const chapterStart = nativeReferences(returning, address + ".1")[0];
+  const exit = returning === sourceId ? { edition: returning, passage: request }
+    : passage.verse && native ? { edition: returning, passage: parseReaderLocation(native)! }
+    : { edition: returning, passage: { book, chapter: chapterStart?.split(".")[1] ?? passage.chapter } };
+
+  return { catalog, passage, rows, headings: a.headings.length ? a.headings : b.headings,
+    left, right, pair, choices, message, exit, returnEdition: returning };
 }
 
 export type SplitReading = NonNullable<Awaited<ReturnType<typeof readSplitView>>>;

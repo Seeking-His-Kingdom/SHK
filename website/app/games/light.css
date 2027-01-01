@@ -61,6 +61,7 @@
   }
 }
 .light-pictures button:is(:hover,:focus-visible) { background-color: #355576; }
+.light-stage { display: contents; }
 .light-window { position: relative; width: 100%; margin-inline: auto; }
 .game-page .light-studio .light-glass {
   display: block;
@@ -255,24 +256,6 @@
   }
 }
 
-@container play (min-width: 30rem) and (min-aspect-ratio: 6/5) {
-  .game-page[data-expanded] .light-picker { padding: 0; }
-  .game-page[data-expanded] .light-pictures {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-block: .4rem 0;
-    gap: .35rem;
-  }
-  .game-page[data-expanded] .light-pictures button { padding: .25rem; gap: .35rem; }
-  .game-page[data-expanded] .light-pictures button:last-child { grid-column: auto; width: 100%; }
-  .game-page[data-expanded] .light-pictures button > span { font-size: 1rem; }
-  .game-page[data-expanded] .light-pictures .light-glass { max-width: min(15rem, 58cqh); }
-  .game-page[data-expanded] .light-workspace { grid-template-columns: minmax(0, 1fr) minmax(15rem, .9fr); gap: .7rem; }
-  .game-page[data-expanded] .light-workspace .light-window { max-width: min(26rem, calc(87cqh - 3.6rem)); }
-  .game-page[data-expanded] .light-tools p { margin-bottom: .45rem; font-size: .95rem; }
-  .game-page[data-expanded] .light-actions { margin-top: .5rem; }
-  .game-page[data-expanded] .light-paints button { max-width: clamp(44px, 18cqh, 3.55rem); }
-}
-
 @container play (max-height: 18rem) and (min-width: 30rem) {
   .game-page[data-expanded] .light-tools p { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .game-page[data-expanded] .light-studio .kids-bar h2 { font-size: 1.2rem; }
@@ -385,24 +368,74 @@
   .light-studio .light-nav button { padding: .15rem; font-size: .9rem; }
   .light-picker .kids-modes b, .light-picker .light-dots { display: none; }
 }
+/* Let the gallery use the space left after the mode buttons. */
+.game-page[data-expanded] .light-studio:has(.light-picker) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-width: 86rem;
+  height: 100%;
+}
+.game-page[data-expanded] .light-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  gap: .35rem;
+}
+.game-page[data-expanded] .light-picker .kids-modes,
+.game-page[data-expanded] .light-picker .light-series { margin: 0; }
+.game-page[data-expanded] .light-picker .light-pictures {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(5rem, 1fr);
+  margin: 0;
+  gap: clamp(.25rem, 1cqmin, .85rem);
+}
+.game-page[data-expanded] .light-pictures button {
+  container-type: size;
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  padding: .15rem;
+  gap: .15rem;
+}
+.game-page[data-expanded] .light-pictures button:last-child { grid-column: auto; width: 100%; }
+.game-page[data-expanded] .light-pictures button > span { font-size: clamp(.82rem, 12cqw, 1.05rem); height: 2.2em; }
+.game-page[data-expanded] .light-pictures .light-glass { height: min(110cqw, 100cqh - 2.5rem); min-height: 0; }
+@container glass-card (width < 10rem) {
+  .game-page[data-expanded] .light-pictures button > span span:not([data-complete]) { display: none; }
+}
+@container glass-card (width < 6rem) {
+  .game-page[data-expanded] .light-picker .light-pictures button > span {
+    font: 650 .75rem/1.1 system-ui, sans-serif;
+    height: 3.3em;
+  }
+  .game-page[data-expanded] .light-pictures .light-glass { height: min(110cqw, 100cqh - 2.65rem); }
+}
+@container play (width < 30rem) and (height < 40rem) {
+  .game-page[data-expanded] .light-picker .kids-modes button,
+  .game-page[data-expanded] .light-picker .light-options :is(label, button) { min-height: 38px; }
+}
+@container play (min-width: 30rem) and (min-aspect-ratio: 19/10) {
+  .game-page[data-expanded] .light-picker .light-pictures:has(> button:nth-child(5)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 @container play (min-width: 30rem) and (min-aspect-ratio: 6/5) {
   .game-page[data-expanded] .light-picker:has(.kids-modes) {
     display: grid;
-    grid-template-columns: minmax(12rem, 31%) minmax(0, 1fr);
-    gap: .4rem .7rem;
+    grid-template-columns: minmax(10.5rem, 31%) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
     align-items: center;
   }
-  .game-page[data-expanded] .light-picker:has(.kids-modes) .light-pictures { grid-area: 1 / 2 / 4 / 3; }
-  .game-page[data-expanded] .light-picker .light-glass { max-height: calc(90cqh - 6rem); }
-  .game-page[data-expanded] .light-picker .kids-modes { margin: 0; }
-  @container light (width < 44rem) {
-    .game-page[data-expanded] .light-pictures:has(> button:nth-child(5)) .light-glass { max-width: clamp(3.75rem, 27cqh, 8rem); }
-  }
-  .game-page[data-expanded] .light-options { flex-direction: column; }
+  .game-page[data-expanded] .light-picker:has(.kids-modes) .light-pictures { grid-area: 1 / 2 / -1 / 3; align-self: stretch; }
+  .game-page[data-expanded] .light-picker .kids-modes { grid-row: 2; }
+  .game-page[data-expanded] .light-options { grid-row: 3; flex-direction: column; }
+  .game-page[data-expanded] .light-picker .light-series { grid-row: 4; }
   .game-page[data-expanded] .light-levels { width: 100%; }
   .game-page[data-expanded] .light-levels button { flex: 1; }
-  .game-page[data-expanded] .light-picker .light-series { margin: 0; }
-  .game-page[data-expanded] .light-studio .light-finished .light-window { margin-block: 0; }
 }
 
 .light-picker .kids-modes b, .light-nav button { white-space: nowrap; }
@@ -412,4 +445,60 @@
   .game-page[data-expanded] .light-picker .kids-modes :is(b,.light-dots) { display: none; }
   .game-page[data-expanded] .light-picker :is(.light-levels,.kids-modes) button,
   .game-page[data-expanded] .light-picker .light-series { font-size: .9rem; line-height: 1.1; padding-inline: .18rem; }
+}
+
+/* Fit the full-screen window without changing its SVG hit coordinates. */
+.game-page[data-expanded] .light-studio:has(.light-workspace) {
+  display: grid;
+  height: 100%;
+  max-width: none;
+  grid-template: "title" auto "glass" minmax(10rem, 1fr) "tools" auto / minmax(0, 1fr);
+  gap: clamp(.35rem, 1.5cqmin, 1rem);
+  --drawer-width: min(100%, 32rem);
+}
+.game-page[data-expanded] .light-workspace { display: contents; }
+.game-page[data-expanded] .light-stage {
+  grid-area: glass;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+}
+.game-page[data-expanded] .light-stage .light-window {
+  width: min(100cqw, 100cqh * 398 / 438);
+  max-width: none;
+  margin: 0;
+}
+.game-page[data-expanded] .light-studio:has(.light-workspace) .kids-bar {
+  grid-area: title;
+  container: glass-bar / inline-size;
+  width: var(--drawer-width);
+  padding: 0;
+}
+@container glass-bar (width < 29rem) {
+  .light-studio .kids-bar button span { display: none; }
+  .light-studio .kids-bar h2 { font-size: clamp(1rem, 5cqw, 1.35rem); }
+}
+.game-page[data-expanded] .light-workspace > :is(.light-tools, .pieces-tools, .light-actions) {
+  grid-area: tools;
+  width: var(--drawer-width);
+  margin: 0 auto;
+}
+.game-page[data-expanded] .light-tools .light-nav { width: 100%; }
+.game-page[data-expanded] .light-tools .light-paints .light-paint {
+  max-width: clamp(44px, 14cqmin, 5rem);
+}
+/* Square glass still gets more room above the controls on portrait tablets. */
+@container play ((min-width: 36rem) and (min-aspect-ratio: 1/1)) or ((min-width: 30rem) and (max-height: 30rem)) {
+  .game-page[data-expanded] .light-studio:has(.light-workspace) {
+    grid-template: "glass ." 1fr "glass title" auto "glass tools" auto "glass ." 1fr
+      / minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+}
+@container play (max-height: 30rem) {
+  .game-page[data-expanded] .light-tools p { margin-bottom: .45rem; font-size: .95rem; }
+  .game-page[data-expanded] .light-actions { margin-top: .5rem; }
+  .game-page[data-expanded] .light-tools .light-paints .light-paint {
+    max-width: clamp(44px, 16cqh, 3.55rem);
+  }
 }

@@ -1,22 +1,366 @@
 {
   "metadata": {
-    "targetVersion": "v0.3.0",
-    "buildVersion": "v0.3.0",
+    "targetVersion": "v0.3.1",
+    "buildVersion": "v0.3.1",
     "deploymentTarget": "production",
-    "exportedAt": "2026-12-31T03:14:33.319Z",
-    "releaseTag": "v0.3.0",
+    "exportedAt": "2027-01-01T01:25:19.664Z",
+    "releaseTag": "v0.3.1",
     "sources": {
       "keyScripture": {
-        "date": "2026-12-25",
-        "sha256": "3f1c8acc2e117fb83e56f35ea4e249cbf5dbc28523b45d6bc12022f4e5fd2a3d"
+        "date": "2026-12-31",
+        "sha256": "46aa7c48066cee125b0e881c19472c9926706868a9fca72cb0156f095f4940f7"
       },
       "dailyVerse": {
-        "date": "2026-12-25",
-        "sha256": "350aa01ae6a4e77f61a2b0c8f08b18cca038d96a8533c572891941b28b054635"
+        "date": "2026-12-31",
+        "sha256": "365a8c3661cb0fef631dbe86eb9a11c80633bd23f7bf5312cd2f17a283251618"
       }
     }
   },
   "versesByDate": {
+    "01-01": {
+      "id": "GEN.1.1",
+      "reference": "Genesis 1:1"
+    },
+    "01-02": {
+      "id": "JAS.1.2",
+      "reference": "James 1:2"
+    },
+    "01-03": {
+      "id": "EPH.1.3",
+      "reference": "Ephesians 1:3"
+    },
+    "01-04": {
+      "id": "1CO.1.4",
+      "reference": "1 Corinthians 1:4"
+    },
+    "01-05": {
+      "id": "JAS.1.5",
+      "reference": "James 1:5"
+    },
+    "01-06": {
+      "id": "2JN.1.6",
+      "reference": "2 John 1:6"
+    },
+    "01-07": {
+      "id": "2TI.1.7",
+      "reference": "2 Timothy 1:7"
+    },
+    "01-08": {
+      "id": "REV.1.8",
+      "reference": "Revelation 1:8"
+    },
+    "01-09": {
+      "id": "1JN.1.9",
+      "reference": "1 John 1:9"
+    },
+    "01-10": {
+      "id": "GAL.1.10",
+      "reference": "Galatians 1:10"
+    },
+    "01-11": {
+      "id": "MAL.1.11",
+      "reference": "Malachi 1:11"
+    },
+    "01-12": {
+      "id": "JAS.1.12",
+      "reference": "James 1:12"
+    },
+    "01-13": {
+      "id": "EPH.1.13",
+      "reference": "Ephesians 1:13"
+    },
+    "01-14": {
+      "id": "JHN.1.14",
+      "reference": "John 1:14"
+    },
+    "01-15": {
+      "id": "1TI.1.15",
+      "reference": "1 Timothy 1:15"
+    },
+    "01-16": {
+      "id": "RUT.1.16",
+      "reference": "Ruth 1:16"
+    },
+    "01-17": {
+      "id": "ISA.1.17",
+      "reference": "Isaiah 1:17"
+    },
+    "01-18": {
+      "id": "1CO.1.18",
+      "reference": "1 Corinthians 1:18"
+    },
+    "01-19": {
+      "id": "JAS.1.19",
+      "reference": "James 1:19"
+    },
+    "01-20": {
+      "id": "ROM.1.20",
+      "reference": "Romans 1:20"
+    },
+    "01-21": {
+      "id": "JOB.1.21",
+      "reference": "Job 1:21"
+    },
+    "01-22": {
+      "id": "JAS.1.22",
+      "reference": "James 1:22"
+    },
+    "01-23": {
+      "id": "MAT.1.23",
+      "reference": "Matthew 1:23"
+    },
+    "01-24": {
+      "id": "2CO.1.24",
+      "reference": "2 Corinthians 1:24"
+    },
+    "01-25": {
+      "id": "JUD.1.25",
+      "reference": "Jude 1:25"
+    },
+    "01-26": {
+      "id": "JAS.1.26",
+      "reference": "James 1:26"
+    },
+    "01-27": {
+      "id": "GEN.1.27",
+      "reference": "Genesis 1:27"
+    },
+    "01-28": {
+      "id": "EZK.1.28",
+      "reference": "Ezekiel 1:28"
+    },
+    "01-29": {
+      "id": "JHN.1.29",
+      "reference": "John 1:29"
+    },
+    "01-30": {
+      "id": "DEU.1.30",
+      "reference": "Deuteronomy 1:30"
+    },
+    "01-31": {
+      "id": "GEN.1.31",
+      "reference": "Genesis 1:31"
+    },
+    "02-01": {
+      "id": "1JN.2.1",
+      "reference": "1 John 2:1"
+    },
+    "02-02": {
+      "id": "1SA.2.2",
+      "reference": "1 Samuel 2:2"
+    },
+    "02-03": {
+      "id": "PHP.2.3",
+      "reference": "Philippians 2:3"
+    },
+    "02-04": {
+      "id": "ROM.2.4",
+      "reference": "Romans 2:4"
+    },
+    "02-05": {
+      "id": "1TI.2.5",
+      "reference": "1 Timothy 2:5"
+    },
+    "02-06": {
+      "id": "COL.2.6",
+      "reference": "Colossians 2:6"
+    },
+    "02-07": {
+      "id": "GEN.2.7",
+      "reference": "Genesis 2:7"
+    },
+    "02-08": {
+      "id": "JAS.2.8",
+      "reference": "James 2:8"
+    },
+    "02-09": {
+      "id": "1PE.2.9",
+      "reference": "1 Peter 2:9"
+    },
+    "02-10": {
+      "id": "EPH.2.10",
+      "reference": "Ephesians 2:10"
+    },
+    "02-11": {
+      "id": "HEB.2.11",
+      "reference": "Hebrews 2:11"
+    },
+    "02-12": {
+      "id": "1CO.2.12",
+      "reference": "1 Corinthians 2:12"
+    },
+    "02-13": {
+      "id": "JOL.2.13",
+      "reference": "Joel 2:13"
+    },
+    "02-14": {
+      "id": "HAB.2.14",
+      "reference": "Habakkuk 2:14"
+    },
+    "02-15": {
+      "id": "2TI.2.15",
+      "reference": "2 Timothy 2:15"
+    },
+    "02-16": {
+      "id": "1JN.2.16",
+      "reference": "1 John 2:16"
+    },
+    "02-17": {
+      "id": "1PE.2.17",
+      "reference": "1 Peter 2:17"
+    },
+    "02-18": {
+      "id": "HEB.2.18",
+      "reference": "Hebrews 2:18"
+    },
+    "02-19": {
+      "id": "EPH.2.19",
+      "reference": "Ephesians 2:19"
+    },
+    "02-20": {
+      "id": "GAL.2.20",
+      "reference": "Galatians 2:20"
+    },
+    "02-21": {
+      "id": "ACT.2.21",
+      "reference": "Acts 2:21"
+    },
+    "02-22": {
+      "id": "2TI.2.22",
+      "reference": "2 Timothy 2:22"
+    },
+    "02-23": {
+      "id": "DAN.2.23",
+      "reference": "Daniel 2:23"
+    },
+    "02-24": {
+      "id": "1PE.2.24",
+      "reference": "1 Peter 2:24"
+    },
+    "02-25": {
+      "id": "1JN.2.25",
+      "reference": "1 John 2:25"
+    },
+    "02-26": {
+      "id": "JAS.2.26",
+      "reference": "James 2:26"
+    },
+    "02-27": {
+      "id": "JOL.2.27",
+      "reference": "Joel 2:27"
+    },
+    "02-28": {
+      "id": "JOL.2.28",
+      "reference": "Joel 2:28"
+    },
+    "03-01": {
+      "id": "ECC.3.1",
+      "reference": "Ecclesiastes 3:1"
+    },
+    "03-02": {
+      "id": "COL.3.2",
+      "reference": "Colossians 3:2"
+    },
+    "03-03": {
+      "id": "2TH.3.3",
+      "reference": "2 Thessalonians 3:3"
+    },
+    "03-04": {
+      "id": "HEB.3.4",
+      "reference": "Hebrews 3:4"
+    },
+    "03-05": {
+      "id": "EXO.3.5",
+      "reference": "Exodus 3:5"
+    },
+    "03-06": {
+      "id": "ACT.3.6",
+      "reference": "Acts 3:6"
+    },
+    "03-07": {
+      "id": "PHP.3.7",
+      "reference": "Philippians 3:7"
+    },
+    "03-08": {
+      "id": "JHN.3.8",
+      "reference": "John 3:8"
+    },
+    "03-09": {
+      "id": "2PE.3.9",
+      "reference": "2 Peter 3:9"
+    },
+    "03-10": {
+      "id": "1PE.3.10",
+      "reference": "1 Peter 3:10"
+    },
+    "03-11": {
+      "id": "ECC.3.11",
+      "reference": "Ecclesiastes 3:11"
+    },
+    "03-12": {
+      "id": "COL.3.12",
+      "reference": "Colossians 3:12"
+    },
+    "03-13": {
+      "id": "JAS.3.13",
+      "reference": "James 3:13"
+    },
+    "03-14": {
+      "id": "PHP.3.14",
+      "reference": "Philippians 3:14"
+    },
+    "03-15": {
+      "id": "1PE.3.15",
+      "reference": "1 Peter 3:15"
+    },
+    "03-16": {
+      "id": "JHN.3.16",
+      "reference": "John 3:16"
+    },
+    "03-17": {
+      "id": "ZEP.3.17",
+      "reference": "Zephaniah 3:17"
+    },
+    "03-18": {
+      "id": "JAS.3.18",
+      "reference": "James 3:18"
+    },
+    "03-19": {
+      "id": "REV.3.19",
+      "reference": "Revelation 3:19"
+    },
+    "03-20": {
+      "id": "PHP.3.20",
+      "reference": "Philippians 3:20"
+    },
+    "03-21": {
+      "id": "JHN.3.21",
+      "reference": "John 3:21"
+    },
+    "03-22": {
+      "id": "LAM.3.22",
+      "reference": "Lamentations 3:22"
+    },
+    "03-23": {
+      "id": "COL.3.23",
+      "reference": "Colossians 3:23"
+    },
+    "03-24": {
+      "id": "1JN.3.24",
+      "reference": "1 John 3:24"
+    },
+    "03-25": {
+      "id": "LAM.3.25",
+      "reference": "Lamentations 3:25"
+    },
+    "03-26": {
+      "id": "GAL.3.26",
+      "reference": "Galatians 3:26"
+    },
+    "03-27": {
+      "id": "JHN.3.27",
+      "reference": "John 3:27"
+    },
     "03-28": {
       "id": "ROM.3.28",
       "reference": "Romans 3:28"
@@ -33,6 +377,30 @@
       "id": "LAM.3.31",
       "reference": "Lamentations 3:31"
     },
+    "04-01": {
+      "id": "MIC.4.1",
+      "reference": "Micah 4:1"
+    },
+    "04-02": {
+      "id": "COL.4.2",
+      "reference": "Colossians 4:2"
+    },
+    "04-03": {
+      "id": "DAN.4.3",
+      "reference": "Daniel 4:3"
+    },
+    "04-04": {
+      "id": "EPH.4.4",
+      "reference": "Ephesians 4:4"
+    },
+    "04-05": {
+      "id": "2TI.4.5",
+      "reference": "2 Timothy 4:5"
+    },
+    "04-06": {
+      "id": "GAL.4.6",
+      "reference": "Galatians 4:6"
+    },
     "12-22": {
       "id": "1SA.12.22",
       "reference": "1 Samuel 12:22"
@@ -48,6 +416,30 @@
     "12-25": {
       "id": "JHN.12.25",
       "reference": "John 12:25"
+    },
+    "12-26": {
+      "id": "1CO.12.26",
+      "reference": "1 Corinthians 12:26"
+    },
+    "12-27": {
+      "id": "NEH.12.27",
+      "reference": "Nehemiah 12:27"
+    },
+    "12-28": {
+      "id": "HEB.12.28",
+      "reference": "Hebrews 12:28"
+    },
+    "12-29": {
+      "id": "LUK.12.29",
+      "reference": "Luke 12:29"
+    },
+    "12-30": {
+      "id": "MRK.12.30",
+      "reference": "Mark 12:30"
+    },
+    "12-31": {
+      "id": "MRK.12.31",
+      "reference": "Mark 12:31"
     }
   },
   "referenceIds": [
@@ -92,6 +484,7 @@
     "MRK.5.36",
     "LUK.7.1-10",
     "LUK.7.22",
+    "LUK.12.31",
     "ACT.20.35",
     "ROM.15.13",
     "ROM.15.30",
@@ -210,7 +603,135 @@
     "MAT.12.25",
     "EZK.12.25",
     "LAM.3.31",
-    "JHN.3.31"
+    "JHN.3.31",
+    "1CO.12.26",
+    "JHN.12.26",
+    "MIC.4.1",
+    "PHP.4.1",
+    "EPH.4.1",
+    "2CO.4.1",
+    "MAL.4.1",
+    "1CO.12.27",
+    "NEH.12.27",
+    "MRK.12.27",
+    "LUK.12.27",
+    "COL.4.2",
+    "EPH.4.2",
+    "MAL.4.2",
+    "JAS.4.2",
+    "2TI.4.2",
+    "MIC.4.2",
+    "DAN.4.2",
+    "HEB.12.28",
+    "EZK.12.28",
+    "LUK.12.28",
+    "DAN.4.3",
+    "JAS.4.3",
+    "ROM.4.3",
+    "EPH.4.3",
+    "LUK.12.29",
+    "EPH.4.4",
+    "MAT.4.4",
+    "1JN.4.4",
+    "PHP.4.4",
+    "ECC.4.4",
+    "MIC.4.4",
+    "MRK.12.30",
+    "MAT.12.30",
+    "2TI.4.5",
+    "MIC.4.5",
+    "1CO.4.5",
+    "ROM.4.5",
+    "2CO.4.5",
+    "EPH.4.5",
+    "PHP.4.5",
+    "COL.4.5",
+    "MRK.12.31",
+    "MAT.12.31",
+    "GAL.4.6",
+    "PHP.4.6",
+    "JAS.4.6",
+    "2CO.4.6",
+    "COL.4.6",
+    "ECC.4.6",
+    "ZEC.4.6",
+    "MIC.4.6",
+    "HOS.4.6",
+    "JAS.1.5",
+    "2TI.1.7",
+    "REV.1.8",
+    "1JN.1.9",
+    "MAL.1.11",
+    "JAS.1.12",
+    "JHN.1.14",
+    "RUT.1.16",
+    "ISA.1.17",
+    "1CO.1.18",
+    "JAS.1.19",
+    "ROM.1.20",
+    "JOB.1.21",
+    "JAS.1.22",
+    "MAT.1.23",
+    "JUD.1.25",
+    "JAS.1.26",
+    "GEN.1.27",
+    "EZK.1.28",
+    "JHN.1.29",
+    "DEU.1.30",
+    "GEN.1.31",
+    "1CO.1.4",
+    "2JN.1.6",
+    "1TI.1.15",
+    "2CO.1.24",
+    "1JN.2.1",
+    "1SA.2.2",
+    "PHP.2.3",
+    "1TI.2.5",
+    "COL.2.6",
+    "GEN.2.7",
+    "JAS.2.8",
+    "1PE.2.9",
+    "1CO.2.12",
+    "JOL.2.13",
+    "2TI.2.15",
+    "1JN.2.16",
+    "1PE.2.17",
+    "EPH.2.19",
+    "GAL.2.20",
+    "ACT.2.21",
+    "2TI.2.22",
+    "DAN.2.23",
+    "1PE.2.25",
+    "JAS.2.26",
+    "JOL.2.28",
+    "ROM.2.4",
+    "HAB.2.14",
+    "JOL.2.27",
+    "1PE.2.24",
+    "2TI.2.24",
+    "ACT.2.24",
+    "1JN.2.24",
+    "ECC.3.1",
+    "COL.3.2",
+    "2TH.3.3",
+    "HEB.3.4",
+    "EXO.3.5",
+    "ACT.3.6",
+    "JHN.3.8",
+    "2PE.3.9",
+    "1PE.3.10",
+    "ECC.3.11",
+    "COL.3.12",
+    "JAS.3.13",
+    "1PE.3.15",
+    "ZEP.3.17",
+    "JAS.3.18",
+    "JHN.3.21",
+    "LAM.3.22",
+    "1JN.3.24",
+    "GAL.3.26",
+    "JHN.3.27",
+    "1JN.2.25"
   ],
   "references": [
     "1 Chronicles 29:10–20",
@@ -254,6 +775,7 @@
     "Mark 5:36",
     "Luke 7:1–10",
     "Luke 7:22",
+    "Luke 12:31",
     "Acts 20:35",
     "Romans 15:13",
     "Romans 15:30",
@@ -372,6 +894,134 @@
     "Matthew 12:25",
     "Ezekiel 12:25",
     "Lamentations 3:31",
-    "John 3:31"
+    "John 3:31",
+    "1 Corinthians 12:26",
+    "John 12:26",
+    "Micah 4:1",
+    "Philippians 4:1",
+    "Ephesians 4:1",
+    "2 Corinthians 4:1",
+    "Malachi 4:1",
+    "1 Corinthians 12:27",
+    "Nehemiah 12:27",
+    "Mark 12:27",
+    "Luke 12:27",
+    "Colossians 4:2",
+    "Ephesians 4:2",
+    "Malachi 4:2",
+    "James 4:2",
+    "2 Timothy 4:2",
+    "Micah 4:2",
+    "Daniel 4:2",
+    "Hebrews 12:28",
+    "Ezekiel 12:28",
+    "Luke 12:28",
+    "Daniel 4:3",
+    "James 4:3",
+    "Romans 4:3",
+    "Ephesians 4:3",
+    "Luke 12:29",
+    "Ephesians 4:4",
+    "Matthew 4:4",
+    "1 John 4:4",
+    "Philippians 4:4",
+    "Ecclesiastes 4:4",
+    "Micah 4:4",
+    "Mark 12:30",
+    "Matthew 12:30",
+    "2 Timothy 4:5",
+    "Micah 4:5",
+    "1 Corinthians 4:5",
+    "Romans 4:5",
+    "2 Corinthians 4:5",
+    "Ephesians 4:5",
+    "Philippians 4:5",
+    "Colossians 4:5",
+    "Mark 12:31",
+    "Matthew 12:31",
+    "Galatians 4:6",
+    "Philippians 4:6",
+    "James 4:6",
+    "2 Corinthians 4:6",
+    "Colossians 4:6",
+    "Ecclesiastes 4:6",
+    "Zechariah 4:6",
+    "Micah 4:6",
+    "Hosea 4:6",
+    "James 1:5",
+    "2 Timothy 1:7",
+    "Revelation 1:8",
+    "1 John 1:9",
+    "Malachi 1:11",
+    "James 1:12",
+    "John 1:14",
+    "Ruth 1:16",
+    "Isaiah 1:17",
+    "1 Corinthians 1:18",
+    "James 1:19",
+    "Romans 1:20",
+    "Job 1:21",
+    "James 1:22",
+    "Matthew 1:23",
+    "Jude 1:25",
+    "James 1:26",
+    "Genesis 1:27",
+    "Ezekiel 1:28",
+    "John 1:29",
+    "Deuteronomy 1:30",
+    "Genesis 1:31",
+    "1 Corinthians 1:4",
+    "2 John 1:6",
+    "1 Timothy 1:15",
+    "2 Corinthians 1:24",
+    "1 John 2:1",
+    "1 Samuel 2:2",
+    "Philippians 2:3",
+    "1 Timothy 2:5",
+    "Colossians 2:6",
+    "Genesis 2:7",
+    "James 2:8",
+    "1 Peter 2:9",
+    "1 Corinthians 2:12",
+    "Joel 2:13",
+    "2 Timothy 2:15",
+    "1 John 2:16",
+    "1 Peter 2:17",
+    "Ephesians 2:19",
+    "Galatians 2:20",
+    "Acts 2:21",
+    "2 Timothy 2:22",
+    "Daniel 2:23",
+    "1 Peter 2:25",
+    "James 2:26",
+    "Joel 2:28",
+    "Romans 2:4",
+    "Habakkuk 2:14",
+    "Joel 2:27",
+    "1 Peter 2:24",
+    "2 Timothy 2:24",
+    "Acts 2:24",
+    "1 John 2:24",
+    "Ecclesiastes 3:1",
+    "Colossians 3:2",
+    "2 Thessalonians 3:3",
+    "Hebrews 3:4",
+    "Exodus 3:5",
+    "Acts 3:6",
+    "John 3:8",
+    "2 Peter 3:9",
+    "1 Peter 3:10",
+    "Ecclesiastes 3:11",
+    "Colossians 3:12",
+    "James 3:13",
+    "1 Peter 3:15",
+    "Zephaniah 3:17",
+    "James 3:18",
+    "John 3:21",
+    "Lamentations 3:22",
+    "1 John 3:24",
+    "Galatians 3:26",
+    "John 3:27",
+    "1 John 2:25"
   ]
 }

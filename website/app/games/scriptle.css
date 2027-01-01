@@ -144,7 +144,7 @@
   z-index: 2;
   bottom: calc(100% + 6px);
   inset-inline: 0;
-  max-height: min(134px, var(--room, 134px));
+  max-height: var(--room);
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
