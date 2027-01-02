@@ -1,13 +1,15 @@
+import { useGameSession } from "./useGameSession";
 import { reviewGames } from "./reviewGames.ts";
 import staged from "../../staging-assets/games/scriptle.v1.json" with { type: "json" };
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SeeScripture } from "../shared/SeeScripture";
 import { useDailyDate } from "../shared/scripture/useDailyDate";
 import { GamePage } from "./GamePage";
+import { useGameFeedback } from "./useGameFeedback";
 import { sections } from "./bookOrder";
 import { relatedCards } from "./GameArt";
 import { findChoices, type Mode } from "./triviaRound";
-import { readScriptle, restoreScriptle, saveScriptle, scriptleDay, subscribeScriptle } from "./scriptleDaily";
+import { readScriptle, restoreScriptle, saveScriptle, scriptleDay, subscribeScriptle, temporaryScriptle } from "./scriptleDaily";
 import {
   compare, compareNames, dailyRound, eraGap, eraGroups, eras, frequencyBands, guessLimit, initial, makeRoster,
   outcome, randomRound, resolveName, submitGuess,
@@ -75,6 +77,7 @@ function GroupGuide({ title, groups }: { title: string; groups: { name: string; 
 }
 
 function Board({ initialMode, date, embedded }: { initialMode: Mode; date: string; embedded: boolean }) {
+  const { feedback, tool } = useGameFeedback();
   const [mode, setMode] = useState(initialMode);
   const [unlimited, setUnlimited] = useState(() => randomRound(people));
   const saved = useSyncExternalStore(subscribeScriptle, () => readScriptle(date), () => null);
@@ -86,6 +89,13 @@ function Board({ initialMode, date, embedded }: { initialMode: Mode; date: strin
   const left = guessLimit - guesses.length;
   const playing = status === "playing";
   const won = status === "won";
+
+  // Daily progress belongs to the calendar. Returning home never erases it.
+  const unsaved = !embedded && unlimited.guesses.length > 0 && outcome(unlimited) === "playing";
+  useGameSession(!embedded && (mode !== initialMode || unlimited.guesses.length > 0), () => {
+    setMode(initialMode);
+    setUnlimited(randomRound(people));
+  }, unsaved ? "live" : temporaryScriptle(date) ? "temporary" : "idle");
 
   function focusRound() {
     requestAnimationFrame(() => {
@@ -109,6 +119,7 @@ function Board({ initialMode, date, embedded }: { initialMode: Mode; date: strin
   }
 
   return <section className="scriptle" aria-label="Scriptle">
+    {tool}
     {!embedded && <div className="scriptle-modes" role="group" aria-label="Game mode">
       {modes.map(m => <button key={m} type="button" aria-pressed={mode === m}
         onClick={() => setMode(m)}>
@@ -126,7 +137,12 @@ function Board({ initialMode, date, embedded }: { initialMode: Mode; date: strin
     {playing ? <>
       {!guesses.length && <p className="scriptle-intro">Compare name, length, gender, section, era and frequency. The first arrow points up or down the A–Z list.</p>}
       <Picker key={(mode === "Daily" ? date : mode) + guesses.length} guesses={guesses}
-        onGuess={person => update(submitGuess(round, person))} />
+        onGuess={person => {
+          const next = submitGuess(round, person);
+          if (next === round) return;
+          feedback(outcome(next) === "won", true);
+          update(next);
+        }} />
     </> : <>
       <div className="scriptle-solution" id={latest}>
         <h3>{answer.label}</h3>

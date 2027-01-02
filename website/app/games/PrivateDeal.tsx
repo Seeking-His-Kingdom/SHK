@@ -1,3 +1,4 @@
+import { useGameSession } from "./useGameSession";
 import { useEffect, useRef, useState } from "react";
 import { CityCard } from "./CityCard";
 import { ability, deal, maxSeats, minSeats, roleName, roster, type Role, type SpecialRole } from "./deal";
@@ -120,6 +121,8 @@ export function PrivateDeal() {
     setPlaying(false);
     setGame(null);
   }
+
+  useGameSession(!!game, reset);
 
   return (
     <div className="deal">

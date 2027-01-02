@@ -1,3 +1,5 @@
+import { withGameSession } from "./GameRoute";
+import { useGameProgress } from "./useGameSession";
 import { noah } from "./noahArt";
 import { reviewGames } from "./reviewGames";
 import { useMemo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -194,7 +196,9 @@ function Cover({card,finished}: {card:Picture; finished?:(scene:Scene)=>Paint[]}
   return <ColorPage purpose="cover" scene={scene} colors={finished?.(scene) ?? scene.pattern}/>;
 }
 
-export default function BibleInColor() {
+export default withGameSession(BibleInColor);
+
+function BibleInColor() {
   const [compact,setCompact]=useState(()=>{
     try { return localStorage.getItem(layoutKey)==="compact"; } catch { return false; }
   });
@@ -208,6 +212,7 @@ export default function BibleInColor() {
   const {scene,pending}=usePicture(card);
   const [local,setLocal]=useState(true);
   const [session]=useState<Session>(()=>new Map());
+  useGameProgress(local ? "idle" : "coloring");
   const book=useMemo(()=>card ? {} : readShelf(story ? [story] : collections,session,story ? mode : undefined),[card,story,mode,session]);
   const root=useRef<HTMLElement>(null);
   const focusNext=useRef<string|null>(null);
@@ -252,7 +257,7 @@ export default function BibleInColor() {
       else localStorage.removeItem(key);
       if(count)localStorage.setItem(key+".status",JSON.stringify(status));
       else localStorage.removeItem(key+".status");
-      session.delete(key);
+      if (session.delete(key) && !session.size) setLocal(true);
       if(mode==="free" && current.engraving){
         if(drawing.finished){
           const canvas=root.current?.querySelector<HTMLCanvasElement>(".bic-surface canvas");

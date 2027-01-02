@@ -19,6 +19,8 @@
   --gold-standard: #e5b94e;
   --gold-standard-high: color-mix(in srgb, var(--gold-standard), white 32%);
   --gold-standard-low: color-mix(in srgb, var(--gold-standard), black 14%);
+
+  /* Reserved for future use. Primary actions use the standard gold below. */
   --gold-cta: #ffd600;
   --gold-cta-high: color-mix(in srgb, var(--gold-cta), white 32%);
   --gold-cta-low: color-mix(in srgb, var(--gold-cta), black 14%);
@@ -75,7 +77,8 @@
   --color-directory-heading: var(--gold-metallic-low);
   --color-selected: var(--gold-standard);
   --color-selected-edge: var(--light-focus);
-  --color-action: var(--gold-cta);
+  --color-action: var(--gold-standard);
+  --color-action-hover: var(--gold-standard-high);
   --color-text-on-action: var(--light-text-on-action);
 
   --color-error-surface: var(--light-error-surface);

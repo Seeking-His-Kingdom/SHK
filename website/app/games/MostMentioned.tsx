@@ -1,5 +1,8 @@
+import { useGameFinished, useGameSession } from "./useGameSession";
 import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { GamePage } from "./GamePage";
+import { useGameFeedback } from "./useGameFeedback";
+import type { AnswerFeedback } from "../shared/answerAudio";
 import { relatedCards } from "./GameArt";
 import { previews } from "./previews";
 import {
@@ -50,6 +53,7 @@ function Options<T extends string | number>({ title, items, value, select, label
 }
 
 function Play() {
+  const { feedback, tool } = useGameFeedback();
   const [mode, setMode] = useState<Mode>("Ranked List");
   const [pool, setPool] = useState<Pool>(25);
   const [length, setLength] = useState<Length>(10);
@@ -64,6 +68,7 @@ function Play() {
   const build = mode === "Build the Line";
   const start = () => { setEnded(false); setRun(n => n + 1); };
   const reset = () => { setRun(0); setEnded(false); };
+  useGameSession(run > 0, reset);
   const moveToGame = () => requestAnimationFrame(() => {
     const el = board.current;
     if (!el) return;
@@ -76,9 +81,10 @@ function Play() {
     <button className="mm-primary" onClick={() => { start(); moveToGame(); }}>Play again</button>
     <button onClick={() => { reset(); moveToGame(); }}>Change settings</button>
   </div>;
-  const controls = { entries, ended, replay,
+  const controls = { entries, ended, replay, feedback,
     exit: <button className="mm-end" onClick={() => confirm.current?.showModal()}>End round</button> };
   return <section className="mm" ref={board} aria-label="Most Mentioned">
+    {tool}
     {run === 0 ? <div className="mm-setup">
       <div><p className="mm-kicker">King James Version</p><h2 tabIndex={-1}>Choose a mode</h2></div>
       <div className="mm-modes">{modes.map(item =>
@@ -112,7 +118,7 @@ function Play() {
   </section>;
 }
 
-type Controls = { entries: Entry[]; ended: boolean; exit: ReactNode; replay: ReactNode };
+type Controls = { entries: Entry[]; ended: boolean; exit: ReactNode; replay: ReactNode; feedback: AnswerFeedback };
 
 function Header({ title, status, exit }: { title: string; status: string; exit?: ReactNode }) {
   return <div className="mm-header">
@@ -138,12 +144,17 @@ const RankRow = memo(function RankRow({ entry, found, finished, latest }: {
   </div>;
 });
 
-function Ranked({ entries, ended, exit, replay }: Controls) {
+function Ranked({ entries, ended, exit, replay, feedback }: Controls) {
   const [found, setFound] = useState(new Set<string>());
   const [result, setResult] = useState<ReturnType<typeof guessName>>();
   const input = useRef<HTMLInputElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const done = ended || found.size === entries.length;
+  useGameFinished(done);
+  function mark(name: string) {
+    setFound(new Set(found).add(name));
+    feedback(true, found.size + 1 === entries.length);
+  }
   const variant = result && "variant" in result ? result.variant : undefined;
   const latest = result?.status === "found" || result?.status === "repeat" ? result.entry : null;
   useLayoutEffect(() => {
@@ -166,7 +177,8 @@ function Ranked({ entries, ended, exit, replay }: Controls) {
         e.preventDefault();
         const field = input.current!;
         const answer = guessName(field.value, entries, found);
-        if (answer.status === "found") setFound(new Set(found).add(answer.entry.name));
+        if (answer.status === "found") mark(answer.entry.name);
+        else if (answer.status === "unknown" || answer.status === "outside") feedback(false);
         setResult(answer);
         field.focus({ preventScroll: true });
         if (answer.status === "unknown") field.select();
@@ -178,7 +190,7 @@ function Ranked({ entries, ended, exit, replay }: Controls) {
       </form>
       <p role="status" className={result?.status === "found" ? "mm-good" : result && result.status !== "empty" ? "mm-bad" : ""}>{message}</p>
       {variant && <button onClick={() => {
-        setFound(new Set(found).add(variant.name));
+        mark(variant.name);
         setResult({ status: "found", entry: variant, variant: undefined });
         input.current?.focus({ preventScroll: true });
       }}>Add spelling “{variant.name}”</button>}
@@ -190,13 +202,19 @@ function Ranked({ entries, ended, exit, replay }: Controls) {
   </>;
 }
 
-function Compare({ entries, ended, replay, exit, chain, length }: Controls & { chain: boolean; length: Length }) {
+function Compare({ entries, ended, replay, exit, chain, length, feedback }: Controls & { chain: boolean; length: Length }) {
   const [q, setQ] = useState(() => newComparison(entries, chain, length));
   const [first, second] = q.names;
   const done = ended || comparisonDone(q);
+  useGameFinished(done);
   const answered = q.picked !== null;
   const winner = first.mentions > second.mentions ? 0 : 1;
   const correct = q.picked === winner;
+  function pick(index: 0 | 1) {
+    const next = compareNames(q, index);
+    if (next !== q) feedback(index === winner, comparisonDone(next));
+    setQ(next);
+  }
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (answered || done) area.current?.querySelector<HTMLButtonElement>(".mm-primary")?.focus({ preventScroll: true });
@@ -223,14 +241,14 @@ function Compare({ entries, ended, replay, exit, chain, length }: Controls & { c
         <div className="mm-base">{tally(first)}</div>
         <p>Does <strong>{second.name}</strong> appear more or less often?</p>
         <div className="mm-pair">
-          <button onClick={() => setQ(compareNames(q, 1))}>↑ Higher</button>
-          <button onClick={() => setQ(compareNames(q, 0))}>↓ Lower</button>
+          <button onClick={() => pick(1)}>↑ Higher</button>
+          <button onClick={() => pick(0)}>↓ Lower</button>
         </div>
       </> : <>
         <p>Which name appears more often in the KJV?</p>
         <div className="mm-pair mm-picks">
-          <button onClick={() => setQ(compareNames(q, 0))}>{first.name}</button>
-          <button onClick={() => setQ(compareNames(q, 1))}>{second.name}</button>
+          <button onClick={() => pick(0)}>{first.name}</button>
+          <button onClick={() => pick(1)}>{second.name}</button>
         </div>
       </>)}
       {done ? replay : answered && <button className="mm-primary" onClick={() => setQ(nextComparison(q))}>Next pair</button>}
@@ -238,10 +256,11 @@ function Compare({ entries, ended, replay, exit, chain, length }: Controls & { c
   </div>;
 }
 
-function Build({ entries, lives, ended, exit, replay }: Controls & { lives: number }) {
+function Build({ entries, lives, ended, exit, replay, feedback }: Controls & { lives: number }) {
   const [round, setRound] = useState(() => newLine(entries, lives));
   const { deck, line, last, score } = round;
   const done = ended || !round.lives || !deck.length;
+  useGameFinished(done);
   const area = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -257,7 +276,11 @@ function Build({ entries, lives, ended, exit, replay }: Controls & { lives: numb
     const after = line[slot]?.name;
     const place = !before ? "before " + after : !after ? "after " + before : "between " + before + " and " + after;
     return !last && !done && <button aria-label={"Place " + deck[0]!.name + " " + place}
-      onClick={() => setRound(placeName(round, slot))}>+</button>;
+      onClick={() => {
+        const next = placeName(round, slot);
+        if (next !== round && next.last) feedback(next.last.right, !next.deck.length);
+        setRound(next);
+      }}>+</button>;
   };
   return <div className="mm-build" ref={area}>
     <Header title={!done ? "Build the Line" : !round.lives ? "Out of strikes" : "Round complete"}

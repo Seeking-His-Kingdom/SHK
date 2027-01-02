@@ -1006,6 +1006,11 @@ html:has(.translation-entry[open]) { overflow: hidden; }
   font-weight: 700;
 }
 
+#daily-next-steps + .share-link-button {
+  max-inline-size: 100%;
+  margin-block-end: var(--space-3);
+  text-wrap: balance;
+}
 .daily-next-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1068,8 +1073,8 @@ html:has(.translation-entry[open]) { overflow: hidden; }
   opacity: 0;
   cursor: pointer;
 }
-.daily-reference { margin-block: 0 var(--space-2); color: var(--color-text-muted); }
-.daily-reference strong { color: var(--gold-bright); }
+.daily-reference { margin-block: 0 var(--space-2); color: var(--gold-bright); font-weight: var(--font-weight-strong); }
+.daily-reference svg { inline-size: 1em; block-size: 1em; margin-inline-start: var(--space-1); }
 .daily-panel blockquote {
   border-inline-start: 2px solid var(--gold-metallic);
   padding-inline-start: var(--space-3);
@@ -1108,7 +1113,14 @@ html:has(.translation-entry[open]) { overflow: hidden; }
   font-size: .9375rem;
 }
 .daily-psalm-start time { display: inline-block; }
-.daily-chapters button.see-scripture[data-variant="compact"] {
+.daily-passages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+.daily-passages span { text-wrap: balance; }
+:is(.daily-chapters, .daily-passages) button.see-scripture[data-variant="compact"] {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1123,11 +1135,15 @@ html:has(.translation-entry[open]) { overflow: hidden; }
   text-decoration: none;
   font-weight: var(--font-weight-strong);
 }
-.daily-chapters button.see-scripture:is(:hover, :focus-visible) {
+.daily-passages button.see-scripture[data-variant="compact"] {
+  flex-wrap: nowrap;
+  padding-inline: var(--space-3);
+}
+:is(.daily-chapters, .daily-passages) button.see-scripture:is(:hover, :focus-visible) {
   border-color: var(--color-accent);
   color: var(--gold-bright);
 }
-.daily-chapters svg { inline-size: 1.2rem; block-size: 1.2rem; color: var(--gold-bright); }
+:is(.daily-chapters, .daily-passages) svg { flex: none; inline-size: 1.2rem; block-size: 1.2rem; color: var(--gold-bright); }
 @container (max-width: 18rem) {
   .daily-chapters svg { display: none; }
 }
@@ -1191,22 +1207,15 @@ html:has(.translation-entry[open]) { overflow: hidden; }
 }
 
 .content-page a.daily-read {
-  display: flex;
-  box-sizing: border-box;
-  inline-size: fit-content;
-  max-inline-size: 100%;
-  min-block-size: 44px;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--gold-standard);
-  color: var(--color-text-on-action);
-  font-weight: var(--font-weight-strong);
-  text-align: center;
-  text-decoration: none;
+  min-block-size: 44px;
+  margin-block: calc(-1 * var(--space-2));
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-underline-offset: .18em;
 }
-.content-page a.daily-read:hover { text-decoration: underline; }
+.content-page a.daily-read:is(:hover, :focus-visible) { color: var(--color-link-hover); }
 .daily-reader-options { margin-block-start: var(--space-3); }
 .daily-reader-options > div {
   padding-block-start: var(--space-2);

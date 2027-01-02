@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from "react";
-import { BoardCelebration, ChildrenGame, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
+import { BoardCelebration, ChildrenGame, useChildrenSession, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
 import { FishingLake, LittleFish } from "./FishingArt";
 import { celebration } from "./kidsAudio";
 import { useKidsSound } from "./KidsSounds";
@@ -130,6 +130,7 @@ export function MendTheNet() {
   function hint() {
     setRound({ ...round, retry: undefined, hint: true });
   }
+  useChildrenSession(number > 1 || !!round.sewn.length || !!round.retry, replay);
   return <ChildrenGame title={previews.mend.name}
     help={<>
       <p>Tap a patch, then tap the hole with the same shape. You can also drag the patch onto the hole.</p>

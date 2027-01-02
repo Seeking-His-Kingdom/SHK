@@ -1,3 +1,4 @@
+import { useGameFinished } from "./useGameSession";
 import { useState } from "react";
 import type { Role } from "./deal";
 import { eliminationLine, removeSeat, winner, type Player } from "./round";
@@ -13,6 +14,7 @@ export function HostRound({ roles, reveal, reset }: {
 }) {
   const [active, setActive] = useState(() => roles.map((role, index) => ({ seat: index + 1, role })));
   const [phase, setPhase] = useState<Phase>("welcome");
+  useGameFinished(phase === "end");
   const [day, setDay] = useState(1);
   const [removed, setRemoved] = useState<Player | null>(null);
   const team = winner(active);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChildrenGame, GuideHand, ModeChoice, PictureBar, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession, GuideHand, ModeChoice, PictureBar, RoundEnd } from "./ChildrenGame";
 import { CreatureArt } from "./CreationArt";
 import { useKidsSound } from "./KidsSounds";
 import { animalSets } from "./animalSets";
@@ -107,6 +107,7 @@ export function GuessTheAnimal() {
     play(next.correct ? last ? "finish" : "pop" : "retry");
   }
 
+  const back = useChildrenSession(!!quiz, setup, finished ? "idle" : undefined);
   return <ChildrenGame title={previews.guess.name} backToSetup={quiz ? setup : undefined}
     help={<>
       <p>Pick the Picture shows a name. Tap the animal that goes with it.</p>
@@ -120,7 +121,7 @@ export function GuessTheAnimal() {
       </> : finished ? <RoundEnd message="All seven!" replay={() => start(quiz.mode)} changeMode={setup}>
         <div className="guess-last"><Animal name={quiz.animal} /></div>
       </RoundEnd> : <>
-        <PictureBar back={<button type="button" className="guess-back" onClick={setup} title="Change Mode" aria-label="Change Mode">
+        <PictureBar back={<button type="button" className="guess-back" onClick={back} title="Change Mode" aria-label="Change Mode">
           <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <path d="M13 8L5 16L13 24M5 16H26" />
           </svg>

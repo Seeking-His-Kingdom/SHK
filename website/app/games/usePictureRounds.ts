@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { useGameFinished } from "./useGameSession";
 import { boardsPerGame } from "./children";
 
 // Only completed actions advance on their own. Leave a full celebration visible
@@ -42,6 +43,7 @@ export function usePictureRounds<T>(
   const complete = isComplete(round);
   const [finished, setFinished] = useState(false);
   const last = number === boardsPerGame;
+  useGameFinished(complete && last);
 
   useCelebrationDelay(complete && !finished, () => {
     if (last) {

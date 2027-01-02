@@ -67,6 +67,8 @@
   .reader__search span { display: none; }
 }
 @container reader-bar (max-width: 23rem) {
+  .reader__toolbar button.devotional-return { inline-size: 44px; padding: 0; }
+  .devotional-return span { display: none; }
   .reader__single-view span, .reader__toolbar .reader__edition svg { display: none; }
   .reader__toolbar button.reader__edition { padding-inline: 0.25rem; min-inline-size: 44px; }
 }
@@ -237,8 +239,42 @@
 .reader__heading--selections { display: block; text-align: start; }
 .reader__heading p { margin: 0.35rem 0 0; color: var(--color-text-muted); font-size: 0.8rem; }
 .reader__heading .devotional-date { color: var(--color-link); font-weight: 600; font-size: 0.95rem; }
-.reader__heading .devotional-jumps { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
-.reader__heading .devotional-jumps button { font-size: 0.815rem; padding-inline: var(--space-2); }
+.devotional-tabs {
+  container: devotional / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-3) var(--space-2);
+}
+.reader__heading .devotional-tabs button {
+  flex: 1 0 calc(50% - var(--space-2));
+  font-size: 0.85rem;
+  padding-inline: var(--space-2);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+@container devotional (min-width: 32rem) {
+  .reader__heading .devotional-tabs button { flex-basis: calc(25% - var(--space-2)); }
+  .reader__heading .devotional-tabs:has(:nth-child(5)) button { flex-basis: calc(33.333% - var(--space-2)); }
+}
+.reader__heading .devotional-tabs button[aria-selected="true"],
+.reader__heading .devotional-tabs button[aria-selected="true"]:hover {
+  background: var(--color-selected);
+  color: var(--color-text-on-action);
+  border-color: var(--color-selected-edge);
+  font-weight: 700;
+}
+.devotional-nav:has(.devotional-returns) { container: devotional-nav / inline-size; flex-wrap: wrap; }
+.devotional-nav > :last-child { margin-inline-start: auto; }
+.devotional-returns { display: flex; gap: var(--space-2); }
+@container devotional-nav (max-width: 30rem) {
+  .devotional-nav:has(.devotional-returns) > button { flex: 1; }
+  .devotional-returns { flex-basis: 100%; }
+  .devotional-returns button { flex: 1; }
+}
+.devotional-nav button { text-wrap: balance; }
+.devotional-nav svg { flex: none; inline-size: 1rem; block-size: 1rem; }
+.devotional-nav button:first-child:not(:only-child) svg { transform: rotate(180deg); }
 .reader__selection[tabindex] { scroll-margin-block-start: 6rem; }
 .reader__heading .reader__arrow { padding: 0; }
 .reader__arrow--previous svg { transform: rotate(180deg); }

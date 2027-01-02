@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChildrenGame } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession } from "./ChildrenGame";
 import { Doll, PieceIcon, Portrait, Village } from "./DressArt";
 import { useKidsSound } from "./KidsSounds";
 import { absent, palette, parts, randomOutfit, starter, wardrobe, type Child, type Outfit, type Part } from "./wardrobe";
@@ -29,7 +29,8 @@ function description(child: Child, look: Outfit) {
 export function DressUp() {
   const { play } = useKidsSound();
   const [child, choose] = useState<Child>("Girl");
-  const [outfits, setOutfits] = useState(() => ({ Girl: starter("Girl"), Boy: starter("Boy") }));
+  const [initial] = useState(() => ({ Girl: starter("Girl"), Boy: starter("Boy") }));
+  const [outfits, setOutfits] = useState(initial);
   const [part, select] = useState<Part>("tunic");
   const look = outfits[child];
   const piece = look[part];
@@ -40,6 +41,11 @@ export function DressUp() {
     play(cue);
   }
 
+  useChildrenSession(child !== "Girl" || part !== "tunic" || outfits !== initial, () => {
+    choose("Girl");
+    select("tunic");
+    setOutfits(initial);
+  }, outfits !== initial ? "live" : "idle");
   return <ChildrenGame title={previews.dress.name}
     help={<>
       <p>Tap a face to choose who to dress. Pick a kind of clothing, then tap a style and a color.</p>

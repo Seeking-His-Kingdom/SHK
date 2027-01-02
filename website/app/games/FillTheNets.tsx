@@ -2,7 +2,7 @@ import { celebration } from "./kidsAudio";
 import { useKidsSound } from "./KidsSounds";
 import { type CSSProperties, useRef, useState } from "react";
 import { useCelebrationDelay, usePictureRounds } from "./usePictureRounds";
-import { ChildrenGame, GuideHand, ModeChoice, BoardCelebration, RoundBar, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession, GuideHand, ModeChoice, BoardCelebration, RoundBar, RoundEnd } from "./ChildrenGame";
 import { FishingLake, LittleFish, Net } from "./FishingArt";
 import { cast, catchFish, full, haul, nextFish, type Mode, type NetRound } from "./netRound";
 import { Scenery } from "./SceneArt";
@@ -164,11 +164,12 @@ export function FillTheNets() {
     requestAnimationFrame(() => menu.current?.querySelector("button")?.focus());
   }
 
-  return <ChildrenGame title={previews.nets.name}
+  useChildrenSession(mode !== null, changeMode);
+  return <ChildrenGame title={previews.nets.name} backToSetup={mode ? changeMode : undefined}
     help={<>
       <p>Look at the sign on the boat. In Match, tap fish with the same color and markings. In Count, tap any fish until every space has one.</p>
       <p>Want a clue? Tap Hint to see a fish you can catch. You can try as often as you like.</p>
-      <p>The boat lifts each full net on its own. Tap Haul in to lift it sooner. Fill three nets, or tap the arrow beside the game controller to leave early.</p>
+      <p>The boat lifts each full net on its own. Tap Haul in to lift it sooner. Fill three nets, or tap the back arrow to leave early.</p>
     </>}
     parentReading="John 21:6–8"
     parentNote={<p>Your child helps the disciples fill their net by matching fish or counting them one at a time. The empty spaces let children count along even before they recognize numbers.</p>}>

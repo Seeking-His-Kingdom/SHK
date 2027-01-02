@@ -1,0 +1,111 @@
+.imposter {
+  --ink: var(--play-ink, #fff5df);
+  --accent: var(--play-accent, #ffcf78);
+  --panel: var(--play-panel, #16364b);
+  --line: var(--play-line, #7892a6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: .85rem;
+  padding: clamp(.85rem, 3vw, 2rem);
+  border-radius: 1rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.imposter * { box-sizing: border-box; }
+.imposter > * { width: min(100%, 25rem); min-width: 0; }
+.imposter :is(h2, p, fieldset, dl, dd) { margin: 0; color: inherit; }
+.imposter h2 {
+  font: bold clamp(1.4rem, 5vw, 1.9rem)/1.2 Georgia, serif;
+  scroll-margin-block-start: 8rem;
+  outline: none;
+}
+.imposter p { line-height: 1.4; text-wrap: balance; }
+.imposter button {
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  min-height: 44px;
+  padding: .5rem;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.imposter button:hover { border-color: var(--accent); }
+.imposter button:disabled { opacity: .45; cursor: default; }
+.imposter :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.imposter .imposter-primary { background: var(--accent); color: var(--play-on-accent, #13283a); border: 0; }
+.imposter .imposter-exit { background: none; border-color: transparent; font-size: .95rem; }
+.imposter-settings { display: grid; gap: .65rem; }
+.imposter-modes, .imposter-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.imposter-modes {
+  padding: .22rem;
+  gap: .25rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: var(--panel);
+}
+.imposter-modes button { border: 0; padding-inline: .18rem; }
+.imposter-modes button[aria-pressed=true] { color: var(--panel); background: var(--ink); }
+.imposter-count {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr 2.75rem;
+  align-items: center;
+  row-gap: .35rem;
+}
+.imposter-count strong { grid-column: 1 / -1; }
+.imposter-count button { padding: 0; font-size: 1.35rem; }
+.imposter-count output { font-size: 1.3rem; font-weight: 700; }
+.imposter small { font-size: .9rem; color: var(--play-muted, #cedee8); }
+.imposter .subject-categories legend { margin: 0 auto .45rem; font-weight: bold; }
+.imposter-tag { color: var(--accent); font-weight: 700; }
+.imposter-card {
+  display: grid;
+  align-content: center;
+  min-height: 13rem;
+  padding: 1.3rem;
+  gap: .85rem;
+  border: 3px solid #e3b46b;
+  border-radius: .95rem;
+  background: radial-gradient(ellipse, #fffdf0, #ffeaca);
+  color: #1c2b43;
+  box-shadow: inset 0 0 0 5px #ffefcc, inset 0 0 0 6px #bf8e48;
+}
+.imposter-card strong { font: bold clamp(1.5rem, 6vw, 2.2rem)/1.2 Georgia, serif; text-wrap: balance; }
+.imposter-card:not([data-covered]) h2, .imposter-card dt {
+  font: 700 .8rem/1.3 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #775022;
+}
+.imposter-card[data-covered] {
+  background: repeating-linear-gradient(45deg, #ffffff06 0 8px, transparent 8px 16px), #17435a;
+  box-shadow: inset 0 0 0 5px #17435a, inset 0 0 0 6px #e3b46b;
+  color: #fff5df;
+}
+.imposter-card dl { display: grid; gap: .65rem; }
+.imposter-card dl div { border-top: 1px solid #dabb8c; padding-top: .65rem; }
+.imposter-card dd { margin-top: .25rem; font-size: 1.25rem; font-weight: bold; }
+@media (max-width: 30rem) {
+  .imposter, .imposter-settings { gap: .45rem; }
+  .imposter-settings small { font-size: .85rem; text-wrap: balance; }
+}
+@container play (max-height: 28rem) and (min-aspect-ratio: 6/5) {
+  .imposter[data-stage=setup], .imposter:has(.imposter-card) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 60rem;
+    margin: auto;
+  }
+  .imposter-settings { gap: .45rem; }
+  .imposter-settings p { font-size: .95rem; }
+  .imposter .subject-categories { grid-area: 1 / 2 / span 3; }
+  .imposter .imposter-card { grid-area: 1 / 1 / span 3; min-height: 75cqh; }
+  .imposter:has(.imposter-card) > :not(.imposter-card) { grid-column: 2; }
+  .imposter-card strong { font-size: 1.65rem; }
+}

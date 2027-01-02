@@ -1,5 +1,7 @@
+import { useGameSession } from "./useGameSession";
 import { useMemo, useRef, useState } from "react";
 import { useVerseDrag } from "./useVerseDrag";
+import { useGameFeedback } from "./useGameFeedback";
 import { dropTile, matches, moveTile, reference, shuffledIds, tokens, type Passage } from "./versePuzzle";
 import { createDeck, difficulties, selections, editionChoices, editionDetails, supportsKeys, type Difficulty, type Edition, type Selection, type Source } from "./verseSelections";
 import { TranslationPicker } from "../shared/TranslationPicker";
@@ -16,6 +18,7 @@ function hintSummary(count: number) {
 }
 
 export function VerseUnscramble() {
+  const { feedback, tool } = useGameFeedback();
   const initial = useStartingEdition();
   const [edition,setEdition] = useState<Edition>(initial);
   const [preferredSource,setSource] = useState<Source>("Key Verses");
@@ -41,10 +44,20 @@ export function VerseUnscramble() {
   const { tray, preview, tileEvents } = useVerseDrag(rtl, (id, gap) => {
     if (!puzzle || revealed || loading) return;
     const next = dropTile(line, id, gap);
-    setLine(next);
+    update(next);
     if (moving !== undefined) setMoving(id);
-    if (matches(puzzle.words,next)) focusTitle();
   });
+
+  function update(next: number[]) {
+    if (!puzzle || next === line) return;
+    setLine(next);
+    if (matches(puzzle.words, next)) {
+      feedback(true, true);
+      focusTitle();
+    } else if (line.length < puzzle.words.length && next.length === puzzle.words.length) {
+      feedback(false);
+    }
+  }
 
   function focusTitle() {
     requestAnimationFrame(()=>panel.current?.querySelector("h2")?.focus());
@@ -58,6 +71,10 @@ export function VerseUnscramble() {
     setPuzzle(undefined);
     focusTitle();
   }
+
+  const solved = !!puzzle && matches(puzzle.words, line);
+  const back = useGameSession(!!puzzle || loading || !!retry, settings,
+    puzzle && !solved && !revealed ? "live" : "idle");
 
   function play(passage: Passage) {
     const words=tokens(passage.text);
@@ -92,12 +109,14 @@ export function VerseUnscramble() {
   }
 
   if (loading || retry) return <section className="verse-game" ref={panel}>
+    {tool}
     <h2 tabIndex={-1} role="status">{loading ? "Finding a verse…" : "Couldn’t load this verse"}</h2>
     {retry && <button className="verse-main" onClick={()=>void start()}>Try again</button>}
     <button onClick={settings}>Change settings</button>
   </section>;
 
   if (!puzzle) return <section ref={panel} className="verse-game verse-setup">
+    {tool}
     <h2 tabIndex={-1}>Rebuild the verse</h2>
     <fieldset>
       <legend>Choose verses</legend>
@@ -123,14 +142,9 @@ export function VerseUnscramble() {
   </section>;
 
   const { passage, words, order } = puzzle;
-  const solved = matches(words,line);
   const full = line.length===words.length;
   const index = moving === undefined ? -1 : line.indexOf(moving);
   const bank = order.filter(id=>!line.includes(id));
-  function update(next: number[]) {
-    setLine(next);
-    if (matches(words,next)) focusTitle();
-  }
   function move(id: number, at: number) {
     update(moveTile(line,id,at));
     setMoving(id);
@@ -154,6 +168,7 @@ export function VerseUnscramble() {
       })}>{words[id]}</button>;
   }
   return <section ref={panel} className="verse-game">
+    {tool}
     {solved || revealed ? <>
       <h2 tabIndex={-1}>{revealed ? "Verse revealed" : "Verse complete!"}</h2>
       <blockquote {...reading}>{passage.text}</blockquote>
@@ -209,7 +224,7 @@ export function VerseUnscramble() {
         {bank.map(id=>tile(id))}
       </div>}
       <div className="verse-actions">
-        <button onClick={settings}>Settings</button>
+        <button onClick={back}>Settings</button>
         <button onClick={()=>{ setRevealed(true); focusTitle(); }}>Give Up</button>
       </div>
     </>}

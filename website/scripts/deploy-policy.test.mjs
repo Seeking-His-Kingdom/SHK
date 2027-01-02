@@ -91,6 +91,18 @@ test("private content is blocked everywhere and reviewer content stays on stagin
   }
 });
 
+test("game navigation and feedback ship only as hashed scripts on content builds", () => {
+  for (const module of ["children-games", "GameRoute", "useGameSession", "useAnswerSound", "useGameFeedback", "NotFoundPage"]) {
+    for (const root of ["assets", "bundle"]) {
+      const file = root + "/assets/" + module + "-abCd_123";
+      for (const target of targets) {
+        assert.equal(gameAsset(target, file + ".js"), target !== "rehearsal" && (root === "assets" || module !== "NotFoundPage"));
+      }
+      for (const ext of [".css", ".js.map", "-extra.js"]) assert(!gameAsset("staging", file + ext));
+    }
+  }
+});
+
 test("game code and styles ship on staging and production", () => {
   for (const path of ["assets/assets/GroupGamesPreview-abCd_12-.js", "bundle/assets/ChildrenPreview-34X.css",
     "assets/assets/book-catalog-mKyTEBB-.js", "assets/assets/SoundToggle-AbCdEF12.js", "bundle/assets/SoundToggle-X3.js",
@@ -186,6 +198,8 @@ test("staging and production accept the emitted Bible Reader asset families", ()
     "assets/assets/StrongsPreview-AbCdEF12.js", "assets/assets/citationChapter-AbCdEF12.js",
     "assets/assets/devotional-AbCdEF12.js", "bundle/assets/devotional-AbCdEF12.js",
     "assets/assets/devotional-link-AbCdEF12.js",
+    "assets/assets/bible-in-a-year.v1-AbCdEF12.js", "assets/assets/greek-learner-meanings.v1-AbCdEF12.js",
+    "bundle/assets/greek-learner-meanings.v1-AbCdEF12.js",
     "assets/assets/external-study-links-AbCdEF12.js", "assets/assets/useDailyDate-AbCdEF12.js",
     "assets/assets/split-verse-pairs-AbCdEF12.js", "bundle/assets/split-verse-pairs-AbCdEF12.js",
     "assets/assets/ReaderChapterButton-AbCdEF12.js", "bundle/assets/ReaderChapterButton-AbCdEF12.js",
@@ -200,9 +214,15 @@ test("staging and production accept the emitted Bible Reader asset families", ()
     assert(!readerAsset("staging", name + ".map"));
   }
   for (const target of ["production", "staging"]) {
-    for (const name of ["external-study-links", "useDailyDate"]) {
+    for (const name of ["external-study-links", "useDailyDate", "bible-in-a-year.v1"]) {
       assert(!readerAsset(target, "bundle/assets/" + name + "-AbCdEF12.js"));
       assert(!readerAsset(target, "assets/assets/" + name + "-AbCdEF12.css"));
+      assert(!readerAsset(target, "assets/assets/" + name + "-AbCdEF12.json"));
+      assert(!readerAsset(target, "assets/assets/" + name + "-draft-AbCdEF12.js"));
+    }
+    for (const root of ["assets", "bundle"]) {
+      assert(!readerAsset(target, root + "/assets/greek-learner-meanings.v1-AbCdEF12.json"));
+      assert(!readerAsset(target, root + "/assets/greek-learner-meanings.v1-draft-AbCdEF12.js"));
     }
     assert(!readerAsset(target, "assets/assets/split-verse-pairs-AbCdEF12.css"));
     assert(!readerAsset(target, "bundle/assets/split-verse-pairs-AbCdEF12.css"));
@@ -234,8 +254,8 @@ test("staging and production accept the emitted Bible Reader asset families", ()
 });
 
 test("split game assets retain the target and output-root restrictions", () => {
-  const components = ["GlassCovers", "WordSearch", "HangmanGame", "VerseUnscramble", "MostMentioned", "ReferenceGames", "TriviaGame", "PassphraseGame", "TwentyQuestions"];
-  const scripts = ["reviewGames", "GameArt", "relatedGames", "lazyGame", "ReferenceChapters", "searchVerses", "hangman", "useCover", "triviaRound", "satchelRound",
+  const components = ["GlassCovers", "RestoreVerse", "Imposter", "WhoAmI", "CardTurnPlay", "SubjectCategories", "WordSearch", "HangmanGame", "VerseUnscramble", "MostMentioned", "ReferenceGames", "TriviaGame", "PassphraseGame", "TwentyQuestions"];
+  const scripts = ["SilentClues", "reviewGames", "GameArt", "relatedGames", "lazyGame", "ReferenceChapters", "searchVerses", "versePuzzle", "hangman", "useCover", "triviaRound", "satchelRound",
     "MemoryMatch", "StoryShuffleGame", "WhoseSatchel", "celebrationClips"];
   for (const root of ["assets", "bundle"]) {
     for (const name of [...components, ...scripts, "react", "router"]) {

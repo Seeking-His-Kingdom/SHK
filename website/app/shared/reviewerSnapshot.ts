@@ -1,6 +1,6 @@
 // Refresh at every step close, at phase close, on target changes or by request.
 // Only reviewer-safe copy belongs here. Candidate letters are local to their parent.
-export const updated = "Jan 1, 2027";
+export const updated = "Jan 2, 2027";
 
 export interface Candidate {
   letter: string;
@@ -708,8 +708,8 @@ export const targets: Target[] = [
     history: [],
   },
   {
-    version: "v0.3.1", state: "Active", title: "Website maintenance and Daily update",
-    focus: "Protected staging and phone review",
+    version: "v0.3.1", state: "Complete", title: "Website maintenance and Daily update",
+    focus: "Released",
     phases: [
       { id: "P1", from: "A", title: "Website fixes and reader review", state: "Complete",
         children: [
@@ -740,8 +740,38 @@ export const targets: Target[] = [
           "Use the selected translation in the reader", "Read in another app", "Play Scriptle on Daily",
         ].map((title, i): Work => ({ id: "S" + (i + 1), title, state: "Complete" })),
       },
-      { id: "P3", from: "C", title: "Staging and release review", state: "In progress",
-        children: [{ id: "S1", title: "Protected staging and phone review", state: "Current" }],
+      { id: "P3", from: "C", title: "Staging and release review", state: "Complete",
+        children: [{ id: "S1", title: "Protected staging and phone review", state: "Complete" }],
+      },
+    ],
+    history: [],
+  },
+  {
+    version: "v0.3.2", state: "Active", title: "Website maintenance",
+    focus: "Daily readings, vocabulary and games on protected staging",
+    phases: [
+      { id: "P1", title: "Daily and website maintenance", state: "In progress",
+        children: [
+          "Open daily passages without leaving Daily", "Read the Daily Verse in context and share the day",
+          "Keep Greek and Hebrew reviews accurate overnight", "Show progress for each word",
+          "Use the standard gold for actions", "Offer optional answer sounds",
+          "Show vocabulary round results", "Show Scripture coverage first", "Switch Scripture scope",
+          "Read Daily Devotional one passage at a time", "Update the Daily and Tools home cards",
+          "Keep one protected staging site across releases",
+        ].map((title, i): Work => ({ id: "S" + (i + 1), title, state: i === 9 ? "Complete" : "Awaiting closure" })),
+      },
+      { id: "P2", title: "Biblical Language Learning", state: "Complete",
+        children: [
+          "Verify vocabulary sources and preserve saved progress", "Design reusable vocabulary records",
+          "Verify the Greek dictionary and prepare a 21-word pilot", "Simplify meanings for the first 1,000 Greek entries",
+        ].map((title, i): Work => ({ id: "S" + (i + 1), title, state: "Complete" })),
+      },
+      { id: "P3", title: "Group Games", state: "In progress",
+        children: [
+          "Twenty Questions and Who Am I?", "Play Who Am I? on a shared phone", "Passphrase",
+          "Bible Charades", "Bible Drawing", "Imposter", "Optional timed turns", "Bible Drawing sketch timer",
+          "Review the combined games and Restore the Verse",
+        ].map((title, i): Work => ({ id: "S" + (i + 1), title, state: i === 8 ? "Current" : "Complete" })),
       },
     ],
     history: [],

@@ -264,6 +264,99 @@ function testStorage() {
 }
 
 for (const course of [greek, hebrew]) {
+  test(course.model.language + " records only real review answers and keeps the score independent of the latest ten", () => {
+    const [id] = course.scorable;
+    let saved = roundTrip(oldSave(course, [id]), course);
+    // Existing saves have no review history. Never fill it in from the score.
+    assert.equal(roundTrip(saved, course).words[id].reviewRecent, undefined);
+    const history = [false, true, true, false, true, true, false, true, true, true, false, true];
+    for (const [index, correct] of history.entries()) {
+      const today = date + index;
+      saved = completeDaily(course, startDailyReview(course, saved, today), correct);
+      saved = roundTrip(saved, course, today);
+      assert.deepEqual(saved.words[id].reviewRecent, history.slice(0, index + 1).slice(-10));
+      assert.deepEqual(saved.words[id].recent, []);
+      assert.equal(saved.words[id].reviewScore, 90);
+      assert.equal(recordDailyAnswer(course, saved, today, today, id, !correct), saved);
+    }
+    const later = roundTrip(saved, course, date + history.length + 3);
+    assert.equal(later.words[id].reviewScore, 87);
+    assert.deepEqual(later.words[id].reviewRecent, history.slice(-10));
+    for (const invalid of [null, [0], [true, "false"], Array(11).fill(true)]) {
+      const broken = { ...saved, words: { [id]: { ...saved.words[id], reviewRecent: invalid } } };
+      assert.throws(() => roundTrip(broken, course), /valid progress/);
+    }
+  });
+
+  test(course.model.language + " keeps study history separate and starts fresh on re-entry to Review", () => {
+    const order = [...course.scorable].slice(0, 3);
+    const [id] = order;
+    const catalog = practiceCourse({ ...course.model, order });
+    let saved = initialPractice(catalog, date);
+    for (let cycle = 0; cycle < 2; cycle++) {
+      const today = date + cycle * 2;
+      for (let i = 0; i < 10; i++) {
+        saved = startStudyRound(catalog, saved, today);
+        for (const word of saved.round.ids) {
+          saved = recordStudyAnswer(catalog, saved, today, saved.serial, word, i !== 0);
+        }
+        assert.equal(saved.words[id].recent.length, i + 1);
+        assert.equal(saved.words[id].reviewScore, i < 9 ? null : 90);
+      }
+      assert.deepEqual(saved.words[id].reviewRecent, []);
+      saved = completeDaily(catalog, startDailyReview(catalog, saved, today), false);
+      assert.deepEqual(saved.words[id].reviewRecent, [false]);
+      assert.deepEqual(saved.words[id].recent, [false, ...Array(9).fill(true)]);
+      saved = completeDaily(catalog, startDailyReview(catalog, saved, today + 1), false);
+      assert.deepEqual(new Set(saved.study), new Set(order));
+      assert.deepEqual(saved.words[id].recent, []);
+      assert.deepEqual(saved.words[id].reviewRecent, [false, false]);
+    }
+  });
+
+  test(course.model.language + " keeps an unread check-in across midnights without repeating returns or carrying yesterday's recap", () => {
+    const ids = [...course.scorable].slice(0, 25);
+    const seed = roundTrip(oldSave(course, ids), course);
+    seed.words[ids[0]].reviewScore = 100;
+    const first = roundTrip(seed, course, date + 5);
+    assert.equal(first.changes.lapsed.length, 24);
+    assert.equal(first.changes.returned.length, 24);
+    const overnight = roundTrip(first, course, date + 6);
+    assert.equal(overnight.changes.missedDays, 6);
+    assert.deepEqual(overnight.changes.lapsed, first.changes.lapsed);
+    assert.deepEqual(overnight.changes.returned, []);
+    assert.deepEqual(overnight.study, first.study);
+    assert.deepEqual(overnight.waiting, first.waiting);
+    assert.equal(overnight.words[ids[0]].reviewScore, 94);
+
+    const last = roundTrip(overnight, course, date + 15);
+    assert.deepEqual(last.changes.returned, [ids[0]]);
+    const unread = roundTrip(last, course, date + 16);
+    assert.deepEqual(unread.changes.returned, []);
+    assert.equal(unread.changes.missedDays, 15);
+    assert.deepEqual(unread.changes.lapsed, [...first.changes.lapsed, ids[0]]);
+    assert.deepEqual(unread.words, settlePracticeDays(course, seed, date + 16).words);
+    assert.equal(new Set([...unread.study, ...unread.waiting]).size, 45);
+    const seen = { ...unread, changes: { ...unread.changes, checkedIn: true } };
+    assert.deepEqual(roundTrip(seen, course, date + 16), seen);
+    const next = roundTrip(seen, course, date + 17);
+    assert.equal(next.changes.missedDays, 0);
+    assert.deepEqual(next.changes.lapsed, []);
+  });
+
+  test(course.model.language + " rejects an overnight answer even if it arrives before the clock refresh", () => {
+    const [id] = course.scorable;
+    const seed = roundTrip(oldSave(course, [id]), course);
+    const review = startDailyReview(course, seed, date);
+    const expired = recordDailyAnswer(course, review, date + 1, date, id, true);
+    assert.deepEqual(expired, settlePracticeDays(course, review, date + 1));
+    assert.equal(expired.daily, null);
+    assert.equal(expired.words[id].attempts, seed.words[id].attempts);
+    const resumed = startDailyReview(course, expired, date + 1);
+    assert.equal(recordDailyAnswer(course, resumed, date + 1, date, id, true), resumed);
+    assert.equal(recordDailyAnswer(course, resumed, date + 1, date + 1, id, true).daily.answers[id], true);
+  });
+
   test(course.model.language + " saves in-memory answers after quota recovery without rewriting on idle", () => {
     const storage = testStorage();
     const session = vocabularySession(course, date, () => storage);

@@ -11,6 +11,6 @@ const prerender=()=>false;
 // the requested picture, mode and local drawings.
 export default function ColoringPage() {
   const ready=useSyncExternalStore(subscribe,browser,prerender);
-  const loading=<p role="status">Opening Bible in Color…</p>;
+  const loading=<><title>Bible in Color | Seeking His Kingdom</title><p role="status">Opening Bible in Color…</p></>;
   return ready ? <Suspense fallback={loading}><Game/></Suspense> : loading;
 }

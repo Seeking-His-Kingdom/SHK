@@ -1,5 +1,4 @@
-import { useEffect, useRef } from "react";
-import { usePreviewLocation } from "../shared/site-map/current";
+import { useGameRoute, withGameSession } from "./GameRoute";
 import { gameCards, relatedCards } from "./GameArt";
 import { HubPage } from "../shared/HubPage";
 import { gamesFor, previews } from "./previews";
@@ -7,6 +6,9 @@ import { GamePage } from "./GamePage";
 import { PrivateDeal } from "./PrivateDeal";
 import { lazyGame } from "./lazyGame";
 
+const Imposter = lazyGame(() => import("./Imposter").then(m => m.Imposter));
+const WhoAmI = lazyGame(() => import("./WhoAmI").then(m => m.WhoAmI));
+const SilentClues = lazyGame(() => import("./SilentClues").then(m => m.SilentClues));
 const Passphrase = lazyGame(() => import("./PassphraseGame").then(m => m.Passphrase));
 const TwentyQuestions = lazyGame(() => import("./TwentyQuestions").then(m => m.TwentyQuestions));
 
@@ -15,34 +17,36 @@ const { disciples: preview, questions, passphrase } = previews;
 const title = preview.name;
 const games = gamesFor("group-games");
 
-export default function GroupGamesPreview() {
-  const { key, search } = usePreviewLocation();
-  const params = new URLSearchParams(search);
-  const playing = games.find(game => game.id === params.get("preview"));
-  const previous = useRef(playing);
+export default withGameSession(GroupGamesPreview);
 
-  useEffect(() => {
-    if (previous.current === playing) return;
-    const from = previous.current;
-    previous.current = playing;
-    const target = playing ? ".game-page h1" : 'a[href="' + from?.url + '"]';
-    document.querySelector<HTMLElement>("#main-content " + target)?.focus();
-  }, [playing]);
-
+function GroupGamesPreview() {
+  const { key, playing, fallback } = useGameRoute(games);
+  if (fallback) return fallback;
   if (!playing) {
     return <HubPage heading={parent.title} groups={[{ id: "group-games", items: gameCards(games) }]} />;
   }
 
+  if (playing === previews.imposter) return <Imposter key={key} />;
+  if (playing === previews.identity) return <WhoAmI key={key} />;
+  if (playing === previews.charades) return <SilentClues key={key} activity="charades" />;
+  if (playing === previews.drawing) return <SilentClues key={key} activity="drawing" />;
+
   if (playing === passphrase) return (
     <GamePage key={key} title={passphrase.name} parent={parent}
       help={<>
-        <p>Skip as often as you like. You keep the phone and the time you have left. Opening Help covers your subject, but the clock keeps running.</p>
+        <p><strong>Classic.</strong> Skip as often as you like. You keep the phone and the time you have left. Opening Help covers your subject, but the clock keeps running.</p>
+        <p><strong>Reverse.</strong> Hide subject covers the same card until you show it again. In timed turns, the clock keeps running while the card is hidden or Help is open. Rotate guessers between turns.</p>
+        <p>In Reverse, choose Finish game after any group turn or once both teams have played. The higher score wins. If you’re tied, you can finish with a tie or play another round.</p>
         <p>Names adapted from <a href="https://doi.org/10.5281/zenodo.19539956">BibleData 1.0</a> by Brady Stephenson, with Dan Raby and Fernando Falci, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. SHK selected and shortened labels.</p>
       </>}
       instructions={<>
-        <p>Split into two teams. Take turns giving clues for your team. Keep the phone facing you and describe the subject without saying it.</p>
-        <p>When your team guesses it, tap Correct and pass the phone to the other team. In shared mode their time starts counting against them immediately, even during the handoff. In individual mode the new clock starts on reveal.</p>
+        <p>Give spoken clues without saying the subject. Share one phone.</p>
+        <p><strong>Classic.</strong> Split into two teams. Keep the screen facing you and describe the subject for your team.</p>
+        <p>When your team guesses it, tap Correct and pass the phone to the other team. With a <strong>Shared</strong> clock, the countdown continues during the handoff. With an <strong>Individual</strong> clock, each turn gets a fresh countdown when the clue-giver reveals the subject.</p>
         <p>When time runs out, the opposite team gets one point. Teams alternate starting each round. The first team to reach the target wins.</p>
+        <p><strong>Reverse.</strong> The guesser holds the phone facing out for the whole turn. A clue-giver taps Show subject, then Correct for one point or Pass for no points. Hand the covered phone to the next guesser when the turn ends.</p>
+        <p>Choose a number of cards or a time limit per turn. If you choose Time, the first reveal starts the clock. Guess as many cards as you can. When time runs out, the unfinished card earns no points.</p>
+        <p>In Everyone, all players help and share a score. In Two teams, only the guesser’s teammates give clues. Each team gets one turn per round.</p>
       </>}
       related={relatedCards("passphrase")}>
       <Passphrase />

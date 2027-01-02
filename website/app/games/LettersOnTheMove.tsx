@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { SeeScripture } from "../shared/SeeScripture";
-import { ChildrenGame, PictureBar, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession, PictureBar, RoundEnd } from "./ChildrenGame";
 import { useKidsSound } from "./KidsSounds";
 import { celebration } from "./kidsAudio";
 import { Destination, MailIcon } from "./MailArt";
@@ -117,6 +117,10 @@ export function LettersOnTheMove() {
     setBoard(replayLetters());
   }
 
+  useChildrenSession(!!delivered.length || !!missed, () => {
+    clearDrag();
+    setBoard(firstLetter());
+  }, finished ? "idle" : undefined);
   return <ChildrenGame title={previews.mail.name}
     help={<>
       <p>Read the delivery note. Pick the city whose story matches the clue.</p>

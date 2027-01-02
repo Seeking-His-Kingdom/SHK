@@ -1,6 +1,8 @@
+import { useGameSession } from "./useGameSession";
 import { useTimerSound } from "./useTimerSound";
+import { useGameFeedback } from "./useGameFeedback";
 import { useEffect, useRef, useState } from "react";
-import { usePreviewLocation } from "../shared/site-map/current";
+import { useGameRoute, withGameSession } from "./GameRoute";
 import { gameCards, relatedCards } from "./GameArt";
 import { HubPage } from "../shared/HubPage";
 import { gamesFor, previews } from "./previews";
@@ -25,19 +27,11 @@ const descriptions = {
 type Game = Mode | Challenge;
 const modes = Object.keys(descriptions) as Game[];
 
-export default function QuizGamesPreview() {
-  const { key, search } = usePreviewLocation();
-  const params = new URLSearchParams(search);
-  const playing = games.find(game => game.id === params.get("preview"));
-  const previous = useRef(playing);
-  useEffect(() => {
-    if (previous.current === playing) return;
-    const from = previous.current;
-    previous.current = playing;
-    const target = playing ? ".game-page h1" : 'a[href="' + from?.url + '"]';
-    document.querySelector<HTMLElement>("#main-content " + target)?.focus();
-  }, [playing]);
+export default withGameSession(QuizGamesPreview);
 
+function QuizGamesPreview() {
+  const { key, playing, fallback } = useGameRoute(games);
+  if (fallback) return fallback;
   if (!playing) return <HubPage heading={parent.title} groups={[{ id: "quiz-games", items: gameCards(games) }]} />;
   if (playing === previews.distribution) return <ReferenceGames key={key} game="distribution" />;
   if (playing === previews.timeline) return <ReferenceGames key={key} game="timeline" />;
@@ -58,6 +52,7 @@ export default function QuizGamesPreview() {
 }
 
 function Quiz() {
+  const { feedback, tool } = useGameFeedback();
   const [mode, setMode] = useState<Game>("Build the Line");
   const [hideSelected, setHideSelected] = useState(false);
   const [size, setSize] = useState(6);
@@ -82,7 +77,14 @@ function Quiz() {
   const done = complete || expired;
   const sound = useTimerSound("warnings", seconds, done ? 0 : deadline, expired);
   const question = quiz?.deck[quiz.index];
+  function place(current: Round, index: number) {
+    const next = choose(current, index);
+    if (next !== current) feedback(!next.retry, !next.pool.length);
+    setRound(next);
+    return next;
+  }
   const end = () => { setRound(undefined); setQuiz(undefined); setDeadline(0); };
+  useGameSession(active, end, done ? "idle" : undefined);
   const start = () => {
     if (seconds) sound.unlock?.();
     started.current = true;
@@ -106,6 +108,7 @@ function Quiz() {
       setLeft(0);
     }
   }}>
+    {tool}
     {sound.button}
     {!active ? <>
       <h2 ref={heading} tabIndex={-1}>Choose a mode</h2>
@@ -168,7 +171,14 @@ function Quiz() {
         <div className={mode === "Spot the Swap" ? "order-swap" : "order-answers"}>
           {question.choices.map((choice,i) => <button key={i}
             aria-pressed={mode === "Spot the Swap" ? quiz.pick === i : undefined}
-            onClick={() => setQuiz(answer(quiz,i))}>{choice}</button>)}
+            onClick={() => {
+              const next = answer(quiz, i);
+              // Selecting the first of two books or deselecting it is unscored.
+              if (next.index !== quiz.index || next.misses !== quiz.misses) {
+                feedback(next.index > quiz.index, next.index === count);
+              }
+              setQuiz(next);
+            }}>{choice}</button>)}
         </div>
       </>}
       {round && <>
@@ -186,7 +196,7 @@ function Quiz() {
           <div key={i}>
             <button aria-label={i === 0 ? "Before " + books[round.line[0]!] : id === null ?
               "After " + books[round.line[i-1]!] : "Between " + books[round.line[i-1]!] + " and " + books[id]}
-              onClick={() => setRound(choose(round, i))}>+</button>
+              onClick={() => place(round, i)}>+</button>
             {id !== null && <span>{books[id]}</span>}
           </div>) :
           <>
@@ -201,9 +211,8 @@ function Quiz() {
           </div>)}
           {round.pool.map((id, i) => <button className="order-choice" key={i} onClick={event => {
             const previous = event.currentTarget.previousElementSibling;
-            const next = choose(round, i);
+            const next = place(round, i);
             if (i === next.pool.length && previous instanceof HTMLElement) previous.focus();
-            setRound(next);
           }}><span>{books[id]}</span><span aria-hidden="true" className="order-add" /></button>)}
           </>}
       </div>

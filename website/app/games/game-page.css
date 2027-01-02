@@ -104,6 +104,27 @@
 }
 
 .game-page__guides dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.game-page__guides .game-exit {
+  max-block-size: 90dvh;
+  text-align: center;
+}
+.game-exit h2 { margin: 0; font-size: 1.3rem; }
+.game-exit p { margin: .65rem 0 1.25rem; line-height: 1.5; }
+.game-exit > div { display: flex; flex-wrap: wrap; gap: .6rem; }
+.game-page__guides .game-exit button {
+  min-block-size: 44px;
+  flex: 1 0 auto;
+  padding-inline: .8rem;
+  font-weight: 600;
+  background: transparent;
+  color: inherit;
+}
+.game-page__guides .game-exit button:first-child {
+  background: var(--play-accent, #ffcf78);
+  color: var(--play-on-accent, #142539);
+  border-color: transparent;
+}
+.game-page__guides .game-exit button:hover { box-shadow: inset 0 0 0 2px currentColor; }
 .game-page__help-note {
   text-align: start;
   line-height: 1.5;
@@ -202,7 +223,8 @@ html:has(.game-page[data-expanded]) {
   overscroll-behavior: none;
 }
 .site-frame:has(.game-page[data-expanded]) > :not(main),
-.game-page[data-expanded] :is(.game-page__related, .page-back) { display: none; }
+.game-page[data-expanded] .game-page__related { display: none; }
+.game-page[data-expanded] .game-page__guides .page-back { margin-inline-end: auto; }
 .game-page[data-expanded] {
   --play-bg: #0a1829;
   --play-panel: #152e45;
@@ -304,6 +326,12 @@ html:has(.game-page[data-expanded]) {
 }
 @media (max-width: 32rem) {
   .game-page[data-expanded] .game-page__guides { grid-column: 1 / -1; grid-row: 1; }
+  /* Leave room for separate answer and timer toggles on the smallest phones. */
+  .game-page[data-expanded] .game-page__guides:has(.game-sound + .game-sound) > button,
+  .game-page[data-expanded] .game-page__tools:has(.game-sound + .game-sound) > button {
+    flex-shrink: 1;
+    min-inline-size: 0;
+  }
   .game-page[data-expanded] .game-page__heading { position: absolute; border: 0; padding: 0; }
   .game-page[data-expanded] h1 {
     position: absolute;

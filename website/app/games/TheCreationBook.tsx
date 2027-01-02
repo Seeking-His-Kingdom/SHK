@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { NavigationIcon } from "../shared/NavigationIcon";
-import { ChildrenGame, GuideHand, ParentReading } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession, GuideHand, ParentReading } from "./ChildrenGame";
 import { CreatureArt } from "./CreationArt";
 import { CreationScene } from "./CreationBookArt";
 import { useKidsSound } from "./KidsSounds";
@@ -58,6 +58,10 @@ export function CreationBook() {
     }
   }
 
+  useChildrenSession(inGallery ? 2 : Number(reading.progress > 0), level => {
+    setInGallery(false);
+    if (!level) setReading(opening);
+  }, last && complete ? "idle" : undefined);
   return <ChildrenGame title={previews.creationBook.name}
     backToBook={inGallery ? () => setInGallery(false) : undefined}
     help={<p>Tap the gold words and watch the picture grow. When the arrow turns gold, tap it to turn the page. On Days 5 and 6, you can explore the animals after finishing the page.</p>}

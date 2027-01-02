@@ -10,7 +10,7 @@ import { hasScriptureSearchWords } from "./scripture-text-search";
 import { ScriptureSearchResults } from "./ScriptureSearchResults";
 
 export type ReaderControl = { kind: "chapter" }
-  | { kind: "edition"; references?: readonly PassageReference[] }
+  | { kind: "edition"; references?: readonly PassageReference[]; devotional?: boolean }
   | { kind: "search"; input?: string; wording?: { query: string; page: number } };
 
 const titles = { chapter: "Choose a passage", edition: "Bible edition", search: "Search by reference" };
@@ -65,6 +65,8 @@ export function ReaderDialog({ control, catalog, passage, edition, editions = pr
     if (pending.current) return;
     if (control.kind === "chapter") return onOpen(edition, [{ book, chapter }]);
     if (control.kind === "edition" && chosenEdition === edition) return onClose();
+    // A devotional checks its scheduled range against the new edition in the reader.
+    if (control.kind === "edition" && control.devotional) return onOpen(chosenEdition, [passage]);
     if (offer) return onOpen(chosenEdition, [offer]);
     if (control.kind === "search" && textSearch && allowWordingSearch) {
       if (!hasScriptureSearchWords(textQuery)) {

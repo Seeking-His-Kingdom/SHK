@@ -1,7 +1,9 @@
+import { useGameSession } from "./useGameSession";
 import { useRef, useState } from "react";
 import { shuffle } from "./bookOrder";
 import { relatedCards } from "./GameArt";
 import { GamePage } from "./GamePage";
+import { useGameFeedback } from "./useGameFeedback";
 import { previews } from "./previews";
 import { aiQuestions } from "./triviaAI";
 import { humanQuestions } from "./triviaHuman";
@@ -74,6 +76,7 @@ export function TriviaGame({ dailyEntry = false }: { dailyEntry?: boolean }) {
 }
 
 function TriviaRound() {
+  const { feedback, tool } = useGameFeedback();
   const [mode,setMode] = useState<Mode>("Daily");
   const [format,setFormat] = useState(formats[0]!);
   const [stage,setStage] = useState<"setup"|"answer"|"feedback"|"summary">("setup");
@@ -107,6 +110,8 @@ function TriviaRound() {
       game.scrollIntoView({ block: game.getBoundingClientRect().top < 0 ? "start" : "nearest" });
     });
   }
+  useGameSession(stage !== "setup", () => go("setup"),
+    stage === "summary" || (daily && locked && deck.length === 1) ? "idle" : undefined);
   function show(items: Question[]) {
     // Only shuffle the choices for the question about to be displayed.
     items[0] = prepare(items[0]!);
@@ -129,6 +134,7 @@ function TriviaRound() {
   }
   function submit() {
     if (!item || locked || selected.length!==item.answers.length) return;
+    feedback(!!isCorrect, daily && deck.length === 1);
     if (isCorrect) setScore(score+1);
     setAnswered(answered+1);
     go("feedback");
@@ -140,6 +146,7 @@ function TriviaRound() {
   }
 
   return <section className="trivia" ref={panel}>
+    {tool}
     {stage==="setup" ? <>
       <h2 tabIndex={-1}>Choose a round</h2>
       <div className="trivia-row">

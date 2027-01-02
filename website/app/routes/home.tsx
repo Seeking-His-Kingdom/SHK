@@ -28,16 +28,19 @@ const features = [
   {
     to: destinations.daily.path,
     icon: destinations.daily.icon,
-    title: "Don’t forget the daily journey!",
-    description: "See today’s verse, prompts, and tools to keep seeking His Kingdom in the middle of your day.",
+    title: "Don’t forget today’s journey!",
+    description: "Read today’s verse and devotional, then play Scriptle.",
   },
-  {
+  destinations.testimony.path ? {
     to: destinations.testimony.path,
     icon: destinations.testimony.icon,
-    title: destinations.testimony.path ? "See what God has done today!" : "Testimony Wall",
-    description: destinations.testimony.path
-      ? "Read and share testimonies of what God is doing, and be encouraged by others’ stories."
-      : "Testimony sharing is planned for a later update.",
+    title: "See what God has done today!",
+    description: "Read and share testimonies of what God is doing, and be encouraged by others’ stories.",
+  } : {
+    to: destinations.tools.path,
+    icon: destinations.tools.icon,
+    title: "Explore our new Bible tools!",
+    description: "Compare the Gospels side by side or see how the Old and New Testaments connect.",
   },
   {
     to: "/about/involvement",
@@ -66,18 +69,16 @@ export default function Home() {
         </div>
       </section>
       <div className="home-features">
-        {features.map(({ to, icon, title, description }) => {
-          const content = <>
+        {features.map(({ to, icon, title, description }) => (
+          <Link key={to} to={to}>
             <h2>
               <NavigationIcon name={icon} />
               <span>{title}</span>
-              {to && <NavigationIcon name="arrow-right" />}
+              <NavigationIcon name="arrow-right" />
             </h2>
             <p>{description}</p>
-          </>;
-          return to ? <Link key={icon} to={to}>{content}</Link>
-            : <section key={icon} className="home-feature--inactive">{content}</section>;
-        })}
+          </Link>
+        ))}
       </div>
     </div>
   );

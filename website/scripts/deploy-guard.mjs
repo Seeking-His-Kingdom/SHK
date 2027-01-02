@@ -9,6 +9,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { actualRoutes } from "./site-map/routes.mjs";
+import { gamePaths } from "../app/games/previews.ts";
 import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
 import { buildKjvConcordance } from "./kjv-concordance.mjs";
 import { buildKjvSearchCorpus, kjvSearchSource } from "./kjv-search-corpus.ts";
@@ -377,7 +378,7 @@ async function artifactIdentity(commit) {
   const coloring = new Set(includesContent(target) ? coloringFiles : []);
   const expected = await actualRoutes();
   const hasColoring = includesContent(target);
-  if (hasColoring) expected.add("/games/bible-in-color");
+  if (hasColoring) for (const path of gamePaths()) expected.add(path);
   const html = new Set([...expected].map((route) => route === "/" ? "index.html" : route.slice(1) + "/index.html"));
   html.add("404.html");
   const prefix = "workers/default/";

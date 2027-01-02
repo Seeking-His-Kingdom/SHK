@@ -1,3 +1,5 @@
+import type { Progress } from "./gameNavigation";
+import { useGameSession } from "./useGameSession";
 import { SoundButton, useKidsSound } from "./KidsSounds";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -6,6 +8,11 @@ import { GamePage, GameTool } from "./GamePage";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { boardsPerGame } from "./children";
 import { previews } from "./previews";
+
+export function useChildrenSession(active: boolean | number, home: (level: number) => void, progress?: Progress) {
+  const { stop } = useKidsSound();
+  return useGameSession(active, level => { stop(); home(level); }, progress);
+}
 
 const collection = { title: previews.children.name, to: previews.children.url };
 

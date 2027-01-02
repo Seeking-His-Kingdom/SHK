@@ -1,6 +1,7 @@
 import { PageHeading } from "../shared/PageHeading";
 import { Link } from "react-router";
 import attributions from "../data/scripture-attributions.v1.json";
+import bibleInAYear from "../data/bible-in-a-year.v1.json";
 import greek from "../../staging-assets/strongs-greek.json";
 import hebrew from "../../staging-assets/strongs-hebrew.json";
 import { currentSiteMap, parallelGospelsName } from "../shared/site-map/current";
@@ -29,6 +30,11 @@ export default function SourcesAndAttributions() {
         </section>
         <section aria-labelledby="bible-study-sources">
           <h2 id="bible-study-sources">Bible Study Data</h2>
+          <section id="bible-in-a-year" aria-labelledby="bible-in-a-year-title">
+            <h3 id="bible-in-a-year-title">Bible in a Year</h3>
+            <p>The Daily Devotional follows the <a href={bibleInAYear.source}>traditional reading plan from OpenBibleData</a> ({bibleInAYear.license}).
+              {" "}We adjust a few verse ranges to match KJV numbering and leave out Psalms and Proverbs. Daily Psalm and Daily Proverb follow their own schedules.</p>
+          </section>
           <section id="gospel-parallels" aria-labelledby="gospel-parallels-title">
             <h3 id="gospel-parallels-title">{parallelGospelsName}</h3>
             <p>The Gospel episode titles, order, and passage ranges come from Jason Sutter’s Synoptic Diff reference table under the MIT license.</p>
@@ -41,6 +47,10 @@ export default function SourcesAndAttributions() {
             <h3 id="strongs-greek-title">Greek Strong’s Dictionary</h3>
             <p>Greek definitions prepared by {greek.source.author} and distributed through MorphGNT.</p>
             <p>Greek dictionary part-of-speech labels adapted from the Translators Brief lexicon of Extended Strong’s for Greek by <a href={greek.source.partsOfSpeech.creditUrl}>{greek.source.partsOfSpeech.credit}</a>.</p>
+            <p>The first 1,000 Greek vocabulary entries use learner meanings adapted from Strong’s Greek Dictionary
+              and <a href={greek.source.partsOfSpeech.url}>STEP Bible’s TBESG</a> by Tyndale House, Cambridge
+              {" "}(<a href={greek.source.partsOfSpeech.licenseUrl}>CC BY 4.0</a>). We used AI to simplify the English,
+              distinguish word forms, select KJV examples and screen competing answers. The Scripture text is unchanged.</p>
             <p>Greek word tags come from Ulrik Sandborg-Petersen’s <a href="https://ebible.org/grc-tisch/copyright.htm">Tischendorf edition</a>, the <a href="https://ebible.org/grcmt/copyright.htm">Robinson–Pierpont edition</a>, and the <a href="https://ebible.org/grctr/copyright.htm">Textus Receptus</a>. Each edition retains its own word positions.</p>
             <ul>
               <li><a href={greek.source.partsOfSpeech.url}>Part-of-speech source</a></li>

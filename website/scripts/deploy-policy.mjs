@@ -71,14 +71,15 @@ const gameCode = /^(?:ChildrenPreview|DailyGamesPreview|GroupGamesPreview|QuizGa
 const gameStyle = /^(?:ChildrenPreview|GroupGamesPreview|QuizGamesPreview|WordGamesPreview|GamePage|Scriptle|useTimerSound)-[A-Za-z0-9_-]+\.css$/u;
 // Dedicated game downloads have a standard eight-character Vite hash.
 // Keep shared logic, sounds and framework code out of the stylesheet list.
-const onDemandGame = /^(?:GlassCovers|WordSearch|HangmanGame|VerseUnscramble|MostMentioned|ReferenceGames|TriviaGame|PassphraseGame|TwentyQuestions)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
-const gameScript = /^(?:reviewGames|GameArt|relatedGames|lazyGame|ReferenceChapters|searchVerses|hangman|useCover|triviaRound|satchelRound|MemoryMatch|StoryShuffleGame|WhoseSatchel|celebrationClips)-[A-Za-z0-9_-]{8}\.js$/u;
+const onDemandGame = /^(?:GlassCovers|RestoreVerse|Imposter|WhoAmI|CardTurnPlay|SubjectCategories|WordSearch|HangmanGame|VerseUnscramble|MostMentioned|ReferenceGames|TriviaGame|PassphraseGame|TwentyQuestions)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
+const gameScript = /^(?:SilentClues|reviewGames|children-games|GameRoute|useGameSession|useAnswerSound|useGameFeedback|GameArt|relatedGames|lazyGame|ReferenceChapters|searchVerses|versePuzzle|hangman|useCover|triviaRound|satchelRound|MemoryMatch|StoryShuffleGame|WhoseSatchel|celebrationClips)-[A-Za-z0-9_-]{8}\.js$/u;
 const workerRuntime = /^(?:react|router)-[A-Za-z0-9_-]{8}\.js$/u;
 const bookCatalog = /^book-catalog-[A-Za-z0-9_-]{8}\.js$/u;
 // Vite splits the subject data and shared reader styles out of the game hubs.
 const subjectModule = /^(?:gameSubjects|subjects\.v1)-[A-Za-z0-9_-]{8}\.js$/u;
 const readingStyle = /^bookOrder-[A-Za-z0-9_-]{8}\.css$/u;
 const scriptureReader = /^SeeScripture-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
+const gameNotFound = /^NotFoundPage-[A-Za-z0-9_-]{8}\.js$/u;
 const browserPicker = /^ChoicePicker-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const browserSupport = /^(?:navigation|preload-helper|react-dom)-[A-Za-z0-9_-]+\.js$/u;
 export const coloringRewrite="/games/bible-in-color/* /games/bible-in-color/ 200\n";
@@ -113,14 +114,14 @@ export function gameAsset(target, name) {
   return gameCode.test(file) || gameStyle.test(file) || onDemandGame.test(file) || gameScript.test(file) ||
     (root === "bundle" && workerRuntime.test(file)) || subjectModule.test(file) || readingStyle.test(file) ||
     scriptureReader.test(file) || coloringModule.test(file) || glassModule(file) || !!coloringSource(target, name) ||
-    (root === "assets" && (browserSupport.test(file) || bookCatalog.test(file) || browserPicker.test(file)));
+    (root === "assets" && (gameNotFound.test(file) || browserSupport.test(file) || bookCatalog.test(file) || browserPicker.test(file)));
 }
 
 const readerModule = /^(?:assets|bundle)\/assets\/(?:BibleReader|bible-reader|GospelParallelsLayout|GreekVocabulary|RandomVerseTool|ScsTool|StrongsCatalog|TestamentConnectionsLayout|testament-connections-model|testament-connections)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
 const readerSharedAsset = /^(?:(?:assets|bundle)\/assets\/(?:passage-picker|strongs-catalog)-[A-Za-z0-9_-]{8}\.css|assets\/assets\/StrongsOccurrencePreview-[A-Za-z0-9_-]{8}\.js)$/u;
 const passageModules = /^assets\/assets\/(?:PassageBookOptions|PassageVerses)-[A-Za-z0-9_-]{8}\.(?:js|css)$/u;
-const browserReaderLogicModule = /^assets\/assets\/(?:StrongsPreview|citationChapter|devotional-link|external-study-links|useDailyDate)-[A-Za-z0-9_-]{8}\.js$/u;
-const readerLogicModule = /^(?:assets|bundle)\/assets\/(?:devotional|ReaderChapterButton|ReaderDialog|VerseSelection|VerseSelectionActions|red-letter-preference|split-verse-pairs|words-of-jesus)-[A-Za-z0-9_-]{8}\.js$/u;
+const browserReaderLogicModule = /^assets\/assets\/(?:StrongsPreview|citationChapter|devotional-link|external-study-links|useDailyDate|bible-in-a-year\.v1)-[A-Za-z0-9_-]{8}\.js$/u;
+const readerLogicModule = /^(?:assets|bundle)\/assets\/(?:devotional|greek-learner-meanings\.v1|ReaderChapterButton|ReaderDialog|VerseSelection|VerseSelectionActions|red-letter-preference|split-verse-pairs|words-of-jesus)-[A-Za-z0-9_-]{8}\.js$/u;
 
 // Without the staging reviewer UI, the production bundler splits these shared Reader components out.
 const productionReaderChunk = /^(?:(?:assets|bundle)\/assets\/words-of-jesus-[A-Za-z0-9_-]{8}\.css|bundle\/assets\/(?:ChoicePicker-[A-Za-z0-9_-]{8}\.(?:css|js)|(?:citationChapter|StrongsOccurrencePreview|StrongsPreview|TranslationPicker)-[A-Za-z0-9_-]{8}\.js))$/u;
