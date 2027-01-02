@@ -19,7 +19,7 @@ import { addInterlinearAssets } from "./verify-interlinear.mjs";
 import { buildGreekVocabulary, greekAlphabetPath, greekVocabularyPath, serializeGreekVocabulary, validateGreekAlphabet } from "./greek-vocabulary.mjs";
 import { buildHebrewVocabulary, hebrewAlphabetPath, hebrewVocabularyPath, validateHebrewAlphabet } from "./hebrew-vocabulary.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
-import { includesContent, coloringRewrite, checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, gameAsset, readerAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { includesContent, coloringRewrite, checkBuild, checkLocalBranch, checkText, checkWorker, coloringFiles, coloringSource, deployment, gameAsset, readerAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const website = fileURLToPath(new URL("../", import.meta.url));
 const cf = join(website, ".cloudflare");
@@ -46,8 +46,7 @@ function sourceIdentity() {
   assert.match(process.env.npm_config_user_agent ?? "", /^npm\/11\.19\.1(?:\s|$)/u, "Unexpected npm version");
   const commit = git("rev-parse", "HEAD");
   if (local) {
-    const localBranch = git("branch", "--show-current");
-    assert(localBranch === deployment("staging").branch || localBranch === branch, "Unexpected local review branch");
+    checkLocalBranch(target, git("branch", "--show-current"));
   } else {
     checkBuild(target, commit, process.env);
     assert.equal(git("status", "--porcelain", "--untracked-files=all"), "", "CI source must remain clean");

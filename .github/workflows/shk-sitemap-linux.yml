@@ -1,7 +1,7 @@
 name: SHK Site Map
 on:
   push:
-    branches: [dev-v0.3.1, main, react]
+    branches: [staging, main, react, 'dev-v*']
 
 permissions:
   contents: read

@@ -1,11 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, gameAsset, readerAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { checkBuild, checkLocalBranch, checkText, checkWorker, coloringFiles, coloringSource, deployment, gameAsset, readerAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const sha = "a".repeat(40);
 const targets = ["staging", "rehearsal", "production"];
-const branches = { staging: "dev-v0.3.1", rehearsal: "react", production: "main" };
+const branches = { staging: "staging", rehearsal: "react", production: "main" };
 const production = { SHK_DEPLOY_TARGET: "production", WORKERS_CI_BRANCH: "main", WORKERS_CI_COMMIT_SHA: sha };
+
+test("versioned Website branches can review locally but cannot deploy", () => {
+  for (const target of ["staging", "production"]) {
+    for (const branch of ["dev-v0.3.1", "dev-v0.3.2", "dev-v0.4.0"]) {
+      checkLocalBranch(target, branch);
+      assert.throws(() => checkBuild(target, sha, { ...production, SHK_DEPLOY_TARGET: target, WORKERS_CI_BRANCH: branch }));
+    }
+    checkLocalBranch(target, "staging");
+    for (const branch of ["", "dev-v1", "games-v0.4.0", "dev-v0.3.2-other"]) {
+      assert.throws(() => checkLocalBranch(target, branch));
+    }
+  }
+});
 
 test("only a matching target, branch and commit may build, with a single revision for rehearsal", () => {
   for (const target of targets) {
@@ -48,7 +61,7 @@ test("production only accepts the dedicated Worker and bare domain with all prev
 });
 
 test("deploy verification rejects changed output, revision, target or Linux evidence", () => {
-  const saved = { target: "staging", branch: "dev-v0.3.1", commit: sha,
+  const saved = { target: "staging", branch: "staging", commit: sha,
     artifactSha256: "a".repeat(64), linux: { run: 13, attempt: 1 } };
   verifyArtifact(saved, { ...saved });
   for (const change of [{ artifactSha256: "b".repeat(64) }, { commit: "b".repeat(40) },

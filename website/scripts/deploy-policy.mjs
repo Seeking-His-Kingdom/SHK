@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 // Keep this allowlist independent of the build configuration it checks.
 const targets = {
-  staging: { branch: "dev-v0.3.1", worker: "shk-react-staging", hostname: "staging.seekinghiskingdom.org" },
+  staging: { branch: "staging", worker: "shk-react-staging", hostname: "staging.seekinghiskingdom.org" },
   rehearsal: { branch: "react", worker: "shk-website-rehearsal", hostname: "rehearsal.seekinghiskingdom.org" },
   production: { branch: "main", worker: "shk-website-production", hostname: "seekinghiskingdom.org" },
 };
@@ -10,6 +10,13 @@ const targets = {
 export function deployment(target) {
   assert(Object.hasOwn(targets, target), "Explicit deployment target required");
   return targets[target];
+}
+
+// A release branch can rehearse a build locally. Hosted builds always use checkBuild.
+export function checkLocalBranch(target, branch) {
+  const expected = deployment(target).branch;
+  assert(branch === expected || branch === targets.staging.branch ||
+    (includesContent(target) && /^dev-v\d+\.\d+\.\d+$/u.test(branch)), "Unexpected local review branch");
 }
 
 export function checkBuild(target, commit, env) {
