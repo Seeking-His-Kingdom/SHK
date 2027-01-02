@@ -22,6 +22,12 @@ Use one shared preview. Batch small fixes for a single review. Publish intermedi
 
 If simultaneous reviews become necessary, plan a separate Access-protected preview with its own deployment target. Keep the shared staging filter fixed.
 
+### Verifying the branch connection
+
+In the `shk-react-staging` Worker, Cloudflare calls the watched branch the **Production branch**. Set it to `staging` for this Worker only. The public `shk-website-production` Worker must still show `main`.
+
+Saving the branch setting can leave the previous deployment active. Check the first authorized push after the switch in Deployment activity. Match the new branch and commit to GitHub, then verify the active version and Access redirects. Retrying a build from the previous branch would test the old revision. If the files are unchanged and Cloudflare reuses the active version, record that result alongside the successful build.
+
 ## Local review
 
 Use the approved source in an isolated checkout. Run the [fresh Site Map procedure](site-map.md#source-side-deployment-preflight) outside CI before releasing. Check the committed snapshot against that result. Keep the private inputs out of the build environment. Use the pinned Node and npm versions, then run the following from `website` in PowerShell.
