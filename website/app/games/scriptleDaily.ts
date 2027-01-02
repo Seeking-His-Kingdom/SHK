@@ -30,6 +30,10 @@ const temporary = new Map<string, string>();
 const changed = "shk:scriptle-daily";
 const storageKey = (date: string) => "shk.scriptle.daily.v1." + date;
 
+export function temporaryScriptle(date: string) {
+  return temporary.has(date);
+}
+
 export function readScriptle(date: string) {
   if (temporary.has(date)) return temporary.get(date)!;
   try {

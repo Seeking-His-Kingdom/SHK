@@ -4,17 +4,29 @@ The build target selects the Worker and its only allowed hostname. Without a tar
 
 | SHK_DEPLOY_TARGET | Source branch | Worker | Host | Reviewer tools |
 | --- | --- | --- | --- | --- |
-| staging | dev-v0.3.1 | shk-react-staging | staging.seekinghiskingdom.org | Yes, behind Access |
+| staging | staging | shk-react-staging | staging.seekinghiskingdom.org | Yes, behind Access |
 | rehearsal | react, pinned to one revision | shk-website-rehearsal | rehearsal.seekinghiskingdom.org | No, behind Access |
 | production | main | shk-website-production | seekinghiskingdom.org | No |
 
-## Protected staging transition
+## Permanent protected staging
 
-The protected staging Worker now follows `dev-v0.3.1`. Its previous branch was `dev-v0.3.0`. The Games branch has no deployment trigger.
+Cloudflare follows `staging` for the protected preview and `main` for production. Development branches such as `dev-v0.3.2` and `dev-v0.4.0` can run Linux checks without changing either site. Keep Access, hostnames, commands and preview restrictions in place across releases.
 
-For a future branch change, record both Worker versions, branch tips and Access checks first. After local approval, push the new branch and verify its Linux run and reviewer roadmap. With hosting approval, change only the existing staging branch filter. Keep Access, commands, domain and preview restrictions in place. A push that occurred before the filter changed may have no matching Workers build. Check the build history for the exact revision before starting a build or pushing the transition record.
+Use one shared preview. Batch small fixes for a single review. Publish intermediate builds of a larger project only when requested. Give an urgent maintenance patch priority and keep the previous preview’s source commit so it can be restored.
 
-Match the first guarded build and active staging version to the approved commit. Check anonymous Access redirects for Home, a nested route and an asset, then check signed-in navigation and the roadmap. Confirm production is unchanged and still blocks indexing. If verification fails, stop, keep Access active and review recovery to the recorded staging version with the owner. Obtain approval for any additional push.
+1. Commit the candidate on its own Website branch. Record the full source commit and tree, the previous preview source, the active Worker versions and the reviewer roadmap in the release notes. Confirm the intended changes are committed. Local edits are excluded.
+2. From `website`, run `node scripts/stage-preview.mjs <full-source-SHA>` to inspect the proposed switch. Verify the approved source and previous staging tip. Use a revision with the permanent staging configuration.
+3. Once authorized, run `node scripts/stage-preview.mjs <full-source-SHA> --publish`. The only push target is `origin/staging`. A direct descendant advances normally. For diverging histories the helper creates a staging-only commit with the exact selected tree and the previous staging commit as its parent. An identical tree requires no push. Never force-push.
+4. Verify the exact staging revision passed the Linux and Cloudflare checks. Match its tree to the source. Check anonymous Access redirects for Home, a nested page and an asset, then review the signed-in preview. If the build fails, check the active version before retrying. The branch tip alone does not identify what is live.
+5. To resume a paused preview, repeat the same process with its saved source revision or a newer approved revision. Release only the reviewed development commit to `main` after owner approval. Never merge staging history into a development branch or production.
+
+If simultaneous reviews become necessary, plan a separate Access-protected preview with its own deployment target. Keep the shared staging filter fixed.
+
+### Verifying the branch connection
+
+In the `shk-react-staging` Worker, Cloudflare calls the watched branch the **Production branch**. Set it to `staging` for this Worker only. The public `shk-website-production` Worker must still show `main`.
+
+Saving the branch setting can leave the previous deployment active. Check the first authorized push after the switch in Deployment activity. Match the new branch and commit to GitHub, then verify the active version and Access redirects. Retrying a build from the previous branch would test the old revision. If the files are unchanged and Cloudflare reuses the active version, record that result alongside the successful build.
 
 ## Local review
 
@@ -79,4 +91,4 @@ GitHub Pages previously served `main/docs`. The React tree omits that folder. Ke
 
 If the switch fails, stop the rollout and restore the last verified React production version when available. On the first launch there may be no earlier version. In that case, stop the faulty publication, keep staging protected and report the interruption. Do not republish the legacy site or rewrite `main`.
 
-For later releases, make sure the workflow runs on the next development branch before requiring its passing check for promotion. Keep the independent `main` verification and deploy only owner-approved releases.
+For later releases, verify the Linux run for the approved development commit and confirm its tree matches the reviewed staging build. Keep the independent `main` verification and deploy only owner-approved releases.

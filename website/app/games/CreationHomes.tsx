@@ -1,7 +1,7 @@
 import { celebration } from "./kidsAudio";
 import { useKidsSound } from "./KidsSounds";
 import { useRef, useState, type PointerEvent } from "react";
-import { BoardCelebration, ChildrenGame, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
+import { BoardCelebration, ChildrenGame, useChildrenSession, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
 import { CreatureArt, Landscape } from "./CreationArt";
 import { chooseHome, dropHome, habitats, newScene, type Habitat, type HomesRound } from "./homesRound";
 import { Scenery } from "./SceneArt";
@@ -135,6 +135,7 @@ export function CreationHomes() {
     setRound(next);
   }
 
+  useChildrenSession(number > 1 || round.placed > 0 || !!round.missed, replay);
   return <ChildrenGame title={previews.homes.name}
     help={<>
       <p>Look at the animal in the middle. Tap where it can fly, walk, hop or swim. You can also drag it there.</p>

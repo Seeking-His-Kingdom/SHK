@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useGameSession } from "./useGameSession";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useGameFeedback } from "./useGameFeedback";
 import { useCover } from "./useCover";
 import { categories, eligibleSubjects } from "./gameSubjects";
 import { alphabet, board, draw, guess, limit, normalize, valid, wordPool } from "./hangman";
@@ -20,6 +22,7 @@ function Figure({ misses }: { misses: number }) {
 
 type Stage = "setup" | "private" | "covered" | "pass" | "play" | "exit";
 export function Hangman() {
+  const { feedback, tool } = useGameFeedback();
   const [method,setMethod] = useState<typeof methods[number]>("Random");
   const [allowed,setAllowed] = useState(categories);
   const [stage,setStage] = useState<Stage>("setup");
@@ -64,18 +67,27 @@ export function Hangman() {
     setGuesses("");
     go("setup");
   }
+  const back = useGameSession(stage !== "setup", reset, stage === "play" && done ? "idle" : undefined);
+  const tryLetter = useCallback((key: string) => {
+    const next = guess(word, guesses, key);
+    if (next === guesses) return;
+    const result = board(word, next);
+    feedback(result.misses === misses, result.won);
+    setGuesses(next);
+  }, [feedback, guesses, misses, word]);
   useEffect(() => {
     if (!playing) return;
     function onKey(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.defaultPrevented ||
         document.querySelector("dialog[open]") || !panel.current?.contains(document.activeElement)) return;
-      setGuesses(old => guess(word,old,event.key));
+      tryLetter(event.key);
     }
     document.addEventListener("keydown",onKey);
     return () => document.removeEventListener("keydown",onKey);
-  }, [playing,word]);
+  }, [playing,tryLetter]);
 
   return <section className="hangman" ref={panel}>
+    {tool}
     {stage === "setup" ? <>
       <h2 tabIndex={-1}>Choose a word</h2>
       <div className="hangman-modes">{methods.map(m=><button key={m} aria-pressed={method===m}
@@ -105,7 +117,7 @@ export function Hangman() {
         <small>Use A–Z and up to 48 characters. Numbers and punctuation will be visible.</small>
         <button className="hangman-main" disabled={!valid(query)} onClick={()=>handoff(query)}>Hide answer</button>
       </>}
-      <button onClick={reset}>Back to setup</button>
+      <button onClick={back}>Back to setup</button>
     </> : stage === "covered" ? <>
       <h2 tabIndex={-1}>Screen covered</h2>
       <button onClick={()=>go("private")}>Resume privately</button>
@@ -137,7 +149,7 @@ export function Hangman() {
         </div>
         <div className="hangman-keys">{[...alphabet].map(c=>
           <button key={c} aria-disabled={guesses.includes(c)} data-hit={masked.includes(c)}
-            onClick={e=>{e.currentTarget.focus();setGuesses(old=>guess(word,old,c));}}>{c}</button>)}</div>
+            onClick={e=>{e.currentTarget.focus();tryLetter(c);}}>{c}</button>)}</div>
         <button onClick={()=>go("exit")}>Leave round</button>
       </>}
     </>}

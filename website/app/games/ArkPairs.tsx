@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePictureRounds } from "./usePictureRounds";
 import { AnimalArt, ArkScene } from "./ArkArt";
 import { pairsPerTrip, chooseAnimal, deal, showPair, type Round } from "./arkRound";
-import { ChildrenGame, GuideHand, BoardCelebration, RoundBar, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession, GuideHand, BoardCelebration, RoundBar, RoundEnd } from "./ChildrenGame";
 import { Scenery } from "./SceneArt";
 import { previews } from "./previews";
 import "./ark.css";
@@ -58,6 +58,10 @@ function Play() {
     setRound(showPair(round));
   }
 
+  useChildrenSession(number > 1 || !!round.aboard.length || round.selected !== undefined || !!round.mismatch, () => {
+    replay();
+    setExample(true);
+  });
   return <div className="ark-round kids-session kids-scene" ref={panel} data-finished={finished}>
     {!finished && <RoundBar number={number} complete={complete} hint={complete ? undefined : hint} />}
     <div className="ark-picture" data-board="" ref={board}>

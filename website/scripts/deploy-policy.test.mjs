@@ -1,11 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, gameAsset, readerAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { checkBuild, checkLocalBranch, checkText, checkWorker, coloringFiles, coloringSource, deployment, gameAsset, readerAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const sha = "a".repeat(40);
 const targets = ["staging", "rehearsal", "production"];
-const branches = { staging: "dev-v0.3.1", rehearsal: "react", production: "main" };
+const branches = { staging: "staging", rehearsal: "react", production: "main" };
 const production = { SHK_DEPLOY_TARGET: "production", WORKERS_CI_BRANCH: "main", WORKERS_CI_COMMIT_SHA: sha };
+
+test("versioned Website branches can review locally but cannot deploy", () => {
+  for (const target of ["staging", "production"]) {
+    for (const branch of ["dev-v0.3.1", "dev-v0.3.2", "dev-v0.4.0"]) {
+      checkLocalBranch(target, branch);
+      assert.throws(() => checkBuild(target, sha, { ...production, SHK_DEPLOY_TARGET: target, WORKERS_CI_BRANCH: branch }));
+    }
+    checkLocalBranch(target, "staging");
+    for (const branch of ["", "dev-v1", "games-v0.4.0", "dev-v0.3.2-other"]) {
+      assert.throws(() => checkLocalBranch(target, branch));
+    }
+  }
+});
 
 test("only a matching target, branch and commit may build, with a single revision for rehearsal", () => {
   for (const target of targets) {
@@ -48,7 +61,7 @@ test("production only accepts the dedicated Worker and bare domain with all prev
 });
 
 test("deploy verification rejects changed output, revision, target or Linux evidence", () => {
-  const saved = { target: "staging", branch: "dev-v0.3.1", commit: sha,
+  const saved = { target: "staging", branch: "staging", commit: sha,
     artifactSha256: "a".repeat(64), linux: { run: 13, attempt: 1 } };
   verifyArtifact(saved, { ...saved });
   for (const change of [{ artifactSha256: "b".repeat(64) }, { commit: "b".repeat(40) },
@@ -74,6 +87,18 @@ test("private content is blocked everywhere and reviewer content stays on stagin
       const scan = () => checkText(target, "assets/root.js", marker);
       if (target === "staging") scan();
       else assert.throws(scan);
+    }
+  }
+});
+
+test("game navigation and feedback ship only as hashed scripts on content builds", () => {
+  for (const module of ["children-games", "GameRoute", "useGameSession", "useAnswerSound", "useGameFeedback", "NotFoundPage"]) {
+    for (const root of ["assets", "bundle"]) {
+      const file = root + "/assets/" + module + "-abCd_123";
+      for (const target of targets) {
+        assert.equal(gameAsset(target, file + ".js"), target !== "rehearsal" && (root === "assets" || module !== "NotFoundPage"));
+      }
+      for (const ext of [".css", ".js.map", "-extra.js"]) assert(!gameAsset("staging", file + ext));
     }
   }
 });
@@ -173,6 +198,8 @@ test("staging and production accept the emitted Bible Reader asset families", ()
     "assets/assets/StrongsPreview-AbCdEF12.js", "assets/assets/citationChapter-AbCdEF12.js",
     "assets/assets/devotional-AbCdEF12.js", "bundle/assets/devotional-AbCdEF12.js",
     "assets/assets/devotional-link-AbCdEF12.js",
+    "assets/assets/bible-in-a-year.v1-AbCdEF12.js", "assets/assets/greek-learner-meanings.v1-AbCdEF12.js",
+    "bundle/assets/greek-learner-meanings.v1-AbCdEF12.js",
     "assets/assets/external-study-links-AbCdEF12.js", "assets/assets/useDailyDate-AbCdEF12.js",
     "assets/assets/split-verse-pairs-AbCdEF12.js", "bundle/assets/split-verse-pairs-AbCdEF12.js",
     "assets/assets/ReaderChapterButton-AbCdEF12.js", "bundle/assets/ReaderChapterButton-AbCdEF12.js",
@@ -187,9 +214,15 @@ test("staging and production accept the emitted Bible Reader asset families", ()
     assert(!readerAsset("staging", name + ".map"));
   }
   for (const target of ["production", "staging"]) {
-    for (const name of ["external-study-links", "useDailyDate"]) {
+    for (const name of ["external-study-links", "useDailyDate", "bible-in-a-year.v1"]) {
       assert(!readerAsset(target, "bundle/assets/" + name + "-AbCdEF12.js"));
       assert(!readerAsset(target, "assets/assets/" + name + "-AbCdEF12.css"));
+      assert(!readerAsset(target, "assets/assets/" + name + "-AbCdEF12.json"));
+      assert(!readerAsset(target, "assets/assets/" + name + "-draft-AbCdEF12.js"));
+    }
+    for (const root of ["assets", "bundle"]) {
+      assert(!readerAsset(target, root + "/assets/greek-learner-meanings.v1-AbCdEF12.json"));
+      assert(!readerAsset(target, root + "/assets/greek-learner-meanings.v1-draft-AbCdEF12.js"));
     }
     assert(!readerAsset(target, "assets/assets/split-verse-pairs-AbCdEF12.css"));
     assert(!readerAsset(target, "bundle/assets/split-verse-pairs-AbCdEF12.css"));
@@ -221,8 +254,8 @@ test("staging and production accept the emitted Bible Reader asset families", ()
 });
 
 test("split game assets retain the target and output-root restrictions", () => {
-  const components = ["GlassCovers", "WordSearch", "HangmanGame", "VerseUnscramble", "MostMentioned", "ReferenceGames", "TriviaGame", "PassphraseGame", "TwentyQuestions"];
-  const scripts = ["reviewGames", "GameArt", "relatedGames", "lazyGame", "ReferenceChapters", "searchVerses", "hangman", "useCover", "triviaRound", "satchelRound",
+  const components = ["GlassCovers", "RestoreVerse", "Imposter", "WhoAmI", "CardTurnPlay", "SubjectCategories", "WordSearch", "HangmanGame", "VerseUnscramble", "MostMentioned", "ReferenceGames", "TriviaGame", "PassphraseGame", "TwentyQuestions"];
+  const scripts = ["SilentClues", "reviewGames", "GameArt", "relatedGames", "lazyGame", "ReferenceChapters", "searchVerses", "versePuzzle", "hangman", "useCover", "triviaRound", "satchelRound",
     "MemoryMatch", "StoryShuffleGame", "WhoseSatchel", "celebrationClips"];
   for (const root of ["assets", "bundle"]) {
     for (const name of [...components, ...scripts, "react", "router"]) {

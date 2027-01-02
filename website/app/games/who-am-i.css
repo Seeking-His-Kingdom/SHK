@@ -1,0 +1,159 @@
+.identity-play {
+  --ink: var(--play-ink, #fff6df);
+  --accent: var(--play-accent, #ffd487);
+  --panel: var(--play-panel, #16374b);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: .9rem;
+  padding: clamp(1rem, 4vw, 2.3rem);
+  border-radius: 1rem;
+  color: var(--ink);
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.identity-play * { box-sizing: border-box; }
+.identity-play :is(p, h2, fieldset, ol) { color: inherit; margin: 0; }
+.identity-play p { max-width: 34ch; text-wrap: balance; line-height: 1.45; }
+.identity-play h2 { font: bold clamp(1.45rem, 6cqi, 2rem)/1.15 Georgia, serif; text-wrap: balance; scroll-margin-top: 6rem; }
+.identity-play h2:focus { outline: none; }
+.identity-play :is(fieldset, .identity-actions) {
+  width: min(100%, 24rem);
+  min-width: 0;
+  gap: .55rem;
+  border: 0;
+  padding: 0;
+}
+.identity-play :is(.identity-actions, .identity-modes, .identity-size, .identity-title) { display: flex; }
+.identity-title { align-items: center; gap: 1rem; }
+.identity-play:has(.identity-title) { gap: .7rem; }
+.identity-play legend { margin: 0 auto .4rem; color: var(--play-muted, #c4dbea); font-size: .9rem; }
+.identity-play button:where(:not(dialog *, .see-scripture)) {
+  flex: 1;
+  cursor: pointer;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--play-line, #668297);
+  border-radius: .7rem;
+  padding: .5rem;
+  font: inherit;
+  font-weight: 650;
+  color: inherit;
+  background: var(--panel);
+}
+.identity-play button:hover { border-color: var(--accent); }
+.identity-play button:disabled { opacity: .45; cursor: default; }
+.identity-play :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.identity-play button[aria-pressed=true] { background: var(--ink); color: var(--panel); }
+.identity-play .identity-primary { background: var(--accent); border-color: transparent; color: var(--play-on-accent, #142c40); }
+.identity-play > .identity-primary { width: min(100%, 24rem); }
+.identity-play .identity-link { background: none; border-color: transparent; font-size: .94rem; }
+.identity-play .identity-label { font-size: .9rem; color: var(--accent); font-weight: 700; }
+.identity-emblem {
+  font: bold 2.6rem/1 Georgia, serif;
+  width: 3.2rem;
+  height: 4rem;
+  display: grid;
+  place-items: center;
+  margin-block: .4rem;
+  border: 2px solid #ffdb99;
+  border-radius: .45rem;
+  background: #146a68;
+  color: #ffe4ab;
+  transform: rotate(8deg);
+  box-shadow: -5px 4px #1b3850, -7px 6px #fcc375;
+}
+.identity-title .identity-emblem { width: 1.8rem; height: 2.2rem; font-size: 1.6rem; }
+.identity-card {
+  display: grid;
+  place-content: center;
+  width: min(100%, 44rem);
+  min-height: clamp(11rem, 48cqi, 19rem);
+  gap: .8rem;
+  padding: 1.2rem;
+  color: #103d45;
+  border: 4px solid #daa14c;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse, #fffdf0, #ffedc4);
+  box-shadow: inset 0 0 0 5px #ffedc4, inset 0 0 0 6px #c3843d;
+}
+.identity-card > span { font-weight: 750; font-size: .78rem; color: #89521e; letter-spacing: .12em; text-transform: uppercase; }
+.identity-card h2 { font-size: clamp(2.1rem, 14cqi, 6rem); line-height: 1.05; }
+.identity-card h2[data-size] { font-size: clamp(1.45rem, 9cqi, 3.8rem); }
+.identity-card h2[data-size="phrase"] { font-size: clamp(1.35rem, 8cqi, 3.2rem); }
+.identity-card h2 small { display: block; font: 600 clamp(1.05rem, 5cqi, 1.8rem)/1.25 system-ui; margin-top: .35rem; }
+.identity-play ol { padding: 0; width: min(100%, 30rem); }
+.identity-play li { display: flex; align-items: center; gap: .55rem; min-height: 46px; border-bottom: 1px solid var(--play-line, #668297); }
+.identity-play li > span { color: var(--accent); }
+.identity-play li strong { flex: 1; text-align: left; }
+.identity-play .identity-modes {
+  padding: .22rem;
+  border-radius: .85rem;
+  background: var(--panel);
+  border: 1px solid var(--play-line, #668297);
+  gap: .25rem;
+}
+.identity-modes button { border: 0; font-size: .95rem; }
+.identity-devices {
+  width: min(100%, 24rem);
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  align-items: center;
+  gap: .35rem;
+}
+.identity-devices label {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .35rem .5rem;
+  min-height: 44px;
+  border-radius: .55rem;
+  text-align: left;
+  font-size: .95rem;
+  cursor: pointer;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.identity-devices input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); }
+.identity-devices button { border-radius: 50%; color: var(--accent); }
+.identity-devices button[aria-expanded=true] { border-color: var(--accent); }
+.identity-devices p { grid-column: 1 / -1; max-width: none; text-wrap: pretty; text-align: left; font-size: .9rem; }
+.identity-play .identity-size { align-items: center; max-width: 14rem; }
+.identity-size output { flex: 1.5; font-weight: 700; font-size: 1.25rem; }
+.identity-results small { white-space: nowrap; }
+.identity-play .identity-seats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem;
+  max-width: 22rem;
+}
+.identity-play .identity-seats li {
+  justify-content: center;
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  padding: .35rem;
+  border: 1px solid var(--play-line, #668297);
+  border-radius: 2rem;
+  background: var(--panel);
+  font-weight: bold;
+}
+.identity-play .identity-seats [aria-current] {
+  color: var(--play-on-accent, #142c40);
+  background: var(--accent);
+  border-color: transparent;
+}
+@container play (max-height: 26rem) and (min-aspect-ratio: 6/5) {
+  .identity-play:has(.identity-title) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; padding-block: .75rem; }
+  .identity-play:has(.identity-title) > * { grid-column: 1; }
+  .identity-play:has(.identity-title) .subject-categories { grid-area: 1 / 2 / span 4 / 3; }
+  .identity-play:has(.identity-title) .identity-primary { grid-area: 5 / 2; }
+  .identity-play:has(.identity-card) { grid-template-columns: minmax(0, 1fr) 11rem; align-items: center; }
+  .identity-card { grid-column: 1; grid-row: 1 / span 4; min-height: 74cqh; }
+  .identity-card h2 { font-size: 7.4cqi; }
+  .identity-card h2[data-size] { font-size: 5.5cqi; }
+  .identity-card h2[data-size="phrase"] { font-size: 4.6cqi; }
+  .identity-card h2 small { font-size: 3cqi; }
+  .identity-play .identity-actions { flex-direction: column-reverse; }
+  .identity-play .identity-actions button { min-height: 3.3rem; }
+  .identity-emblem { display: none; }
+}

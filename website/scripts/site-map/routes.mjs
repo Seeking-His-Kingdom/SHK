@@ -14,7 +14,17 @@ export async function actualRoutes() {
           !(await stat(fileURLToPath(new URL(entry.file, appDirectory))).catch(() => null))?.isFile()) {
         throw new Error("React Router route file is missing or outside the supported app paths");
       }
-      // One protected game family is listed through previews, never per drawing.
+      // The portable map owns the hubs. The game registry supplies playable
+      // children and the coloring book when content is enabled.
+      const category = /^games\/(children|group|quiz|word|daily)\/:game\?$/u.exec(entry.path ?? "")?.[1];
+      if (parent === "/" && category && entry.file === "routes/" + category + "-games.tsx" && !entry.children && !entry.index) {
+        if (category !== "children") {
+          const hub = "/games/" + category;
+          if (routes.has(hub)) throw new Error("Duplicate React Router path");
+          routes.add(hub);
+        }
+        continue;
+      }
       if (parent === "/" && entry.path === "games/bible-in-color/*" &&
           entry.file === "routes/bible-in-color.tsx" && !entry.children && !entry.index) continue;
       if (entry.index) {

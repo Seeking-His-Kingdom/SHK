@@ -1,11 +1,11 @@
-import { useEffect, useRef } from "react";
-import { usePreviewLocation } from "../shared/site-map/current";
+import { useGameRoute, withGameSession } from "./GameRoute";
 import { gameCards, relatedCards } from "./GameArt";
 import { HubPage } from "../shared/HubPage";
 import { gamesFor, previews } from "./previews";
 import { GamePage } from "./GamePage";
 import { lazyGame } from "./lazyGame";
 
+const RestoreVerse = lazyGame(() => import("./RestoreVerse").then(m => m.RestoreVerse));
 const WordSearch = lazyGame(() => import("./WordSearch").then(m => m.WordSearch));
 const Hangman = lazyGame(() => import("./HangmanGame").then(m => m.Hangman));
 const VerseUnscramble = lazyGame(() => import("./VerseUnscramble").then(m => m.VerseUnscramble));
@@ -13,19 +13,13 @@ const VerseUnscramble = lazyGame(() => import("./VerseUnscramble").then(m => m.V
 const parent = { title: "Word Games", to: "/games/word" };
 const games = gamesFor("word-games");
 
-export default function WordGamesPreview() {
-  const { key, search } = usePreviewLocation();
-  const params = new URLSearchParams(search);
-  const playing = games.find(game => game.id === params.get("preview"));
-  const previous = useRef(playing);
-  useEffect(() => {
-    if (previous.current === playing) return;
-    const from = previous.current;
-    previous.current = playing;
-    const target = playing ? ".game-page h1" : 'a[href="' + from?.url + '"]';
-    document.querySelector<HTMLElement>("#main-content " + target)?.focus();
-  }, [playing]);
+export default withGameSession(WordGamesPreview);
+
+function WordGamesPreview() {
+  const { key, playing, fallback } = useGameRoute(games);
+  if (fallback) return fallback;
   if (!playing) return <HubPage heading={parent.title} groups={[{ id: "word-games", items: gameCards(games) }]} />;
+  if (playing === previews.restore) return <RestoreVerse key={key} />;
   if (playing === previews.search) return <WordSearch key={key} />;
   if (playing === previews.verse) return <GamePage key={key} title={playing.name} parent={parent}
     help={<><p>Key Verses draws from SHK’s selections, including short passages. All Verses draws individual verses from the books in your chosen edition. Difficulty uses the word count in your chosen translation. Only puzzles with 3–35 words are included.</p><p>Try without hints, or reveal the book, chapter and verse in three steps. The finish screen shows how many hints you used. Repeated words are interchangeable. You’ll see the original punctuation when you finish.</p><p>Key Verse numbering adapts the <a href="https://github.com/nida-institute/versification">Copenhagen Alliance and Nida Institute maps</a> and <a href="https://www.STEPBible.org">STEP Bible</a> verse data for these editions. The adapted reference table is available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></>}

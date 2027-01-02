@@ -19,6 +19,83 @@ function Disciples() {
   );
 }
 
+function Charades() {
+  return <Picture light="#925792" dark="#281d50">
+    <g stroke="#291c41" strokeWidth="2.6">
+      <g transform="rotate(18 66 42)">
+        <path fill="#228797" d="M40 15q24 8 50-2v23q-1 23-24 36Q42 62 40 36Z" />
+        <path fill="#6ad6ca" stroke="none" d="M44 20q18 6 41-1v12q-2 23-21 34Q45 54 44 36Z" />
+        <path d="M49 33q7 2 11-3-3 11-11 3m22-3q7 5 11 3-8 8-11-3M55 52q10-15 21 0-10-5-21 0" fill="#291c41" />
+      </g>
+      <g transform="rotate(-16 40 58)">
+        <path fill="#ec883b" d="M10 26q27 9 59 0v23q-1 31-30 43Q11 80 10 49Z" />
+        <path fill="#ffd372" stroke="none" d="M13 30q24 8 50 1v17q-1 25-26 38Q14 75 13 49Z" />
+        <path d="M18 36q18 5 34 1" fill="none" stroke="#fff0b5" strokeWidth="3" />
+        <path d="M19 51q8-15 15-2-8-3-15 2m25-2q7-13 15 2-7-5-15-2M23 60q15 9 32 0-14 29-32 0Z" fill="#291c41" />
+        <path d="M33 70q6-3 12 0-6 6-12 0" fill="#ef7d71" stroke="none" />
+      </g>
+    </g>
+    <Spark x={24} y={15} size={1.1}/><Spark x={83} y={80}/><Spark x={75} y={89} size={.5}/>
+  </Picture>;
+}
+
+function Drawing() {
+  return <Picture light="#50bfb7" dark="#18416a">
+    <g transform="rotate(-9 42 51)" stroke="#183650" strokeWidth="2.6">
+      <rect x="12" y="16" width="64" height="75" rx="6" fill="#ec8750" />
+      <rect x="12" y="12" width="64" height="74" rx="6" fill="#fff2ce" />
+      <path d="M17 25h54" stroke="#ebc999" strokeWidth="2" />
+      <path d="M24 8v9m13-9v9m13-9v9m13-9v9" strokeWidth="4" />
+      <g fill="none" stroke="#245978">
+        <path d="m20 57 44-1-9 11-25 1Zm21-1V30L23 51l18-1m6-14 11 14H47Z" />
+        <path d="M19 73q4 4 9 0t9 0 9 0 9 0M55 32l2 2 4-3" />
+      </g>
+    </g>
+    <g transform="rotate(34 53 80)" stroke="#35283c" strokeWidth="2.4">
+      <path d="M45 59V5q0-4 4-4h8q4 0 4 4v54l-8 21Z" fill="#ffcf4d" />
+      <path d="M55 15h5v44l-5 3Z" fill="#ef822e" stroke="none" />
+      <path d="M49 19v36" stroke="#fff4b4" />
+      <path d="M45 59l5 3 3-3 4 3 4-3-8 21Z" fill="#ffdfaf" />
+      <path d="M50 72h6l-3 8Z" fill="#35283c" />
+      <path d="M45 11V5q0-4 4-4h8q4 0 4 4v6Z" fill="#fa8587" />
+      <path d="M45 10h16v6H45Z" fill="#bddde4" />
+    </g>
+    <Spark x={87} y={69} /><Spark x={81} y={80} size={.6} />
+  </Picture>;
+}
+
+function Imposter() {
+  return <Picture light="#906598" dark="#2b214b">
+    <path fill="#d5b2da" stroke="#322148" strokeWidth="2.5"
+      d="M3 69v-7q0-12 12-15a11 11 0 1 1 10 0q12 3 12 15v7Zm61-16v-7q0-12 12-15a11 11 0 1 1 10 0q12 3 12 15v7Z" />
+    <g stroke="#271e3e" strokeWidth="3">
+      <path fill="#c37742" d="m61 68 9-9 24 21q5 5-1 11t-11 0Z" />
+      <path stroke="#ffe0a0" d="m74 67 15 14" />
+      <circle cx="44" cy="43" r="34" fill="#ffa74a" />
+      <circle cx="44" cy="43" r="28" fill="#154560" />
+      <path fill="#64d0bc" d="M22 57q2-8 14-11a14 14 0 1 1 16 0q12 3 14 11-22 28-44 0Z" />
+      <path fill="#272540" d="M28 30q16 6 32 0-1 19-16 10-15 9-16-10Z" />
+    </g>
+    <path fill="#ffeca6" d="m33 34 8 2q-6 5-8-2m22 0-8 2q6 5 8-2" />
+    <path fill="none" stroke="#fff4ca" strokeWidth="2.8" d="M16 32q7-17 25-19m5 0h2" />
+    <Spark x={79} y={62} size={.85} /><Spark x={22} y={84} />
+  </Picture>;
+}
+
+function Identity() {
+  return <Picture light="#46b7a9" dark="#273054">
+    <g transform="rotate(-12 46 51)">
+      <rect x="16" y="14" width="56" height="72" rx="8" fill="#ec9451" stroke="#19304a" strokeWidth="3" />
+    </g>
+    <g transform="rotate(8 55 50)">
+      <rect x="26" y="12" width="57" height="74" rx="8" fill="#ffebbc" stroke="#19304a" strokeWidth="3" />
+      <path fill="#185566" d="M34 75q1-15 14-17l1-4a13 13 0 1 1 13 0l1 4q12 3 13 17Z" />
+      <path fill="none" stroke="#fff4ce" strokeWidth="4" strokeLinecap="round" d="M49 39a6 6 0 1 1 10 5l-4 4v1m0 6v.4" />
+    </g>
+    <Spark x={14} y={21} size={.95} />
+  </Picture>;
+}
+
 function Questions() {
   return (
     <Picture light="#45c5bd" dark="#074459">
@@ -236,6 +313,24 @@ function Timeline() {
   </Picture>;
 }
 
+function Restore() {
+  return <Picture light="#6bbab1" dark="#225071">
+    <g transform="rotate(-6 50 50)">
+      <rect x="14" y="11" width="64" height="78" rx="8" fill="#b66034" stroke="#173349" strokeWidth="3" />
+      <rect x="17" y="9" width="63" height="76" rx="6" fill="#fff0c9" stroke="#473241" strokeWidth="2" />
+      <path d="M27 26h43M27 37h28m-28 24h34M27 72h15" fill="none" stroke="#916343" strokeWidth="4" strokeLinecap="round"/>
+      <rect x="26" y="44" width="39" height="10" rx="3" fill="#c4e4d2" stroke="#0f726d" strokeDasharray="4 2" strokeWidth="2" />
+    </g>
+    <g transform="rotate(37 74 56)" stroke="#172d49" strokeWidth="2.5" strokeLinejoin="round">
+      <path fill="#ffbb47" d="M65 25h16v59l-8 12-8-12Z" />
+      <path fill="#ff8973" d="M65 36V26Q65 20 73 20T81 26V36Z"/>
+      <path fill="#ffebbf" d="M65 84h16l-8 12Z"/>
+      <path d="M73 39V80" stroke="#cf722a"/>
+    </g>
+    <Spark x={84} y={12} size={.8} />
+  </Picture>;
+}
+
 function WordGrid() {
   return <Picture light="#49bda6" dark="#134467">
     <g transform="rotate(-7 50 50)">
@@ -252,6 +347,10 @@ const pictures = new Map<string, ReactElement>([
   [previews.disciples.id, <Disciples />],
   [previews.questions.id, <Questions />],
   [previews.passphrase.id, <Passphrase />],
+  [previews.identity.id, <Identity />],
+  [previews.charades.id, <Charades />],
+  [previews.drawing.id, <Drawing />],
+  [previews.imposter.id, <Imposter />],
   [previews.order.id, <Books />],
   [previews.trivia.id, <Trophy />],
   [previews.dailyTrivia.id, <Trophy />],
@@ -262,6 +361,7 @@ const pictures = new Map<string, ReactElement>([
   [previews.timeline.id, <Timeline />],
   [previews.hangman.id, <Hangman />],
   [previews.verse.id, <Verse />],
+  [previews.restore.id, <Restore />],
   [previews.search.id, <WordGrid />],
 ]);
 

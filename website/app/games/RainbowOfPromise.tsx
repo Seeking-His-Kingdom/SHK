@@ -1,6 +1,6 @@
 import { useKidsSound } from "./KidsSounds";
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { ChildrenGame, GuideHand, PictureBar, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession, GuideHand, PictureBar, RoundEnd } from "./ChildrenGame";
 import { pigment, RainbowSky, Stamp } from "./RainbowArt";
 import { bands, changeOrder, colorBand, nearBand, newRainbow, overRainbow, placePaint, sky, type Rainbow, type RainbowMode } from "./rainbowRound";
 import { useCelebrationDelay } from "./usePictureRounds";
@@ -114,6 +114,12 @@ export function RainbowOfPromise() {
   // Leave the final paint in place until the celebration finishes.
   const paints = random ? [nextId ?? round.order.at(-1)!] : round.paints;
   const ghost = move && pigment(move.id);
+  useChildrenSession(round.filled > 0 || random || !!round.misses, () => {
+    cancel();
+    setRound(newRainbow());
+    setPreview(true);
+    setFinished(false);
+  }, done ? "idle" : undefined);
   return <ChildrenGame title={previews.rainbow.name}
     help={<>
       <p><strong>In Order</strong> — Find the paint with the same picture as the glowing band. Tap it or drag it anywhere on the rainbow.</p>

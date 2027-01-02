@@ -9,6 +9,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { actualRoutes } from "./site-map/routes.mjs";
+import { gamePaths } from "../app/games/previews.ts";
 import { createScriptureLookup } from "../app/shared/scripture/lookup.ts";
 import { buildKjvConcordance } from "./kjv-concordance.mjs";
 import { buildKjvSearchCorpus, kjvSearchSource } from "./kjv-search-corpus.ts";
@@ -19,7 +20,7 @@ import { addInterlinearAssets } from "./verify-interlinear.mjs";
 import { buildGreekVocabulary, greekAlphabetPath, greekVocabularyPath, serializeGreekVocabulary, validateGreekAlphabet } from "./greek-vocabulary.mjs";
 import { buildHebrewVocabulary, hebrewAlphabetPath, hebrewVocabularyPath, validateHebrewAlphabet } from "./hebrew-vocabulary.mjs";
 import { requireLinux, requireBranchTip } from "./linux-proof.mjs";
-import { includesContent, coloringRewrite, checkBuild, checkText, checkWorker, coloringFiles, coloringSource, deployment, gameAsset, readerAsset, verifyArtifact } from "./deploy-policy.mjs";
+import { includesContent, coloringRewrite, checkBuild, checkLocalBranch, checkText, checkWorker, coloringFiles, coloringSource, deployment, gameAsset, readerAsset, verifyArtifact } from "./deploy-policy.mjs";
 
 const website = fileURLToPath(new URL("../", import.meta.url));
 const cf = join(website, ".cloudflare");
@@ -46,8 +47,7 @@ function sourceIdentity() {
   assert.match(process.env.npm_config_user_agent ?? "", /^npm\/11\.19\.1(?:\s|$)/u, "Unexpected npm version");
   const commit = git("rev-parse", "HEAD");
   if (local) {
-    const localBranch = git("branch", "--show-current");
-    assert(localBranch === deployment("staging").branch || localBranch === branch, "Unexpected local review branch");
+    checkLocalBranch(target, git("branch", "--show-current"));
   } else {
     checkBuild(target, commit, process.env);
     assert.equal(git("status", "--porcelain", "--untracked-files=all"), "", "CI source must remain clean");
@@ -378,7 +378,7 @@ async function artifactIdentity(commit) {
   const coloring = new Set(includesContent(target) ? coloringFiles : []);
   const expected = await actualRoutes();
   const hasColoring = includesContent(target);
-  if (hasColoring) expected.add("/games/bible-in-color");
+  if (hasColoring) for (const path of gamePaths()) expected.add(path);
   const html = new Set([...expected].map((route) => route === "/" ? "index.html" : route.slice(1) + "/index.html"));
   html.add("404.html");
   const prefix = "workers/default/";

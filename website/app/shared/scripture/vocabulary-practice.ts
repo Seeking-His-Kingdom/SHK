@@ -10,6 +10,8 @@ type WordProgress = {
   attempts: number;
   correct: number;
   recent: boolean[];
+  // Older saves only tracked study answers. Review history is for display only.
+  reviewRecent?: boolean[];
   reviewScore: number | null;
   lastReviewed: number | null;
   reviewMisses: number;
@@ -52,8 +54,11 @@ type StoredPractice = Omit<PracticeProgress, "changes"> & {
 export type PracticeCourse = ReturnType<typeof practiceCourse>;
 
 export function practiceCourse(model: VocabularyModel) {
-  const scorable = new Set(model.order.filter(id => canScoreVocabularyWord(model, model.terms.get(id)!)));
-  return { model, scorable, references: model.order.filter(id => !scorable.has(id)) };
+  // Keep the released roster for coverage and import validation. A temporary
+  // teaching hold only changes which questions can be scheduled right now.
+  const paused = new Set(model.order.filter(id => model.terms.get(id)?.paused));
+  const scorable = new Set(model.order.filter(id => paused.has(id) || canScoreVocabularyWord(model, model.terms.get(id)!)));
+  return { model, scorable, paused, references: model.order.filter(id => !scorable.has(id)) };
 }
 
 export function localVocabularyDay(now: number) {
@@ -78,7 +83,7 @@ function fillStudy(course: PracticeCourse, progress: PracticeProgress) {
   for (let visited = 0; visited < order.length && study.length < poolSize; visited++) {
     const id = order[nextIndex]!;
     nextIndex = (nextIndex + 1) % order.length;
-    if (!course.scorable.has(id) || occupied.has(id)) continue;
+    if (!course.scorable.has(id) || course.paused.has(id) || occupied.has(id)) continue;
     study.push(id);
     occupied.add(id);
   }
@@ -89,13 +94,13 @@ function fillStudy(course: PracticeCourse, progress: PracticeProgress) {
 export function initialPractice(course: PracticeCourse, date: number, nextIndex = 0, priority: string[] = []): PracticeProgress {
   return fillStudy(course, {
     format: 2, courseRevision: course.model.course.revision, date, nextIndex, words: {}, study: [],
-    waiting: [...new Set(priority.filter(id => course.scorable.has(id)))],
+    waiting: [...new Set(priority.filter(id => course.scorable.has(id) && !course.paused.has(id)))],
     serial: 0, round: null, daily: null, changes: emptyChanges(),
   });
 }
 
 export function practiceReviewIds(course: PracticeCourse, progress: PracticeProgress) {
-  return Object.keys(progress.words).filter(id => progress.words[id]?.reviewScore != null && course.scorable.has(id));
+  return Object.keys(progress.words).filter(id => progress.words[id]?.reviewScore != null && course.scorable.has(id) && !course.paused.has(id));
 }
 
 export function remainingInRound(round: Round) {
@@ -151,8 +156,15 @@ export function settlePracticeDays(course: PracticeCourse, progress: PracticePro
   }
   returned.sort((a, b) => progress.words[a]!.reviewScore! - progress.words[b]!.reviewScore!
     || (words[a]!.lastReviewed ?? -1) - (words[b]!.lastReviewed ?? -1) || a.localeCompare(b, "en"));
-  return returnToStudy(course, { ...progress, date, words, daily: null,
-    changes: { ...emptyChanges(), missedDays, lapsed: returned } }, returned);
+  // A background tab can settle several midnights before the learner checks in.
+  // Carry only the unread notice. Today's recap and pool transfers start fresh.
+  const pending = progress.changes.checkedIn ? null : progress.changes;
+  const changes = {
+    ...emptyChanges(),
+    missedDays: (pending?.missedDays ?? 0) + missedDays,
+    lapsed: [...new Set([...(pending?.lapsed ?? []), ...returned])],
+  };
+  return returnToStudy(course, { ...progress, date, words, daily: null, changes }, returned);
 }
 
 export function startDailyReview(course: PracticeCourse, progress: PracticeProgress, date: number) {
@@ -178,6 +190,7 @@ export function recordDailyAnswer(course: PracticeCourse, progress: PracticeProg
     ...today,
     daily: { ...daily, answers: { ...daily.answers, [id]: correct } },
     words: { ...today.words, [id]: { ...word, reviewMisses, lastReviewed: daily.date,
+      reviewRecent: [...(word.reviewRecent ?? []).slice(-9), correct],
       attempts: word.attempts + 1, correct: word.correct + Number(correct) } },
   };
   return reviewMisses >= 2 ? returnToStudy(course, updated, [id]) : updated;
@@ -200,7 +213,7 @@ export function recordStudyAnswer(course: PracticeCourse, progress: PracticeProg
   const score = recent.filter(Boolean).length * 10;
   const learned = recent.length === 10 && score >= mastery;
   const word = { ...previous, recent, attempts: previous.attempts + 1, correct: previous.correct + Number(correct),
-    reviewScore: learned ? score : null };
+    ...(learned ? { reviewRecent: [] } : {}), reviewScore: learned ? score : null };
   const scores = today.changes.studyResults;
   const scoreToday = scores[id] ?? { answered: 0, correct: 0 };
 
@@ -253,9 +266,14 @@ const integer = (value: unknown): value is number => Number.isSafeInteger(value)
 const optionalInteger = (value: unknown) => value === null || integer(value);
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 
+function validHistory(value: unknown, attempts: number) {
+  return Array.isArray(value) && value.length <= Math.min(10, attempts) && value.every(item => typeof item === "boolean");
+}
+
 function validWord(value: unknown) {
   return object(value) && integer(value.attempts) && integer(value.correct) && value.correct <= value.attempts
-    && Array.isArray(value.recent) && value.recent.length <= Math.min(10, value.attempts) && value.recent.every(item => typeof item === "boolean")
+    && validHistory(value.recent, value.attempts)
+    && (value.reviewRecent === undefined || validHistory(value.reviewRecent, value.attempts))
     && (value.reviewScore === null || integer(value.reviewScore) && value.reviewScore > returnScore && value.reviewScore <= 100)
     && optionalInteger(value.lastReviewed) && integer(value.reviewMisses) && value.reviewMisses <= 1;
 }
@@ -300,11 +318,26 @@ function validPractice(value: unknown, course: PracticeCourse): value is StoredP
       && validRound(value.daily, eligible, id => (words[id] as WordProgress | undefined)?.reviewScore != null, poolSize));
 }
 
+function applyPracticeHolds(course: PracticeCourse, saved: PracticeProgress) {
+  if (!course.paused.size) return saved;
+  const active = (id: string) => !course.paused.has(id);
+  // An answered question is still part of its round. Never invent an answer
+  // for a pending one or discard the saved score for a paused word.
+  const trim = <T extends Round>(round: T | null) => {
+    if (!round) return null;
+    const ids = round.ids.filter(id => active(id) || Object.hasOwn(round.answers, id));
+    return ids.length ? { ...round, ids } : null;
+  };
+  const study = saved.study.filter(active);
+  const next = { ...saved, study, waiting: saved.waiting.filter(active), round: trim(saved.round), daily: trim(saved.daily) };
+  return study.length < saved.study.length ? fillStudy(course, next) : next;
+}
+
 export function readPracticeProgress(raw: string, course: PracticeCourse, date: number): PracticeProgress {
   const value: unknown = JSON.parse(raw);
-  if (validPractice(value, course)) return settlePracticeDays(course, {
+  if (validPractice(value, course)) return settlePracticeDays(course, applyPracticeHolds(course, {
     ...value, changes: { ...emptyChanges(), ...value.changes },
-  }, date);
+  }), date);
   if (!object(value) || value.format !== 1) throw new Error("Choose a valid progress file for this course.");
 
   const old = parseProgress(raw, course.model);
@@ -318,7 +351,7 @@ export function readPracticeProgress(raw: string, course: PracticeCourse, date: 
     words[id] = { ...newWord(), attempts: record.firstAttempts, correct: record.correct,
       reviewScore: record.learnedAt === null ? null : mastery,
       lastReviewed: record.lastReviewAt === null ? null : localVocabularyDay(record.lastReviewAt) };
-    if (record.learnedAt === null && course.scorable.has(id)) waiting.push(id);
+    if (record.learnedAt === null && course.scorable.has(id) && !course.paused.has(id)) waiting.push(id);
   }
   return fillStudy(course, { format: 2, courseRevision: old.courseRevision, date, nextIndex, words, waiting,
     study: [], serial: 0, round: null, daily: null, changes: emptyChanges() });

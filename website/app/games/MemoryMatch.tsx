@@ -3,7 +3,7 @@ import staged from "../../staging-assets/games/memory.v1.json" with { type: "jso
 import { useId, useRef, useState } from "react";
 import { ModalCloseButton, ModalDialog } from "../shared/ModalDialog";
 import { NavigationIcon } from "../shared/NavigationIcon";
-import { ChildrenGame, RoundEnd } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession, RoundEnd } from "./ChildrenGame";
 import { useKidsSound } from "./KidsSounds";
 import { useCelebrationDelay } from "./usePictureRounds";
 import { previews } from "./previews";
@@ -149,6 +149,7 @@ export function MemoryMatch() {
     turn ? turn + (board?.open.length ? " · Pick one more" : "’s turn") :
     board?.open.length ? "Find its twin" : "Turn over two cards");
 
+  const back = useChildrenSession(!!board, setup, result ? "idle" : undefined);
   return <ChildrenGame title={previews.memory.name} backToSetup={board ? setup : undefined}
     help={<>
       <p>Choose how many players and cards you want. Tap Play, then turn over two cards.</p>
@@ -182,7 +183,7 @@ export function MemoryMatch() {
         {players === 2 && <Scores board={board} icons={icons} />}
       </RoundEnd> : <div className="memory-play" data-size={size}>
         <div className="memory-status">
-          <button type="button" className="memory-return" aria-label="Back to setup" title="Back to setup" onClick={setup}>
+          <button type="button" className="memory-return" aria-label="Back to setup" title="Back to setup" onClick={back}>
             <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M13 8L5 16L13 24M5 16H26" />
             </svg>

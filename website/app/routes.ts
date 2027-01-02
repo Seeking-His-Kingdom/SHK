@@ -1,6 +1,11 @@
 import process from "node:process";
 import { index, route, type RouteConfig } from "@react-router/dev/routes";
 
+const play = process.env.NODE_ENV === "development" || ["staging", "production"].includes(process.env.SHK_DEPLOY_TARGET ?? "");
+// Reuse each hub's route module so its filters and scroll position survive
+// a round trip. Only catalogued addresses are emitted by the static build.
+const game = play ? "/:game?" : "";
+
 export default [
   index("routes/home.tsx"),
   route("account", "routes/account.tsx"),
@@ -26,13 +31,13 @@ export default [
   route("tools/red-letter-bible", "routes/red-letter-bible.tsx"),
   route("tools/testament-connections", "routes/testament-connections.tsx"),
   route("games", "routes/games.tsx"),
-  route("games/group", "routes/group-games.tsx"),
-  route("games/quiz", "routes/quiz-games.tsx"),
-  route("games/word", "routes/word-games.tsx"),
+  route("games/group" + game, "routes/group-games.tsx"),
+  route("games/quiz" + game, "routes/quiz-games.tsx"),
+  route("games/word" + game, "routes/word-games.tsx"),
   route("games/miscellaneous", "routes/misc-games.tsx"),
-  ...(process.env.NODE_ENV==="development" || ["staging", "production"].includes(process.env.SHK_DEPLOY_TARGET ?? "") ?
-    [route("games/bible-in-color/*","routes/bible-in-color.tsx")] : []),
-  route("games/daily", "routes/daily-games.tsx"),
+  ...(play ? [route("games/children/:game?", "routes/children-games.tsx"),
+    route("games/bible-in-color/*","routes/bible-in-color.tsx")] : []),
+  route("games/daily" + game, "routes/daily-games.tsx"),
   route("literature", "routes/literature.tsx"),
   route("literature/historical-writings", "routes/historical-writings.tsx"),
   route("literature/articles", "routes/articles.tsx"),

@@ -8,8 +8,26 @@
   box-shadow: inset 0 0 0 5px #101e30, inset 0 0 0 6px #b59558;
 }
 .phrase > * { width: min(100%, 27rem); box-sizing: border-box; min-width: 0; margin: 0; }
-.phrase h2 { color: inherit; margin: 0; font: bold 1.5rem/1.2 Georgia,serif; }
+.phrase h2 { color: inherit; margin: 0; font: bold 1.5rem/1.2 Georgia,serif; scroll-margin-block-start: 6rem; text-wrap: balance; }
 .phrase-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
+.phrase-modes {
+  padding: .22rem;
+  border: 1px solid var(--play-line, #668297);
+  border-radius: .85rem;
+  background: var(--play-panel, #16334a);
+  gap: .25rem;
+}
+.phrase .phrase-modes button { border: 0; font-weight: bold; }
+.phrase-limit { align-items: end; }
+.phrase-limit .phrase-modes { margin-top: .25rem; padding: .15rem; }
+.phrase .phrase-limit button { padding-inline: .12rem; }
+.phrase .phrase-limit select { min-height: calc(46px + .3rem); }
+@media (max-width: 22rem) {
+  .phrase-limit { font-size: .9rem; }
+}
+.phrase h2:focus { outline: none; }
+.phrase p { text-wrap: balance; }
+.phrase-controls button:only-child { grid-column: 1 / -1; }
 .phrase button, .phrase select {
   background: #16334a;
   border: 1px solid #8fa9b8;
@@ -22,6 +40,7 @@
   cursor: pointer;
 }
 .phrase button:hover { background: #28566d; }
+.phrase > button { width: min(100%, 27rem); }
 .phrase :focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .phrase button[aria-pressed=true], .phrase-card { background: #fff3d7; color: #152e42; }
 .phrase .phrase-main { background: #ffcf78; color: #10293b; font-weight: bold; }
@@ -30,7 +49,6 @@
 .phrase select { margin-top: .25rem; }
 .phrase fieldset { padding: 0; border: none; }
 .phrase legend { margin: 0 auto .4rem; }
-.phrase fieldset .phrase-pair { margin-top: .55rem; }
 .phrase fieldset label { display: flex; align-items: center; text-align: left; gap: .35rem; padding: 0 .3rem; background: #ffffff0e; min-height: 44px; border-radius: .45rem; cursor: pointer; }
 .phrase input { accent-color: #ffcf78; width: 1.1rem; height: 1.1rem; flex: none; }
 .phrase-score { background: #11273e; border: 1px solid #718597; padding: .6rem; border-radius: .6rem; }
@@ -39,8 +57,28 @@
 .phrase-clock time { display: block; font: bold 2.55rem/1.1 system-ui; font-variant-numeric: tabular-nums; }
 .phrase-clock progress { width: 100%; accent-color: #ffcf78; }
 .phrase-clock[data-urgent=true] { color: #ffb09a; }
-.phrase-card { border-radius: .8rem; padding: 1rem; font: bold clamp(1.6rem,6vw,2.3rem)/1.2 Georgia,serif; display: grid; align-content: center; min-height: 8rem; }
+.phrase-card { border-radius: .8rem; padding: 1rem; font: bold clamp(1.6rem,6vw,2.3rem)/1.2 Georgia,serif; display: grid; align-content: center; min-height: 8rem; overflow-wrap: anywhere; text-wrap: balance; }
 .phrase-card + .phrase-pair button { min-height: 3.5rem; }
+.phrase:is([data-stage=showing], [data-stage=hidden]) .phrase-card {
+  width: min(100%, 42rem);
+  font-size: clamp(1.65rem, 7vw, 3.5rem);
+  min-height: clamp(9rem, 28vh, 16rem);
+}
+.phrase .phrase-card.phrase-hidden {
+  background: repeating-linear-gradient(120deg, #203d54, #203d54 12px, #1b364c 12px, #1b364c 24px);
+  border: 2px solid #e8c684;
+  color: #ffedc8;
+  font-size: clamp(1.3rem, 5vw, 2rem);
+}
+.phrase .phrase-controls .phrase-cover {
+  color: var(--play-accent, #ffcf78);
+  border-color: currentColor;
+  font-weight: bold;
+}
+@media (max-width: 30rem) {
+  .phrase[data-stage=setup] { gap: .5rem; padding-block: .8rem; }
+  .phrase[data-stage=setup] .phrase-choose { font-size: 1.25rem; }
+}
 
 /* In play view, keep the live prompt and the two passing actions together. */
 .game-page[data-expanded] .phrase {
@@ -109,7 +147,7 @@
   .game-page[data-expanded] .phrase .phrase-controls button { white-space: nowrap; }
   .game-page[data-expanded] .phrase[data-stage=setup] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .game-page[data-expanded] .phrase[data-stage=setup] > * { grid-column: 1; }
-  .game-page[data-expanded] .phrase[data-stage=setup] fieldset { grid-area: 1 / 2 / 5 / 3; }
+  .game-page[data-expanded] .phrase[data-stage=setup] fieldset { grid-area: 1 / 2 / 6 / 3; }
   .game-page[data-expanded] .phrase[data-stage=setup] .phrase-main { grid-column: 1 / -1; max-width: 28rem; }
   .game-page[data-expanded] .phrase[data-stage=setup] :is(.phrase-pair,legend) { gap: .32rem; }
   .game-page[data-expanded] .phrase[data-stage=setup] fieldset label { min-height: 40px; }
@@ -121,7 +159,7 @@
   .game-page[data-expanded] .phrase p { font-size: .9rem; line-height: 1.3; }
   .game-page[data-expanded] .phrase-clock time { font-size: 2rem; }
   .game-page[data-expanded] .phrase select { margin-top: .1rem; }
-  .game-page[data-expanded] .phrase fieldset .phrase-pair { margin-top: .3rem; }
+  .game-page[data-expanded] .phrase fieldset .subject-categories__options { margin-top: .3rem; }
   .game-page[data-expanded] .phrase .phrase-main,
   .game-page[data-expanded] .phrase-card + .phrase-pair button { min-height: 44px; }
 }
@@ -142,7 +180,7 @@
     padding: 0 .15rem;
     gap: .25rem;
   }
-  .game-page[data-expanded] .phrase[data-stage=setup] fieldset .phrase-pair {
+  .game-page[data-expanded] .phrase[data-stage=setup] fieldset .subject-categories__options {
     margin-top: .2rem;
     gap: .25rem;
   }

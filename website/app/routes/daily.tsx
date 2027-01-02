@@ -1,5 +1,6 @@
 import { SeeScripture } from "../shared/SeeScripture";
 import { PageHeading } from "../shared/PageHeading";
+import { ShareLinkButton } from "../shared/ShareLinkButton";
 import { ContextualLink } from "../shared/ContextualLink";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -54,7 +55,7 @@ function DailyScriptle({ date }: { date: string }) {
   </section>;
 }
 
-function DevotionalReadings({ plan, isToday }: { plan: DevotionalPlan; isToday: boolean }) {
+function DevotionalReadings({ plan }: { plan: DevotionalPlan }) {
   const { references, chapters, providers } = plan;
   const search = references.join("; ").replaceAll("–", "-");
   const gateway = new URLSearchParams({ search, version: providers.gateway });
@@ -62,13 +63,11 @@ function DevotionalReadings({ plan, isToday }: { plan: DevotionalPlan; isToday: 
 
   return (
     <>
-      <ul>
-        {references.map((reference) => <li key={reference}>{reference}</li>)}
-      </ul>
+      <div className="daily-passages" role="group" aria-label="Devotional passages">
+        {references.map(reference =>
+          <DailyPassage key={reference} reference={reference} edition={plan.edition} />)}
+      </div>
       {plan.notice && <p role="status">{plan.notice}</p>}
-      {scripturePreviewEnabled && <ContextualLink className="daily-read" to={readerPath + devotionalSearch(plan.date, plan.requested)}>
-        {isToday ? "Read Today’s Devotional" : "Read Devotional"}
-      </ContextualLink>}
       <details className="daily-reader-options">
         <summary>Read in another app</summary>
         <div>
@@ -90,11 +89,11 @@ function DevotionalReadings({ plan, isToday }: { plan: DevotionalPlan; isToday: 
   );
 }
 
-function DailyChapter({ reference, edition }: { reference: string; edition: string }) {
+function DailyPassage({ reference, edition }: { reference: string; edition: DailyEdition }) {
   return (
     <SeeScripture source={reference} edition={edition.toUpperCase()} label="Read" variant="compact">
       <NavigationIcon name="bible" />
-      {reference}
+      <span>{reference}</span>
     </SeeScripture>
   );
 }
@@ -159,15 +158,21 @@ export default function Daily() {
   const [attempt, setAttempt] = useState(0);
   const readings = useDailyVerse(date, edition, attempt);
   const verse = readings?.verse;
+  const verseReference = readings?.selection?.reference ?? `Chapter ${month}, verse ${day}`;
   const verseHref = verse?.status === "ready" && readings?.selection
     ? previewReaderHref(verse.value.edition, { kind: "verse", reference: readings.selection.id }) : null;
   const plan = date ? devotionalPlan(date, edition) : undefined;
+  const dailyShare = plan && {
+    path: pathname + "?date=" + plan.date,
+    title: "Daily · " + plan.label + ", " + plan.date.slice(0, 4),
+  };
+  const devotionalTitle = plan?.day ? `Bible in a Year · Day ${plan.day}` : "Bible in a Year";
   const retry = () => setAttempt((current) => current + 1);
 
   return (
     <article className="content-page" data-content-width="narrow">
       <title>Daily | Seeking His Kingdom</title>
-      <PageHeading share={date ? { path: pathname + "?date=" + date, title: "Daily · " + plan?.label + ", " + date.slice(0, 4) } : true}>Daily</PageHeading>
+      <PageHeading share={dailyShare ?? true}>Daily</PageHeading>
       {today && date && <DailyDatePicker date={date} today={today} onChange={chooseDate} />}
       <div className="content-page__panel daily-panel">
         <div className="daily-verse-header">
@@ -185,7 +190,13 @@ export default function Daily() {
           </label>}
         </div>
         {dateKey && (
-          <p className="daily-reference"><strong>{readings?.selection?.reference ?? `Chapter ${month}, verse ${day}`}</strong></p>
+          <p className="daily-reference">
+            {verseHref
+              ? <ContextualLink className="daily-read" to={verseHref} aria-label={`Read ${verseReference} in context`}>
+                  {verseReference}<NavigationIcon name="chevron" />
+                </ContextualLink>
+              : <strong>{verseReference}</strong>}
+          </p>
         )}
         <div aria-live="polite">
           {verse?.status === "ready" ? <blockquote className="content-page__scripture">{verse.value.verse.text}</blockquote>
@@ -194,12 +205,11 @@ export default function Daily() {
             : scripturePreviewEnabled && dateKey && (!verse || verse.status === "loading") ? <p>Loading verse…</p>
             : <p>Verse text is unavailable.</p>}
         </div>
-        {verseHref && <p><ContextualLink to={verseHref}>Read verse in context</ContextualLink></p>}
 
         {day && <div className="daily-chapters" role="group" aria-label="Daily chapters">
           <div>
             <h2 id="daily-psalm">Daily Psalm</h2>
-            {psalm ? <DailyChapter reference={`Psalm ${psalm}`} edition={edition} /> :
+            {psalm ? <DailyPassage reference={`Psalm ${psalm}`} edition={edition} /> :
               <p className="daily-psalm-start">
                 {today && today < dailyPsalmStart ? "Starts" : "Started"}{" "}
                 <time dateTime={dailyPsalmStart}>{psalmStartLabel}</time>
@@ -207,14 +217,20 @@ export default function Daily() {
           </div>
           <div>
             <h2 id="daily-proverb">Daily Proverb</h2>
-            <DailyChapter reference={`Proverbs ${day}`} edition={edition} />
+            <DailyPassage reference={`Proverbs ${day}`} edition={edition} />
           </div>
         </div>}
 
         <section aria-labelledby="daily-devotional">
           <h2 id="daily-devotional">Daily Devotional</h2>
-          <h3>Bible in a Year{plan?.day && " · Day " + plan.day}</h3>
-          {plan?.day && <DevotionalReadings plan={plan} isToday={date === today} />}
+          <h3>
+            {plan && scripturePreviewEnabled
+              ? <ContextualLink className="daily-read" to={readerPath + devotionalSearch(plan.date, plan.requested)}>
+                  {devotionalTitle}
+                </ContextualLink>
+              : devotionalTitle}
+          </h3>
+          {plan?.day && <DevotionalReadings plan={plan} />}
           {dateKey === "02-29" && <p>February 29 is a catch-up day.</p>}
         </section>
 
@@ -222,6 +238,8 @@ export default function Daily() {
 
         <section aria-labelledby="daily-next-steps">
           <h2 id="daily-next-steps">Next Steps</h2>
+          {dailyShare && <ShareLinkButton {...dailyShare}
+            label={date === today ? "Share today’s readings with a friend" : "Share these readings with a friend"} />}
           <div className="daily-next-steps">
             {nextSteps.map(({ label, url, links }) => <div key={url}>
               <h3><ContextualLink to={url}>{label}<NavigationIcon name="chevron" /></ContextualLink></h3>

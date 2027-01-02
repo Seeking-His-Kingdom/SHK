@@ -1,8 +1,8 @@
 import type { PortableEntry } from "../shared/site-map/projection";
 
-// Shared by the local game hubs and Site Map. Only register playable previews.
+// The hubs, Site Map and static build all use the same playable destinations.
 function preview<Id extends string>(category: string, id: Id, name: string, parent = category + "-games",
-  url = "/games" + (category ? "/" + category : "") + "?preview=" + id) {
+  url = "/games/" + (category || "children") + "/" + (category === "daily" ? id.replace(/^daily-/, "") : id)) {
   return {
     id, name, parent_id: parent, url,
     type: "page", navigation_visibility: "visible", searchable: true, aliases: [], keywords: [],
@@ -16,7 +16,7 @@ export const anytimeGames = {
   joy: /* @__PURE__ */ preview("", "joyful-noise", "Joyful Noise", "childrens-games"),
   memory: /* @__PURE__ */ preview("", "memory-match", "Memory Match", "childrens-games"),
   pieces: /* @__PURE__ */ preview("", "pieces-of-light", "Pieces of Light", "childrens-games"),
-  light: /* @__PURE__ */ preview("", "a-window-of-light", "Windows of Light", "childrens-games"),
+  light: /* @__PURE__ */ preview("", "a-window-of-light", "Windows of Light", "childrens-games", "/games/children/windows-of-light"),
 
   guess: /* @__PURE__ */ preview("", "guess-the-animal", "Guess the Animal", "childrens-games"),
   shuffle: /* @__PURE__ */ preview("", "story-shuffle", "Story Shuffle", "childrens-games"),
@@ -36,11 +36,15 @@ export const bibleStoryGames = {
 // The rail is disabled in the ordinary build. Keep the entire registration
 // removable there, including the grouped children's entries.
 export const previews = /* @__PURE__ */ Object.assign({
-  children: /* @__PURE__ */ preview("", "childrens-games", "Children’s Games", "games"),
+  children: /* @__PURE__ */ preview("", "childrens-games", "Children’s Games", "games", "/games/children"),
 }, anytimeGames, bibleStoryGames, {
-  disciples: /* @__PURE__ */ preview("group", "bible-mafia", "Disciples and Pharisees"),
+  disciples: /* @__PURE__ */ preview("group", "bible-mafia", "Disciples and Pharisees", "group-games", "/games/group/disciples-and-pharisees"),
   questions: /* @__PURE__ */ preview("group", "twenty-questions", "Twenty Questions"),
   passphrase: /* @__PURE__ */ preview("group", "passphrase", "Passphrase"),
+  identity: /* @__PURE__ */ preview("group", "who-am-i", "Who Am I?"),
+  charades: /* @__PURE__ */ preview("group", "bible-charades", "Bible Charades"),
+  drawing: /* @__PURE__ */ preview("group", "bible-drawing", "Bible Drawing"),
+  imposter: /* @__PURE__ */ preview("group", "imposter", "Imposter"),
   order: /* @__PURE__ */ preview("quiz", "book-order", "Book Order Quiz"),
   trivia: /* @__PURE__ */ preview("quiz", "trivia", "Trivia"),
   scriptle: /* @__PURE__ */ preview("quiz", "scriptle", "Scriptle"),
@@ -49,6 +53,7 @@ export const previews = /* @__PURE__ */ Object.assign({
   timeline: /* @__PURE__ */ preview("quiz", "timeline-links", "Timeline Links"),
   hangman: /* @__PURE__ */ preview("word", "hangman", "Hangman"),
   verse: /* @__PURE__ */ preview("word", "verse-unscramble", "Verse Unscramble"),
+  restore: /* @__PURE__ */ preview("word", "restore-the-verse", "Restore the Verse"),
   search: /* @__PURE__ */ preview("word", "word-search", "Word Search"),
   color: /* @__PURE__ */ preview("miscellaneous", "bible-in-color", "Bible in Color", "misc-games", "/games/bible-in-color"),
   dailyScriptle: /* @__PURE__ */ preview("daily", "daily-scriptle", "Scriptle"),
@@ -58,6 +63,22 @@ export const previews = /* @__PURE__ */ Object.assign({
 // The hub cards and Site Map read the same ordered list for each category.
 export function gamesFor(hub: string) {
   return Object.values(previews).filter(game => game.parent_id === hub);
+}
+
+// Resolve old bookmarks only on the hub where the game was originally listed.
+export function legacyGame(pathname: string, search: string) {
+  const id = new URLSearchParams(search).get("preview");
+  if (!id) return;
+  const game = Object.values(previews).find(entry => entry.id === id);
+  if (!game) return;
+  const hub = game === previews.children || game.parent_id === previews.children.id ? "/games" :
+    game === previews.color ? "/games/miscellaneous" : game.url.slice(0, game.url.lastIndexOf("/"));
+  if (pathname.replace(/\/$/, "") === hub) return game;
+}
+
+// Optional route parameters need an explicit finite list for static rendering.
+export function gamePaths() {
+  return [...new Set(Object.values(previews).flatMap(({ url }) => [url.slice(0, url.lastIndexOf("/")), url]))];
 }
 
 // Insert previews beside their parents, keeping the published map untouched.

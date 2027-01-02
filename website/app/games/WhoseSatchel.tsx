@@ -1,7 +1,7 @@
 import { reviewGames, reviewImage } from "./reviewGames.ts";
 import staged from "../../staging-assets/games/satchel.v1.json" with { type: "json" };
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChildrenGame, ParentReading, RoundBar, RoundEnd, ShuffleStories } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession, ParentReading, RoundBar, RoundEnd, ShuffleStories } from "./ChildrenGame";
 import { boardsPerGame } from "./children";
 import { useKidsSound } from "./KidsSounds";
 import { celebration } from "./kidsAudio";
@@ -65,6 +65,7 @@ export function WhoseSatchel() {
     setBoard(nextSatchel(board, last, mix));
   }
 
+  useChildrenSession(number > 1 || solved || clue > 0 || !!missed, () => setBoard(firstSatchel()), last && solved ? "idle" : undefined);
   return <ChildrenGame title={previews.satchel.name}
     help={<>
       <p>Three objects tell one person’s story. Tap a picture to read its clue. You can also use the arrows or tap the bag.</p>

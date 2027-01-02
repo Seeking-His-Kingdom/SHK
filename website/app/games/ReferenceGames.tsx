@@ -1,7 +1,9 @@
+import { useGameSession } from "./useGameSession";
 import { Suspense, useLayoutEffect, useRef, useState } from "react";
 import { SeeScripture } from "../shared/SeeScripture";
 import { lazyGame } from "./lazyGame";
 import { GamePage } from "./GamePage";
+import { useGameFeedback } from "./useGameFeedback";
 import { relatedCards } from "./GameArt";
 import { previews } from "./previews";
 import { canon, distributionQuestions, patternQuestions, peakBooks, placement, profiles, timelineQuestions, typedName, type Limit, type Profile, type TimelineMode } from "./referenceRound";
@@ -218,6 +220,7 @@ type Game = "distribution" | "timeline";
 type Question = { answer: Profile; choices?: string[]; patterns?: Profile[] };
 
 export function ReferenceGames({ game }: { game: Game }) {
+  const { feedback, tool } = useGameFeedback();
   const timeline = game === "timeline";
   const [limit, setLimit] = useState<Limit>(25);
   const [answerMode, setAnswerMode] = useState("Multiple choice");
@@ -229,13 +232,20 @@ export function ReferenceGames({ game }: { game: Game }) {
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const current = round[index];
+  const back = useGameSession(round.length > 0, () => setRound([]), current ? "live" : "idle");
   function start() {
     setRound(timeline ? timelineQuestions(limit, length, mode) :
       reverse ? patternQuestions(limit, length) : distributionQuestions(limit, length));
     setIndex(0);
     setScore(0);
   }
-  const actions = { award: (points: number) => setScore(score + points), next: () => setIndex(index + 1) };
+  const actions = {
+    award(points: number) {
+      feedback(points === (timeline ? 3 : 1), index === round.length - 1);
+      setScore(score + points);
+    },
+    next: () => setIndex(index + 1),
+  };
 
   return <GamePage title={previews[game].name} parent={{ title: "Quiz Games", to: "/games/quiz" }}
     related={relatedCards(game)}
@@ -254,6 +264,7 @@ export function ReferenceGames({ game }: { game: Game }) {
       <p>Tap a colored bar or choose Show book counts, then Chapters to see which chapters contain the name. After answering you can read the first matching verse in any of those chapters. Refreshing ends the round.</p>
     </>}>
     <section className="ref-play">
+      {tool}
       {!round.length ? <div className="ref-inner">
         {timeline ? <>
           <p className="ref-kicker">{mode} · KJV</p>
@@ -289,7 +300,7 @@ export function ReferenceGames({ game }: { game: Game }) {
         {current.patterns ? <MatchPattern profile={current.answer} patterns={current.patterns} {...actions} /> :
           current.choices ? <Distribution profile={current.answer} choices={current.choices} typeName={answerMode === "Type the name"} limit={limit} {...actions} /> :
           <Timeline profile={current.answer} mode={mode} {...actions} />}
-        <button className="ref-minor" onClick={() => setRound([])}>Change settings</button>
+        <button className="ref-minor" onClick={back}>Change settings</button>
       </div> : <div className="ref-inner">
         <p className="ref-kicker">Round complete</p>
         <QuestionHeading>{score + " out of " + (timeline ? 3 * length : length)}</QuestionHeading>

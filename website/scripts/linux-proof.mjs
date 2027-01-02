@@ -12,7 +12,7 @@ async function get(path) {
 
 // A slower build must never replace a newer staging or production revision.
 export async function requireBranchTip(sha, branch, read = get) {
-  assert(branch === "dev-v0.3.1" || branch === "main");
+  assert(branch === "staging" || branch === "main");
   assert.match(sha, /^[0-9a-f]{40}$/u);
   const tip = await read("git/ref/heads/" + branch);
   assert.equal(tip.ref, "refs/heads/" + branch);
@@ -21,7 +21,7 @@ export async function requireBranchTip(sha, branch, read = get) {
 }
 
 export async function requireLinux(sha, branch, read = get, attempts = 10, wait = delay) {
-  assert(branch === "dev-v0.3.1" || branch === "react" || branch === "main");
+  assert(branch === "staging" || branch === "react" || branch === "main");
   assert.match(sha, /^[0-9a-f]{40}$/);
   for (let i = 0; i < attempts; i++) {
     if (i) await wait(15000);

@@ -36,7 +36,7 @@ export function ReaderModes({ current, actions, splitHint, parallels, connection
       {option("split", "Split View", "columns", actions.split ? undefined : splitHint)}
       {option("speech", "Words of Jesus only", "cross", actions.speech ? undefined : "Available in KJV and WEB.")}
       {option("favorites", favoriteVersesName, "star", "KJV only")}
-      {option("devotional", "Daily Devotional", "calendar", "Bible in a Year · KJV")}
+      {option("devotional", "Daily Devotional", "calendar", "Bible in a Year · Daily Psalm and Proverb")}
     </div>
     <h3>Study tools</h3>
     <div className="reader-modes__group">

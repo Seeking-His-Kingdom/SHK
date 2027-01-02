@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { useKidsSound } from "./KidsSounds";
 import { band, bars, type Voice } from "./instruments";
-import { BoardCelebration, ChildrenGame, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
+import { BoardCelebration, ChildrenGame, useChildrenSession, GuideHand, RoundBar, RoundEnd } from "./ChildrenGame";
 import { InstrumentArt, Stage } from "./JoyArt";
 import { advanceCue, instruments, newPattern, repeatExample, tapInstrument, type JoyRound } from "./joyRound";
 import { examples, nextBeat, toggleExample, type Beat, type Example, type Playback } from "./joyExamples";
@@ -150,13 +150,21 @@ function FreePlay() {
 
 export function JoyfulNoise() {
   const [free, setFree] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [session, setSession] = useState(0);
   const { stop } = useKidsSound();
   function change(next: boolean) {
     if (free === next) return;
     stop();
+    setStarted(false);
     setFree(next);
   }
 
+  useChildrenSession(free || started, () => {
+    setFree(false);
+    setStarted(false);
+    setSession(n => n + 1);
+  }, started ? "live" : "idle");
   return <ChildrenGame title={previews.joy.name}
     help={<>
       <p>In Free Play, tap any instrument or any colored bar on the xylophone. Turn on the speaker to hear them. You can play as long as you like.</p>
@@ -179,12 +187,12 @@ export function JoyfulNoise() {
           <b aria-hidden="true">♪</b> Free Play
         </button>
       </div>
-      {free ? <FreePlay /> : <CopyMe />}
+      {free ? <FreePlay /> : <CopyMe key={session} played={() => setStarted(true)} />}
     </div>
   </ChildrenGame>;
 }
 
-function CopyMe() {
+function CopyMe({ played }: { played: () => void }) {
   const { panel, round, setRound, number, complete, last, finished, replay } = usePictureRounds(
     newPattern, board => board.matched === board.pattern.length, { keepHeadingOnOpen: true },
   );
@@ -214,6 +222,7 @@ function CopyMe() {
           aria-label={name} aria-disabled={showing || complete} disabled={finished}
           onClick={() => {
             if (complete || showing) return;
+            played();
             const next = tapInstrument(round, name);
             if (next.missed) sound.play("retry");
             else sound.instrument(name, next.matched === next.pattern.length ? celebration(last) : undefined);

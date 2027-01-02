@@ -4,6 +4,7 @@ import { parsePassageReference, type PassageReference } from "./preview-referenc
 import { nativeReferences, verifiedSplitEdition } from "./split-verse-pairs.ts";
 import index from "../../../staging-assets/scripture/index.json" with { type: "json" };
 import type { DailyEdition } from "./daily-edition.ts";
+import { dailyPsalm } from "./daily-date.ts";
 import { devotionalProviders } from "./external-study-links.ts";
 
 const planByDate: Readonly<Record<string, { day: number; passages: readonly string[] } | undefined>> = bibleInAYear.readingsByDate;
@@ -41,7 +42,7 @@ const names = new Map(Object.entries(kjvChapterLengths).map(([name, { id }]) => 
 
 export { devotionalDate, devotionalMode, devotionalSearch } from "./devotional-link.ts";
 
-// One reader session and its outbound links must cover the same whole reading.
+// Daily's combined external links need one edition. Immersive Bible can check each passage separately.
 // Matching just the endpoints would miss omitted or relocated verses inside a range.
 function coversPlan(edition: DailyEdition, chapters: ReturnType<typeof chapterLinks>) {
   if (edition === "kjv") return true;
@@ -57,16 +58,47 @@ function coversPlan(edition: DailyEdition, chapters: ReturnType<typeof chapterLi
   return true;
 }
 
-export function devotionalPlan(date: string, requested: DailyEdition = "kjv") {
+function scheduledReadings(date: string) {
   const key = date.slice(5);
   const plan = planByDate[key];
   if (!plan && key !== "02-29") throw new Error("Missing Bible in a Year reading for " + key);
-  const references = (plan?.passages ?? []).map(ref => kjvReferences[ref] ?? ref);
-  const passages = references.map(ref => {
+  // Daily Psalm and Daily Proverb have independent schedules. Exclude those books
+  // before checking edition coverage or building any reader or provider links.
+  const readings = (plan?.passages ?? []).map(source => {
+    const ref = kjvReferences[source] ?? source;
     const passage = parsePassageReference(ref, names);
     if (!passage?.verse) throw new Error("Invalid devotional reading " + ref);
-    return passage;
-  });
+    return { ref, passage };
+  }).filter(({ passage }) => passage.book !== "PSA" && passage.book !== "PRO");
+  const label = new Date(date).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric" });
+  return { day: plan?.day, label, readings };
+}
+
+export function devotionalReaderPlan(date: string, requested: DailyEdition, reading: string | null) {
+  const { day, label, readings } = scheduledReadings(date);
+  const psalm = dailyPsalm(date);
+  const proverb = Number(date.slice(-2));
+  if (psalm !== null) readings.push({ ref: `Psalm ${psalm}`, passage: { book: "PSA", chapter: String(psalm) } });
+  readings.push({ ref: `Proverbs ${proverb}`, passage: { book: "PRO", chapter: String(proverb) } });
+
+  const position = reading && /^[1-9]\d*$/.test(reading) ? Number(reading) : 1;
+  const active = position <= readings.length ? position - 1 : 0;
+  const { passage, ref } = readings[active]!;
+  // A whole Psalm or Proverb uses the chapter as printed in the chosen edition.
+  const edition = !passage.verse || coversPlan(requested, chapterLinks(passage)) ? requested : "kjv";
+  return {
+    date, day, label, active, passage, references: readings.map(item => item.ref), requested, edition,
+    notice: edition === requested ? undefined :
+      `Showing ${ref} in KJV because some verses are missing or numbered differently in ${requested.toUpperCase()}. Your translation choice still applies to the other readings.`,
+  };
+}
+
+export type DevotionalReaderPlan = ReturnType<typeof devotionalReaderPlan>;
+
+export function devotionalPlan(date: string, requested: DailyEdition = "kjv") {
+  const { day, label, readings } = scheduledReadings(date);
+  const references = readings.map(reading => reading.ref);
+  const passages = readings.map(reading => reading.passage);
   const ranges = passages.flatMap(chapterLinks);
   const edition = coversPlan(requested, ranges) ? requested : "kjv";
   const providers = devotionalProviders(edition);
@@ -75,10 +107,9 @@ export function devotionalPlan(date: string, requested: DailyEdition = "kjv") {
     reference, youVersion: `https://www.bible.com/bible/${version}/${address}.${code}`,
   }));
   return {
-    date, day: plan?.day, references, passages, chapters, edition, requested, providers,
+    date, day, label, references, passages, chapters, edition, requested, providers,
     notice: edition === requested ? undefined :
-      `Some verses are missing or numbered differently in ${requested.toUpperCase()}. This devotional opens in KJV to keep the full reading together.`,
-    label: new Date(date).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric" }),
+      `Some verses are missing or numbered differently in ${requested.toUpperCase()}. These passage buttons and external links use KJV. Immersive Bible switches only the affected reading to KJV.`,
   };
 }
 

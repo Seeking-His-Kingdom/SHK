@@ -1,12 +1,15 @@
 import { matchPath } from "react-router";
 import type { NavigationNode } from "./projection";
+import { legacyGame } from "../../games/previews.ts";
 
 declare const __SHK_CONTENT__: boolean;
 const showPreviews = typeof __SHK_CONTENT__ === "undefined" || __SHK_CONTENT__ || import.meta.env.DEV;
 
-// A coloring bookmark highlights the game. Other previews share a hub.
+// A coloring bookmark highlights the game. Old game links use the same trail
+// as their canonical destination while the hub replaces the legacy URL.
 export function siteMapPath({ pathname, search }: { pathname: string; search: string }) {
   if (showPreviews && pathname.startsWith("/games/bible-in-color/")) return "/games/bible-in-color";
+  if (showPreviews && pathname.startsWith("/games")) return legacyGame(pathname, search)?.url ?? pathname;
   const preview = new URLSearchParams(search).get("preview");
   return preview ? pathname.replace(/\/$/, "") + "?preview=" + encodeURIComponent(preview) : pathname;
 }

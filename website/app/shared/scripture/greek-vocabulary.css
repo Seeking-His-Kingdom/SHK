@@ -4,6 +4,9 @@
   --vocabulary-question: #f0f4f9;
   --vocabulary-answer: #f6f8fb;
   --vocabulary-line: #71849b;
+  --vocabulary-right: #19734c;
+  --vocabulary-wrong: #bd3a40;
+  --vocabulary-empty: #8493a4;
   display: grid;
   gap: var(--space-4);
   min-inline-size: 0;
@@ -15,6 +18,9 @@
     --vocabulary-question: light-dark(#f0f4f9, #203e57);
     --vocabulary-answer: light-dark(#f6f8fb, #18334a);
     --vocabulary-line: light-dark(#71849b, #66839a);
+    --vocabulary-right: light-dark(#19734c, #66dcab);
+    --vocabulary-wrong: light-dark(#bd3a40, #ff8585);
+    --vocabulary-empty: light-dark(#8493a4, #8397ab);
   }
 }
 
@@ -51,7 +57,7 @@
   border-color: var(--color-control-outline);
   font-weight: var(--font-weight-strong);
 }
-.greek-study .greek-study__primary:not(:disabled):hover { background: var(--gold-cta-high); color: var(--light-text-on-action); }
+.greek-study .greek-study__primary:not(:disabled):hover { background: var(--color-action-hover); }
 .greek-study__primary:disabled { opacity: 0.62; }
 .greek-study .greek-study__back { justify-self: start; color: var(--color-link); }
 .greek-study__muted, .greek-study__section-heading p { color: var(--color-text-muted); }
@@ -126,10 +132,20 @@
 
 .vocabulary-home__heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-2);
 }
+.greek-study .game-sound {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  padding: 0;
+  color: var(--color-link);
+}
+.greek-study .game-sound svg { inline-size: 1.3rem; }
+.greek-study .game-sound span { display: none; }
+.greek-study .game-sound[aria-pressed=true] { background: var(--color-action); color: var(--color-text-on-action); }
 .vocabulary-session__nav {
   display: flex;
   flex-wrap: wrap;
@@ -154,6 +170,11 @@
   cursor: pointer;
 }
 .vocabulary-options summary::-webkit-details-marker { display: none; }
+@container (max-width: 22rem) {
+  .vocabulary-options summary { box-sizing: border-box; inline-size: 2.75rem; justify-content: center; padding: 0; }
+  .vocabulary-options summary span { display: none; }
+  .vocabulary-home__heading h2 { font-size: 1.25rem; }
+}
 .vocabulary-options summary:hover, .vocabulary-options[open] summary { border-color: var(--color-link); }
 .vocabulary-options svg, .vocabulary-pools svg { inline-size: 1.15rem; block-size: 1.15rem; flex: none; }
 .vocabulary-options__menu {
@@ -242,26 +263,62 @@
   overflow-wrap: anywhere;
 }
 .vocabulary-tank__reading p, .vocabulary-tank__note { color: var(--color-text-muted); font-size: 0.88rem; }
-.vocabulary-tank__metrics {
-  display: flex;
-  gap: 0.25rem;
-  justify-self: start;
+.vocabulary-tank__controls { container: vocabulary-controls / inline-size; }
+.vocabulary-tank__slider {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-inline-size: 19rem;
+  min-inline-size: 0;
+  box-sizing: border-box;
   padding: 0.2rem;
   border: var(--border-width) solid var(--color-separator);
-  border-radius: var(--radius-control);
+  border-radius: 2rem;
   background: var(--color-surface-group);
 }
-.vocabulary-tank__metrics button {
-  padding-inline: clamp(0.35rem, 2vw, 0.7rem);
-  font-size: 0.875rem;
+.vocabulary-tank__slider::before {
+  content: "";
+  grid-area: 1 / 1;
+  border-radius: inherit;
+  background: var(--gold-standard);
+  box-shadow: inset 0 0 0 1px var(--color-selected-edge);
+  transition: transform 180ms ease;
+}
+.vocabulary-tank__slider[data-index="1"]::before { transform: translateX(100%); }
+.vocabulary-tank__slider > span {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 2.5rem;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.15;
+  font-size: clamp(0.78rem, 3.6vw, 0.9rem);
   font-weight: var(--font-weight-strong);
+  user-select: none;
 }
-.vocabulary-tank__metrics button[aria-pressed="true"] {
-  border-color: var(--color-selected-edge);
-  background: var(--color-selected);
-  color: var(--color-text-on-action);
+.vocabulary-tank__slider > span:last-child { grid-column: 2; }
+/* The native range handles tapping, dragging and keyboard input over both labels. */
+.vocabulary-tank__slider input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
 }
-.vocabulary-tank__controls select { max-inline-size: 19rem; }
+.vocabulary-tank__slider:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .vocabulary-tank__slider::before { border: 2px solid Highlight; }
+}
+@container vocabulary-controls (max-width: 12rem) {
+  .vocabulary-tank__slider { border-radius: 1rem; }
+  .vocabulary-tank__slider > span { font-size: clamp(0.75rem, 7.5cqi, 0.9rem); }
+}
 
 @container (min-width: 35rem) {
   .vocabulary-tank__details {
@@ -319,7 +376,100 @@
   color: var(--color-text);
   font: inherit;
 }
-.greek-study__word-heading .vocabulary-word__score { margin-inline-start: auto; color: var(--color-link); }
+.vocabulary-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  max-inline-size: 31rem;
+  padding: 0.2rem;
+  margin-block-end: var(--space-3);
+  background: var(--vocabulary-answer);
+  border: var(--border-width) solid var(--vocabulary-line);
+  border-radius: var(--radius-panel);
+}
+.vocabulary-switch > div {
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--radius-control);
+  color: var(--color-link);
+}
+.vocabulary-switch > [data-selected="true"] {
+  background: var(--gold-standard);
+  color: var(--light-text-on-action);
+}
+.vocabulary-switch button {
+  flex: 1;
+  padding: 0.25rem;
+  font-size: clamp(0.8rem, 3.4vw, 1rem);
+  font-weight: var(--font-weight-strong);
+  color: inherit;
+  border: 0;
+  background: transparent;
+}
+.vocabulary-switch button[aria-expanded] { flex: 0 0 2.6rem; display: grid; place-items: center; }
+.vocabulary-switch svg { inline-size: 1.25rem; block-size: 1.25rem; }
+.vocabulary-switch button:is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, currentColor 12%, transparent); }
+.vocabulary-switch button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
+.vocabulary-pool-help {
+  margin-block-end: var(--space-3);
+  padding: var(--space-3);
+  background: var(--vocabulary-question);
+  border-inline-start: 3px solid var(--gold-standard);
+  border-radius: var(--radius-control);
+}
+.vocabulary-history-key, .vocabulary-history__labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.8rem;
+  color: var(--color-text-muted);
+  font-size: 0.83rem;
+}
+.vocabulary-history-key { margin-block-start: var(--space-3); }
+.vocabulary-history-key span { display: inline-flex; gap: 0.35rem; align-items: center; }
+.vocabulary-history-key i { inline-size: 0.65rem; }
+.greek-study__word .vocabulary-history { margin-block: var(--space-3) var(--space-2); }
+.vocabulary-history { max-inline-size: 21rem; min-inline-size: 0; }
+.vocabulary-history__labels { margin-block-start: 0.25rem; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.vocabulary-history__labels strong { color: var(--color-text); }
+.vocabulary-history__bars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.22rem;
+  align-items: end;
+  block-size: 0.9rem;
+}
+/* Height also distinguishes the three outcomes without relying on color. */
+.greek-study [data-result] { border-radius: 0.16rem; }
+.greek-study [data-result="right"] { block-size: 0.9rem; background: var(--vocabulary-right); }
+.greek-study [data-result="wrong"] { block-size: 0.6rem; background: var(--vocabulary-wrong); }
+.greek-study [data-result="empty"] { block-size: 0.28rem; background: var(--vocabulary-empty); }
+.greek-study .greek-study__words, .greek-study .vocabulary-progress-list { padding-inline-start: 0; }
+.vocabulary-progress-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.vocabulary-progress-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(52%, 21rem);
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: 0.6rem;
+  border-block-start: var(--border-width) solid var(--color-separator);
+  overflow-wrap: anywhere;
+}
+.vocabulary-progress-list li > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.65rem; }
+.vocabulary-progress-list li > div:first-child strong { font-family: var(--font-family-serif); font-size: 1.22rem; }
+.vocabulary-progress-list small { color: var(--color-text-muted); }
+.vocabulary-milestone {
+  margin-block-start: var(--space-4);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--gold-metallic);
+  border-radius: var(--radius-panel);
+  background: var(--vocabulary-answer);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--vocabulary-answer) 88%, var(--gold-standard)), var(--vocabulary-answer) 75%);
+}
+.vocabulary-milestone > [role="status"] { display: flex; align-items: center; gap: var(--space-3); }
+.vocabulary-milestone svg { flex: none; width: 1.65rem; color: var(--color-link); fill: var(--gold-standard); }
+.vocabulary-milestone h3 { color: var(--color-link); }
+.vocabulary-milestone li:last-child { padding-block-end: 0; }
 .vocabulary-recap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
 .vocabulary-recap > div { padding: var(--space-2); border: var(--border-width) solid var(--color-separator); border-radius: var(--radius-control); }
 .vocabulary-recap dt { color: var(--color-link); font-weight: var(--font-weight-strong); }
@@ -340,7 +490,7 @@
 }
 .vocabulary-session__heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(3.5rem, 0.5fr);
+  grid-template-columns: minmax(0, 1fr) minmax(3.5rem, 0.5fr) auto;
   align-items: center;
   gap: var(--space-3);
 }
@@ -366,7 +516,7 @@
   padding-block: 0.7rem;
   border-color: var(--vocabulary-line);
 }
-.vocabulary-session .greek-study__option:not(.is-right, .is-wrong), .vocabulary-session--study .greek-study__word {
+.vocabulary-session .greek-study__option:not(.is-right, .is-wrong), .vocabulary-session .greek-study__word {
   background: var(--vocabulary-answer);
 }
 .vocabulary-session .greek-study__option:not(:disabled):hover {
@@ -378,8 +528,16 @@
 
 @media (max-width: 36rem) {
   .vocabulary-pools { grid-template-columns: minmax(0, 1fr); }
+  .vocabulary-progress-list li { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .vocabulary-history { max-inline-size: none; }
+}
+@media (max-width: 23rem) {
+  .vocabulary-switch button { padding-inline: 0; }
+  .vocabulary-switch button[aria-expanded] { flex-basis: 2.1rem; }
+  .vocabulary-history-key, .vocabulary-history__labels { column-gap: 0.4rem; font-size: 0.78rem; }
 }
 @media (max-width: 28rem) {
+  .vocabulary-session__heading { gap: var(--space-2); }
   .vocabulary-tank { gap: var(--space-3); }
   .vocabulary-session__nav--guided {
     display: grid;
@@ -388,9 +546,9 @@
   .vocabulary-session__nav--guided button { padding-inline: 0.5rem; font-size: 0.875rem; }
 }
 @media (max-width: 23rem) {
-  .vocabulary-tank { grid-template-columns: minmax(3rem, 28%) minmax(0, 1fr); padding-inline: 0.7rem; }
+  .vocabulary-tank { grid-template-columns: minmax(3rem, 25%) minmax(0, 1fr); padding-inline: 0.7rem; }
   .vocabulary-tank__value > span { font-size: 0.9rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vocabulary-tank__fill { transition: none; }
+  .vocabulary-tank__fill, .vocabulary-tank__slider::before { transition: none; }
 }

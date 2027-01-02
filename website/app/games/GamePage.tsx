@@ -1,11 +1,11 @@
 import { createPortal } from "react-dom";
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { PageBackLink } from "../shared/PageHeading";
 import { NavigationIcon } from "../shared/NavigationIcon";
 import { ShareLinkButton } from "../shared/ShareLinkButton";
-import { previews } from "./previews";
 import { useFullScreen } from "./useFullScreen";
+import { useGameExit } from "./useGameSession";
 import "./game-page.css";
 
 type Destination = { title: string; to: string };
@@ -77,13 +77,40 @@ function Guide({ label, children, showLabel }: { showLabel?: boolean; label: "He
   );
 }
 
+function LeaveGameDialog() {
+  const exit = useGameExit();
+  const panel = useRef<HTMLDialogElement>(null);
+  const title = useId();
+  const message = useId();
+  const blocked = exit.state === "blocked";
+  useLayoutEffect(() => {
+    const dialog = panel.current;
+    if (!blocked || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [blocked]);
+  if (exit.state !== "blocked") return null;
+  return <dialog ref={panel} className="game-exit" aria-labelledby={title} aria-describedby={message}
+    onCancel={event => { event.preventDefault(); exit.reset(); }}>
+    <h2 id={title}>Leave this game?</h2>
+    <p id={message}>Your progress won’t be saved.</p>
+    <div>
+      <button type="button" onClick={exit.reset}>Keep playing</button>
+      <button type="button" onClick={exit.proceed}>Leave game</button>
+    </div>
+  </dialog>;
+}
+
 export function GamePage({
   title, parent, help, shortcut, instructions, parentNote, children, related, width = "standard", primaryTools, embedded,
 }: GamePageProps) {
-  const { pathname, search } = useLocation();
-  const previewId = new URLSearchParams(search).get("preview");
-  const gameSharePath = previewId === null ? pathname : Object.values(previews).find(({ id, url }) =>
-    id === previewId && url === `${pathname}?preview=${id}`)?.url;
+  const { pathname, state } = useLocation();
+  const navigate = useNavigate();
+  const session = !embedded && state?.gameSession === pathname;
+  const destination = session ? {
+    title: "back" in parent ? parent.title : title,
+    back: () => void navigate(-1),
+  } : parent;
   const { page, expanded, toggle, changeView } = useFullScreen();
   const [tools, setTools] = useState<HTMLDivElement | null>(null);
   const [day, setDay] = useState(false);
@@ -109,10 +136,17 @@ export function GamePage({
     <NavigationIcon name="sun" />{compact && <span>{day ? "Dark appearance" : "Light appearance"}</span>}
   </button>;
   const viewLabel = expanded ? "Exit full screen" : "Full screen";
-  const share = !embedded && gameSharePath && <ShareLinkButton compact path={gameSharePath} title={title} />;
+  const share = !embedded && <ShareLinkButton compact path={pathname} title={title} />;
+  const back = "back" in destination ?
+    <button className="page-back" type="button" onClick={destination.back}
+      aria-label={"Back to " + destination.title} title={"Back to " + destination.title}>
+      <NavigationIcon name="chevron" />
+    </button> : <PageBackLink {...destination} />;
   const controls = (
     <div className="game-page__guides" role="group" aria-label="Game controls">
-      {!expanded && shortcut}
+      {!embedded && <LeaveGameDialog />}
+      {expanded && session && back}
+      {!expanded && !session && shortcut}
       {!compact && guides}
       {!hasToolbar && <div className="game-page__tools" ref={setTools} />}
       {!compact && light}
@@ -133,11 +167,7 @@ export function GamePage({
       {!embedded && <title>{title + " | Seeking His Kingdom"}</title>}
       {embedded ? expanded && <div className="game-page__heading"><strong>{title}</strong></div> :
       <div className="game-page__heading">
-        {"back" in parent ?
-          <button className="page-back" type="button" onClick={parent.back}
-            aria-label={"Back to " + parent.title} title={"Back to " + parent.title}>
-            <NavigationIcon name="chevron" />
-          </button> : <PageBackLink {...parent} />}
+        {!expanded && back}
         <h1 tabIndex={-1}>{title}</h1>
         {!expanded && share}
       </div>}

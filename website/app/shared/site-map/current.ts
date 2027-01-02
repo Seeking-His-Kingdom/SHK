@@ -33,15 +33,11 @@ export function searchDestinations(query: string) {
 const subscribe = () => () => {};
 const prerenderedSearch = () => "";
 
-// Static pages contain the category without a query. Hydrate that same page
-// before selecting the game and highlighting its entry in the Site Map.
-// React Router supplies subsequent updates, including back/forward navigation.
+// Wait for hydration before resolving query options and legacy game links.
 function useHydratedPreviewLocation() {
-  const { pathname, search, key, mask, state } = useLocation();
+  const { pathname, search } = useLocation();
   const query = useSyncExternalStore(subscribe, () => search, prerenderedSearch);
-  // Opening a masked Scripture reading must not remount a keyed game round.
-  const gameKey = mask && typeof state?.readerOriginKey === "string" ? state.readerOriginKey : key;
-  return { pathname, search: query, key: gameKey };
+  return { pathname, search: query };
 }
 
 export const usePreviewLocation = (import.meta.env.DEV || __SHK_CONTENT__)

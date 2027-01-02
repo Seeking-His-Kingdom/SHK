@@ -1,9 +1,12 @@
+import { useGameSession } from "./useGameSession";
 import { useMemo, useRef, useState } from "react";
 import { ChoicePicker } from "../shared/ChoicePicker";
 import { SeeScripture } from "../shared/SeeScripture";
 import { categories, eligibleSubjects, searchSubjects, type Subject } from "./gameSubjects";
+import { SubjectCategories } from "./SubjectCategories";
 import { drawSubject, score, totals, turn } from "./twenty";
 import { useCover } from "./useCover";
+import { useGameFeedback } from "./useGameFeedback";
 import "./twenty.css";
 
 const counts = Array.from({length:20}, (_,i)=>({id:String(i+1),label:String(i+1)}));
@@ -13,10 +16,10 @@ type Stage = "exit" | "setup" | "pass" | "choose" | "counter" | "review" | "resu
 const methodChoices = ["Free choice", ...methods].map(label=>({id:label,label}));
 
 export function TwentyQuestions() {
+  const { feedback, tool } = useGameFeedback();
   const [teams, setTeams] = useState(true);
   const [players, setPlayers] = useState(2);
   const [allowed, setAllowed] = useState<string[]>(categories);
-  const allSelected = allowed.length === categories.length;
   const [rule, setRule] = useState<Method | "Free choice">("Free choice");
   const [stage, setStage] = useState<Stage>("setup");
   const [method, setMethod] = useState<Method>();
@@ -57,6 +60,7 @@ export function TwentyQuestions() {
     setSolved(false);
     go(next);
   }
+  useGameSession(stage !== "setup", () => reset("setup"), final ? "idle" : undefined);
   function pick(value: Method) {
     setMethod(value);
     if (value === "Random draw") setSelected(drawSubject(entries));
@@ -72,6 +76,7 @@ export function TwentyQuestions() {
     <span>Group total <b>{a+b}</b></span>}</div>;
 
   return <section className="twenty" ref={panel}>
+    {tool}
     {stage === "setup" ? <>
       <h2 tabIndex={-1}>Set up your game</h2>
       <div className="twenty-pair">
@@ -82,15 +87,7 @@ export function TwentyQuestions() {
         choices={counts.slice(teams ? 0 : 1,12)} onChange={value=>setPlayers(Number(value))} />
       <ChoicePicker label="Subject selection" value={rule} choices={methodChoices}
         onChange={value=>setRule(value as typeof rule)} />
-      <fieldset><legend>Allowed categories</legend>
-        <button type="button" className="twenty-all" aria-pressed={allSelected}
-          onClick={() => setAllowed(allSelected ? [] : categories)}>
-          All categories <span aria-hidden="true">{allSelected ? "✓" : "+"}</span>
-        </button>
-        <div className="twenty-pair">
-        {categories.map(c=><label key={c}><input type="checkbox" checked={allowed.includes(c)}
-          onChange={e => setAllowed(e.target.checked ? [...allowed,c] : allowed.filter(n=>n!==c))} />{c}</label>)}
-      </div></fieldset>
+      <SubjectCategories label="Allowed categories" selected={allowed} onChange={setAllowed} />
       <p>{!allowed.length ? "Choose at least one category." :
         rounds+" rounds · "+(teams ? "Lowest guessing total wins." : "Everyone guesses together.")}</p>
       <button className="twenty-primary" disabled={!allowed.length} onClick={()=>reset("pass")}>Start game</button>
@@ -155,7 +152,10 @@ export function TwentyQuestions() {
     </> : stage === "review" ? <>
       <h2 tabIndex={-1}>{solved ? "Correct on question "+number+"?" : "Out of questions?"}</h2>
       <p>{guessing} scores {points}.</p>
-      <button className="twenty-primary" onClick={()=>go("result")}>Confirm and reveal</button>
+      <button className="twenty-primary" onClick={() => {
+        feedback(solved, scores.length + 1 === rounds);
+        go("result");
+      }}>Confirm and reveal</button>
       <button onClick={()=>go("counter")}>Back to counter</button>
     </> : stage === "result" ? <>
       {subtitle}

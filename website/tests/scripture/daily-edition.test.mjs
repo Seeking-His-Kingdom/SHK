@@ -47,22 +47,31 @@ test("devotional links retain date and edition, with explicit KJV fallback for m
   assert.equal(devotionalPlan("2028-02-29", "asv").notice, undefined);
 });
 
-test("every day's devotional resolves in the edition offered to the reader", async () => {
+test("every devotional popup matches the full reader in each offered edition", async () => {
   const catalogs = new Map();
   for (const id of Object.keys(dailyEditions)) {
     const { revision } = index.editions.find(e => e.id === id);
     const manifest = JSON.parse(await read("scripture/" + id + "/" + revision + "/manifest.json"));
-    catalogs.set(id, { lookup: createScriptureLookup(manifest, read) });
+    catalogs.set(id, { lookup: createScriptureLookup(manifest, read), bookNames: bookNamesFromManifest(manifest) });
   }
-  for (const [id, expected] of Object.entries({ kjv: 0, web: 5, bbe: 26, asv: 15, bsb: 15 })) {
+  for (const [id, expected] of Object.entries({ kjv: 0, web: 5, bbe: 25, asv: 15, bsb: 15 })) {
     let fallbacks = 0;
     for (let day = 1; day <= 365; day++) {
       const date = new Date(Date.UTC(2027, 0, day)).toISOString().slice(0, 10);
       const plan = devotionalPlan(date, id);
       if (plan.notice) fallbacks++;
-      const readings = await readReaderPassages(catalogs.get(plan.edition), plan.passages);
-      assert.equal(readings.length, plan.passages.length);
-      for (const { result } of readings) assert.ok(result.ok && result.value.length, id + " " + date);
+      const catalog = catalogs.get(plan.edition);
+      const readings = await readReaderPassages(catalog, plan.passages);
+      assert.equal(readings.length, plan.references.length);
+      for (const [i, { result }] of readings.entries()) {
+        const source = plan.references[i];
+        const context = id + " " + date + " " + source;
+        assert.ok(result.ok && result.value.length, context);
+        const selection = parseCitations(source, plan.edition.toUpperCase());
+        assert.ok(selection, context);
+        const popup = await loadReading(catalog, selection);
+        assert.deepEqual(popup.groups.flatMap(group => group.verses), result.value.map(row => row.verse), context);
+      }
     }
     assert.equal(fallbacks, expected, id);
   }

@@ -4,7 +4,7 @@ import process from "node:process";
 import { checkBuild } from "./deploy-policy.mjs";
 
 const files = ["scripts/site-map/site-map.test.mjs", "scripts/site-map/search.test.mjs",
-  "scripts/linux-proof.test.mjs", "scripts/deploy-policy.test.mjs"];
+  "scripts/linux-proof.test.mjs", "scripts/deploy-policy.test.mjs", "scripts/stage-preview.test.mjs"];
 if (process.env.GITHUB_ACTIONS === "true") {
   assert.equal(process.platform, "linux");
   assert.equal(process.env.WORKERS_CI_BRANCH, undefined);

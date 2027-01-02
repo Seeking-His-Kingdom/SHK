@@ -9,9 +9,9 @@ import { currentSiteMap } from "../site-map/current";
 import { requireDestinationUrl } from "../site-map/projection";
 import { favoriteChapterIndex, favoriteVersesEdition, favoriteVersesMode, type FavoriteChapter } from "./favorite-verse-chapters";
 import { chapterPickerCatalog, displayPassage, type PassageCatalog } from "./PassageBookOptions";
-import type { DevotionalPlan } from "./devotional";
+import type { DevotionalReaderPlan } from "./devotional";
 import { devotionalDate, devotionalMode, devotionalSearch } from "./devotional-link";
-import { dailyEdition, readDailyEdition } from "./daily-edition";
+import { dailyEdition, dailyEditions, readDailyEdition, rememberDailyEdition } from "./daily-edition";
 import { useDailyDate } from "./useDailyDate";
 import { ExternalStudyDialog } from "./ExternalStudyDialog";
 import type { SelectedStudyVerse } from "./external-study-links";
@@ -45,7 +45,7 @@ type ReaderView = {
 } & (
   | { kind: "chapter"; reading: ReaderChapter }
   | { kind: "split"; reading: SplitReading }
-  | { kind: "devotional"; plan: DevotionalPlan; entries: readonly ReaderPassage[] }
+  | { kind: "devotional"; plan: DevotionalReaderPlan; entries: readonly ReaderPassage[] }
   | { kind: "selections"; entries: readonly ReaderPassage[] }
   | { kind: "speech"; selections: readonly PassageReference[]; entries: readonly ReaderPassage[];
       indexedChapters: readonly PassageReference[] | null }
@@ -54,11 +54,13 @@ type ReaderView = {
 
 const credits = requireDestinationUrl(currentSiteMap, "sources-and-attributions");
 const readerPath = requireDestinationUrl(currentSiteMap, "immersive-bible");
+const dailyPath = requireDestinationUrl(currentSiteMap, "daily");
 const redLetterPath = requireDestinationUrl(currentSiteMap, "red-letter-bible");
 const favoritesPath = requireDestinationUrl(currentSiteMap, "favorite-verses");
 const parallelsPath = requireDestinationUrl(currentSiteMap, "parallel-gospel");
 const connectionsPath = requireDestinationUrl(currentSiteMap, "testament-connections");
 const speechEditions = previewEditions.filter(edition => supportsWordsOfJesus(edition.id));
+const devotionalEditions = previewEditions.filter(edition => Object.hasOwn(dailyEditions, edition.id));
 type ReaderPanel = ReaderControl | { kind: "settings" } | { kind: "modes" }
   | { kind: "external-study"; verses: readonly SelectedStudyVerse[] };
 type ReadingMode = typeof splitViewMode | typeof wordsOfJesusMode | typeof favoriteVersesMode | null;
@@ -88,14 +90,13 @@ async function loadReader(
 ): Promise<ReaderView> {
   const params = new URLSearchParams(search);
   if (date && fullReader && params.get("mode") === devotionalMode) {
-    const { devotionalPlan } = await import("./devotional");
-    const plan = devotionalPlan(date, dailyEdition(params.get("edition")));
-    const edition = previewEditions.find(item => item.id === plan.edition);
+    const { devotionalReaderPlan } = await import("./devotional");
+    const plan = devotionalReaderPlan(date, dailyEdition(params.get("edition")), params.get("reading"));
+    const edition = devotionalEditions.find(item => item.id === plan.edition);
     if (!edition) throw new Error("The devotional edition is unavailable");
     const catalog = await getPreviewEdition(edition.id);
-    const entries = await readReaderPassages(catalog, plan.passages);
-    const passage = plan.passages[0] ?? defaultReaderPassage(catalog);
-    if (!passage) throw new Error("No chapters available");
+    const { passage } = plan;
+    const entries = await readReaderPassages(catalog, [passage]);
     return { kind: "devotional", plan, edition, catalog, passage, entries, message: plan.notice };
   }
   if (standalone === favoriteVersesMode || (fullReader && params.get("mode") === favoriteVersesMode)) {
@@ -177,6 +178,7 @@ async function loadReader(
 function passageSearch(search: string, edition: string, selections: readonly PassageReference[], mode: ReadingMode, returnEdition?: string, pair?: SplitPair) {
   const params = new URLSearchParams(search);
   params.delete("date");
+  params.delete("reading");
   params.set("edition", edition);
   params.delete("ref");
   for (const selection of selections) params.append("ref", readerLocation(selection));
@@ -258,6 +260,8 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
   const [dialog, setDialog] = useState<{ forKey: string; control: ReaderPanel } | null>(null);
   const body = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const devotionalId = useId();
+  const devotionalFocus = useRef<"edition" | "tab" | null>(null);
   const clearAnchor = useRef<{ search: string; address: string; top: number } | null>(null);
   const changedColumn = useRef<number | null>(null);
   const landingSearch = useRef<string | null>(null);
@@ -337,6 +341,17 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
       }
     }
     if (view.kind === "devotional") {
+      const focus = devotionalFocus.current;
+      devotionalFocus.current = null;
+      if (focus) {
+        const target = body.current?.closest(".reader")?.querySelector<HTMLElement>(
+          focus === "edition" ? ".reader__edition" : '[role="tab"][aria-selected="true"]',
+        );
+        window.scrollTo({ top: 0, behavior: "instant" });
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: "nearest", behavior: "instant" });
+        return;
+      }
       heading.current?.focus({ preventScroll: true });
       return;
     }
@@ -375,6 +390,14 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
 
   const { edition, catalog, passage, message } = view;
   const plan = view.kind === "devotional" ? view.plan : null;
+  const editionChoice = plan?.requested ?? edition.id;
+  const openReading = (index: number, choice?: string) => {
+    if (!plan || !plan.references[index] || (index === plan.active && !choice)) return;
+    const requested = choice ? dailyEdition(choice) : plan.requested;
+    if (choice) rememberDailyEdition(requested);
+    devotionalFocus.current = choice ? "edition" : "tab";
+    void navigate({ pathname, search: devotionalSearch(plan.date, requested, index) }, { replace: true, state });
+  };
   const split = view.kind === "split" ? view.reading : null;
   const supportsRedLetter = split ? supportsWordsOfJesus(split.left.id) || supportsWordsOfJesus(split.right.id)
     : supportsWordsOfJesus(edition.id);
@@ -438,7 +461,7 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
       void navigate({ pathname, search: withoutScriptureSearch(search) }, { replace: true, preventScrollReset: true, state });
     }
   };
-  const requests = plan ? plan.passages : speech ? speech.selections : view.kind === "selections" ? view.entries.map(entry => entry.passage) : [passage];
+  const requests = speech ? speech.selections : view.kind === "selections" ? view.entries.map(entry => entry.passage) : [passage];
   const pickerCatalog = control?.kind === "chapter" && indexedChapters ? chapterPickerCatalog(catalog, indexedChapters) : catalog;
   const pickerPassage = control?.kind === "chapter" && indexedChapters
     && !pickerCatalog.books[chapter.book]?.chapters.some(({ number }) => String(number) === chapter.chapter)
@@ -564,7 +587,7 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
 
   return <>
     {pageTitle && <PageHeading parent={searchResultsParent} share={plan ? {
-      path: readerPath + devotionalSearch(plan.date, plan.edition),
+      path: readerPath + devotionalSearch(plan.date, plan.requested, plan.active),
       title: plan.label + " · Daily Devotional (" + plan.edition.toUpperCase() + ")",
       label: "Share devotional",
     } : {
@@ -581,11 +604,13 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
             <NavigationIcon name="bible" />
           </button>
         )}
-        {plan && <button type="button" onClick={() => exitDevotional()} aria-label="Return to Bible">Return to Bible</button>}
+        {plan && <button type="button" className="devotional-return" onClick={() => exitDevotional()} aria-label="Return to Bible" title="Return to Bible">
+          <NavigationIcon name="bible" /><span>Return to Bible</span>
+        </button>}
         {split ? <button type="button" className="reader__single-view" onClick={toggleSplitView} aria-label="Exit Split View">Single<span>view</span></button>
-          : !plan && !favorites && (!speech || speechChapters) && <button type="button" className="reader__edition" aria-haspopup="dialog" aria-label={`Change Bible edition, ${edition.id.toUpperCase()} selected`}
-            onClick={() => showDialog({ kind: "edition", references: multiple ? requests : undefined })}>
-            {edition.id.toUpperCase()}<NavigationIcon name="chevron" />
+          : !favorites && (!speech || speechChapters) && <button type="button" className="reader__edition" aria-haspopup="dialog" aria-label={`Change Bible edition, ${editionChoice.toUpperCase()} selected`}
+            onClick={() => showDialog({ kind: "edition", devotional: !!plan, references: multiple && !plan ? requests : undefined })}>
+            {editionChoice.toUpperCase()}<NavigationIcon name="chevron" />
           </button>}
         {(!favorites || fullReader) && (!speech || speechChapters) && <button type="button" className="reader__search" aria-haspopup="dialog"
           aria-label={fullReader ? "Search Scripture" : "Search by reference"}
@@ -610,14 +635,24 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
             <h2 ref={heading} tabIndex={-1}>{label}</h2>
             {plan && <p className="devotional-date">{plan.label} · Bible in a Year{plan.day && " · Day " + plan.day}</p>}
             <p>{split ? "Split View · KJV numbering" : edition.label}{speech && " · Words of Jesus only"}{favorites && !favoriteOnly && " · Favorite Verses only"}</p>
-            {plan && (plan.day ? <nav aria-label="Today’s passages" className="devotional-jumps">
-              {plan.references.map((reference, index) => <button type="button" key={reference}
-                onClick={() => {
-                  const target = body.current?.querySelector<HTMLElement>(`[data-selection-entry="${index}"]`);
-                  target?.focus({ preventScroll: true });
-                  target?.scrollIntoView({ block: "start" });
-                }}>{reference}</button>)}
-            </nav> : <p>February 29 is a catch-up day. Resume your regular reading or revisit a passage from this week.</p>)}
+            {plan && <>
+              {!plan.day && <p>February 29 is a catch-up day. The regular plan resumes March 1.</p>}
+              <div role="tablist" aria-label="Devotional passages" className="devotional-tabs"
+                onKeyDown={event => {
+                  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                  const count = plan.references.length;
+                  const target = { ArrowLeft: (plan.active + count - 1) % count, ArrowRight: (plan.active + 1) % count,
+                    Home: 0, End: count - 1 }[event.key];
+                  if (target === undefined) return;
+                  event.preventDefault();
+                  openReading(target);
+                }}>
+                {plan.references.map((reference, index) => <button type="button" role="tab" key={reference}
+                  id={`${devotionalId}-tab-${index}`} aria-controls={devotionalId} aria-selected={index === plan.active}
+                  tabIndex={index === plan.active ? 0 : -1} onClick={() => openReading(index)}>{reference}</button>)}
+              </div>
+              <p>Passage {plan.active + 1} of {plan.references.length}</p>
+            </>}
             {(speech || favorites) && <p>{contextLink(requests)}</p>}
             {!!selectedPassages.length && <div className="reader__selection-actions reader__selection-actions--passages">
               {sharePassages(requests, null, "Share all")}
@@ -659,7 +694,8 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
             </div>
           </div>}
           {excerptEntries.map(({ passage: selection, result, verses }, index) => (
-            <section className="reader__selection" data-selection-entry={index} tabIndex={plan ? -1 : undefined} key={`${readerLocation(selection)}-${index}`}>
+            <section className="reader__selection" data-selection-entry={index} key={`${readerLocation(selection)}-${index}`}
+              {...plan && { role: "tabpanel", tabIndex: 0, id: devotionalId, "aria-labelledby": `${devotionalId}-tab-${plan.active}` }}>
               {multiple && (!selection.endChapter || !verses.length) && <h3>{displayPassage(selection, catalog)}</h3>}
               {verses.length ? <PassageVerses {...verseProps} verses={verses} chapterHeadings={!!selection.endChapter}
                 connectionLink={plan || view.kind === "selections" ? verseProps.connectionLink : undefined}
@@ -672,9 +708,17 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
                   : speech ? "This edition has no marked words of Jesus in this passage." : "There is no verse text for this reference."}</p>}
             </section>
           ))}
-          {plan && plan.day && <div className="reader__chapter-nav">
-            <button type="button" onClick={() => exitDevotional()}>Return to Bible</button>
-          </div>}
+          {plan && <nav className="reader__chapter-nav devotional-nav" aria-label="Devotional navigation">
+            {plan.active > 0 && <button type="button" onClick={() => openReading(plan.active - 1)}>
+              <NavigationIcon name="chevron" />Previous passage
+            </button>}
+            {plan.active + 1 < plan.references.length
+              ? <button type="button" onClick={() => openReading(plan.active + 1)}>Next passage<NavigationIcon name="chevron" /></button>
+              : <div className="devotional-returns">
+                <button type="button" onClick={() => exitDevotional()}>Return to Bible</button>
+                <button type="button" onClick={() => void navigate(`${dailyPath}?date=${plan.date}#daily-devotional`)}>Return to Daily</button>
+              </div>}
+          </nav>}
           {chapterNavigation && <nav className="reader__chapter-nav" aria-label={speech ? "Marked chapter navigation" : "Favorite chapter navigation"}>
             <ChapterButton labeled marked={!!speech} direction="previous" destination={previousLabel} onClick={previousChapter} />
             <ChapterButton labeled marked={!!speech} direction="next" destination={nextLabel} onClick={nextChapter} />
@@ -699,9 +743,12 @@ export default function BibleReader({ overlay, standalone, pageTitle }: {
           } : undefined} onClose={closeDialog} />
         : control?.kind === "external-study" ? <ExternalStudyDialog catalog={catalog} verses={control.verses} onClose={closeDialog} />
         : control && <ReaderDialog control={control} catalog={pickerCatalog}
-        passage={control.kind === "edition" && currentSelection && view.kind === "chapter" ? chapter : pickerPassage} edition={edition.id}
-        editions={speech ? speechEditions : undefined} singleChapter={!!split} onClose={closeDialog}
-        onOpen={favorites && control.kind === "search" ? (id, selections) => openPassages(id, selections, undefined, null) : openPassages}
+        passage={control.kind === "edition" && currentSelection && view.kind === "chapter" ? chapter : pickerPassage}
+        edition={control.kind === "edition" ? editionChoice : edition.id}
+        editions={plan && control.kind === "edition" ? devotionalEditions : speech ? speechEditions : undefined}
+        singleChapter={!!split} onClose={closeDialog}
+        onOpen={plan && control.kind === "edition" ? id => openReading(plan.active, id)
+          : favorites && control.kind === "search" ? (id, selections) => openPassages(id, selections, undefined, null) : openPassages}
         allowWordingSearch={fullReader && control.kind === "search"} />}
     </div>
     <p className="reader__credits">

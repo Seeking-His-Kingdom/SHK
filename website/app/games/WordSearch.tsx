@@ -1,5 +1,8 @@
+import { useGameSession, useGameFinished } from "./useGameSession";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { GamePage } from "./GamePage";
+import { useGameFeedback } from "./useGameFeedback";
+import type { AnswerFeedback } from "../shared/answerAudio";
 import { relatedCards } from "./GameArt";
 import { previews } from "./previews";
 import { eligibleSubjects } from "./gameSubjects";
@@ -12,25 +15,38 @@ const keyVerses = "Key Verses · KJV";
 const colors = ["#5fd7b7", "#ffbc65", "#c4a0ff", "#7ccaff", "#f79ead", "#b1d76b"];
 
 export function WordSearch() {
+  const { feedback, tool } = useGameFeedback();
   const [topic, setTopic] = useState("Mixed");
   const [board, setBoard] = useState<Board>(boards[0]);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [number, setNumber] = useState(0);
+  const request = useRef(0);
+  function settings() {
+    request.current++;
+    setPending(false);
+    setPuzzle(null);
+    setError("");
+  }
+  const back = useGameSession(!!puzzle || pending, settings, puzzle ? "live" : "idle");
+
   async function start() {
     setError("");
     let next: Puzzle | null;
     if (topic === keyVerses) {
+      const token = ++request.current;
       setPending(true);
       try {
         const { default: passages } = await import("./searchVerses.json");
+        if (token !== request.current) return;
         next = versePuzzle(passages, board, puzzle?.passage?.reference);
       } catch {
+        if (token !== request.current) return;
         setError("Couldn’t load Key Verses. Try again or choose a different topic.");
         return;
       } finally {
-        setPending(false);
+        if (token === request.current) setPending(false);
       }
     } else {
       const subjects = eligibleSubjects("hangman", topic === "Mixed" ? topics : [topic]);
@@ -53,8 +69,9 @@ export function WordSearch() {
       <p>Use the arrow keys to move and Enter or Space to select each end. Escape clears your selection. Hint marks the first letter of one remaining word.</p>
     </>}>
     <section className="ws-game">
-      {puzzle ? <Play key={number} puzzle={puzzle} topic={topic} board={board} start={start} pending={pending}
-        settings={() => { setPuzzle(null); setError(""); }} /> :
+      {tool}
+      {puzzle ? <Play key={number} puzzle={puzzle} topic={topic} board={board} start={start} pending={pending} feedback={feedback}
+        settings={back} /> :
         <div className="ws-setup">
           <h2>Find the hidden words</h2>
           <fieldset disabled={pending}><legend>Choose a topic</legend>
@@ -76,7 +93,8 @@ export function WordSearch() {
 }
 
 type Drag = { id: number; first: number; last: number | null; moved: boolean };
-function Play({ puzzle, topic, board, start, settings, pending }: {
+function Play({ puzzle, topic, board, start, settings, pending, feedback }: {
+  feedback: AnswerFeedback;
   puzzle: Puzzle; topic: string; board: Board; start: () => void; settings: () => void; pending: boolean;
 }) {
   const { words, letters, size, passage } = puzzle;
@@ -89,6 +107,7 @@ function Play({ puzzle, topic, board, start, settings, pending }: {
   const grid = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const done = found.length === words.length;
+  useGameFinished(done);
   const remaining = words.filter(p => !found.some(f => f.word === p.word));
   useLayoutEffect(() => { grid.current?.querySelector("button")?.focus(); }, []);
 
@@ -96,8 +115,12 @@ function Play({ puzzle, topic, board, start, settings, pending }: {
     setHover([]);
     setAnchor(null);
     const word = matchLine(puzzle, first, last);
-    if (!word) return setMessage("Try another line.");
+    if (!word) {
+      feedback(false);
+      return setMessage("Try another line.");
+    }
     if (found.some(f => f.word === word)) return setMessage(word + " is already marked.");
+    feedback(true, found.length + 1 === words.length);
     setFound([...found, { word, cells: lineBetween(first, last, size) }]);
     if (word === hint?.word) setHint(null);
     setMessage("Found " + word + "!");

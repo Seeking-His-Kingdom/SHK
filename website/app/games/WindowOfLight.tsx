@@ -1,7 +1,7 @@
 import { GlassBar, GlassFinish, GlassReadings } from "./GlassNavigation";
 import { useKidsSound } from "./KidsSounds";
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChildrenGame, GuideHand } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession, GuideHand } from "./ChildrenGame";
 import { GlassArt, Motif } from "./GlassArt";
 import { colors, firstOpen, matchNumber, shuffleColors, startDrawing, windowPalette, type Coloring, paintPane, undoPaint, type Drawing, type Paint } from "./glass";
 import type { Picture } from "./glassScenes";
@@ -233,6 +233,9 @@ export function WindowOfLight() {
 
   const pickerMode = mode === "series" ? "full" : mode;
   const back = () => setView("pictures");
+  const hasPaint = Object.values(library).some(shelf => Object.values(shelf).some(pages =>
+    pages.some(page => page.drawing.undo.length > 0)));
+  useChildrenSession(view !== "pictures", back, hasPaint ? "pictures" : "idle");
   return <ChildrenGame title={previews.light.name} backToPictures={view === "pictures" ? undefined : back} help={<>
     <p>Free Color lets you pick any paint. Tap a piece of glass to color it. Use the eraser or undo arrow to change it. Tap Done whenever you like.</p>
     <p>In Color by Number, tap a piece with the same number as your paint. You can pick another number anytime. A gold ring shows a match if you need help.</p>

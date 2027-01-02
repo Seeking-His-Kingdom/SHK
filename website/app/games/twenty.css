@@ -27,11 +27,7 @@
 .twenty button:disabled { opacity: .55; cursor: default; }
 .twenty :focus-visible { outline: 3px solid white; outline-offset: 2px; }
 .twenty-pair, .twenty-board { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
-.twenty label { display: flex; justify-content: space-between; align-items: center; gap: .5rem; text-align: left; }
-.twenty fieldset { padding: 0; border: 0; }
 .twenty legend { margin: 0 auto .5rem; }
-.twenty fieldset label { justify-content: start; min-height: 44px; padding: 0 .35rem; background: #ffffff0e; border-radius: .45rem; cursor: pointer; }
-.twenty input[type=checkbox] { accent-color: #ffcf78; width: 1.1rem; height: 1.1rem; flex: none; }
 .twenty-list { display: grid; gap: .5rem; max-height: var(--game-choice-list-height); overflow: auto; padding: .35rem; }
 .twenty-secret { border-radius: .65rem; padding: 1rem; }
 .twenty .choice-picker {
@@ -43,7 +39,7 @@
   grid-template-columns: minmax(0,1fr) minmax(0,1.1fr);
   align-items: center;
 }
-.twenty .choice-picker label { font-weight: 400; }
+.twenty .choice-picker label { font-weight: 400; text-align: left; }
 .twenty .twenty-count { display: flex; align-items: center; justify-content: center; gap: .75rem; }
 .twenty-count .choice-picker { grid-template-columns: auto 5rem; gap: .75rem; }
 .twenty-count .choice-trigger span { font-size: 1.4rem; }
@@ -71,7 +67,6 @@
 .twenty-board span:only-child { grid-column: 1/-1; }
 .twenty-board b { display: block; font-size: 1.65rem; color: #ffcf78; }
 .twenty ol { list-style-position: inside; padding: 0; max-height: 29svh; overflow: auto; }
-.twenty-all { width: 100%; margin-bottom: .5rem; }
 
 @container play (min-width: 33rem) and (min-aspect-ratio: 6/5) {
   .game-page[data-expanded] .game-page__play > .twenty:is(:has(fieldset), :has(.twenty-count)) {

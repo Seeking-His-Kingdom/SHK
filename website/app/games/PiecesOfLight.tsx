@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { ChildrenGame } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession } from "./ChildrenGame";
 import { useKidsSound } from "./KidsSounds";
 import { GlassArt, Piece, drawingFor } from "./GlassArt";
 import type { Picture } from "./glassScenes";
@@ -100,6 +100,8 @@ export function PiecesOfLight() {
     if (drop?.inside) place(held.piece, drop.fits);
   }
   const highlight = drag ? drag.fits ? drag.piece : undefined : game?.hint ? game.selected ?? undefined : undefined;
+  const hasPieces = Object.values(boards).some(board => board.game.placed.length > 0);
+  useChildrenSession(!!current, back, hasPieces ? "pictures" : "idle");
   return <ChildrenGame title={previews.pieces.name} backToPictures={current ? back : undefined}
     help={<>
       <p>Choose a window. Drag a piece to the opening with the same shape, or tap the piece and then its opening.</p>

@@ -1,7 +1,7 @@
 import { reviewGames, reviewImage } from "./reviewGames.ts";
 import staged from "../../staging-assets/games/shuffle.v1.json" with { type: "json" };
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChildrenGame, ParentReading, RoundBar, RoundEnd, ShuffleStories } from "./ChildrenGame";
+import { ChildrenGame, useChildrenSession, ParentReading, RoundBar, RoundEnd, ShuffleStories } from "./ChildrenGame";
 import { boardsPerGame } from "./children";
 import { useKidsSound } from "./KidsSounds";
 import { celebration } from "./kidsAudio";
@@ -63,6 +63,7 @@ export function StoryShuffle() {
     setBoard(advance(board, last, mix));
   }
 
+  useChildrenSession(number > 1 || count > 0 || missed !== undefined, () => setBoard(opening(Math.random, stories)), last && solved ? "idle" : undefined);
   return <ChildrenGame title={previews.shuffle.name}
     help={<>
       <p>Read the captions and tap the picture that shows what happened first. Keep choosing what came next. A number marks each scene you find.</p>

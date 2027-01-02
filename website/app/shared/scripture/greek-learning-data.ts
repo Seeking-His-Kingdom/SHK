@@ -15,11 +15,12 @@ const pins = {
 
 async function loadVocabulary(language: CourseLanguage) {
   const directory = "scripture/strongs/" + language + "-vocabulary/v1/";
-  const [course, alphabet, dictionary, edition] = await Promise.all([
+  const [course, alphabet, dictionary, edition, meanings] = await Promise.all([
     readPinnedJson(directory + "course.json", pins[language].course) as Promise<VocabularyCourse>,
     readPinnedJson(directory + "alphabet.json", pins[language].alphabet) as Promise<AlphabetGuide>,
     getStrongsDictionary(language),
     getPreviewEdition("kjv"),
+    language === "greek" ? import("../../data/greek-learner-meanings.v1.json").then(module => module.default) : undefined,
   ]);
   if (course.format !== 1 || (course.language ?? "greek") !== language
     || alphabet.language !== language || course.readingRevision !== edition.lookup.revision) {
@@ -27,7 +28,7 @@ async function loadVocabulary(language: CourseLanguage) {
   }
   const { path, sha256 } = "hebrewUsage" in course.sources ? course.sources.hebrewUsage : course.sources.greekUsage;
   const usage = await getStrongsUsage(path, sha256);
-  const model = buildVocabularyModel(course, dictionary, usage);
+  const model = buildVocabularyModel(course, dictionary, usage, meanings);
   const available = new Set([...model.terms.values()].flatMap(term => term.books));
   const books = edition.bookOrder.filter(book => available.has(book)).map(id => ({ id, name: edition.bookNames.get(id) ?? id }));
   return { model, alphabet, books };
@@ -44,7 +45,8 @@ export type VocabularyData = Awaited<ReturnType<typeof getVocabulary>>;
 export async function getBlankText(blank: ContextBlank) {
   const { lookup, bookNames } = await getPreviewEdition("kjv");
   const result = await lookup.getVerse(blank.reference);
-  if (!result.ok || blank.end > result.value.verse.text.length || blank.start >= blank.end) {
+  if (!result.ok || blank.start < 0 || blank.end > result.value.verse.text.length || blank.start >= blank.end
+      || (blank.text !== undefined && result.value.verse.text.slice(blank.start, blank.end) !== blank.text)) {
     throw new Error("Could not verify the KJV example");
   }
   const { book, chapter, verse } = result.value;
@@ -66,6 +68,7 @@ export async function getContextText(model: VocabularyModel, question: LinkedCon
   const candidate = async (index: number) => {
     const [book, chapter, label] = verses[(start + Math.floor(index * count / size)) % count]!;
     const address = `${book}.${chapter}`;
+    if (model.terms.get(question.id)?.learner?.skip?.includes(`${address}.${label}`)) return null;
     const [reading, links] = await Promise.all([
       lookup.getVerse(`${address}.${label}`), getWordLinks(model.language, address),
     ]);
